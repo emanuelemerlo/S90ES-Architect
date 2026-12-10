@@ -1,0 +1,50 @@
+# Releasing S90ES Architect
+
+## Workflows
+
+| Workflow | When | What |
+| --- | --- | --- |
+| `ci.yml` | Every push to `main` and every pull request | Core and tests on Windows and Linux; full app built with Qt on Windows and Linux; start-up smoke test (every tab opens without QML errors); Italian translations complete. |
+| `macos.yml` | 06:00 Italian time, only if a pull request had activity in the last 24 hours; or by hand (*Actions › macOS › Run workflow*) | The same checks on macOS (GitHub's macOS runners are few and slow). |
+| `manuale.yml` | Changes to the manual | Builds the manual (Italian and English) and, on `main` of the public repository, publishes it on GitHub Pages. |
+| `release.yml` | A tag `vX.Y.Z` or `vX.Y.Z-beta.N`; or by hand to try the packages | Windows `.zip`, macOS `.dmg` (universal), Linux `.AppImage`, each with the offline manual; GitHub release (pre-release for `-beta`, `-rc`…) with the notes from `CHANGELOG.md`. |
+| `stores.yml` | A final (non-beta) release is published; or by hand | Package managers and stores, each only if its secrets exist. |
+
+## Making a release
+
+1. Update `CHANGELOG.md` (a `## X.Y.Z` section) and, for a new major/minor, `project(... VERSION X.Y.Z)` in `CMakeLists.txt`.
+2. Merge into `main` through a pull request with green CI. Run the macOS workflow by hand if the change touches platform code.
+3. Tag and push: `git tag v1.0.0-beta.1 && git push origin v1.0.0-beta.1`.
+4. Try the packages attached to the release, then announce it.
+
+The version shown by the app comes from the tag (`-DS90ES_VERSION`); local builds show `X.Y.Z-beta.1` from `CMakeLists.txt`.
+
+## Signing
+
+Unsigned packages work but show warnings (SmartScreen on Windows, Gatekeeper on macOS); the manual explains how to open them.
+
+- **macOS**: with an Apple Developer account (99 USD/year) add the secrets `MACOS_CERTIFICATE` (Developer ID Application certificate, `.p12` in base64), `MACOS_CERTIFICATE_PASSWORD`, `MACOS_SIGN_IDENTITY`, `APPLE_ID`, `APPLE_TEAM_ID`, `APPLE_APP_PASSWORD` (app-specific password). `release.yml` then signs, notarizes and staples the app.
+- **Windows**: a code-signing certificate (or Azure Trusted Signing) can be added later as a step before zipping.
+
+## Stores and package managers
+
+All of them need a first, manual submission; afterwards the workflow can update them.
+
+| Channel | Account and cost | First step | Automatic updates |
+| --- | --- | --- | --- |
+| **winget** (Windows) | None (a GitHub token) | Submit the first manifest to `microsoft/winget-pkgs` (e.g. with `wingetcreate new` on the release `.zip`) | `stores.yml` with the secret `WINGET_TOKEN` (classic token, `public_repo`) |
+| **Flathub** (Linux) | None | Pull request to `flathub/flathub` with a Flatpak manifest (KDE/Qt 6 runtime, libremidi as a module, ALSA). The AppStream file is ready in `app/resources/linux/`. | Flathub builds by itself; its bot proposes updates on new tags |
+| **Snap Store** (Linux) | Free Ubuntu One account | `snapcraft register s90es-architect`, a `snap/snapcraft.yaml` with the `kde-neon-6` extension and the `alsa` plug | A job with `SNAPCRAFT_STORE_CREDENTIALS` |
+| **Microsoft Store** | Partner Center (free for individuals) | Reserve the name, MSIX package (needs a packaging step and a manifest) | `microsoft/store-submission` with the Partner Center secrets |
+| **Mac App Store** | Apple Developer (99 USD/year) | Sandboxed build with the USB/MIDI entitlements, App Store Connect record | `xcrun altool`/`notarytool` with App Store Connect keys |
+| **App Store (iPad)**, **Google Play (Android)** | Apple Developer; Google Play (25 USD once) | Need the tablet ports first: Qt for iOS/Android builds, CoreMIDI/AMidi transport, touch layout | Fastlane or the store APIs from the workflow |
+
+The beta is distributed only through GitHub releases.
+
+## Tablets (iPad, Android)
+
+The tablet versions do not exist yet. When the ports start, CI can:
+
+- **build** for Android (Qt for Android, Linux runner) and iOS (Qt for iOS, macOS runner) on every pull request, like the desktop builds;
+- **run the app** in the Android emulator (`reactivecircus/android-emulator-runner`, Linux runner with KVM) and in the iOS simulator (`xcrun simctl`, macOS runner, best kept in the daily macOS workflow), with the same start-up smoke test and screenshots;
+- **not** test MIDI: emulators and simulators have no USB/Bluetooth MIDI. That needs real devices — your own, or a device cloud (Firebase Test Lab for Android, BrowserStack or AWS Device Farm for both), which costs money and still cannot plug in an S90 ES. The protocol is already covered by the core tests with the simulator, so on devices the useful checks are the layout, touch and the MIDI ports.

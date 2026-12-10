@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#E8EAED" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><title>Arpeggio</title>
+<path d="M3.5 19H7.5V15H11.5V11H15.5V7H20.5" opacity=".5"/>
+<circle cx="5.5" cy="19" r="1.6" fill="#E8EAED" stroke="none"/>
+<circle cx="9.5" cy="15" r="1.6" fill="#E8EAED" stroke="none"/>
+<circle cx="13.5" cy="11" r="1.6" fill="#E8EAED" stroke="none"/>
+<circle cx="18" cy="7" r="1.9" fill="#C6F432" stroke="none"/></svg>

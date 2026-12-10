@@ -1,0 +1,58 @@
+# Distribuzione nei negozi e nei gestori di pacchetti, dopo un rilascio su GitHub (release.yml).
+# Ogni job parte solo se il segreto che gli serve esiste: senza, salta e lo dice. Vedi .github/RELEASING.md
+# per gli account da creare e la prima pubblicazione, che in tutti i casi si fa a mano una volta.
+name: Stores
+
+on:
+  release:
+    types: [released]          # solo i rilasci definitivi, non le beta
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to distribute (e.g. v1.0.0)"
+        required: true
+
+jobs:
+  winget:
+    name: Windows Package Manager (winget)
+    runs-on: windows-latest
+    steps:
+      - name: Token present?
+        id: ok
+        shell: bash
+        env:
+          WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+        run: |
+          if [ -z "$WINGET_TOKEN" ]; then echo "::notice::WINGET_TOKEN missing: winget skipped"; echo "run=false" >> "$GITHUB_OUTPUT"; else echo "run=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Pull request to microsoft/winget-pkgs
+        if: steps.ok.outputs.run == 'true'
+        uses: vedantmgoyal9/winget-releaser@v2
+        with:
+          identifier: EmanueleMerlo.S90ESArchitect
+          release-tag: ${{ inputs.tag || github.event.release.tag_name }}
+          installers-regex: '-windows-x64\.zip$'
+          token: ${{ secrets.WINGET_TOKEN }}
+
+  microsoft-store:
+    name: Microsoft Store
+    runs-on: windows-latest
+    steps:
+      - name: Not set up yet
+        shell: bash
+        env:
+          PARTNER_CENTER_CLIENT_ID: ${{ secrets.PARTNER_CENTER_CLIENT_ID }}
+        run: |
+          if [ -z "$PARTNER_CENTER_CLIENT_ID" ]; then
+            echo "::notice::Microsoft Store skipped: it needs a Partner Center account and an MSIX package (see .github/RELEASING.md)"
+            exit 0
+          fi
+          echo "::error::Partner Center secrets are present but the MSIX packaging step has not been written yet"
+          exit 1
+
+  mac-app-store:
+    name: Mac App Store
+    runs-on: ubuntu-latest
+    steps:
+      - name: Not set up yet
+        run: |
+          echo "::notice::Mac App Store skipped: it needs an Apple Developer account, a sandboxed build and App Store Connect keys (see .github/RELEASING.md)"

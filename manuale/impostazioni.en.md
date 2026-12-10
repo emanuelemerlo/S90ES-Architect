@@ -1,0 +1,103 @@
+# Settings, monitor and log
+
+## Application settings
+
+They open with **⚙ › Application settings…** (++ctrl+comma++) at the top right. The ⚙ menu has commands only: Manual, Application settings, Instrument settings, MIDI connection, Report a problem, the project on GitHub and About.
+
+![Settings](img/en/impostazioni.png){ .schermata }
+
+| Group | Setting | Effect |
+| --- | --- | --- |
+| **Interface** | **Language** | System, Italian or English. It changes at once. |
+| | **Window**: **Start maximized**, **Show the logo at start** | How the app opens. |
+| | **Size**: **Automatic**, from 100% to 250% | How large text and controls are. **Automatic** chooses according to the screen: on a 4K monitor with Windows scaling at 100% it becomes 150%; where the system already enlarges (for example Windows at 150%, or macOS) it stays 100%. A different size takes effect at the next start: **Restart now** closes the app (asking first about unsaved changes) and opens it again. |
+| | **Icons**: **Show icons** | The S90 ES icon set next to the names of the tabs, editors and main commands (Read, Send, Store, Receive, Transmit…) and in the connection indicator. On by default. In touch mode the tab icons sit above the name, larger. |
+| | **Click on the data dial**: **All the sounds of the bank** or **Drop-down list** | What a click on the panel's data dial opens. The other view stays available with a right-click or a long press on the dial. |
+| | **Magnifier**: **On** and magnification | A circle that follows the mouse and enlarges the panel's buttons and writing. |
+| | **Touch**: **Large controls for fingers (tablet)** | Larger buttons and fields. |
+| **Editors** | **Show the SysEx address of the parameters (debug)** | For those who work with the Data List: the strip at the bottom shows each parameter's address. |
+| **Sound catalogue** | **Who can use it**: **Only me**, **All users**, **Other folder…** | Where the catalogue's archive is (see below). |
+| **Log file** | **Keep log files for** | From 7 days to always. |
+| | **MIDI traffic**: **Write every MIDI message in the log** | Useful to report a communication problem. |
+| | **Copy today's log**, **Save today's log…** | To attach it to a report. |
+
+The connection settings (ports, Device Number, channel) are in the [MIDI connection](collegamento.md#the-midi-connection-window) window.
+
+### Moving the catalogue
+
+The catalogue copies the imported libraries into its folder, with favourites, ratings and comments; the original files are not touched.
+
+- **Only me**: in your Documents; only your user account sees it (default).
+- **All users**: in the computer's shared folder; every user works on the same catalogue. An administrator has to create the folder once and give write permission.
+- **Other folder…**: a folder you choose.
+
+When you choose a new folder the app asks what to do:
+
+```mermaid
+flowchart LR
+    subgraph U[You]
+        A([Choose the folder]) --> B{What does it contain?}
+        B -- empty --> C{"Move the catalogue here<br/>or Start an empty catalogue?"}
+        B -- "another catalogue" --> D[Use this catalogue]
+    end
+    subgraph AP[App]
+        E["Copies the catalogue; removes the old one<br/>only if the copy is complete"]
+        F[Starts from an empty catalogue]
+        G["Uses the one found; the previous one<br/>stays where it was"]
+    end
+    C -- move --> E
+    C -- empty --> F
+    D --> G
+```
+
+## MIDI monitor
+
+Click **MIDI ▸** at the bottom left. The monitor shows the messages sent and received, with Yamaha SysEx explained in plain words (for example *Bulk Dump 40 00 20 · 42 bytes*, *Parameter Change*).
+
+![The MIDI monitor](img/en/monitor.png){ .schermata }
+
+| Command | Effect |
+| --- | --- |
+| **Sent**, **Received**, **Auxiliary ports** | Which directions to show. |
+| **SysEx**, **Notes, controllers, programs** | Which kinds of message to show. |
+| **Pause** / **Resume** | Stops the list so you can read it. |
+| **Follow the last one** | The list scrolls with the new messages. |
+| **Copy**, **Save…**, **Clear** | Click a row to choose it (++ctrl++ + click or ++shift++ + click for more rows), then Copy. |
+
+Active Sensing and MIDI Clock are not shown.
+
+It is the right tool to understand what is going on: whether the instrument replies, whether a message really goes out, how long a reply takes.
+
+## Log
+
+The app writes **one log file a day** in its data folder (subfolder `logs`); those older than the chosen period are deleted at start. The log records operations, errors and, if you switched it on, the MIDI traffic (long SysEx shortened to their first bytes).
+
+To report a problem: **Settings › Copy today's log** (and paste it into the report) or **Save today's log…**, better with **Write every MIDI message in the log** on while you repeat the operation. See also [Reporting a problem](problemi.md#reporting-a-problem).
+
+## About
+
+The ⚙ menu also opens **About S90ES Architect**: version, credits, font licenses and the **release notes**, with what is new in each version.
+
+![About](img/en/informazioni.png){ .schermata }
+
+## Instrument settings (UTILITY)
+
+The general settings of the S90 ES, those that on the instrument are under [UTILITY]. They open with the panel's [UTILITY] button, with **⚙ › Instrument settings (UTILITY)…** or with ++ctrl+u++. When it opens, the app reads them from the instrument; every change is sent at once.
+
+The window takes up almost the whole screen and shows **all the sections together**, in columns: on a 1080p screen everything is visible without scrolling. A long section continues in the next column ("continued"). The buttons at the top (**All**, **General**, **MIDI**, **Controllers**, **Master EQ and effect**) show a single section. The value sits next to its control. Hovering the name of a setting tells you what it does.
+
+**↶ Undo** and **↷ Redo** (also ++ctrl+z++ and ++ctrl+y++) take back or redo the changes made in the window, one at a time, and send them to the instrument at once; the choices marked with ⚠ ask for confirmation here too.
+
+![Instrument settings](img/en/strumento.png){ .schermata }
+
+| Section | What is in it |
+| --- | --- |
+| **General** | Volume, Master Tune, Note Shift, transpose and octave, velocity curve and fixed velocity, Local Control, gain of the A/D input and of the outputs, Power On Mode, AutoLoad, mLAN Monitor. |
+| **MIDI** | Receive and transmit channel, MIDI IN/OUT (MIDI sockets, USB or mLAN), Thru, MIDI Control Mode, receiving and transmitting Bank Select and Program Change, GM/XG On for the Multi, Effect Bypass. |
+| **Controllers** | Control numbers of Assign A/B and 1/2, BC, FC1/FC2, RB, Foot Switch, BC curve, sustain, arpeggio controls and its MIDI output. |
+| **Master EQ and effect** | The five bands of the Master EQ and switching the Master Effect on (the type is chosen on the instrument). |
+
+The choices marked with ⚠ ask for confirmation, because they can cut the connection or silence the keyboard: Local Control, the channels, MIDI IN/OUT, the MIDI Control Mode, Bank Select and Program Change.
+
+!!! note "To keep the changes"
+    Changes last until the instrument is switched off. To keep them, press [STORE] in UTILITY mode on the instrument. The Plug-in board settings and the Master Effect slider destinations are not here.

@@ -1,0 +1,71 @@
+# macOS: le macchine di GitHub sono poche e lente, quindi niente verifica a ogni push.
+# Gira alle 6:00 ora italiana, solo se nelle ultime 24 ore c'è stata attività su qualche pull request,
+# oppure a mano (Actions › macOS › Run workflow).
+# Il cron di GitHub è in UTC: le due righe coprono l'ora solare (05:00 UTC) e l'ora legale (04:00 UTC);
+# il primo passo lascia proseguire solo quella che cade alle 6 a Roma in quel periodo dell'anno.
+name: macOS
+
+on:
+  schedule:
+    - cron: "0 4 * * *"
+    - cron: "0 5 * * *"
+  workflow_dispatch:
+
+env:
+  QT_VERSION: "6.8.3"
+
+jobs:
+  gate:
+    name: Anything to check?
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.event_name }}" = workflow_dispatch ]; then echo "run=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          # Ora legale (+0200): vale il cron delle 04:00 UTC; ora solare (+0100): quello delle 05:00 UTC.
+          # Si decide dal cron e non dall'ora di partenza, perché GitHub a volte ritarda i job programmati.
+          offset=$(TZ=Europe/Rome date +%z)
+          want="0 5 * * *"; [ "$offset" = "+0200" ] && want="0 4 * * *"
+          if [ "${{ github.event.schedule }}" != "$want" ]; then
+            echo "Rome is at UTC$offset: this is not the 06:00 run, skipping"; echo "run=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          since=$(date -u -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          n=$(gh api -X GET search/issues -f q="repo:${{ github.repository }} is:pr updated:>=$since" --jq .total_count)
+          echo "Pull requests with activity since $since: $n"
+          if [ "$n" -gt 0 ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi
+
+  macos:
+    name: App (macOS)
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: seanmiddleditch/gha-setup-ninja@v5
+      - name: Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          cache: true
+      - name: Configure
+        run: cmake --preset ninja-release -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0
+        env:
+          QTDIR: ${{ env.QT_ROOT_DIR }}
+      - name: Build
+        run: cmake --build --preset ninja-release
+      - name: Tests
+        run: ctest --preset ninja-release
+        env:
+          QT_QPA_PLATFORM: offscreen
+      - name: Start-up smoke test
+        run: tools/ci/smoke.sh "build/ninja-release/app/S90ES Architect.app/Contents/MacOS/S90ES Architect" smoke
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-macOS
+          path: smoke
+          retention-days: 7

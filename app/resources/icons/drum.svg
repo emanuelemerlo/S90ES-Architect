@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#E8EAED" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><title>Drum Kit</title>
+<ellipse cx="11" cy="11" rx="7.5" ry="2.6"/>
+<path d="M3.5 11V17C3.5 18.5 7 19.6 11 19.6S18.5 18.5 18.5 17V11"/>
+<path d="M6 13.4V18.6M11 13.6V19.6M16 13.4V18.6" stroke-width="1" opacity=".6"/>
+<path d="M14 7.5L20.5 3" stroke="#C6F432"/><path d="M8.5 7.3L4 3.2"/></svg>

@@ -1,0 +1,6 @@
+# Copia del manuale da mettere nei pacchetti dell'app (si apre da file, senza server):
+# pagine .html invece di cartelle. Compilazione: mkdocs build --strict -f mkdocs-offline.yml
+INHERIT: mkdocs.yml
+site_url: ""
+site_dir: build/manuale-offline
+use_directory_urls: false

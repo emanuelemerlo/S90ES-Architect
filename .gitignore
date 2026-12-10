@@ -1,0 +1,12 @@
+__pycache__/
+build/
+/vs2022/
+.vs
+.vscode
+.qtcreator
+*.pdb
+~*.*
+
+# File creato per errore da Qt quando il percorso del progetto contiene spazi
+# ("...\S90ES Studio\..." spezzato allo spazio): non va nel repository
+/Studio/

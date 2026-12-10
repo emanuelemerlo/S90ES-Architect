@@ -1,0 +1,2005 @@
+#include "patch_editor_controller.hpp"
+
+#include "category_names.hpp"
+#include <QJsonObject>
+#include <QJsonDocument>
+#include <QJsonArray>
+#include <QFile>
+
+#include "catalog_controller.hpp"
+#include "core_text.hpp"
+#include "librarian_controller.hpp"
+#include "midi_controller.hpp"
+#include "presets.hpp"
+
+#include <QDateTime>
+#include <QRegularExpression>
+#include <algorithm>
+#include <map>
+#include <set>
+
+namespace pr = s90es::params;
+namespace lb = s90es::library;
+using Kind = PatchEditorController::Kind;
+
+namespace {
+
+QString q(const std::string& s) { return QString::fromUtf8(s.data(), qsizetype(s.size())); }
+
+struct PageDef {
+    const char* key;
+    const char* title;
+    bool instance;                      // pagina di Element o Key
+    std::vector<const char*> prefixes;  // sezioni di ES Tools; "" = parametri senza sezione (Data List)
+};
+
+struct EditorDef {
+    s90es::PatchKind patch;
+    pr::Area common, instance;
+    std::vector<PageDef> pages;
+    const char* instanceSwitch;  // parametro che accende l'istanza, nullptr se non c'è
+    const char* mode;            // modo dello strumento in cui si sente la modifica
+};
+
+// Pagine come sullo strumento. Voice (VCE-20): Common GENERAL, ARP, CTL SET, LFO, EFFECT; Element OSC,
+// PITCH, FILTER, AMP, LFO, EQ. Drum Kit (DRM): Common GENERAL, ARP, CTL SET, EFFECT; Key OSC, PITCH,
+// FILTER, AMP, EQ, EFFECT. I parametri descritti solo dalla Data List vanno in "OTHER".
+const EditorDef& def(Kind k) {
+    static const EditorDef voice = {
+        s90es::PatchKind::NormalVoice, pr::Area::VoiceCommon, pr::Area::VoiceElement,
+        {
+            {"general", "GENERAL", false, {"Voice:Selection", "Voice:General"}},
+            {"arp", "ARP", false, {"Voice:Arpeggiator"}},
+            {"ctlset", "CTL SET", false, {"Voice:Controllers"}},
+            {"lfo", "LFO", false, {"Voice:LFO"}},
+            {"effect", "EFFECT", false, {"Voice:Effects"}},
+            {"other", "OTHER", false, {""}},
+            {"osc", "OSC", true, {"Voice:Elem:Ranges", "Voice:Elem:Output", "Voice:Elem"}},
+            {"pitch", "PITCH", true, {"Voice:Elem:Pitch", "Voice:Elem:PEG"}},
+            {"filter", "FILTER", true, {"Voice:Elem:Filter", "Voice:Elem:FEG"}},
+            {"amp", "AMP", true, {"Voice:Elem:Amp", "Voice:Elem:AEG"}},
+            {"elfo", "LFO", true, {"Voice:Elem:LFO", "Voice:LFO", "Voice:Controllers"}},
+            {"eq", "EQ", true, {"Voice:Elem:Equalizer"}},
+            {"eother", "OTHER", true, {""}},
+        },
+        "41xx00", "VOICE"};
+    static const EditorDef drum = {
+        s90es::PatchKind::DrumKit, pr::Area::DrumCommon, pr::Area::DrumKey,
+        {
+            {"general", "GENERAL", false, {"Drum:Selection", "Drum:General"}},
+            {"arp", "ARP", false, {"Drum:Arpeggiator"}},
+            {"ctlset", "CTL SET", false, {"Drum:Controllers"}},
+            {"effect", "EFFECT", false, {"Drum:Effects"}},
+            {"other", "OTHER", false, {""}},
+            {"osc", "OSC", true, {"Drum:Key", "Drum:Key2:Main"}},
+            {"pitch", "PITCH", true, {"Drum:Key2:Pitch"}},
+            {"filter", "FILTER", true, {"Drum:Key2:Filter"}},
+            {"amp", "AMP", true, {"Drum:Key2:Amp", "Drum:Key2:Pan", "Drum:Key:AEG"}},
+            {"eq", "EQ", true, {"Drum:Key2:Equalizer"}},
+            {"keffect", "EFFECT", true, {"Drum:Key2:Effects"}},
+            {"kother", "OTHER", true, {""}},
+        },
+        "47xx00", "VOICE"};
+    // Performance (PRF): Common GENERAL, ARP, CTL SET, EFFECT, MEQ, A/D IN; Part VOICE, OUTPUT,
+    // TONE, EQ, RCV SW. ES Tools usa sezioni "Perf:Part" e "Perf:PLGPart" per gli stessi indirizzi.
+    static const EditorDef performance = {
+        s90es::PatchKind::Performance, pr::Area::PerformanceCommon, pr::Area::PerformancePart,
+        {
+            {"general", "GENERAL", false, {"Perf:Selection", "Perf:General"}},
+            {"arp", "ARP", false, {"Perf:Arpeggiator"}},
+            {"ctlset", "CTL SET", false, {"Perf:Controllers"}},
+            {"effect", "EFFECT", false, {"Perf:Effects"}},
+            {"meq", "MASTER EQ", false, {"Perf:MEQ"}},
+            {"adin", "A/D IN", false, {"Perf:AD"}},
+            {"other", "OTHER", false, {""}},
+            {"voice", "VOICE", true, {"Perf:Part", "Perf:PLGPart", "Perf:Part:Modes", "Perf:PLGPart:Modes", "Perf:Part:Ranges", "Perf:PLGPart:Ranges"}},
+            {"output", "OUTPUT", true, {"Perf:Part:General", "Perf:PLGPart:General", "Perf:Part:Amp", "Perf:PLGPart:Amp"}},
+            {"tone", "TONE", true, {"Perf:Part:Pitch", "Perf:PLGPart:Pitch", "Perf:Part:Filter", "Perf:PLGPart:Filter"}},
+            {"peq", "EQ", true, {"Perf:Part:Equalizer", "Perf:PLGPart:Equalizer"}},
+            {"rcvsw", "RCV SW", true, {"Perf:Part:Controllers", "Perf:PLGPart:Controllers"}},
+            {"pother", "OTHER", true, {""}},
+        },
+        nullptr, "PERFORM"};
+    // Master (MST): Common GENERAL; Zone ZONE (tone generator, tasti, voce) e TRANSMIT
+    static const EditorDef master = {
+        s90es::PatchKind::Master, pr::Area::MasterCommon, pr::Area::MasterZone,
+        {
+            {"general", "GENERAL", false, {"Master:Selection", "Master:Common"}},
+            {"other", "OTHER", false, {""}},
+            {"zone", "ZONE", true, {"Master:Zone", "Master:Zone:General", "Master:Zone:Tone Generator", "Master:Zone:MIDI"}},
+            {"transmit", "TRANSMIT", true, {"Master:Zone:Transmit", "Master:Zone:Controllers"}},
+            {"zother", "OTHER", true, {""}},
+        },
+        nullptr, "MASTER"};
+    // Multi (MLT): come la Performance, con 16 parti (e le parti PLG)
+    static const EditorDef multi = {
+        s90es::PatchKind::Multi, pr::Area::MultiCommon, pr::Area::MultiPart,
+        {
+            {"general", "GENERAL", false, {"Mix:Selection", "Mix:General"}},
+            {"arp", "ARP", false, {"Mix:Arpeggiator"}},
+            {"ctlset", "CTL SET", false, {"Mix:Controllers"}},
+            {"effect", "EFFECT", false, {"Mix:Effects"}},
+            {"meq", "MASTER EQ", false, {"Mix:MEQ"}},
+            {"adin", "A/D IN", false, {"Mix:AD"}},
+            {"other", "OTHER", false, {""}},
+            {"voice", "VOICE", true, {"Mix:Part", "Mix:PLGPart", "Mix:Part:Modes", "Mix:PLGPart:Modes", "Mix:Part:Ranges", "Mix:PLGPart:Ranges"}},
+            {"output", "OUTPUT", true, {"Mix:Part:General", "Mix:PLGPart:General", "Mix:Part:Amp", "Mix:PLGPart:Amp"}},
+            {"tone", "TONE", true, {"Mix:Part:Pitch", "Mix:PLGPart:Pitch", "Mix:Part:Filter", "Mix:PLGPart:Filter"}},
+            {"peq", "EQ", true, {"Mix:Part:Equalizer", "Mix:PLGPart:Equalizer"}},
+            {"rcvsw", "RCV SW", true, {"Mix:Part:Controllers", "Mix:PLGPart:Controllers"}},
+            {"pother", "OTHER", true, {""}},
+        },
+        nullptr, "MULTI/SEQPLAY"};
+    switch (k) {
+        case Kind::Drum: return drum;
+        case Kind::Performance: return performance;
+        case Kind::Master: return master;
+        case Kind::Multi: return multi;
+        default: return voice;
+    }
+}
+
+// Categoria principale che precede la sottocategoria (40 70 0C → 40 70 0D), nullptr se p non è una sottocategoria
+const pr::Param* categoryOf(const pr::Param& p) {
+    if (p.section[0] != '\0' || std::string_view(p.datalist).find("Category (Sub)") == std::string_view::npos) return nullptr;
+    for (const auto* q2 : pr::by_area(p.area))
+        if (q2->hi == p.hi && q2->mid == p.mid && q2->lo + 1 == p.lo && std::string_view(q2->table) == "CATEGORIES") return q2;
+    return nullptr;
+}
+
+// Pagina e gruppo di un parametro: vince il prefisso più lungo.
+std::pair<const PageDef*, QString> placeOf(const EditorDef& ed, const pr::Param& p) {
+    const bool inst = p.area == ed.instance;
+    if (p.area != ed.common && !inst) return {nullptr, {}};
+    if (p.control == pr::Control::Text || p.control == pr::Control::Reserved) return {nullptr, {}};  // il nome si modifica in alto
+    // Parametri nativi delle schede PLG: blocchi di byte propri della scheda, non si modificano qui
+    if (std::string_view(p.datalist).find("Native") != std::string_view::npos) return {nullptr, {}};
+    // I caratteri del nome, quando la Data List li elenca uno per uno (Performance)
+    if (p.area == ed.common && !p.per_instance) {
+        auto o = pr::offset(p, 0);
+        if (o && *o < 10) return {nullptr, {}};
+    }
+    // Bank LSB e Program che seguono un Bank MSB (parti, Zone, programma del Master): si scelgono
+    // tutti e tre con il controllo della voce
+    for (const auto* q2 : pr::by_area(p.area))
+        if (q2->control == pr::Control::Patch && q2->hi == p.hi && (p.lo == q2->lo + 1 || p.lo == q2->lo + 2)) return {nullptr, {}};
+    // I «Parameter N» degli effetti non hanno sezione: vanno nel gruppo del loro Type (Reverb, Chorus...)
+    const auto fxSlot = pr::effect_slot(p);
+    QString section = QString::fromLatin1(fxSlot ? fxSlot->type->section : p.section);
+    // La sottocategoria (solo nella Data List) va accanto alla categoria principale
+    if (const auto* main = categoryOf(p)) section = QString::fromLatin1(main->section);
+    const PageDef* best = nullptr;
+    QString bestPrefix;
+    for (const auto& d : ed.pages) {
+        if (d.instance != inst) continue;
+        for (const char* pre : d.prefixes) {
+            const QString prefix = QString::fromLatin1(pre);
+            const bool match = prefix.isEmpty() ? section.isEmpty()
+                                                : (section == prefix || section.startsWith(prefix + QLatin1Char(':')));
+            if (match && (!best || prefix.size() > bestPrefix.size())) {
+                best = &d;
+                bestPrefix = prefix;
+            }
+        }
+    }
+    if (!best) return {nullptr, {}};
+    QString rest = bestPrefix.isEmpty() ? QStringLiteral("Data List") : section.mid(bestPrefix.size());
+    if (rest.startsWith(QLatin1Char(':'))) rest = rest.mid(1);
+    if (rest.isEmpty()) rest = bestPrefix.section(QLatin1Char(':'), -1);
+    if (rest == QLatin1String("PLGPart")) rest = QStringLiteral("Part");
+    rest.replace(QLatin1Char(':'), QStringLiteral(" · "));
+    return {best, rest};
+}
+
+const pr::Param* nameParam(const EditorDef& ed) {
+    for (const auto& p : pr::all())
+        if (p.area == ed.common && p.control == pr::Control::Text) return &p;
+    return nullptr;
+}
+
+}  // namespace
+
+PatchEditorController::PatchEditorController(Kind kind, MidiController* midi, LibrarianController* lib,
+                                             CatalogController* cat, QObject* parent)
+    : QObject(parent), kind_(kind), midi_(midi), lib_(lib), cat_(cat) {
+    followTimer_.setSingleShot(true);
+    followTimer_.setInterval(400);
+    connect(&followTimer_, &QTimer::timeout, this, [this] {
+        if (midi_->online()) receive();  // offline non c'è niente da rileggere
+    });
+    // Immagine reale (MIDI-16): se lo strumento cambia programma e la voce non è modificata, si rilegge.
+    // Ogni editor segue solo i programmi del suo tipo: il Drum Kit Editor i banchi di batteria.
+    connect(midi_, &MidiController::programEvent, this, [this](int bank, int, const QString& src) {
+        if (kind_ != Kind::Voice && kind_ != Kind::Drum) return;  // i programmi seguiti sono voci e kit
+        const bool drum = midi_->presets()->isDrum(bank);
+        if (drum != (kind_ == Kind::Drum)) return;
+        // Segue i cambi di programma fatti sullo strumento e sul pannello dell'app (MIDI-16)
+        if ((src == QStringLiteral("instrument") || src == QStringLiteral("panel")) && libSlot_ < 0 && !modified())
+            followTimer_.start();
+        // Voce modificata o presa dalla libreria: l'editor la tiene, ma lo strumento ora suona un'altra
+        // voce. L'intestazione torna a «valori dell'applicazione, non ancora sullo strumento»: Invia la
+        // rimette nell'edit buffer (prove dell'8/12/2026, G1).
+        else if (src == QStringLiteral("instrument") && patch_ && confirmed_) {
+            confirmed_ = false;
+            emit voiceChanged();
+        }
+    });
+    // Allineamento all'avvio: la patch scelta sullo strumento entra nell'editor del suo tipo, se
+    // l'editor è vuoto o mostra l'edit buffer senza modifiche
+    connect(midi_, &MidiController::currentPatchRead, this, [this] {
+        const auto& p = midi_->currentPatch();
+        if (!p || p->kind() != def(kind_).patch) return;
+        if (patch_ && (modified() || libSlot_ >= 0)) return;
+        load(*p, midi_->simulated() ? tr("Simulator edit buffer") : tr("Instrument edit buffer"), true);
+    });
+    connect(midi_, &MidiController::stateChanged, this, [this] {
+        if (!midi_->online() && confirmed_) {
+            confirmed_ = false;
+            emit voiceChanged();
+        }
+    });
+    connect(midi_, &MidiController::transferFinished, this, [this](const QString& what, const QString& err) {
+        if (err.isEmpty() && patch_ && what == name() && !modified() && !comparing_) {  // voce intera nell'edit buffer
+            confirmed_ = true;
+            emit voiceChanged();
+        }
+        if (err.isEmpty() && what.startsWith(QStringLiteral("STORE ")) && patch_) {
+            isNew_ = false;
+            original_ = patch_;
+            reference_ = patch_;
+            confirmed_ = true;
+            ++revision_;
+            emit voiceChanged();
+        }
+    });
+}
+
+QString PatchEditorController::name() const {
+    if (!patch_) return {};
+    auto n = q(patch_->name());
+    return n.trimmed();
+}
+
+void PatchEditorController::setLive(bool on) {
+    if (on == live_) return;
+    live_ = on;
+    emit liveChanged();
+}
+
+QString PatchEditorController::kindKey() const {
+    switch (kind_) {
+        case Kind::Drum: return QStringLiteral("drum");
+        case Kind::Performance: return QStringLiteral("performance");
+        case Kind::Master: return QStringLiteral("master");
+        case Kind::Multi: return QStringLiteral("multi");
+        default: return QStringLiteral("voice");
+    }
+}
+
+QString PatchEditorController::mode() const { return QString::fromLatin1(def(kind_).mode); }
+
+int PatchEditorController::instanceAt(int index) const {
+    const auto inst = pr::instances(def(kind_).instance);
+    return index >= 0 && std::size_t(index) < inst.size() ? inst[std::size_t(index)] : 0;
+}
+
+bool PatchEditorController::instanceVerifiable(int index) const { return instanceAt(index) < 0x60; }
+
+s90es::PatchKind PatchEditorController::patchKind() const { return def(kind_).patch; }
+
+QVariantList PatchEditorController::pages() const {
+    QVariantList l;
+    // Solo le pagine che hanno parametri (OTHER resta vuota quando la Data List non aggiunge niente)
+    const auto& ed = def(kind_);
+    std::set<const PageDef*> used;
+    for (const auto& p : pr::all())
+        if (const auto* pd = placeOf(ed, p).first) used.insert(pd);
+    for (const auto& d : ed.pages)
+        if (used.count(&d)) l << QVariantMap{{"key", d.key}, {"title", d.title}, {"element", d.instance}};
+    return l;
+}
+
+QStringList PatchEditorController::instanceLabels() const {
+    QStringList l;
+    const auto inst = pr::instances(def(kind_).instance);
+    if (kind_ == Kind::Drum) {
+        pr::Param fake{};
+        fake.table = "NOTENAME";
+        for (int i : inst) l << q(pr::display(fake, firstNote() + i));
+    } else {
+        for (int i : inst) l << (i >= 0x60 ? QStringLiteral("PLG%1").arg(i - 0x5F) : QString::number(i + 1));
+    }
+    return l;
+}
+
+QVariantList PatchEditorController::instanceSwitches() const {
+    QVariantList l;
+    const auto& ed = def(kind_);
+    if (kind_ == Kind::Performance) {
+        const auto* ls = pr::find("31xx1F");
+        if (!ls) return l;
+        for (int e : pr::instances(ed.instance)) l << (patch_ && pr::offset(*ls, e) ? (pr::get(comparing_ ? *reference_ : *patch_, *ls, e) & 1) != 0 : false);
+        return l;
+    }
+    const auto* sw = ed.instanceSwitch ? pr::find(ed.instanceSwitch) : nullptr;
+    if (!sw) return l;
+    for (int e : pr::instances(ed.instance)) l << (patch_ ? pr::get(comparing_ ? *reference_ : *patch_, *sw, e) != 0 : false);
+    return l;
+}
+
+std::vector<const lb::BankInfo*> PatchEditorController::banks() const {
+    std::vector<const lb::BankInfo*> v;
+    for (const auto& b : lb::banks())
+        if (b.kind == def(kind_).patch) v.push_back(&b);
+    return v;
+}
+
+QStringList PatchEditorController::storeBanks() const {
+    QStringList l;
+    for (const auto* b : banks()) l << QString::fromLatin1(b->name);
+    return l;
+}
+
+QVariantList PatchEditorController::storeSizes() const {
+    QVariantList l;
+    for (const auto* b : banks()) l << b->size;
+    return l;
+}
+
+// Controllo visuale per un parametro (UX-30): decide la forma in base a tipo, tabella e valori.
+static QString widgetFor(const QString& control, const QString& table, int min, int max, int offset) {
+    if (control == QLatin1String("switch") || control == QLatin1String("patch")) return control;
+    if (table == QLatin1String("PAN")) return QStringLiteral("bipolar");
+    if (table == QLatin1String("NOTENAME")) return QStringLiteral("slider");
+    if (control == QLatin1String("list")) {
+        const auto t = pr::table(table.toStdString());
+        if (t.empty()) return QStringLiteral("combo");
+        static const QRegularExpression number(QStringLiteral(R"(^[-+]?\d+([.,]\d+)?\s*(k|K|ms|s|Hz|%|dB|cent|ct)?$)"));
+        int numeric = 0, longest = 0;
+        for (const auto& v : t) {
+            const QString l = QString::fromUtf8(v.label).trimmed();
+            numeric += number.match(l).hasMatch();
+            longest = std::max(longest, int(l.size()));
+        }
+        const int n = int(t.size());
+        if (n > 4 && numeric * 10 >= n * 8) return QStringLiteral("steps");   // tempi, frequenze, percentuali
+        if (n <= 4 && longest <= 12) return QStringLiteral("segments");
+        if (n > 12) return QStringLiteral("picker");
+        return QStringLiteral("combo");
+    }
+    if (offset < 0 && min + offset < 0 && max + offset > 0) return QStringLiteral("bipolar");
+    return QStringLiteral("slider");
+}
+
+QVariantList PatchEditorController::groups(const QString& page, int index) const {
+    const int instance = instanceAt(index);
+    if (!patch_) return {};
+    const auto& v = comparing_ ? *reference_ : *patch_;
+    std::vector<QString> order;
+    std::map<QString, QVariantList> byGroup;
+    for (const auto& p : pr::all()) {
+        auto [pd, group] = placeOf(def(kind_), p);
+        if (!pd || page != QLatin1String(pd->key)) continue;
+        const int inst = pd->instance ? instance : 0;
+        if (!pr::offset(p, inst) || !pr::relevant(v, p, inst)) continue;
+        const int value = pr::get(v, p, inst);
+        // Effetti: nome, intervallo, valori e unità dal tipo scelto nel blocco; nascosti se il tipo non li usa
+        int vmin = pr::minimum(p), vmax = pr::maximum(p), voffset = p.display_offset;
+        QString vtable = QString::fromLatin1(p.table), fxTitle;
+        QString fxText;
+        if (const auto slot = pr::effect_slot(p)) {
+            const int typeCode = pr::get(v, *slot->type, inst);
+            const auto* ep = pr::effect_param(typeCode, slot->index, slot->insertion);
+            if (!ep) continue;
+            pr::Param fx = p;
+            fx.table = ep->table;
+            fx.min = ep->min;
+            fx.max = ep->max;
+            fx.display_offset = 0;
+            vmin = pr::minimum(fx);
+            vmax = pr::maximum(fx);
+            voffset = 0;
+            vtable = QString::fromLatin1(ep->table);
+            fxTitle = QString::fromUtf8(ep->title);
+            fxText = QString::fromStdString(pr::effect_display(*ep, value));
+        }
+        QString control = !fxTitle.isEmpty() ? (vtable.isEmpty() ? QStringLiteral("value") : QStringLiteral("list"))
+                        : p.control == pr::Control::List ? QStringLiteral("list")
+                        : p.control == pr::Control::Switch ? QStringLiteral("switch")
+                        : p.control == pr::Control::Patch ? QStringLiteral("patch") : QStringLiteral("value");
+        QString text = fxTitle.isEmpty() ? q(pr::display(p, value)) : fxText;
+        int bank = -1, number = 0;
+        if (control == QLatin1String("patch")) {
+            // Voce della parte: Bank Select MSB e LSB e Program nei byte 00-02
+            auto o = pr::offset(p, inst);
+            const auto& d = v.data();
+            bank = midi_->presets()->bankFor(d[*o], d[*o + 1]);
+            number = d[*o + 2];
+            const auto banks = midi_->presets()->banks();
+            text = bank >= 0 ? QStringLiteral("%1 %2  %3").arg(banks.value(bank)).arg(number + 1, 3, 10, QLatin1Char('0')).arg(midi_->presets()->name(bank, number))
+                             : QStringLiteral("%1/%2 · %3").arg(d[*o]).arg(d[*o + 1]).arg(number + 1);
+        }
+        // Programma richiamato dal Master: in modo PERFORM o MULTI è una memoria utente, non un preset (MST)
+        QString memory, programId;
+        int memSize = 0;
+        if (kind_ == Kind::Master && std::string_view(p.id) == "33000E") {
+            const auto* modeP = pr::find("33000D");
+            const auto* progP = pr::find("330010");
+            const int mode = modeP ? pr::get(v, *modeP, 0) : 0;
+            if (progP && (mode == 1 || mode == 3)) {
+                const int code = mode == 1 ? 0x40 : 0x41;
+                memory = mode == 1 ? QStringLiteral("PERFORMANCE") : QStringLiteral("MULTI");
+                memSize = mode == 1 ? 128 : 64;
+                number = std::min(pr::get(v, *progP, 0), memSize - 1);
+                programId = QString::fromLatin1(progP->id);
+                bank = -1;
+                const QString n = lib_ ? lib_->slotName(code, number) : QString();
+                text = QStringLiteral("%1 %2  %3").arg(memory).arg(number + 1, 3, 10, QLatin1Char('0'))
+                           .arg(n.isEmpty() ? tr("(not in the open library)") : n);
+            }
+        }
+        if (control == QLatin1String("list") && pr::table(vtable.toStdString()).empty() && vtable != QLatin1String("NOTENAME") &&
+            vtable != QLatin1String("PAN"))
+            control = QStringLiteral("value");
+        // Inviluppi: tutte le fasi (sezioni "...EG:Attack", "...EG:Decay 1"...) in un solo gruppo con il
+        // nome dell'inviluppo; ogni parametro porta fase e ruolo (Time o Level) per il grafico.
+        QString name = fxTitle.isEmpty() ? QString::fromLatin1(p.name) : fxTitle, stage, role;
+        if (kind_ == Kind::Master && std::string_view(p.id) == "33000E") name = tr("Program");  // ES Tools: «Multi»
+        {
+            const auto tokens = QString::fromLatin1(p.section).split(QLatin1Char(':'));
+            for (int t = 0; t < tokens.size(); ++t)
+                if (tokens[t].endsWith(QLatin1String("EG")) && tokens[t].size() <= 4) {
+                    group = tokens[t];
+                    if (t + 1 < tokens.size()) {
+                        stage = tokens[t + 1];
+                        role = name;
+                        name = stage + QLatin1Char(' ') + name;
+                    }
+                    break;
+                }
+        }
+        // Insertion A e B nello stesso blocco di ES Tools («Insert FX»): due riquadri distinti
+        {
+            const auto slot2 = pr::effect_slot(p);
+            const pr::Param* typeP = slot2 ? slot2->type : (std::string_view(p.table) == "INSFX_TYPES" ? &p : nullptr);
+            if (typeP && std::string_view(typeP->table) == "INSFX_TYPES")
+                group = typeP->mid == 0x04 ? QStringLiteral("Insertion B") : QStringLiteral("Insertion A");
+        }
+        if (!byGroup.count(group)) order.push_back(group);
+        // Sottocategoria: pulsanti con i nomi della categoria scelta (A.PIANO, E.GRAND, OTHER)
+        QStringList labels;
+        QString widget = widgetFor(control, vtable, vmin, vmax, voffset);
+        if (const auto* main = categoryOf(p)) {
+            const int m = pr::get(v, *main, inst);
+            labels << QStringLiteral("--");
+            for (std::uint8_t sb = 1; sb <= 3 && m > 0; ++sb)
+                labels << q(s90es::catalog::category_name(std::uint8_t(m), sb)).section(QLatin1Char(':'), 1);
+            name = tr("Sub category");
+            widget = QStringLiteral("segments");
+            text = labels.value(value);
+        }
+        byGroup[group] << QVariantMap{{"id", QString::fromLatin1(p.id)}, {"name", name}, {"stage", stage}, {"role", role}, {"labels", labels},
+                                      {"datalist", QString::fromLatin1(p.datalist)}, {"control", control},
+                                      {"table", vtable}, {"min", vmin}, {"max", vmax}, {"offset", voffset},
+                                      {"value", value}, {"text", text}, {"bank", bank}, {"number", number},
+                                      {"memory", memory}, {"memSize", memSize}, {"programId", programId},
+                                      {"widget", widget},
+                                      {"status", p.status == pr::Status::Agreed ? QString() : p.status == pr::Status::ToVerify ? QStringLiteral("verify") : QStringLiteral("single")},
+                                      {"address", q([&] { auto a = pr::address(p, inst); char b[12]; std::snprintf(b, sizeof b, "%02X %02X %02X", a.hi, a.mid, a.lo); return std::string(b); }())}};
+    }
+    // Fasi in ordine di tempo, prima i tempi e poi i livelli; i parametri senza fase restano in testa
+    static const QStringList stages = {QStringLiteral("Init"), QStringLiteral("Hold"), QStringLiteral("Attack"),
+                                       QStringLiteral("Decay 1"), QStringLiteral("Decay 2"), QStringLiteral("Decay"),
+                                       QStringLiteral("Sustain"), QStringLiteral("Release")};
+    QVariantList l;
+    for (const auto& g : order) {
+        auto params = byGroup[g];
+        bool envelope = false;
+        for (const auto& v2 : params) envelope = envelope || !v2.toMap().value("stage").toString().isEmpty();
+        if (envelope)
+            std::stable_sort(params.begin(), params.end(), [](const QVariant& a, const QVariant& b) {
+                const auto ma = a.toMap(), mb = b.toMap();
+                auto rank = [](const QVariantMap& m) {
+                    const QString st = m.value("stage").toString();
+                    if (st.isEmpty()) return -1;
+                    return int(stages.indexOf(st)) * 2 + (m.value("role").toString() == QLatin1String("Level") ? 1 : 0) + 100;
+                };
+                return rank(ma) < rank(mb);
+            });
+        // Coppie «X (low)» e «X (high)»: un solo controllo a due maniglie (tasti, velocity)
+        QVariantList merged;
+        for (int i = 0; i < params.size(); ++i) {
+            const auto a = params[i].toMap();
+            const QString an = a.value("name").toString();
+            if (an.endsWith(QLatin1String(" (low)")) && i + 1 < params.size()) {
+                const auto b = params[i + 1].toMap();
+                const QString base = an.left(an.size() - 6);
+                if (b.value("name").toString() == base + QLatin1String(" (high)")) {
+                    QVariantMap r = a;
+                    r["name"] = base;
+                    r["widget"] = QStringLiteral("range");
+                    r["low"] = a;
+                    r["high"] = b;
+                    r["text"] = a.value("text").toString() + QStringLiteral(" – ") + b.value("text").toString();
+                    merged << r;
+                    ++i;
+                    continue;
+                }
+            }
+            merged << a;
+        }
+        l << QVariantMap{{"title", g}, {"params", merged}, {"envelope", envelope}};
+    }
+    return l;
+}
+
+// Testi che cambiano con il tipo di patch: frasi intere, perché si traducono meglio
+QString PatchEditorController::text(Text t) const {
+    switch (t) {
+        case Text::Read:
+            switch (kind_) {
+                case Kind::Drum: return tr("Drum kit read from the instrument: %1");
+                case Kind::Performance: return tr("Performance read from the instrument: %1");
+                case Kind::Master: return tr("Master read from the instrument: %1");
+                case Kind::Multi: return tr("Multi read from the instrument: %1");
+                default: return tr("Voice read from the instrument: %1");
+            }
+        case Text::Choose:
+            switch (kind_) {
+                case Kind::Drum: return tr("Choose a drum kit in DR USER of the library.");
+                case Kind::Performance: return tr("Choose a performance in the PERFORMANCE bank of the library.");
+                case Kind::Master: return tr("Choose a master in the MASTER bank of the library.");
+                case Kind::Multi: return tr("Choose a multi in the MULTI bank of the library.");
+                default: return tr("Choose a voice in USER1 or USER2 of the library.");
+            }
+        case Text::PutBack:
+            switch (kind_) {
+                case Kind::Drum: return tr("Drum kit put back into the library");
+                case Kind::Performance: return tr("Performance put back into the library");
+                case Kind::Master: return tr("Master put back into the library");
+                case Kind::Multi: return tr("Multi put back into the library");
+                default: return tr("Voice put back into the library");
+            }
+        case Text::Created:
+            switch (kind_) {
+                case Kind::Drum: return tr("New drum kit (starting values, to be checked)");
+                case Kind::Performance: return tr("New performance (starting values, to be checked)");
+                case Kind::Master: return tr("New master (starting values, to be checked)");
+                case Kind::Multi: return tr("New multi (starting values, to be checked)");
+                default: return tr("New voice (starting values, to be checked)");
+            }
+    }
+    return {};
+}
+
+// ---- Punto di modifica condiviso (editor e pannello) ----
+
+bool PatchEditorController::instancePage() const {
+    for (const auto& d : def(kind_).pages)
+        if (page_ == QLatin1String(d.key)) return d.instance;
+    return false;
+}
+
+void PatchEditorController::setPage(const QString& key) {
+    if (key == page_) return;
+    page_ = key;
+    selected_.clear();
+    emit focusChanged();
+}
+
+void PatchEditorController::setInstanceIndex(int index) {
+    index = std::clamp(index, 0, int(instanceLabels().size()) - 1);
+    if (index == instance_) return;
+    instance_ = index;
+    emit focusChanged();
+}
+
+void PatchEditorController::setSelected(const QString& id) {
+    if (id == selected_) return;
+    selected_ = id;
+    emit focusChanged();
+}
+
+std::vector<QVariantMap> PatchEditorController::pageParams(const QString& page) const {
+    std::vector<QVariantMap> v;
+    for (const auto& g : groups(page, instance_)) {
+        const auto gm = g.toMap();
+        for (const auto& p : gm.value("params").toList()) {
+            auto m = p.toMap();
+            m["group"] = gm.value("title");
+            v.push_back(m);
+        }
+    }
+    return v;
+}
+
+void PatchEditorController::selectPageAt(int index) {
+    const bool inst = instancePage();
+    int n = 0;
+    for (const auto& d : def(kind_).pages) {
+        if (d.instance != inst) continue;
+        if (n++ == index) {
+            setPage(QString::fromLatin1(d.key));
+            return;
+        }
+    }
+}
+
+void PatchEditorController::selectLevel(int index) {
+    const bool wantInst = index >= 0;
+    if (wantInst) setInstanceIndex(index);
+    if (wantInst == instancePage()) return;
+    for (const auto& d : def(kind_).pages)
+        if (d.instance == wantInst) {
+            setPage(QString::fromLatin1(d.key));
+            return;
+        }
+}
+
+void PatchEditorController::selectGroupAt(int index) {
+    const auto gs = groups(page_, instance_);
+    if (index < 0 || index >= gs.size()) return;
+    const auto params = gs[index].toMap().value("params").toList();
+    if (!params.isEmpty()) setSelected(params.first().toMap().value("id").toString());
+}
+
+void PatchEditorController::moveSelection(int delta) {
+    const auto ps = pageParams(page_);
+    if (ps.empty()) return;
+    int at = -1;
+    for (std::size_t i = 0; i < ps.size(); ++i)
+        if (ps[i].value("id").toString() == selected_) at = int(i);
+    const int next = at < 0 ? 0 : std::clamp(at + delta, 0, int(ps.size()) - 1);
+    setSelected(ps[std::size_t(next)].value("id").toString());
+}
+
+void PatchEditorController::nudge(int delta) {
+    if (!patch_ || selected_.isEmpty()) return;
+    for (const auto& m : pageParams(page_)) {
+        if (m.value("id").toString() != selected_) continue;
+        const QString control = m.value("control").toString();
+        if (control == QLatin1String("patch")) return;  // la voce della parte si sceglie nell'editor
+        int value = m.value("value").toInt();
+        if (control == QLatin1String("list") && !m.value("table").toString().isEmpty() &&
+            m.value("table").toString() != QLatin1String("NOTENAME") && m.value("table").toString() != QLatin1String("PAN")) {
+            // Le liste avanzano per voce della tabella, non per valore
+            const QString t = m.value("table").toString();
+            const int idx = tableIndex(t, value);
+            const int count = int(tableLabels(t).size());
+            const int ni = std::clamp(idx + delta, 0, count - 1);
+            value = tableValue(t, ni);
+        } else {
+            value = std::clamp(value + delta, m.value("min").toInt(), m.value("max").toInt());
+        }
+        setValue(selected_, instance_, value);
+        return;
+    }
+}
+
+QVariantMap PatchEditorController::editFocus() const {
+    QVariantMap f;
+    const bool inst = instancePage();
+    QStringList titles;
+    QString title;
+    for (const auto& d : def(kind_).pages) {
+        if (d.instance != inst) continue;
+        titles << QString::fromLatin1(d.title);
+        if (page_ == QLatin1String(d.key)) title = QString::fromLatin1(d.title);
+    }
+    f["pages"] = titles;
+    f["pageTitle"] = title;
+    f["instance"] = inst ? instanceLabels().value(instance_) : QString();
+    f["level"] = inst ? (kind_ == Kind::Drum ? QStringLiteral("Key") : kind_ == Kind::Master ? QStringLiteral("Zone")
+                         : kind_ == Kind::Voice ? QStringLiteral("Elm") : QStringLiteral("Part"))
+                      : QStringLiteral("Common");
+    static const char* const tags[] = {"VCE EDIT", "DRUM EDIT", "PFM EDIT", "MST EDIT", "MLT EDIT"};
+    f["tag"] = QString::fromLatin1(tags[int(kind_)]);
+    QStringList groupTitles;
+    for (const auto& g : groups(page_, instance_)) groupTitles << g.toMap().value("title").toString();
+    f["groups"] = groupTitles;
+    if (patch_ && !selected_.isEmpty())
+        for (const auto& m : pageParams(page_))
+            if (m.value("id").toString() == selected_) {
+                f["param"] = m.value("name");
+                f["value"] = m.value("text");
+                f["group"] = m.value("group");
+            }
+    return f;
+}
+
+QStringList PatchEditorController::tableLabels(const QString& t) const {
+    QStringList l;
+    const auto name = t.toStdString();
+    if (name == "NOTENAME" || name == "PAN") {
+        pr::Param fake{};
+        fake.table = name == "PAN" ? "PAN" : "NOTENAME";
+        for (int i = 0; i < 128; ++i) l << q(pr::display(fake, i));
+        return l;
+    }
+    // Categorie: sigla dello strumento e nome esteso (bug 16), «Ap — Acoustic piano»
+    if (name == "CATEGORIES") {
+        for (const auto& v : pr::table(name))
+            l << (v.code == 0 ? CategoryNames::longName(0) : QStringLiteral("%1 — %2").arg(QString::fromLatin1(v.label), CategoryNames::longName(v.code)));
+        return l;
+    }
+    for (const auto& v : pr::table(name)) l << QString::fromLatin1(v.label);
+    return l;
+}
+
+int PatchEditorController::tableIndex(const QString& t, int value) const {
+    const auto name = t.toStdString();
+    if (name == "NOTENAME" || name == "PAN") return value;
+    auto tab = pr::table(name);
+    for (std::size_t i = 0; i < tab.size(); ++i)
+        if (tab[i].code == value) return int(i);
+    return -1;
+}
+
+int PatchEditorController::tableValue(const QString& t, int index) const {
+    const auto name = t.toStdString();
+    if (name == "NOTENAME" || name == "PAN") return index;
+    auto tab = pr::table(name);
+    return index >= 0 && std::size_t(index) < tab.size() ? tab[std::size_t(index)].code : 0;
+}
+
+QString PatchEditorController::display(const QString& id, int value) const {
+    const auto* p = pr::find(id.toStdString());
+    return p ? q(pr::display(*p, value)) : QString::number(value);
+}
+
+void PatchEditorController::touched() {
+    emit focusChanged();
+    ++revision_;
+    emit voiceChanged();
+}
+
+void PatchEditorController::sendParam(const pr::Param& p, int instance, int value) {
+    if (!live_ || !midi_->online() || comparing_) return;
+    (void)value;  // si inviano i byte della patch: per i parametri a bit anche gli altri bit del byte
+    midi_->service().parameter_change(pr::address(p, instance), pr::stored(*patch_, p, instance));
+}
+
+void PatchEditorController::setValue(const QString& id, int index, int value) {
+    setSelected(id);  // l'ultimo parametro toccato è quello che segue il pannello
+    const int instance = instanceAt(index);
+    if (!patch_) return;
+    if (comparing_) compare(false);
+    const auto* p = pr::find(id.toStdString());
+    if (!p) return;
+    const int inst = p->per_instance ? instance : 0;
+    if (pr::get(*patch_, *p, inst) == value) return;
+    // Un trascinamento continuo è un solo passo di annulla.
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    if (lastId_ != id + QString::number(inst) || now - lastTime_ > 700) {
+        undo_.push_back(patch_->data());
+        redo_.clear();
+    }
+    lastId_ = id + QString::number(inst);
+    lastTime_ = now;
+    const int before = pr::get(*patch_, *p, inst);
+    pr::set(*patch_, *p, inst, value);
+    sendParam(*p, inst, value);
+    if (muted_.count(index)) applyMute(index);  // la parte zittita resta muta sullo strumento
+    // Istanze modificate insieme (DRM-10): stessa variazione per i numeri, stesso valore per liste e interruttori
+    if (p->per_instance && linked_.size() > 1 && linked_.count(index)) {
+        const bool numeric = p->control == pr::Control::Value && std::string_view(p->table).empty() && !pr::effect_slot(*p);
+        for (int other : linked_) {
+            if (other == index) continue;
+            const int oi = instanceAt(other);
+            if (!pr::offset(*p, oi)) continue;
+            const int cur = pr::get(*patch_, *p, oi);
+            const int nv = numeric ? std::clamp(cur + (value - before), pr::minimum(*p), pr::maximum(*p)) : value;
+            if (nv == cur) continue;
+            pr::set(*patch_, *p, oi, nv);
+            sendParam(*p, oi, nv);
+        }
+    }
+    if (!live_ || !midi_->online()) confirmed_ = false;
+    touched();
+}
+
+
+// ---- Informazioni sul parametro e inserimento numerico (linee guida UI §3, bug 17) ----
+
+namespace {
+
+// Vista di un parametro come la mostra l'editor: per gli effetti nome, intervallo e unità del tipo scelto
+struct ParamView {
+    const pr::Param* p = nullptr;
+    const pr::EffectParam* fx = nullptr;
+    int min = 0, max = 0, offset = 0;
+    QString name, table;
+    QString text(int v) const {
+        return fx ? QString::fromStdString(pr::effect_display(*fx, v)) : QString::fromStdString(pr::display(*p, v));
+    }
+};
+
+ParamView viewOf(const pr::Param& p, const s90es::Patch& v, int inst) {
+    ParamView r;
+    r.p = &p;
+    r.min = pr::minimum(p);
+    r.max = pr::maximum(p);
+    r.offset = p.display_offset;
+    r.name = QString::fromLatin1(p.name);
+    r.table = QString::fromLatin1(p.table);
+    if (const auto slot = pr::effect_slot(p)) {
+        if (const auto* ep = pr::effect_param(pr::get(v, *slot->type, inst), slot->index, slot->insertion)) {
+            pr::Param fx = p;
+            fx.min = ep->min;
+            fx.max = ep->max;
+            r.fx = ep;
+            r.min = pr::minimum(fx);
+            r.max = pr::maximum(fx);
+            r.offset = 0;
+            r.name = QString::fromUtf8(ep->title);
+            r.table = QString::fromLatin1(ep->table);
+        }
+    }
+    return r;
+}
+
+// Valore predefinito: quello di ES Tools o, senza, quello neutro usato per i patch nuovi
+std::optional<int> neutralDefault(const pr::Param& p) {
+    if (p.def != pr::kNoDefault) return p.def;
+    const std::string_view n(p.name);
+    if (p.display_offset != 0) return -p.display_offset;
+    if (std::string_view(p.table) == "PAN") return 64;
+    if (n == "Volume") return 100;
+    if (n.find("(high)") != std::string_view::npos || n.ends_with("High")) return pr::maximum(p);
+    return std::nullopt;
+}
+
+struct HelpEntry {
+    QStringList ids;  // indirizzi esatti ("41xx03"): hanno la precedenza sulle voci per nome (bug 17)
+    QRegularExpression name, section;
+    QString en, it;
+};
+
+const std::vector<HelpEntry>& helpEntries() {
+    static const std::vector<HelpEntry> entries = [] {
+        std::vector<HelpEntry> l;
+        QFile f(QStringLiteral(":/qt/qml/S90ES/resources/param_help.json"));
+        if (!f.open(QIODevice::ReadOnly)) return l;
+        for (const auto& v : QJsonDocument::fromJson(f.readAll()).array()) {
+            const auto o = v.toObject();
+            HelpEntry e;
+            for (const auto& i : o.value(QStringLiteral("ids")).toArray()) e.ids << i.toString();
+            if (!e.ids.isEmpty()) {
+                e.en = o.value(QStringLiteral("en")).toString();
+                e.it = o.value(QStringLiteral("it")).toString();
+                l.push_back(std::move(e));
+                continue;
+            }
+            e.name = QRegularExpression(o.value(QStringLiteral("name")).toString(), QRegularExpression::CaseInsensitiveOption);
+            const auto sec = o.value(QStringLiteral("section")).toString();
+            if (!sec.isEmpty()) e.section = QRegularExpression(sec, QRegularExpression::CaseInsensitiveOption);
+            e.en = o.value(QStringLiteral("en")).toString();
+            e.it = o.value(QStringLiteral("it")).toString();
+            l.push_back(std::move(e));
+        }
+        return l;
+    }();
+    return entries;
+}
+
+QString helpFor(const QString& id, const QString& name, const QString& section, const QString& lang) {
+    if (!id.isEmpty())
+        for (const auto& e : helpEntries())
+            if (e.ids.contains(id)) return lang == QLatin1String("it") ? e.it : e.en;
+    for (const auto& e : helpEntries()) {
+        if (!e.ids.isEmpty() || !e.name.match(name).hasMatch()) continue;
+        if (!e.section.pattern().isEmpty() && !e.section.match(section).hasMatch()) continue;
+        return lang == QLatin1String("it") ? e.it : e.en;
+    }
+    return {};
+}
+
+}  // namespace
+
+// Mixer delle parti (revisione 3/12, bug 5; linee guida §5.12, §6.3): per ogni parte normale
+// voce, volume, pan, mandate e canale, con gli identificativi per modificarli
+QVariantList PatchEditorController::partSummary() const {
+    QVariantList l;
+    if (!patch_ || (kind_ != Kind::Performance && kind_ != Kind::Multi)) return l;
+    const QString pre = kind_ == Kind::Multi ? QStringLiteral("37xx") : QStringLiteral("31xx");
+    auto P = [&](const char* lo) { return pr::find((pre + QLatin1String(lo)).toStdString()); };
+    const auto* bankMsb = P("00");
+    const auto* bankLsb = P("01");
+    const auto* prog = P("02");
+    const auto* chan = kind_ == Kind::Multi ? P("03") : nullptr;
+    const auto* vol = P("0D");
+    const auto* pan = P("0E");
+    const auto* rev = P("12");
+    const auto* cho = P("13");
+    if (!bankMsb || !bankLsb || !prog || !vol || !pan || !rev || !cho) return l;
+    const auto labels = instanceLabels();
+    const auto inst = pr::instances(def(kind_).instance);
+    for (int k = 0; k < int(inst.size()) && k < labels.size(); ++k) {
+        if (inst[std::size_t(k)] >= 0x60) continue;  // parti PLG: banchi delle schede, fuori dal mixer
+        const int i = inst[std::size_t(k)];
+        const int b = midi_->presets()->bankFor(pr::get(*patch_, *bankMsb, i), pr::get(*patch_, *bankLsb, i));
+        const int n = pr::get(*patch_, *prog, i);
+        const int v = pr::get(*patch_, *vol, i), pn = pr::get(*patch_, *pan, i);
+        QString voiceName = b >= 0 ? midi_->presets()->name(b, n) : QStringLiteral("%1/%2 · %3").arg(pr::get(*patch_, *bankMsb, i)).arg(pr::get(*patch_, *bankLsb, i)).arg(n + 1);
+        // Banchi utente senza nome noto dallo strumento: il nome della libreria aperta
+        if (b >= 0 && lib_ && voiceName == QStringLiteral("%1 %2").arg(midi_->presets()->banks().value(b)).arg(n + 1, 3, 10, QLatin1Char('0'))) {
+            for (const auto& bk : lb::banks())
+                if (bk.msb && bk.msb == pr::get(*patch_, *bankMsb, i) && bk.lsb == pr::get(*patch_, *bankLsb, i)) {
+                    const QString ln = lib_->slotName(bk.code, n);
+                    if (!ln.isEmpty()) voiceName = ln;
+                }
+        }
+        l << QVariantMap{{"index", k}, {"label", labels.value(k)},
+                         {"voice", voiceName},
+                         {"bank", b >= 0 ? midi_->presets()->banks().value(b) : QString()}, {"number", n},
+                         {"bankIndex", b}, {"voiceId", QString::fromLatin1(bankMsb->id)},
+                         {"volume", v}, {"pan", pn}, {"panText", q(pr::display(*pan, pn))},
+                         {"reverb", pr::get(*patch_, *rev, i)}, {"chorus", pr::get(*patch_, *cho, i)},
+                         {"channel", chan ? q(pr::display(*chan, pr::get(*patch_, *chan, i))) : QString()},
+                         {"volId", QString::fromLatin1(vol->id)}, {"panId", QString::fromLatin1(pan->id)},
+                         {"revId", QString::fromLatin1(rev->id)}, {"choId", QString::fromLatin1(cho->id)},
+                         {"panMin", pr::minimum(*pan)}, {"panMax", pr::maximum(*pan)}};
+    }
+    return l;
+}
+
+QString PatchEditorController::parameterHelp(const QString& id, const QString& name, const QString& section, const QString& lang) {
+    return helpFor(id, name, section, lang);
+}
+
+QVariantMap PatchEditorController::paramInfo(const QString& id, int index, const QString& lang) const {
+    if (!patch_) return {};
+    const auto* p = pr::find(id.toStdString());
+    if (!p) return {};
+    const int inst = p->per_instance ? instanceAt(index) : 0;
+    const auto view = viewOf(*p, *patch_, inst);
+    const int value = pr::get(*patch_, *p, inst);
+    QVariantMap m{{"id", id}, {"name", view.name}, {"datalist", QString::fromLatin1(p->datalist)},
+                  {"section", QString::fromLatin1(p->section).replace(QLatin1Char(':'), QStringLiteral(" › "))},
+                  {"address", q([&] { auto a = pr::address(*p, inst); char b[12]; std::snprintf(b, sizeof b, "%02X %02X %02X", a.hi, a.mid, a.lo); return std::string(b); }())},
+                  {"value", value}, {"text", view.text(value)},
+                  {"minText", view.text(view.min)}, {"maxText", view.text(view.max)}, {"min", view.min}, {"max", view.max},
+                  {"status", p->status == pr::Status::Agreed ? QString() : p->status == pr::Status::ToVerify ? QStringLiteral("verify") : QStringLiteral("single")},
+                  {"description", helpFor(view.fx ? QString() : QString::fromLatin1(p->id), view.name, QString::fromLatin1(view.fx ? "Effects" : p->section), lang)}};
+    if (!view.fx)
+        if (auto d = neutralDefault(*p); d && *d >= view.min && *d <= view.max) {
+            m.insert(QStringLiteral("defaultRaw"), *d);
+            m.insert(QStringLiteral("defaultText"), view.text(*d));
+        }
+    if (original_) {
+        const int o = pr::get(*original_, *p, inst);
+        m.insert(QStringLiteral("originalRaw"), o);
+        m.insert(QStringLiteral("originalText"), view.text(o));
+    }
+    // Centro di un valore con segno o del pan
+    const int center = view.table == QLatin1String("PAN") ? 64 : -view.offset;
+    if ((view.offset < 0 || view.table == QLatin1String("PAN")) && center >= view.min && center <= view.max && view.min < center && center < view.max)
+        m.insert(QStringLiteral("centerRaw"), center);
+    return m;
+}
+
+bool PatchEditorController::setFromText(const QString& id, int index, const QString& text) {
+    if (!patch_) return false;
+    const auto* p = pr::find(id.toStdString());
+    if (!p) return false;
+    const int inst = p->per_instance ? instanceAt(index) : 0;
+    const auto view = viewOf(*p, *patch_, inst);
+    auto norm = [](QString t) { return t.simplified().remove(QLatin1Char(' ')).toCaseFolded(); };
+    const QString want = norm(text);
+    if (want.isEmpty()) return false;
+    // 1) Uguale al testo mostrato (note, Hz, ms, etichette delle tabelle)
+    for (int v = view.min; v <= view.max; ++v)
+        if (norm(view.text(v)) == want) {
+            setValue(id, index, v);
+            return true;
+        }
+    // 2) Un numero: è il valore mostrato (con il segno), il valore grezzo è numero - offset
+    bool ok = false;
+    const int n = QString(text).remove(QLatin1Char('+')).trimmed().toInt(&ok);
+    if (ok && view.table.isEmpty()) {
+        const int raw = n - view.offset;
+        if (raw < view.min || raw > view.max) return false;
+        setValue(id, index, raw);
+        return true;
+    }
+    // 3) Il valore mostrato più vicino che comincia come il testo (per esempio «C3» o «1/8»)
+    for (int v = view.min; v <= view.max; ++v)
+        if (norm(view.text(v)).startsWith(want)) {
+            setValue(id, index, v);
+            return true;
+        }
+    return false;
+}
+
+void PatchEditorController::setPartVoice(const QString& id, int index, int bank, int number) {
+    if (!patch_ || bank < 0) return;
+    if (comparing_) compare(false);
+    const pr::Param* vp = pr::find(id.toStdString());
+    if (!vp || vp->control != pr::Control::Patch) return;
+    const int inst = vp->per_instance ? instanceAt(index) : 0;
+    auto o = pr::offset(*vp, inst);
+    if (!o) return;
+    auto* pre = midi_->presets();
+    const s90es::Bytes three{std::uint8_t(pre->msb(bank)), std::uint8_t(pre->lsb(bank)),
+                             std::uint8_t(std::clamp(number, 0, std::max(0, pre->size(bank) - 1)))};
+    auto& d = patch_->data();
+    if (std::equal(three.begin(), three.end(), d.begin() + std::ptrdiff_t(*o))) return;
+    undo_.push_back(d);
+    redo_.clear();
+    std::copy(three.begin(), three.end(), d.begin() + std::ptrdiff_t(*o));
+    std::vector<int> targets{inst};
+    if (vp->per_instance && linked_.size() > 1 && linked_.count(index))
+        for (int other : linked_)
+            if (other != index) targets.push_back(instanceAt(other));
+    for (std::size_t t = 1; t < targets.size(); ++t)
+        if (auto oo = pr::offset(*vp, targets[t])) std::copy(three.begin(), three.end(), d.begin() + std::ptrdiff_t(*oo));
+    if (live_ && midi_->online()) {
+        for (int ti : targets) {
+            if (!pr::offset(*vp, ti)) continue;
+            // Banco MSB, LSB e numero: tre Parameter Change di un byte, in quest'ordine. Un solo messaggio
+            // con tre byte lo strumento lo prende solo per il primo parametro: la parte non cambiava voce
+            // (prove dell'8/12/2026, parte 4 di «Samba Man» rimasta Full Grand)
+            auto a = pr::address(*vp, ti);
+            for (int k = 0; k < 3; ++k)
+                midi_->service().parameter_change({a.hi, a.mid, std::uint8_t(a.lo + k)}, s90es::ByteView(&three[std::size_t(k)], 1));
+        }
+    } else {
+        confirmed_ = false;
+    }
+    touched();
+}
+
+void PatchEditorController::setName(const QString& n) {
+    if (!patch_ || n == name()) return;
+    undo_.push_back(patch_->data());
+    redo_.clear();
+    patch_->set_name(n.left(10).toStdString());
+    // Il nome sta nei primi 10 byte della parte Common: si inviano tutti e 10 i caratteri.
+    const auto* np = nameParam(def(kind_));
+    if (np && live_ && midi_->online() && !comparing_) {
+        s90es::Bytes chars(patch_->data().begin(), patch_->data().begin() + 10);
+        midi_->service().parameter_change(pr::address(*np, 0), chars);
+    }
+    touched();
+}
+
+void PatchEditorController::undo() {
+    if (undo_.empty() || !patch_) return;
+    redo_.push_back(patch_->data());
+    patch_->data() = undo_.back();
+    undo_.pop_back();
+    if (live_ && midi_->online()) send();
+    touched();
+}
+
+void PatchEditorController::redo() {
+    if (redo_.empty() || !patch_) return;
+    undo_.push_back(patch_->data());
+    patch_->data() = redo_.back();
+    redo_.pop_back();
+    if (live_ && midi_->online()) send();
+    touched();
+}
+
+void PatchEditorController::compare(bool on) {
+    if (!patch_ || on == comparing_) return;
+    comparing_ = on;
+    if (midi_->online()) {
+        const QString what = on ? tr("original") : tr("edited");
+        auto e = midi_->sendEditBuffer(on ? *reference_ : *patch_, QStringLiteral("A/B: ") + what);
+        if (!e.isEmpty()) emit message(e);
+    }
+    touched();
+}
+
+QString PatchEditorController::abLoaded() const {
+    if (!patch_) return {};
+    if (slotA_ && slotA_->data() == patch_->data()) return QStringLiteral("A");
+    if (slotB_ && slotB_->data() == patch_->data()) return QStringLiteral("B");
+    return {};
+}
+
+void PatchEditorController::abSelect(const QString& slot) {
+    if (!patch_ || (slot != QLatin1String("A") && slot != QLatin1String("B"))) return;
+    if (slot == QLatin1String("B") && !canUseB()) return;
+    if (comparing_) compare(false);
+    abSlot_ = slot;
+    const auto& full = slot == QLatin1String("A") ? slotA_ : slotB_;
+    if (full && full->data() != patch_->data()) {
+        undo_.push_back(patch_->data());  // tornare a uno slot si può annullare
+        redo_.clear();
+        patch_ = full;
+        if (live_ && midi_->online()) {
+            auto e = midi_->sendEditBuffer(*patch_, QStringLiteral("A/B: ") + slot);
+            if (!e.isEmpty()) emit message(e);
+        } else {
+            confirmed_ = false;
+        }
+        emit message(tr("Values of %1 loaded").arg(slot));
+    }
+    touched();
+}
+
+void PatchEditorController::abSnapshot() {
+    if (!patch_) return;
+    if (comparing_) compare(false);
+    (abSlot_ == QLatin1String("B") ? slotB_ : slotA_) = patch_;
+    touched();
+    emit message(tr("Snapshot %1 taken").arg(abSlot_));
+}
+
+void PatchEditorController::abClear() {
+    if (!slotA_ && !slotB_) return;
+    slotA_.reset();
+    slotB_.reset();
+    abSlot_ = QStringLiteral("A");
+    touched();
+}
+
+void PatchEditorController::reset() {
+    if (!patch_ || !original_ || patch_->data() == original_->data()) return;
+    if (comparing_) compare(false);
+    undo_.push_back(patch_->data());   // si può tornare indietro con Annulla
+    redo_.clear();
+    patch_ = original_;
+    if (live_ && midi_->online()) send();
+    else confirmed_ = false;
+    touched();
+    emit message(tr("Back to the starting values (Undo brings the changes back)"));
+}
+
+void PatchEditorController::load(const s90es::Patch& p, const QString& source, bool confirmed) {
+    isNew_ = false;
+    patch_ = p;
+    original_ = p;
+    reference_ = p;
+    slotA_.reset();
+    slotB_.reset();
+    abSlot_ = QStringLiteral("A");
+    undo_.clear();
+    redo_.clear();
+    comparing_ = false;
+    source_ = source;
+    confirmed_ = confirmed;
+    linked_.clear();
+    muted_.clear();
+    solo_ = -1;
+    touched();
+}
+
+void PatchEditorController::receive() {
+    auto e = midi_->service().request_edit_buffer(def(kind_).patch, [this](std::optional<s90es::Patch> p, const s90es::Message& err) {
+        if (!p) {
+            // L'S90 ES risponde solo per l'edit buffer del modo in cui si trova (prove del 4/12/2026:
+            // in MASTER ha risposto solo il master, voce, kit, performance e multi no)
+            if (err.key == "midi.timeout" && kind_ == Kind::Drum)
+                emit message(tr("%1. The instrument sends the drum kit only while a drum kit is chosen in VOICE mode: choose one and try again.").arg(coreText(err)));
+            else if (err.key == "midi.timeout")
+                emit message(tr("%1. The instrument sends the edit buffer only of the mode it is in: put it in %2 mode and try again.")
+                                 .arg(coreText(err), QString::fromLatin1(def(kind_).mode)));
+            else
+                emit message(coreText(err));
+            return;
+        }
+        libSlot_ = -1;
+        // Parti zittite dall'app (Mute e Solo del mixer): sullo strumento hanno il volume a 0, ma è solo
+        // un ascolto. Rileggendo la stessa patch quello 0 non diventa il volume vero: si tiene quello di
+        // prima e le parti restano mute (prove dell'8/12/2026, «Samba Man»)
+        const auto prevMuted = muted_;
+        const int prevSolo = solo_;
+        const auto prevPatch = patch_;
+        load(*p, midi_->simulated() ? tr("Simulator edit buffer") : tr("Instrument edit buffer"), true);
+        if (!prevMuted.empty() && prevPatch && prevPatch->kind() == patch_->kind() && prevPatch->name() == patch_->name()) {
+            if (const auto* vol = pr::find(kind_ == Kind::Performance ? "31xx0D" : "37xx0D")) {
+                for (int index : prevMuted) {
+                    const int i = instanceAt(index);
+                    if (!pr::offset(*vol, i) || pr::get(*patch_, *vol, i) != 0) continue;
+                    const int real = pr::get(*prevPatch, *vol, i);
+                    for (auto* q : {&*patch_, &*original_, &*reference_}) pr::set(*q, *vol, i, real);
+                }
+                muted_ = prevMuted;
+                solo_ = prevSolo;
+                touched();
+            }
+        }
+        // Dati non plausibili (molti valori fuori intervallo): edit buffer non inizializzato o strumento in un altro modo
+        std::vector<std::string> ex;
+        const int bad = s90es::params::count_out_of_range(*p, &ex, 3);
+        AppLog::event(bad > 3 ? AppLog::Level::Warning : AppLog::Level::Info, QStringLiteral("editor"), QStringLiteral("edit_buffer.read"),
+                      {{QStringLiteral("patch_name"), name()}, {QStringLiteral("out_of_range"), bad},
+                       {QStringLiteral("simulated"), midi_->simulated()}, {QStringLiteral("examples"), QString::fromStdString(ex.empty() ? std::string() : ex.front())}});
+        if (bad > 3)
+            emit message(tr("Read “%1”, but %n value(s) are outside their range: the edit buffer does not look like a real voice. Is the instrument in the right mode (VOICE for voices and kits)?", "", bad).arg(name()));
+        else
+            emit message(text(Text::Read).arg(name()));
+    }, midi_->now());
+    if (!e.empty()) emit message(coreText(e));
+}
+
+void PatchEditorController::send() {
+    if (!patch_) return;
+    auto e = midi_->sendEditBuffer(*patch_, name());
+    if (!e.isEmpty()) emit message(e);
+    for (int i : muted_) applyMute(i);
+}
+
+void PatchEditorController::store(int bank, int number, bool force) {
+    const auto bs = banks();
+    if (!patch_ || bank < 0 || std::size_t(bank) >= bs.size() || number < 0 || number >= bs[std::size_t(bank)]->size) return;
+    const auto* b = bs[std::size_t(bank)];
+    const QString where = QStringLiteral("%1:%2").arg(QString::fromLatin1(b->name)).arg(number + 1, 3, 10, QLatin1Char('0'));
+    auto e = midi_->storePatch(*patch_, b->memory, std::uint8_t(number), force,
+                               QStringLiteral("STORE ") + name() + QStringLiteral(" → ") + where);
+    if (!e.isEmpty()) emit message(e);
+}
+
+bool PatchEditorController::libraryHasMine(int index) const {
+    auto p = lib_->slotPatch(index);
+    return p && p->kind() == def(kind_).patch;
+}
+
+bool PatchEditorController::catalogHasMine(int row) const {
+    auto p = cat_->patchAt(row);
+    return p && p->kind() == def(kind_).patch;
+}
+
+void PatchEditorController::editLibrarySlot(int index) {
+    auto p = lib_->slotPatch(index);
+    if (!p || p->kind() != def(kind_).patch) {
+        emit message(text(Text::Choose));
+        return;
+    }
+    libSlot_ = index;
+    libBank_ = lib_->bank();
+    load(*p, tr("Library %1").arg(lib_->slotLabel(index)), false);
+    if (live_ && midi_->online()) send();
+    emit opened();
+}
+
+void PatchEditorController::editCatalogSound(int row) {
+    auto p = cat_->patchAt(row);
+    if (!p || p->kind() != def(kind_).patch) return;
+    libSlot_ = -1;
+    load(*p, tr("Sound catalogue"), false);
+    if (live_ && midi_->online()) send();
+    emit opened();
+}
+
+void PatchEditorController::backToLibrary() {
+    if (!patch_ || libSlot_ < 0) return;
+    lib_->putPatch(libBank_, libSlot_, *patch_);
+    original_ = patch_;
+    reference_ = patch_;
+    touched();
+    emit message(text(Text::PutBack));
+}
+
+void PatchEditorController::saveToLibrary(int code, int index) {
+    if (!patch_ || !lib_) return;
+    lib_->putPatch(code, index, *patch_);
+    isNew_ = false;
+    libBank_ = code;
+    libSlot_ = index;
+    original_ = patch_;
+    reference_ = patch_;
+    source_ = tr("Library · position %1").arg(index + 1);
+    touched();
+    emit message(text(Text::PutBack));
+}
+
+void PatchEditorController::closePatch() {
+    if (!patch_) return;
+    if (comparing_) compare(false);
+    patch_.reset();
+    original_.reset();
+    reference_.reset();
+    slotA_.reset();
+    slotB_.reset();
+    undo_.clear();
+    redo_.clear();
+    libSlot_ = -1;
+    source_.clear();
+    confirmed_ = false;
+    isNew_ = false;
+    touched();
+}
+
+namespace {
+const std::set<std::string_view> kControllerBits = {
+    "Control Change", "Aftertouch", "Pitch Bend", "Expression", "Sustain", "Modulation Wheel", "Footswitch",
+    "Foot Controller 1", "Foot Controller 2", "Breath Controller", "Assign 1", "Assign 2", "Ribbon",
+    "Volume/Expression", "Pan", "Control Slider"};
+}  // namespace
+
+s90es::Patch PatchEditorController::initialPatch(Kind kind) {
+    // Patch iniziale: valori predefiniti di ES Tools; per la voce solo l'Element 1 acceso, per il kit tutti i tasti.
+    const auto& ed = def(kind);
+    s90es::Patch p(ed.patch, s90es::Bytes(s90es::data_size(ed.patch)));
+    for (const auto& prm : pr::all()) {
+        if (prm.area != ed.common && prm.area != ed.instance) continue;
+        int v = prm.def;
+        if (v == pr::kNoDefault) {
+            // Senza valore di ES Tools si usa un valore neutro: offset a 0, pan al centro, volume 100,
+            // limite alto di un intervallo al massimo (altrimenti la parte non suonerebbe).
+            const std::string_view n(prm.name);
+            if (prm.display_offset != 0) v = -prm.display_offset;
+            else if (std::string_view(prm.table) == "PAN") v = 64;
+            else if (n == "Volume") v = 100;   // altrimenti parti e zone nuove sarebbero mute
+            else if (n.find("(high)") != std::string_view::npos || n.ends_with("High")) v = pr::maximum(prm);
+            // Ricezione e trasmissione dei controller (bit di 31/37 pp 1F-21, 32 nn 0C-0D): accese, come
+            // nelle patch lette dallo strumento (prove del 4/12/2026), altrimenti la parte ignora rotelle e pedali
+            else if (prm.mask && kControllerBits.count(n) && !(prm.area == pr::Area::MasterZone && prm.lo == 0x05)) v = 1;
+            else continue;
+        }
+        for (int i : pr::instances(prm.area)) pr::set(p, prm, i, v);
+    }
+    if (ed.instanceSwitch)
+        if (const auto* sw = pr::find(ed.instanceSwitch)) {
+            for (int i : pr::instances(ed.instance)) pr::set(p, *sw, i, kind == Kind::Drum ? 1 : 0);
+            pr::set(p, *sw, 0, 1);
+        }
+    // Multi nuovo: parte n sul canale n (come lo strumento), altrimenti le 16 parti suonerebbero tutte sul canale 1
+    if (kind == Kind::Multi)
+        if (const auto* ch = pr::find("37xx03"))
+            for (int i : pr::instances(ed.instance))
+                if (i < 16) pr::set(p, *ch, i, i);
+    static const char* const initNames[] = {"Init Voice", "Init Kit", "Init Perf", "Init Mastr", "Init Multi"};
+    p.set_name(initNames[int(kind)]);
+    return p;
+}
+
+void PatchEditorController::newVoice() {
+    auto p = initialPatch(kind_);
+    libSlot_ = -1;
+    load(p, text(Text::Created), false);
+    isNew_ = true;  // finché non si memorizza o si salva nella libreria
+    touched();
+}
+
+// ---- Appunti degli editor: istanze e gruppi (EDC-20) ----
+
+std::vector<std::pair<std::size_t, std::size_t>> PatchEditorController::instanceRanges(int index) const {
+    std::vector<std::pair<std::size_t, std::size_t>> v;
+    const auto& ed = def(kind_);
+    std::set<std::uint8_t> his;
+    for (const auto* p : pr::by_area(ed.instance)) his.insert(p->hi);
+    if (his.empty() || index < 0 || index >= instanceLabels().size()) return v;
+    const int inst = instanceAt(index);
+    std::size_t off = 0;
+    for (const auto& b : s90es::layout(ed.patch)) {
+        if (his.count(b.addr.hi) && b.addr.mid == inst) v.push_back({off, std::size_t(b.size)});
+        off += b.size;
+    }
+    return v;
+}
+
+s90es::Bytes PatchEditorController::instanceBytes(int index) const {
+    s90es::Bytes out;
+    if (!patch_) return out;
+    for (const auto& [o, n] : instanceRanges(index))
+        out.insert(out.end(), patch_->data().begin() + std::ptrdiff_t(o), patch_->data().begin() + std::ptrdiff_t(o + n));
+    return out;
+}
+
+bool PatchEditorController::putInstanceBytes(int index, const s90es::Bytes& b) {
+    auto r = instanceRanges(index);
+    std::size_t total = 0;
+    for (const auto& x : r) total += x.second;
+    if (!patch_ || r.empty() || total != b.size()) return false;
+    std::size_t k = 0;
+    for (const auto& [o, n] : r) {
+        std::copy(b.begin() + std::ptrdiff_t(k), b.begin() + std::ptrdiff_t(k + n), patch_->data().begin() + std::ptrdiff_t(o));
+        k += n;
+    }
+    return true;
+}
+
+QVariantList PatchEditorController::linked() const {
+    QVariantList l;
+    for (int i : linked_) l << i;
+    return l;
+}
+
+void PatchEditorController::toggleLinked(int index) {
+    if (index < 0 || index >= instanceLabels().size()) return;
+    if (linked_.empty()) linked_.insert(instance_);
+    if (linked_.count(index) && index != instance_) linked_.erase(index);
+    else linked_.insert(index);
+    if (linked_.size() < 2) linked_.clear();
+    emit focusChanged();
+}
+
+void PatchEditorController::linkRange(int from, int to) {
+    linked_.clear();
+    for (int i = std::min(from, to); i <= std::max(from, to); ++i)
+        if (i >= 0 && i < instanceLabels().size()) linked_.insert(i);
+    if (linked_.size() < 2) linked_.clear();
+    emit focusChanged();
+}
+
+void PatchEditorController::clearLinked() {
+    if (linked_.empty()) return;
+    linked_.clear();
+    emit focusChanged();
+}
+
+void PatchEditorController::afterBulkEdit() {
+    if (live_ && midi_->online() && !comparing_) send();
+    else confirmed_ = false;
+    touched();
+}
+
+void PatchEditorController::copyInstances(const QVariantList& indices) {
+    if (!patch_) return;
+    std::vector<int> v;
+    for (const auto& x : indices) v.push_back(x.toInt());
+    if (v.empty()) v.push_back(instance_);
+    std::sort(v.begin(), v.end());
+    v.erase(std::unique(v.begin(), v.end()), v.end());
+    instClip_.clear();
+    const auto labels = instanceLabels();
+    for (int i : v) {
+        auto bytes = instanceBytes(i);
+        if (!bytes.empty()) instClip_.push_back(std::move(bytes));
+    }
+    const QString what = kind_ == Kind::Drum ? tr("Key") : kind_ == Kind::Voice ? tr("Element") : kind_ == Kind::Master ? tr("Zone") : tr("Part");
+    instClipLabel_ = instClip_.empty() ? QString()
+                   : v.size() == 1 ? QStringLiteral("%1 %2").arg(what, labels.value(v.front()))
+                                   : QStringLiteral("%1 %2–%3").arg(what, labels.value(v.front()), labels.value(v.back()));
+    emit clipChanged();
+    emit message(tr("Copied: %1").arg(instClipLabel_));
+}
+
+bool PatchEditorController::canPasteInstances(int index) const {
+    if (!patch_ || instClip_.empty()) return false;
+    return instanceBytes(index).size() == instClip_.front().size();
+}
+
+int PatchEditorController::pasteInstances(int index) {
+    if (!canPasteInstances(index)) return 0;
+    if (comparing_) compare(false);
+    auto before = patch_->data();
+    int done = 0;
+    for (std::size_t k = 0; k < instClip_.size(); ++k) {
+        if (!putInstanceBytes(index + int(k), instClip_[k])) break;
+        ++done;
+    }
+    if (patch_->data() == before) return done;
+    undo_.push_back(std::move(before));
+    redo_.clear();
+    lastId_.clear();
+    afterBulkEdit();
+    if (done < int(instClip_.size())) emit message(tr("Pasted %1 of %2: the others would go past the last one.").arg(done).arg(instClip_.size()));
+    return done;
+}
+
+void PatchEditorController::swapInstances(int a, int b) {
+    if (!patch_ || a == b) return;
+    auto ba = instanceBytes(a), bb = instanceBytes(b);
+    if (ba.empty() || ba.size() != bb.size()) return;
+    if (comparing_) compare(false);
+    undo_.push_back(patch_->data());
+    redo_.clear();
+    lastId_.clear();
+    putInstanceBytes(a, bb);
+    putInstanceBytes(b, ba);
+    afterBulkEdit();
+    const auto labels = instanceLabels();
+    emit message(tr("Swapped %1 and %2").arg(labels.value(a), labels.value(b)));
+}
+
+namespace {
+// Parametri di un gruppo, con i due estremi dei controlli a intervallo
+QVariantList flatParams(const QVariantList& params) {
+    QVariantList out;
+    for (const auto& x : params) {
+        const auto m = x.toMap();
+        if (m.value("widget").toString() == QLatin1String("range")) {
+            out << m.value("low") << m.value("high");
+        } else {
+            out << m;
+        }
+    }
+    return out;
+}
+}  // namespace
+
+void PatchEditorController::copyGroup(const QString& page, int index, const QString& title) {
+    if (!patch_) return;
+    const int inst = instanceAt(index);
+    for (const auto& g : groups(page, index)) {
+        const auto gm = g.toMap();
+        if (gm.value("title").toString() != title) continue;
+        GroupClip c;
+        c.page = page;
+        c.title = title;
+        c.envelope = gm.value("envelope").toBool();
+        for (const auto& x : flatParams(gm.value("params").toList())) {
+            const auto m = x.toMap();
+            const auto* p = pr::find(m.value("id").toString().toStdString());
+            if (!p) continue;
+            const int pi = p->per_instance ? inst : 0;
+            auto o = pr::offset(*p, pi);
+            if (!o) continue;
+            const std::size_t n = m.value("control").toString() == QLatin1String("patch") ? 3 : p->size;
+            GroupEntry e{m.value("id").toString(), m.value("stage").toString(), m.value("role").toString(), {}};
+            e.raw.assign(patch_->data().begin() + std::ptrdiff_t(*o), patch_->data().begin() + std::ptrdiff_t(*o + n));
+            c.entries.push_back(std::move(e));
+        }
+        const bool inPage = std::any_of(def(kind_).pages.begin(), def(kind_).pages.end(),
+                                        [&](const PageDef& pd) { return page == QLatin1String(pd.key) && pd.instance; });
+        c.label = inPage ? QStringLiteral("%1 (%2)").arg(title, instanceLabels().value(index)) : title;
+        groupClip_ = std::move(c);
+        emit clipChanged();
+        emit message(tr("Copied: %1").arg(groupClip_.label));
+        return;
+    }
+}
+
+bool PatchEditorController::canPasteGroup(const QString& page, const QString& title) const {
+    if (!patch_ || groupClip_.entries.empty()) return false;
+    if (groupClip_.title == title) return true;
+    // Inviluppi tra tipi diversi (PEG → FEG, VCE-11): stesse fasi
+    if (!groupClip_.envelope) return false;
+    for (const auto& g : groups(page, instance_)) {
+        const auto gm = g.toMap();
+        if (gm.value("title").toString() == title) return gm.value("envelope").toBool();
+    }
+    return false;
+}
+
+int PatchEditorController::pasteGroup(const QString& page, const QString& title, const QVariantList& indices) {
+    if (!canPasteGroup(page, title)) return 0;
+    if (comparing_) compare(false);
+    std::vector<int> targets;
+    for (const auto& x : indices) targets.push_back(x.toInt());
+    if (targets.empty()) targets.push_back(instance_);
+    auto before = patch_->data();
+    int changed = 0;
+    const bool sameGroup = groupClip_.title == title;
+    for (int index : targets) {
+        const int inst = instanceAt(index);
+        auto put = [&](const pr::Param& p, const GroupEntry& src) {
+            const int pi = p.per_instance ? inst : 0;
+            auto o = pr::offset(p, pi);
+            if (!o || *o + src.raw.size() > patch_->data().size()) return;
+            std::copy(src.raw.begin(), src.raw.end(), patch_->data().begin() + std::ptrdiff_t(*o));
+            ++changed;
+        };
+        if (sameGroup) {
+            // Stesso gruppo: per indirizzo, compresi i parametri che il tipo di effetto di destinazione nasconde
+            for (const auto& e : groupClip_.entries)
+                if (const auto* p = pr::find(e.id.toStdString())) put(*p, e);
+            continue;
+        }
+        // Inviluppo di un altro tipo: si abbinano fase e ruolo (Attack Time, Decay 1 Level...)
+        for (const auto& g : groups(page, index)) {
+            const auto gm = g.toMap();
+            if (gm.value("title").toString() != title) continue;
+            for (const auto& x : flatParams(gm.value("params").toList())) {
+                const auto m = x.toMap();
+                const auto* p = pr::find(m.value("id").toString().toStdString());
+                if (!p) continue;
+                for (const auto& e : groupClip_.entries)
+                    if (!e.stage.isEmpty() && e.stage == m.value("stage").toString() && e.role == m.value("role").toString()) {
+                        // valore dell'altro inviluppo, portato nell'intervallo di questo
+                        int v = 0;
+                        for (auto b : e.raw) v = (v << 7) | b;
+                        const int pi = p->per_instance ? inst : 0;
+                        if (pr::offset(*p, pi)) {
+                            pr::set(*patch_, *p, pi, std::clamp(v, pr::minimum(*p), pr::maximum(*p)));
+                            ++changed;
+                        }
+                        break;
+                    }
+            }
+        }
+    }
+    if (patch_->data() == before) return 0;
+    undo_.push_back(std::move(before));
+    redo_.clear();
+    lastId_.clear();
+    afterBulkEdit();
+    return changed;
+}
+
+// ---- Intervalli sulla tastiera (VCE-21, MST-12) ----
+
+QVariantList PatchEditorController::rangeSummary() const {
+    QVariantList l;
+    if (!patch_ || kind_ == Kind::Drum) return l;
+    const auto& v = comparing_ ? *reference_ : *patch_;
+    const char *lo = nullptr, *hi = nullptr, *vlo = nullptr, *vhi = nullptr;
+    switch (kind_) {
+        case Kind::Voice: lo = "41xx0C"; hi = "41xx0D"; vlo = "41xx0E"; vhi = "41xx0F"; break;
+        case Kind::Performance: lo = "31xx07"; hi = "31xx08"; vlo = "31xx05"; vhi = "31xx06"; break;
+        case Kind::Multi: lo = "37xx07"; hi = "37xx08"; vlo = "37xx05"; vhi = "37xx06"; break;
+        case Kind::Master: lo = "32xx03"; hi = "32xx04"; break;
+        default: return l;
+    }
+    const auto *pl = pr::find(lo), *ph = pr::find(hi);
+    const auto *pvl = vlo ? pr::find(vlo) : nullptr, *pvh = vhi ? pr::find(vhi) : nullptr;
+    if (!pl || !ph) return l;
+    const auto labels = instanceLabels();
+    const auto sw = instanceSwitches();
+    const auto parts = partSummary();
+    const auto* wave = kind_ == Kind::Voice ? pr::find("41xx03") : nullptr;
+    const auto* chan = kind_ == Kind::Master ? pr::find("32xx00") : kind_ == Kind::Multi ? pr::find("37xx03") : nullptr;
+    const auto* oct = kind_ == Kind::Master ? pr::find("32xx01") : nullptr;
+    const auto* layer = kind_ == Kind::Performance ? pr::find("31xx1F") : nullptr;
+    const auto inst = pr::instances(def(kind_).instance);
+    for (int k = 0; k < int(inst.size()) && k < labels.size(); ++k) {
+        const int i = inst[std::size_t(k)];
+        if (i >= 0x60) continue;  // parti PLG: fuori dalla tastiera
+        if (!pr::offset(*pl, i)) continue;
+        QString name, info;
+        bool on = sw.isEmpty() || sw.value(k).toBool();
+        if (wave) name = q(pr::display(*wave, pr::get(v, *wave, i))).section(QLatin1Char('|'), -1);
+        for (const auto& x : parts) {
+            const auto m = x.toMap();
+            if (m.value("index").toInt() == k) {
+                name = m.value("voice").toString();
+                if (!m.value("channel").toString().isEmpty()) info = tr("ch %1").arg(m.value("channel").toString());
+            }
+        }
+        if (layer && pr::offset(*layer, i)) on = (pr::get(v, *layer, i) & 1) != 0;
+        if (kind_ == Kind::Master) {
+            if (const auto* b = pr::find("32xx09")) {
+                auto o = pr::offset(*b, i);
+                if (o) {
+                    const auto& d = v.data();
+                    const int bank = midi_->presets()->bankFor(d[*o], d[*o + 1]);
+                    name = bank >= 0 ? QStringLiteral("%1 %2 %3").arg(midi_->presets()->banks().value(bank)).arg(d[*o + 2] + 1, 3, 10, QLatin1Char('0')).arg(midi_->presets()->name(bank, d[*o + 2]))
+                                     : QStringLiteral("%1/%2 · %3").arg(d[*o]).arg(d[*o + 1]).arg(d[*o + 2] + 1);
+                }
+            }
+            QStringList bits;
+            if (chan) bits << tr("ch %1").arg(q(pr::display(*chan, pr::get(v, *chan, i))));
+            if (oct) {
+                const int o = pr::get(v, *oct, i) + oct->display_offset;
+                if (o) bits << tr("octave %1").arg(o > 0 ? QStringLiteral("+%1").arg(o) : QString::number(o));
+            }
+            info = bits.join(QStringLiteral(" · "));
+            // «Enable Zones» spento: il Master richiama solo il programma, le zone non suonano
+            if (const auto* zsw = pr::find("330011"); zsw && pr::get(v, *zsw, 0) == 0) on = false;
+        }
+        QVariantMap m{{"index", k}, {"label", labels.value(k)}, {"name", name.trimmed()}, {"on", on}, {"info", info},
+                      {"lo", pr::get(v, *pl, i)}, {"hi", pr::get(v, *ph, i)},
+                      {"loId", QString::fromLatin1(pl->id)}, {"hiId", QString::fromLatin1(ph->id)},
+                      {"vlo", -1}, {"vhi", -1}};
+        if (pvl && pvh && pr::offset(*pvl, i)) {
+            m["vlo"] = pr::get(v, *pvl, i);
+            m["vhi"] = pr::get(v, *pvh, i);
+            m["vloId"] = QString::fromLatin1(pvl->id);
+            m["vhiId"] = QString::fromLatin1(pvh->id);
+        }
+        l << m;
+    }
+    return l;
+}
+
+// ---- Lista dei tasti del Drum Kit (DRM) ----
+
+QVariantList PatchEditorController::keySummary() const {
+    QVariantList l;
+    if (!patch_ || kind_ != Kind::Drum) return l;
+    const auto& v = comparing_ ? *reference_ : *patch_;
+    const auto *sw = pr::find("47xx00"), *wave = pr::find("47xx06"), *lvl = pr::find("47xx20"), *pan = pr::find("47xx0B"),
+               *crs = pr::find("48xx00"), *fine = pr::find("48xx01"), *alt = pr::find("47xx05"), *rev = pr::find("47xx0E"),
+               *cho = pr::find("47xx0F"), *out = pr::find("47xx12");
+    if (!sw || !wave || !lvl || !pan || !crs || !fine || !alt || !rev || !cho || !out) return l;
+    const auto labels = instanceLabels();
+    const auto inst = pr::instances(def(kind_).instance);
+    auto shown = [](const pr::Param& p, int raw) { return raw + p.display_offset; };
+    for (int k = 0; k < int(inst.size()) && k < labels.size(); ++k) {
+        const int i = inst[std::size_t(k)];
+        const int a = pr::get(v, *alt, i);
+        l << QVariantMap{{"index", k}, {"label", labels.value(k)}, {"on", pr::get(v, *sw, i) != 0},
+                         {"wave", q(pr::display(*wave, pr::get(v, *wave, i))).section(QLatin1Char('|'), -1)},
+                         {"level", pr::get(v, *lvl, i)}, {"pan", pr::get(v, *pan, i)}, {"panText", q(pr::display(*pan, pr::get(v, *pan, i)))},
+                         {"coarse", shown(*crs, pr::get(v, *crs, i))}, {"fine", shown(*fine, pr::get(v, *fine, i))},
+                         {"alt", q(pr::display(*alt, a))}, {"rev", pr::get(v, *rev, i)}, {"cho", pr::get(v, *cho, i)},
+                         {"out", q(pr::display(*out, pr::get(v, *out, i)))},
+                         {"levelId", QString::fromLatin1(lvl->id)}, {"panId", QString::fromLatin1(pan->id)},
+                         {"panMin", pr::minimum(*pan)}, {"panMax", pr::maximum(*pan)},
+                         {"revId", QString::fromLatin1(rev->id)}, {"choId", QString::fromLatin1(cho->id)}};
+    }
+    return l;
+}
+
+// ---- Performance e Multi: Voice Copier, PF Copy, reset, interruttori, Mute/Solo ----
+
+namespace {
+const pr::Param* findHex(std::uint8_t hi, std::uint8_t mid, std::uint8_t lo) {
+    char b[8];
+    std::snprintf(b, sizeof b, "%02X%02X%02X", hi, mid, lo);
+    return pr::find(b);
+}
+}  // namespace
+
+QVariantList PatchEditorController::copierSources() const {
+    QVariantList l;
+    if (!lib_) return l;
+    for (int code : {0x08, 0x09, 0x28}) {
+        const auto* b = lb::bank_info(std::uint8_t(code));
+        for (int i = 0; b && i < b->size; ++i) {
+            auto p = lib_->patchAt(code, i);
+            if (!p) continue;
+            l << QVariantMap{{"code", code}, {"index", i}, {"label", q(lb::slot_label({std::uint8_t(code), i}))},
+                             {"name", q(p->name()).trimmed()}, {"drum", code == 0x28}};
+        }
+    }
+    return l;
+}
+
+QString PatchEditorController::copyVoice(int code, int index, int part, bool withName, bool effects, bool arp) {
+    if (!patch_ || !lib_ || (kind_ != Kind::Performance && kind_ != Kind::Multi)) return {};
+    auto src = lib_->patchAt(code, index);
+    const auto* bank = lb::bank_info(std::uint8_t(code));
+    const int inst = instanceAt(part);
+    if (!src || !bank || !bank->msb || inst >= 0x60) return tr("Choose a user voice or drum kit of the open library.");
+    if (comparing_) compare(false);
+    auto before = patch_->data();
+    const std::uint8_t shi = src->kind() == s90es::PatchKind::DrumKit ? 0x46 : 0x40;
+    const std::uint8_t thi = kind_ == Kind::Performance ? 0x30 : 0x36;
+    const std::uint8_t phi = kind_ == Kind::Performance ? 0x31 : 0x37;
+    int copied = 0;
+    auto copy = [&](const pr::Param* from, const pr::Param* to, int ti) {
+        if (!from || !to || from->size != to->size || !pr::offset(*from, 0) || !pr::offset(*to, ti)) return;
+        pr::set(*patch_, *to, ti, pr::get(*src, *from, 0));
+        ++copied;
+    };
+    // Voce della parte: banco utente della libreria e numero
+    if (const auto* msb = pr::find(phi == 0x31 ? "31xx00" : "37xx00"); msb && pr::offset(*msb, inst)) {
+        auto o = *pr::offset(*msb, inst);
+        auto& d = patch_->data();
+        d[o] = bank->msb;
+        d[o + 1] = bank->lsb;
+        d[o + 2] = std::uint8_t(index);
+    }
+    // Nome e categoria (solo Performance: il multi non ha categoria; come in ES Tools, l'opzione vale per la performance)
+    if (withName && kind_ == Kind::Performance) {
+        for (std::uint8_t lo = 0; lo <= 0x09; ++lo) copy(findHex(shi, 0x70, lo), findHex(thi, 0x00, lo), 0);
+        copy(findHex(shi, 0x70, 0x0C), findHex(thi, 0x00, 0x0C), 0);
+        copy(findHex(shi, 0x70, 0x0D), findHex(thi, 0x00, 0x0D), 0);
+    }
+    // Effetti di sistema: Reverb e Chorus della voce diventano quelli della performance o del multi;
+    // le mandate della voce vanno nelle mandate della parte
+    if (effects) {
+        for (std::uint8_t lo = 0; lo <= 0x24; ++lo) {
+            copy(findHex(shi, 0x01, lo), findHex(thi, 0x01, lo), 0);
+            copy(findHex(shi, 0x02, lo), findHex(thi, 0x02, lo), 0);
+        }
+        const std::uint8_t rs = shi == 0x46 ? 0x04 : 0x0B, cs = shi == 0x46 ? 0x05 : 0x0C;
+        copy(findHex(shi, 0x00, rs), pr::find(kind_ == Kind::Performance ? "31xx12" : "37xx12"), inst);
+        copy(findHex(shi, 0x00, cs), pr::find(kind_ == Kind::Performance ? "31xx13" : "37xx13"), inst);
+    }
+    // Arpeggio: 40 70 14…33 → 30 00 14…33 (stessa posizione nel blocco, Data List)
+    if (arp)
+        for (std::uint8_t lo = 0x14; lo <= 0x33; ++lo) copy(findHex(shi, 0x70, lo), findHex(thi, 0x00, lo), 0);
+    if (patch_->data() == before) return {};
+    undo_.push_back(std::move(before));
+    redo_.clear();
+    lastId_.clear();
+    afterBulkEdit();
+    const QString msg = tr("“%1” is now in part %2 (%n setting(s) copied).", "", copied).arg(q(src->name()).trimmed(), instanceLabels().value(part));
+    emit message(msg);
+    return msg;
+}
+
+QVariantList PatchEditorController::performanceSources() const {
+    QVariantList l;
+    if (!lib_) return l;
+    for (int i = 0; i < 128; ++i) {
+        auto p = lib_->patchAt(0x40, i);
+        if (p) l << QVariantMap{{"code", 0x40}, {"index", i}, {"label", q(lb::slot_label({0x40, i}))}, {"name", q(p->name()).trimmed()}};
+    }
+    return l;
+}
+
+QString PatchEditorController::copyPerformance(int index, int firstPart) {
+    if (!patch_ || !lib_ || kind_ != Kind::Multi) return {};
+    auto src = lib_->patchAt(0x40, index);
+    if (!src) return {};
+    if (comparing_) compare(false);
+    auto before = patch_->data();
+    int parts = 0;
+    for (int k = 0; k < 4; ++k) {
+        const int target = firstPart + k;
+        if (target >= 16) break;
+        const int ti = instanceAt(target);
+        // Stesso parametro nella parte della performance (31 pp lo) e del multi (37 pp lo); il canale del multi resta
+        for (const auto* mp : pr::by_area(pr::Area::MultiPart)) {
+            // i parametri a bit si copiano con il loro byte intero
+            if (mp->lo == 0x03 || mp->mask || (mp->control == pr::Control::Reserved && !pr::has_bits(*mp))) continue;
+            const auto* pp = findHex(0x31, 0, mp->lo);
+            if (!pp) {
+                char b[8];
+                std::snprintf(b, sizeof b, "31xx%02X", mp->lo);
+                pp = pr::find(b);
+            }
+            if (!pp || pp->size != mp->size || !pr::offset(*pp, k) || !pr::offset(*mp, ti)) continue;
+            int v = pr::get(*src, *pp, k);
+            pr::set(*patch_, *mp, ti, v);
+        }
+        // Parte spenta nella performance (Layer Switch): nel multi resta, ma senza volume
+        if (const auto* ls = pr::find("31xx1F"); ls && !(pr::get(*src, *ls, k) & 1))
+            if (const auto* vol = pr::find("37xx0D")) pr::set(*patch_, *vol, ti, 0);
+        ++parts;
+    }
+    if (patch_->data() == before) return {};
+    undo_.push_back(std::move(before));
+    redo_.clear();
+    lastId_.clear();
+    afterBulkEdit();
+    const QString msg = tr("Parts 1–4 of “%1” copied into parts %2–%3.").arg(q(src->name()).trimmed()).arg(firstPart + 1).arg(firstPart + parts);
+    emit message(msg);
+    return msg;
+}
+
+void PatchEditorController::resetMulti(bool gm) {
+    if (kind_ != Kind::Multi) return;
+    const bool hadPatch = patch_.has_value();
+    auto before = hadPatch ? patch_->data() : s90es::Bytes{};
+    const auto name = hadPatch ? patch_->name() : std::string();
+    const auto keepSource = source_;
+    const int keepSlot = libSlot_;
+    newVoice();  // valori iniziali
+    libSlot_ = keepSlot;
+    if (gm) {
+        // GM: parte n sul canale n, GM 001 (banco 0/0); la parte 10 sul kit GM (127/0); volume 100, pan al centro,
+        // Reverb 40, Chorus 0 (valori GM, da verificare sullo strumento)
+        const auto *msb = pr::find("37xx00"), *chan = pr::find("37xx03"), *vol = pr::find("37xx0D"), *pan = pr::find("37xx0E"),
+                   *rev = pr::find("37xx12"), *cho = pr::find("37xx13");
+        for (int k = 0; k < 16 && msb; ++k) {
+            const int i = instanceAt(k);
+            auto o = pr::offset(*msb, i);
+            if (!o) continue;
+            auto& d = patch_->data();
+            d[*o] = k == 9 ? 127 : 0;
+            d[*o + 1] = 0;
+            d[*o + 2] = 0;
+            if (chan) pr::set(*patch_, *chan, i, k);
+            if (vol) pr::set(*patch_, *vol, i, 100);
+            if (pan) pr::set(*patch_, *pan, i, 64);
+            if (rev) pr::set(*patch_, *rev, i, 40);
+            if (cho) pr::set(*patch_, *cho, i, 0);
+        }
+        patch_->set_name("GM Multi");
+    }
+    if (hadPatch) {
+        // Si annulla come una modifica, e il patch resta legato alla sua posizione
+        if (!name.empty() && !gm) patch_->set_name(name);
+        isNew_ = keepSlot < 0;
+        source_ = keepSource;
+        original_ = s90es::Patch(s90es::PatchKind::Multi, before);
+        reference_ = original_;
+        undo_.push_back(std::move(before));
+    }
+    afterBulkEdit();
+    emit message(gm ? tr("GM Reset: part n on channel n with GM 001, part 10 on the GM kit.") : tr("Multi reset to the starting values."));
+}
+
+void PatchEditorController::setPartOn(int index, bool on) {
+    if (!patch_ || kind_ != Kind::Performance) return;
+    const auto* ls = pr::find("31xx1F");
+    const int i = instanceAt(index);
+    if (!ls || !pr::offset(*ls, i)) return;
+    const int cur = pr::get(*patch_, *ls, i);
+    const int nv = on ? (cur | 1) : (cur & ~1);
+    if (nv == cur) return;
+    if (comparing_) compare(false);
+    undo_.push_back(patch_->data());
+    redo_.clear();
+    lastId_.clear();
+    pr::set(*patch_, *ls, i, nv);
+    sendParam(*ls, i, nv);
+    if (!live_ || !midi_->online()) confirmed_ = false;
+    touched();
+}
+
+QVariantList PatchEditorController::muted() const {
+    QVariantList l;
+    for (int i : muted_) l << i;
+    return l;
+}
+
+void PatchEditorController::applyMute(int index) {
+    if (!patch_ || !live_ || !midi_->online()) return;
+    const auto* vol = pr::find(kind_ == Kind::Performance ? "31xx0D" : "37xx0D");
+    const int i = instanceAt(index);
+    if (!vol || !pr::offset(*vol, i)) return;
+    midi_->service().parameter_change(pr::address(*vol, i), pr::encode(*vol, muted_.count(index) ? 0 : pr::get(*patch_, *vol, i)));
+}
+
+void PatchEditorController::setMute(int index, bool on) {
+    if (on == bool(muted_.count(index))) return;
+    if (on) muted_.insert(index);
+    else muted_.erase(index);
+    solo_ = -1;
+    applyMute(index);
+    if (!live_ || !midi_->online())
+        emit message(tr("Muted only in the app: the instrument hears it when it is connected and Live is on."));
+    ++revision_;
+    emit voiceChanged();
+}
+
+bool PatchEditorController::isSolo(int index) const { return solo_ == index; }
+
+void PatchEditorController::solo(int index) {
+    const auto parts = partSummary();
+    std::set<int> all;
+    for (const auto& x : parts) all.insert(x.toMap().value("index").toInt());
+    auto old = muted_;
+    if (solo_ == index) {
+        solo_ = -1;
+        muted_.clear();
+    } else {
+        solo_ = index;
+        muted_ = all;
+        muted_.erase(index);
+    }
+    for (int i : all)
+        if (bool(old.count(i)) != bool(muted_.count(i))) applyMute(i);
+    ++revision_;
+    emit voiceChanged();
+}
+
+void PatchEditorController::pickAndRead(int bank, int number) {
+    if (!midi_->online()) return;
+    midi_->modeChange(QStringLiteral("VOICE"));
+    midi_->selectProgram(bank, number, QStringLiteral("editor"));
+    libSlot_ = -1;
+    QTimer::singleShot(450, this, [this] { if (midi_->online()) receive(); });
+}
+
+// ---- Rete di sicurezza alla riconnessione (MIDI-13) ----
+
+void PatchEditorController::checkAfterReconnect() {
+    // Solo se l'editor lavora sull'edit buffer dello strumento (non su un file o sulla libreria)
+    if (!patch_ || !midi_->online() || libSlot_ >= 0 || !live_) return;
+    const auto mine = *patch_;
+    auto e = midi_->service().request_edit_buffer(def(kind_).patch, [this, mine](std::optional<s90es::Patch> p, const s90es::Message& err) {
+        if (!p) {
+            emit message(coreText(err));
+            return;
+        }
+        const bool same = p->data() == mine.data();
+        AppLog::event(same ? AppLog::Level::Info : AppLog::Level::Warning, QStringLiteral("editor"), QStringLiteral("reconnect.checked"),
+                      {{QStringLiteral("patch_name"), name()}, {QStringLiteral("same"), same}, {QStringLiteral("unsaved"), modified()}});
+        if (same) {
+            confirmed_ = true;
+            emit voiceChanged();
+            emit message(tr("Reconnected: the instrument still has “%1” as in the application.").arg(name()));
+            return;
+        }
+        fromInstrument_ = *p;
+        emit reconnectDiffers(modified());
+    }, midi_->now());
+    if (!e.empty()) emit message(coreText(e));
+}
+
+void PatchEditorController::keepInstrument() {
+    if (!fromInstrument_) return;
+    auto p = *fromInstrument_;
+    fromInstrument_.reset();
+    load(p, midi_->simulated() ? tr("Simulator edit buffer") : tr("Instrument edit buffer"), true);
+    emit message(tr("Kept the instrument's version: “%1”.").arg(name()));
+}
+
+void PatchEditorController::restoreToInstrument() {
+    fromInstrument_.reset();
+    if (!patch_) return;
+    send();
+    // Rilettura di verifica dopo l'invio
+    QTimer::singleShot(1500, this, [this] {
+        if (!patch_ || !midi_->online()) return;
+        const auto mine = *patch_;
+        midi_->service().request_edit_buffer(def(kind_).patch, [this, mine](std::optional<s90es::Patch> p, const s90es::Message&) {
+            const bool ok = p && p->data() == mine.data();
+            confirmed_ = ok;
+            emit voiceChanged();
+            emit message(ok ? tr("Restored on the instrument and checked.") : tr("Sent to the instrument, but the check read something different: try Send again."));
+        }, midi_->now());
+    });
+}

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#E8EAED" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><title>USB TO HOST</title>
+<path d="M12 21V4"/>
+<path d="M9.5 6L12 2.8L14.5 6Z" fill="#E8EAED"/>
+<path d="M12 15L7 11.5V9" /><rect x="5.6" y="6.6" width="2.8" height="2.8" rx=".4" fill="#E8EAED" stroke="none"/>
+<path d="M12 12.5L17 9.5V7.5"/><circle cx="17" cy="6.5" r="1.5" fill="#C6F432" stroke="none"/>
+<circle cx="12" cy="21" r="1.6" fill="#E8EAED" stroke="none"/></svg>

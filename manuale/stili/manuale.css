@@ -1,0 +1,5 @@
+/* Colori del marchio S90ES Architect */
+:root { --md-accent-fg-color: #9cc41f; }
+[data-md-color-scheme="slate"] { --md-accent-fg-color: #C6F432; --md-default-bg-color: #15171a; }
+.md-typeset img.schermata { border: 1px solid #3a3f46; border-radius: 6px; }
+.md-typeset .mermaid { margin: 1em 0; }

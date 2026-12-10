@@ -1,0 +1,182 @@
+# Editor
+
+La scheda **Editor** ha un editor per ogni tipo di programma: **Voice**, **Drum Kit**, **Performance**, **Master** e **Multi**. Funzionano tutti allo stesso modo; le differenze sono in fondo alla pagina.
+
+![Il Voice Editor](img/editor-voice.png){ .schermata }
+
+## Aprire un suono
+
+```mermaid
+flowchart LR
+    subgraph U[Tu]
+        A([Inizio]) --> B{Da dove?}
+        B -- strumento --> C[Leggi dallo strumento]
+        B -- "programma dello strumento" --> D["Scegli una voce… / Scegli un kit…"]
+        B -- libreria --> E["Librarian › Apri nell'editor<br/>o Dalla libreria"]
+        B -- catalogo --> F["Catalogo › Modifica"]
+        B -- da zero --> G[Voce nuova]
+    end
+    subgraph AP[App]
+        H[Carica il suono nell'editor]
+        I["Ricorda da dove viene<br/>(strumento, posizione della libreria, catalogo)"]
+    end
+    subgraph S["S90 ES"]
+        J[Edit buffer]
+    end
+    C --> J -. Bulk Dump .-> H
+    D --> J
+    E --> H
+    F --> H
+    G --> H
+    H --> I --> Z([Pronto da modificare])
+```
+
+| Comando | Che cosa fa |
+| --- | --- |
+| **Leggi dallo strumento** | Legge il suono nell'edit buffer dello strumento, cioè quello scelto in quel momento. |
+| **Scegli una voce…** / **Scegli un kit…** | Mette lo strumento in modo VOICE sul programma scelto e lo legge nell'editor. |
+| **Dalla libreria** | Apre il suono selezionato nel Librarian. |
+| **Voce nuova** (Kit nuovo, Performance nuova…) | Parte dai valori iniziali. |
+
+Anche il [Catalogo Suoni](catalogo.md) apre una copia di un suono con **Modifica**.
+
+Sotto il nome l'editor dice **da dove viene** il suono (per esempio *Libreria USER1:001 (A01)*) e **dove sono i valori**:
+
+| Stato | Significato |
+| --- | --- |
+| *Valori confermati dallo strumento* | Quello che vedi è quello che c'è nell'edit buffer. |
+| *Modifiche inviate dal vivo allo strumento* | Stai modificando con **Dal vivo** acceso. |
+| *Valori dell'applicazione: non ancora nello strumento* | Lo strumento ha un'altra versione: **Invia** per sentirla. |
+| *Offline: valori dell'applicazione* | Lo strumento non è collegato. |
+
+## Muoversi tra i parametri
+
+A sinistra ci sono le pagine, in due riquadri: **Comune** (Generale, Arpeggio, Controller, LFO comune, Effetti…) e, per una voce, **Element** con i tasti **1–4** e le pagine Onda ed estensione, Intonazione, Filtro, Volume e inviluppo, LFO, Equalizzatore. Accanto a ogni nome c'è quello della pagina sullo strumento (GENERAL, ARP, CTL SET, OSC, PITCH, FILTER, AMP…), per ritrovarla sul pannello. Ogni pagina è divisa in gruppi.
+
+![Le pagine dell'Element: AMP](img/editor-voice-amp.png){ .schermata }
+
+| Per | Fai così |
+| --- | --- |
+| Cambiare un valore | Trascina il cursore, usa la rotella, oppure le frecce della tastiera (++shift++ per passi più grandi). |
+| Scrivere un valore preciso | **Doppio clic** sul valore, scrivi, ++enter++. |
+| Tornare al predefinito, al valore iniziale o al centro | Il pulsante **⋯** accanto al parametro. |
+| Sapere che cosa fa un parametro | Selezionalo: la **striscia in basso** mostra descrizione, intervallo e valore predefinito. |
+| Modificare più Element (tasti, parti, zone) insieme | ++ctrl++ + clic o ++shift++ + clic sui numeri: i valori numerici cambiano della stessa quantità, liste e interruttori prendono lo stesso valore. |
+
+Inviluppi, filtri ed EQ hanno un **grafico** con i punti da trascinare. Per gli intervalli di tasti e velocity (Element, parti, zone) c'è una **tastiera con le fasce**, con le estremità da trascinare; doppio clic per tutta l'estensione.
+
+Un **«?»** accanto a un parametro vuol dire che lo descrive una sola fonte o le fonti non concordano: il valore è giusto, la descrizione è da verificare sullo strumento.
+
+## Ascoltare e confrontare
+
+| Comando | Che cosa fa |
+| --- | --- |
+| **Dal vivo** | Ogni modifica va subito allo strumento (Parameter Change). Spento, le modifiche restano nell'app finché non premi **Invia**. |
+| **Invia** | Manda tutto il suono all'edit buffer. Non si memorizza nulla. |
+| **Modo …** | Porta lo strumento nel modo del suono aperto (per esempio PERFORM per una performance), dove le modifiche si sentono. |
+| **A** / **B**, **Fotografa** | Due fotografie del suono. **Fotografa A** salva i valori attuali in A; poi modifichi, **Fotografa B**; passando tra A e B senti la differenza. L'app chiede conferma prima di sostituire valori che non sono in nessuna delle due. |
+| **Reset** | Torna ai valori di partenza, come all'apertura o all'ultimo Store. **Annulla** riporta le modifiche. |
+| **Annulla** / **Ripeti** | Ogni modifica si può annullare. |
+
+## Copiare e incollare
+
+| Che cosa | Come |
+| --- | --- |
+| Un Element, un tasto, una parte, una zona | **Copia**, scegli la destinazione, **Incolla**. **Scambia…** li inverte. |
+| Un gruppo di parametri (un inviluppo, un effetto, l'EQ) | Menu **⋯** del gruppo › **Copia**, poi **Incolla qui** o **Incolla in tutti gli Element** (tasti, parti, zone). Gli inviluppi si incollano anche tra tipi diversi. |
+
+## Conservare il lavoro
+
+```mermaid
+flowchart LR
+    subgraph U[Tu]
+        A([Suono modificato]) --> B{Dove lo vuoi?}
+        B -- "nello strumento" --> C["Store…: scegli la posizione USER"]
+        B -- "nella libreria" --> D["Rimetti nella libreria<br/>o Salva nella libreria…"]
+        C --> E{Confermi?}
+        E -- no --> Z([Fine])
+    end
+    subgraph AP[App]
+        F[Scrive, rilegge, confronta]
+        G[Aggiorna la libreria aperta]
+        H[Aggiorna la copia dello strumento]
+    end
+    subgraph S["S90 ES"]
+        M[(Memoria USER)]
+    end
+    E -- sì --> F --> M
+    F --> H
+    D --> G
+    G --> Z
+    H --> Z
+```
+
+| Comando | Dove va il suono |
+| --- | --- |
+| **Store…** | In una posizione USER dello strumento. La finestra mostra che cosa c'è già in quella posizione: quello che c'era si perde. Dopo la scrittura l'app rilegge e controlla. |
+| **Rimetti nella libreria** | Nella stessa posizione della libreria da cui l'hai aperto. |
+| **Salva nella libreria…** | In una posizione a scelta della libreria aperta nel Librarian, con le posizioni libere e occupate. Funziona anche offline. |
+| **Chiudi** | Chiude il suono; se ci sono modifiche, l'app chiede se salvarle prima. |
+
+!!! warning "Store"
+    Lo Store sostituisce la posizione dello strumento e non si recupera dallo strumento. Se non l'hai salvata, fai prima una copia di sicurezza (vedi [Guida rapida](guida-rapida.md#1-fare-una-copia-di-sicurezza-della-memoria)). Con la comunicazione instabile lo Store è spento, salvo conferma esplicita.
+
+## Se il collegamento si interrompe
+
+Se il collegamento cade mentre modifichi e nel frattempo l'edit buffer dello strumento cambia, al ritorno l'app chiede: **Ripristina sullo strumento** (rimanda la versione dell'app) o **Tieni quella dello strumento**. L'app non scrive mai da sola nella memoria dello strumento.
+
+## I singoli editor
+
+### Voice
+
+Common e quattro Element. Per ogni Element: onda (con la scelta per categoria e la ricerca), intonazione, filtro, ampiezza, LFO, EQ. L'EQ mostra solo i valori che il tipo scelto usa: con P.EQ risonanza, frequenza e guadagno; con Boost e thru nessuno.
+
+### Drum Kit
+
+![Il Drum Kit Editor](img/editor-drum.png){ .schermata }
+
+Un livello Common e un livello per ogni tasto del kit. Il tasto in modifica si sceglie con le frecce **Tasto precedente** e **Tasto successivo**, oppure con **Segui le note suonate**: il tasto che suoni sullo strumento o sul pannello diventa quello in modifica.
+
+**LISTA TASTI** mostra tutti i tasti in una tabella: onda, livello, pan, accordatura, gruppo alternato, mandate e uscita.
+
+![La lista dei tasti](img/editor-drum-tasti.png){ .schermata }
+
+!!! note "Drum kit e strumento"
+    Lo strumento manda l'edit buffer di un drum kit solo quando un kit è scelto. Se la lettura non arriva, scegli un kit sullo strumento (tasto [DRUM KITS]) o usa **Scegli un kit…**.
+
+### Performance
+
+Quattro parti, ognuna con la sua voce, più gli effetti e l'arpeggio comuni.
+
+![Il Performance Editor](img/editor-performance.png){ .schermata }
+
+- **MIXER**: tutte le parti in fila con voce, canale, volume, pan e mandate; **Mute** e **Solo** (solo un ascolto: sullo strumento la parte va a volume 0, ma il volume vero resta nella performance, anche se la rileggi dallo strumento). Il LED accanto al nome della parte si accende quando la parte riceve note sul suo canale: dal MIDI Player, dalla tastiera dell'app, da un controller esterno o suonando lo strumento.
+- **Cambiare la voce di una parte**: **Voce…** sotto il nome della parte nel MIXER, oppure **Scegli…** nella pagina **VOICE** della parte. Si apre la griglia dei suoni, con categorie, ricerca e preferiti; con **Dal vivo** la parte cambia subito anche sullo strumento.
+- **Voice Copier**: copia in una parte una voce utente o un drum kit della libreria aperta. Le opzioni portano con la voce il nome e la categoria, gli effetti (Reverb e Chorus, con le mandate) e l'arpeggio, così la parte suona come la voce in modo VOICE.
+- L'interruttore della parte (Layer Switch) la toglie dal suono senza perderne le impostazioni.
+
+### Multi
+
+Sedici parti su sedici canali, per suonare brani da un sequencer o dal [MIDI Player](player.md).
+
+![Il Multi Editor, vista MIXER](img/editor-multi.png){ .schermata }
+
+- **MIXER** come nella performance, con le parti su una riga che scorre se non entra. **Voce…** sotto il nome di ogni parte cambia la sua voce; il LED dice quali parti stanno ricevendo note (per esempio da un brano del MIDI Player).
+- **Voice Copier**, **Copia una performance** (PF Copy), **Reset** e **GM Reset**.
+- Un multi nuovo parte con la parte *n* sul canale *n*.
+
+!!! note "Voci delle parti"
+    Sullo strumento, nel modo Multi si possono modificare solo le Normal Voice delle parti (non i Drum Kit né le voci Plug-in), e si memorizzano come User Voice.
+
+### Master
+
+Un master richiama una voce, una performance o un multi e può dividere la tastiera in **4 zone**.
+
+![Il Master Editor](img/editor-master.png){ .schermata }
+
+- **Mode**: Voice, Performance o Multi, con il programma richiamato.
+- **Zone 1–4**: con **Enable Zones** acceso, ogni zona ha il suo canale, la sua estensione di tasti e che cosa trasmette (al generatore interno, all'uscita MIDI).
+
+### Parti e schede PLG
+
+Le parti e i parametri delle schede Plug-in (PLG) sono gestiti in base alla documentazione Yamaha. Non è stato possibile provarli su uno strumento con le schede: l'editor lo segnala.

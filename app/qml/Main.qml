@@ -1,0 +1,704 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+
+ApplicationWindow {
+    id: win
+    width: 1440
+    height: 820
+    minimumWidth: 1100
+    minimumHeight: 600
+    // Avvio massimizzato (su Windows di default, APP-03): la finestra nasce già massimizzata.
+    // Le immagini della documentazione usano sempre la misura fissa.
+    visibility: appSettings.startMaximized && appSettings.uiTest === "" ? Window.Maximized : Window.Windowed
+    visible: true
+    title: "S90ES Architect"
+    color: Theme.bg
+
+    header: Rectangle {
+        height: 52
+        color: Theme.surface
+        Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.border }
+        RowLayout {
+            anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16
+            spacing: 14
+            // Il marchio, come nella schermata di avvio: simbolo, firma S90ES e ARCHITECT in linea
+            Row {
+                spacing: 6
+                Layout.rightMargin: 10
+                Accessible.role: Accessible.StaticText; Accessible.name: "S90ES Architect"
+                Image {
+                    anchors.verticalCenter: parent.verticalCenter
+                    source: "qrc:/qt/qml/S90ES/resources/brand/symbol_glow.png"
+                    sourceSize.width: 96; sourceSize.height: 80; width: 38; height: 32
+                    fillMode: Image.PreserveAspectFit; mipmap: true
+                }
+                BrandWord { anchors.verticalCenter: parent.verticalCenter; stacked: false; u: 0.78 }
+            }
+            Repeater {
+                model: [qsTr("Keyboard"), "Editor", "Librarian", qsTr("Sound catalogue"), "MIDI Player"]
+                delegate: AbstractButton {
+                    id: tab
+                    required property string modelData
+                    required property int index
+                    implicitHeight: 52
+                    implicitWidth: tl.implicitWidth + 24
+                    checked: pages.currentIndex === index
+                    onClicked: pages.currentIndex = index
+                    Accessible.role: Accessible.PageTab
+                    Accessible.name: modelData
+                    contentItem: IconText {
+                        id: tl
+                        text: tab.modelData; checked: tab.checked
+                        icon: ["strumento", "slider", "librarian", "catalogo", "player"][tab.index]
+                        color: tab.checked ? Theme.text : Theme.textDim; fontSize: 14
+                    }
+                    background: Rectangle { color: "transparent"; Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 3; color: tab.checked ? Theme.accent : "transparent" } }
+                }
+            }
+            Item { Layout.fillWidth: true }
+            Check {
+                checked: midi.workingOffline
+                onToggled: midi.workingOffline = checked
+                text: qsTr("Work offline")
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("Nothing is sent to the instrument, even when it is connected.")
+            }
+            ModeIndicator { onClicked: conn.openWithCurrent() }
+            AbstractButton {
+                id: menuBtn
+                implicitWidth: 34; implicitHeight: 34
+                contentItem: Text { text: "⚙"; color: Theme.text; font.pixelSize: 18; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                background: Rectangle { radius: 6; color: menuBtn.hovered ? Theme.surface2 : "transparent" }
+                Accessible.name: qsTr("Settings")
+                ToolTip.visible: hovered; ToolTip.text: qsTr("Settings")
+                onClicked: settingsMenu.open()
+                Menu {
+                    id: settingsMenu
+                    y: menuBtn.height
+                    // Largo quanto la voce più lunga; i tasti rapidi allineati a destra
+                    width: Math.max(300, entriesWidth + 24)
+                    property real entriesWidth: 0
+                    padding: 6
+                    background: Rectangle { implicitWidth: 300; color: Theme.dialog; border.color: Theme.dialogBorder; radius: 8 }
+                    // Solo comandi: lingua e lente stanno nelle Impostazioni (la lente anche sul pannello);
+                    // qui si cambiavano per sbaglio
+                    MenuEntry { text: qsTr("Manual"); keys: "F1"; onTriggered: win.openManual() }
+                    MenuSeparator { contentItem: Rectangle { implicitHeight: 1; color: Theme.border } }
+                    MenuEntry { text: qsTr("Application settings…"); keys: win.keyText("Ctrl+,"); onTriggered: settingsDlg.open() }
+                    MenuEntry { text: qsTr("Instrument settings (UTILITY)…"); keys: win.keyText("Ctrl+U"); onTriggered: instrDlg.open() }
+                    MenuEntry { text: qsTr("MIDI connection…"); keys: win.keyText("Ctrl+Shift+M"); onTriggered: conn.openWithCurrent() }
+                    MenuSeparator { contentItem: Rectangle { implicitHeight: 1; color: Theme.border } }
+                    MenuEntry { text: qsTr("Report a problem…"); onTriggered: bugReport.open() }
+                    MenuEntry { text: qsTr("Project on GitHub"); onTriggered: Qt.openUrlExternally(appSettings.repositoryUrl) }
+                    MenuEntry { text: qsTr("About S90ES Architect"); onTriggered: about.open() }
+                }
+            }
+        }
+    }
+
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins: 14
+        spacing: 10
+
+        // Offline: il motivo, sempre visibile (OFF-04)
+        Rectangle {
+            Layout.fillWidth: true
+            visible: !midi.online
+            implicitHeight: off.implicitHeight + 16
+            radius: 8
+            color: "#22262b"; border.color: Theme.border
+            RowLayout {
+                id: off
+                anchors.fill: parent; anchors.margins: 8; anchors.leftMargin: 12
+                Text {
+                    Layout.fillWidth: true
+                    text: (pages.currentIndex === pages.tabPanel ? qsTr("Offline: the keys light up but do not play. %1") : qsTr("Offline: you can import and organise sounds; to listen and write you need the instrument. %1")).arg(midi.stateText)
+                    color: Theme.textSoft; wrapMode: Text.WordWrap
+                }
+                // Un solo comando per il collegamento (bug 19): l'indicatore di stato in alto
+                Text {
+                    visible: !midi.workingOffline
+                    text: qsTr("To connect, click the status indicator at the top right.")
+                    color: Theme.textDim; font.pixelSize: 12
+                }
+            }
+        }
+
+        StackLayout {
+            id: pages
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            // Ordine delle schede: Tastiera (pannello dello strumento), Editor, Librarian, Catalogo suoni
+            readonly property int tabPanel: 0
+            readonly property int tabEditor: 1
+            readonly property int tabLibrarian: 2
+            readonly property int tabCatalog: 3
+            readonly property int tabPlayer: 4
+            currentIndex: tabPanel
+            // Le prove automatiche del catalogo partono dalla sua scheda
+            Component.onCompleted: if (/^(select|store|import|search|filters|versions|coll)\|/.test(appSettings.uiTest)) currentIndex = tabCatalog
+            ColumnLayout {
+                id: panelColumn
+                spacing: 10
+                Item {
+                    id: panelBox
+                    Layout.fillWidth: true
+                    implicitWidth: panel.implicitWidth   // come il pannello: senza, il layout parte da una larghezza sbagliata
+                    Layout.preferredHeight: width * 0.3
+                    FullPanel {
+                        id: panel
+                        anchors.fill: parent
+                    }
+                    // Lente sulla parte alta del pannello (pulsanti e scritte), non sulla tastiera
+                    Magnifier {
+                        id: magnifier
+                        target: panel
+                        active: appSettings.magnifier
+                        zoom: appSettings.magnifierZoom
+                        limitY: 0.68
+                    }
+                }
+                RowLayout {
+                    visible: magnifier.supported
+                    spacing: 12
+                    Check {
+                        text: qsTr("Magnifying glass"); checked: appSettings.magnifier
+                        onToggled: appSettings.magnifier = checked
+                        ToolTip.visible: hovered; ToolTip.text: qsTr("Enlarges the buttons and writings under the mouse")
+                    }
+                    Repeater {
+                        model: [2, 2.5, 3]
+                        delegate: AbstractButton {
+                            id: zb
+                            required property real modelData
+                            enabled: appSettings.magnifier
+                            implicitWidth: 44; implicitHeight: 26
+                            onClicked: appSettings.magnifierZoom = modelData
+                            Accessible.name: qsTr("Magnification %1×").arg(modelData)
+                            contentItem: Text { text: String(zb.modelData).replace(".", ",") + "×"; color: zb.enabled ? Theme.text : Theme.textDim; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                            background: Rectangle { radius: 5; color: appSettings.magnifierZoom === zb.modelData ? "#203543" : Theme.surface2; border.color: appSettings.magnifierZoom === zb.modelData ? Theme.accent : Theme.borderStrong }
+                        }
+                    }
+                }
+                Item { Layout.fillHeight: true }
+            }
+            // Editor: un selettore per tipo (Voice, Drum Kit, Performance; poi Master e Multi)
+            ColumnLayout {
+                spacing: 8
+                Row {
+                    spacing: 4
+                    Repeater {
+                        model: ["Voice", "Drum Kit", "Performance", "Master", "Multi"]
+                        delegate: AbstractButton {
+                            id: et
+                            required property string modelData
+                            required property int index
+                            implicitHeight: Math.max(32, etl.implicitHeight + 10); implicitWidth: etl.implicitWidth + 28
+                            checked: editorStack.currentIndex === index
+                            onClicked: editorStack.currentIndex = index
+                            Accessible.role: Accessible.PageTab
+                            Accessible.name: modelData + " Editor"
+                            contentItem: IconText {
+                                id: etl
+                                text: et.modelData; checked: et.checked
+                                icon: ["voice", "drum", "performance", "master", "multi"][et.index]
+                                color: et.checked ? Theme.text : Theme.textSoft; fontSize: 13
+                            }
+                            background: Rectangle { radius: 6; color: et.checked ? "#203543" : Theme.surface2; border.color: et.checked ? Theme.accent : Theme.borderStrong }
+                        }
+                    }
+                }
+                StackLayout {
+                    id: editorStack
+                    Layout.fillWidth: true; Layout.fillHeight: true
+                    // Pagine create quando servono (LazyPage); gli editor C++ esistono sempre
+                    LazyPage { id: voicePageL; sourceComponent: Component { PatchEditorPage { editor: voiceEditor; onChooseVoiceRequested: soundGrid.openForEditor(voiceEditor) } } }
+                    LazyPage { id: drumPageL; sourceComponent: Component { PatchEditorPage { editor: drumEditor; onChooseVoiceRequested: soundGrid.openForEditor(drumEditor) } } }
+                    LazyPage { id: perfPageL; sourceComponent: Component { PatchEditorPage { editor: perfEditor; onChoosePartVoiceRequested: function(id, i, b, n) { soundGrid.openForPart(perfEditor, id, i, b, n) } } } }
+                    LazyPage { id: masterPageL; sourceComponent: Component { PatchEditorPage { editor: masterEditor; onChoosePartVoiceRequested: function(id, i, b, n) { soundGrid.openForPart(masterEditor, id, i, b, n) } } } }
+                    LazyPage { id: multiPageL; sourceComponent: Component { PatchEditorPage { editor: multiEditor; onChoosePartVoiceRequested: function(id, i, b, n) { soundGrid.openForPart(multiEditor, id, i, b, n) } } } }
+                }
+            }
+            LazyPage { id: librarianPageL; sourceComponent: Component { LibrarianPage { } } }   // tabLibrarian
+            LazyPage { id: catalogPageL; sourceComponent: Component { CatalogPage { } } }         // tabCatalog
+            LazyPage { id: playerPageL; sourceComponent: Component { PlayerPage { } } }           // tabPlayer
+        }
+        // Le altre pagine si preparano in sottofondo poco dopo la comparsa della finestra
+        Timer {
+            id: preload
+            interval: 1500; running: true
+            onTriggered: { for (const p of [voicePageL, librarianPageL, drumPageL, perfPageL, multiPageL, masterPageL, catalogPageL, playerPageL]) p.wanted = true }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            // Un clic apre il monitor MIDI (MIDI-09)
+            Text {
+                text: "MIDI ▸ " + midi.lastMidi; color: lma.containsMouse ? Theme.text : Theme.textDim; font.family: Theme.mono; font.pixelSize: 12; Layout.fillWidth: true; elide: Text.ElideRight
+                MouseArea { id: lma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: midiMonitor.open() }
+                ToolTip.visible: lma.containsMouse; ToolTip.delay: 700; ToolTip.text: qsTr("Open the MIDI monitor")
+            }
+            Text {
+                id: notice; text: panel.hint; color: Theme.textSoft; font.pixelSize: 12; elide: Text.ElideRight; Layout.maximumWidth: 760
+                onTextChanged: if (notice.text !== "") console.info("Avviso: " + notice.text)   // anche nel log su file
+            }
+            Text { text: qsTr("Channel %1").arg(midi.channel); color: Theme.textDim; font.pixelSize: 12 }
+        }
+    }
+
+    component DlgBtn: Button {
+        id: db
+        property bool primary: false
+        implicitHeight: 32
+        contentItem: Text { text: db.text; color: db.primary ? Theme.accentText : Theme.text; font.bold: db.primary; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; leftPadding: 12; rightPadding: 12; opacity: db.enabled ? 1 : 0.4 }
+        background: Rectangle { radius: 6; color: db.primary ? Theme.accent : (db.down ? Theme.borderStrong : Theme.surface2); border.color: db.primary ? Theme.accent : Theme.borderStrong }
+    }
+
+    // Uscita con librerie non salvate: si chiede per ciascuna, una alla volta
+    property bool closeConfirmed: false
+    property var quitSkipped: []
+    function nextUnsaved() {
+        var docs = librarian.documents
+        for (var i = 0; i < docs.length; i++)
+            if (docs[i].modified && win.quitSkipped.indexOf(i) < 0) return i
+        return -1
+    }
+    function askNextUnsaved() {
+        var d = nextUnsaved()
+        if (d < 0) { win.closeConfirmed = true; quitDlg.close(); win.close(); return }
+        librarian.switchTo(d)
+        quitDlg.doc = d
+        quitDlg.open()
+    }
+    onClosing: function(close) {
+        if (!closeConfirmed && appSettings.uiTest === "" && nextUnsaved() >= 0) {
+            close.accepted = false
+            quitSkipped = []
+            pages.currentIndex = pages.tabLibrarian
+            askNextUnsaved()
+            return
+        }
+        librarian.cleanExit()   // uscita regolare: le copie di recupero non servono più
+    }
+    Dialog {
+        id: quitDlg
+        property int doc: -1
+        property string error: ""
+        anchors.centerIn: parent
+        modal: true
+        Overlay.modal: Rectangle { color: Theme.scrim }
+        width: Math.min(500, win.width - 40)
+        title: qsTr("Unsaved changes")
+        onOpened: error = ""
+        background: DialogFrame {}
+        header: Text { text: quitDlg.title; color: Theme.text; font.pixelSize: 16; font.bold: true; padding: 16; bottomPadding: 4 }
+        contentItem: Text {
+            wrapMode: Text.WordWrap; color: quitDlg.error !== "" ? Theme.warn : Theme.textSoft
+            text: quitDlg.error !== "" ? quitDlg.error
+                : qsTr("The library “%1” has changes that are not saved: if you close without saving, they are lost. Save them before closing?").arg(librarian.documentTitle(quitDlg.doc))
+        }
+        footer: RowLayout {
+            spacing: 8
+            Item { Layout.fillWidth: true }
+            DlgBtn { text: qsTr("Cancel"); onClicked: { appSettings.restartPending = false; quitDlg.close() } }
+            DlgBtn { text: qsTr("Close without saving"); onClicked: { win.quitSkipped = win.quitSkipped.concat([quitDlg.doc]); win.askNextUnsaved() } }
+            DlgBtn {
+                text: qsTr("Save"); primary: true
+                onClicked: {
+                    if (librarian.save()) win.askNextUnsaved()
+                    else quitDlg.error = qsTr("“%1” could not be saved here: use Save as… in the Librarian, then close again.").arg(librarian.documentTitle(quitDlg.doc))
+                }
+            }
+            Item { implicitWidth: 6; implicitHeight: 52 }
+        }
+    }
+
+    // Copie di recupero di una sessione chiusa male (crash, spegnimento): si propone di riaprirle
+    Dialog {
+        id: recoveryDlg
+        anchors.centerIn: parent
+        modal: true
+        Overlay.modal: Rectangle { color: Theme.scrim }
+        width: Math.min(520, win.width - 40)
+        title: qsTr("Recover unsaved libraries")
+        closePolicy: Popup.NoAutoClose
+        background: DialogFrame {}
+        header: Text { text: recoveryDlg.title; color: Theme.text; font.pixelSize: 16; font.bold: true; padding: 16; bottomPadding: 4 }
+        contentItem: ColumnLayout {
+            spacing: 6
+            Text {
+                Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textSoft
+                text: qsTr("The app did not close normally last time. These libraries had changes that were not saved:")
+            }
+            Repeater {
+                model: librarian.recoveryItems
+                delegate: Text {
+                    required property var modelData
+                    Layout.fillWidth: true; elide: Text.ElideMiddle; color: Theme.text
+                    text: "• " + modelData.title + "  —  " + qsTr("copy of %1").arg(modelData.saved)
+                }
+            }
+        }
+        footer: RowLayout {
+            spacing: 8
+            Item { Layout.fillWidth: true }
+            DlgBtn { text: qsTr("Discard"); onClicked: { librarian.discardRecovery(); recoveryDlg.close() } }
+            DlgBtn { text: qsTr("Reopen"); primary: true; onClicked: { librarian.restoreRecovery(); recoveryDlg.close(); pages.currentIndex = pages.tabLibrarian } }
+            Item { implicitWidth: 6; implicitHeight: 52 }
+        }
+    }
+    Timer {
+        interval: 1200; running: true
+        onTriggered: if (librarian.recoveryItems.length > 0 && (appSettings.uiTest === "" || appSettings.uiTest.indexOf("recovery") >= 0)) recoveryDlg.open()
+    }
+
+    ConnectionDialog { id: conn }
+
+    Connections {
+        target: panel
+        function onHintChanged() { notice.text = panel.hint }
+    }
+    Connections {
+        target: catalog
+        function onMessage(text) { notice.text = text }
+    }
+    Connections {
+        target: librarian
+        function onMessage(text) { notice.text = text }
+    }
+    Connections {
+        target: voiceEditor
+        function onMessage(text) { notice.text = text }
+        function onStoreRequested() { pages.currentIndex = pages.tabEditor; editorStack.currentIndex = 0 }
+        function onOpened() { pages.currentIndex = pages.tabEditor; editorStack.currentIndex = 0 }
+    }
+    Connections {
+        target: masterEditor
+        function onMessage(text) { notice.text = text }
+        function onStoreRequested() { pages.currentIndex = pages.tabEditor; editorStack.currentIndex = 3 }
+        function onOpened() { pages.currentIndex = pages.tabEditor; editorStack.currentIndex = 3 }
+    }
+    Connections {
+        target: multiEditor
+        function onMessage(text) { notice.text = text }
+        function onStoreRequested() { pages.currentIndex = pages.tabEditor; editorStack.currentIndex = 4 }
+        function onOpened() { pages.currentIndex = pages.tabEditor; editorStack.currentIndex = 4 }
+    }
+    Connections {
+        target: perfEditor
+        function onMessage(text) { notice.text = text }
+        function onStoreRequested() { pages.currentIndex = pages.tabEditor; editorStack.currentIndex = 2 }
+        function onOpened() { pages.currentIndex = pages.tabEditor; editorStack.currentIndex = 2 }
+    }
+    Connections {
+        target: drumEditor
+        function onMessage(text) { notice.text = text }
+        function onStoreRequested() { pages.currentIndex = pages.tabEditor; editorStack.currentIndex = 1 }
+        function onOpened() { pages.currentIndex = pages.tabEditor; editorStack.currentIndex = 1 }
+    }
+    Timer { id: catalogImport; interval: 4000; onTriggered: { catalog.runImport(); console.log("CATALOG import started") } }
+    Timer { id: playerStop; onTriggered: { console.log("PLAYER", player.positionText, player.timeText, player.state, "chain", player.chainIndex, player.setupKind); player.stop(); console.log("PLAYER stopped", player.state) } }
+    Timer {
+        id: instrUndoTest; interval: 1500
+        onTriggered: {
+            var v = function() { return instrumentSettings.pages()[0].rows[0].value }
+            var a = v(); instrumentSettings.setValue(instrumentSettings.pages()[0].rows[0].id, 90)
+            var b = v(); instrDlg.undo(); var c = v(); instrDlg.redo(); var d = v(); instrDlg.undo()
+            console.log("UNDO", a, b, c, d, v(), instrumentSettings.redoText)
+        }
+    }
+    // Immagini della documentazione: S90ES_UI_TEST="librarian|<file .all>"
+    Timer {
+        interval: 200; running: appSettings.uiTest.indexOf("librarian") === 0 || appSettings.uiTest.indexOf("editor") === 0 || appSettings.uiTest.indexOf("drum") === 0 || appSettings.uiTest.indexOf("perf") === 0 || appSettings.uiTest.indexOf("panel-edit") === 0 || appSettings.uiTest.indexOf("panel-mute") === 0 || appSettings.uiTest.indexOf("panel-act") === 0 || appSettings.uiTest.indexOf("instr") === 0 || appSettings.uiTest.indexOf("mirror") === 0 || appSettings.uiTest.indexOf("conn") === 0 || appSettings.uiTest.indexOf("lens") === 0 || appSettings.uiTest.indexOf("ab") === 0 || appSettings.uiTest.indexOf("settings") === 0 || appSettings.uiTest.indexOf("grid") === 0 || appSettings.uiTest.indexOf("gridcat") === 0 || appSettings.uiTest.indexOf("partvoice") === 0 || appSettings.uiTest.indexOf("master-new") === 0 || appSettings.uiTest.indexOf("multi-new") === 0 || appSettings.uiTest.indexOf("voice-new") === 0 || appSettings.uiTest.indexOf("catsearch") === 0 || appSettings.uiTest.indexOf("about") === 0 || appSettings.uiTest.indexOf("menu") === 0 || appSettings.uiTest.indexOf("editops") === 0 || appSettings.uiTest.indexOf("monitor") === 0 || appSettings.uiTest.indexOf("player") === 0 || appSettings.uiTest.indexOf("page") === 0 || appSettings.uiTest.indexOf("catalog-import") === 0
+        onTriggered: {
+            var t = appSettings.uiTest.split("|")
+            // MIDI Player: "player|<file .mid>|play|<ms>" apre il brano, suona per <ms> e si ferma
+            if (t[0] === "player") {
+                pages.currentIndex = pages.tabPlayer
+                if (t[1]) player.open("file://" + t[1])
+                if (t[2] === "chain") player.addToChain(["file://" + t[1], "file://" + t[1]])
+                if (t[2] === "chainplay") {
+                    player.addToChain(["file://" + t[1], "file://" + t[1]]); player.openChainEntry(0); player.setSetup("multi", 4); player.keyboardChannel = 0; player.clockOut = true; player.play()
+                    playerStop.interval = Number(t[3] || 9000); playerStop.start()
+                }
+                if (t[2] === "play") { player.setLoop(2, 4); player.loopOn = true; player.setMute(9, true); player.play(); playerStop.interval = Number(t[3] || 3000); playerStop.start() }
+            }
+            // Schermate del manuale: "page|<scheda>" apre una scheda; "catalog-import|<cartella>" riempie il Catalogo
+            if (t[0] === "page") pages.currentIndex = Number(t[1] || 0)
+            if (t[0] === "catalog-import") { pages.currentIndex = pages.tabCatalog; catalog.scanFolder("file://" + t[1]); catalogImport.start() }
+            if (t[0] === "librarian" && t[1]) librarian.open("file://" + t[1])
+            if (t[0] === "librarian-receive") librarian.receiveBanks([8, 64])
+            if (t[0].indexOf("librarian") === 0) pages.currentIndex = pages.tabLibrarian
+            if (t[0] === "librarian" && t[2]) librarianPageL.item.testAction(t[2], t[3] || "")
+            if (t[0] === "editor") {
+                librarian.open("file://" + t[1]); voiceEditor.editLibrarySlot(Number(t[2] || 0))
+                if (t[3]) { voiceEditor.page = t[3]; voiceEditor.instanceIndex = Number(t[4] || 0) }
+                if (t[5] && t[5].indexOf("sel:") === 0) {
+                    voiceEditor.selected = t[5].substring(4)
+                    if (t[6]) console.log("TYPE", t[6], voiceEditor.setFromText(voiceEditor.selected, Number(t[4] || 0), t[6]), JSON.stringify(voiceEditor.paramInfo(voiceEditor.selected, Number(t[4] || 0), "it").text))
+                } else if (t[5]) voicePageL.item.testPick(t[5], t[6] || "")
+            }
+            if (t[0] === "drum") {
+                librarian.open("file://" + t[1]); librarian.bank = 0x28; drumEditor.editLibrarySlot(Number(t[2] || 0))
+                if (t[3] === "keys") { drumPageL.item.mixer = true; drumEditor.instanceIndex = Number(t[4] || 0); drumEditor.linkRange(Number(t[4] || 0), Number(t[4] || 0) + 3) }
+                else if (t[3]) { drumEditor.page = t[3]; drumEditor.instanceIndex = Number(t[4] || 0) }
+            }
+            if (t[0] === "perf") {
+                librarian.open("file://" + t[1]); librarian.bank = 0x40; perfEditor.editLibrarySlot(Number(t[2] || 0))
+                pages.currentIndex = pages.tabEditor; editorStack.currentIndex = 2
+                if (t[3]) { perfEditor.page = t[3]; perfEditor.instanceIndex = Number(t[4] || 0) }
+            }
+            if (t[0] === "editops") {
+                // Prova degli appunti degli editor: copia, incolla, scambio, gruppi, modifica insieme
+                librarian.open("file://" + t[1]); voiceEditor.editLibrarySlot(Number(t[2] || 0))
+                var lvl = "41xx20"
+                function vals() { var r = []; for (var e = 0; e < 4; e++) { var g = voiceEditor.groups("amp", e); var f = ""; for (var a = 0; a < g.length; a++) for (var b = 0; b < g[a].params.length; b++) if (g[a].params[b].id === lvl) f = g[a].params[b].value; r.push(f) } return r.join(",") }
+                console.log("EDITOPS start", vals())
+                voiceEditor.setValue(lvl, 0, 100); voiceEditor.setValue(lvl, 1, 50); voiceEditor.setValue(lvl, 2, 20); voiceEditor.setValue(lvl, 3, 10)
+                console.log("EDITOPS set", vals())
+                voiceEditor.copyInstances([0]); console.log("EDITOPS paste", voiceEditor.pasteInstances(2), vals())
+                voiceEditor.swapInstances(1, 3); console.log("EDITOPS swap", vals())
+                voiceEditor.undo(); console.log("EDITOPS undo", vals())
+                voiceEditor.instanceIndex = 0; voiceEditor.toggleLinked(1); voiceEditor.setValue(lvl, 0, 90); console.log("EDITOPS linked", JSON.stringify(voiceEditor.linked), vals())
+                voiceEditor.clearLinked()
+                var gs = voiceEditor.groups("amp", 0); var titles = []; for (var q = 0; q < gs.length; q++) titles.push(gs[q].title)
+                console.log("EDITOPS groups", titles.join("/"))
+                voiceEditor.copyGroup("amp", 0, "AEG"); console.log("EDITOPS clip", voiceEditor.groupClip, voiceEditor.canPasteGroup("amp", "AEG"), voiceEditor.pasteGroup("amp", "AEG", [1, 2, 3]))
+                console.log("EDITOPS pegcross", voiceEditor.canPasteGroup("pitch", "PEG"), voiceEditor.pasteGroup("pitch", "PEG", [0]))
+                Qt.quit()
+            }
+            if (t[0] === "monitor") {
+                for (var q = 0; q < 6; q++) { midi.noteOn(60 + q, 100); midi.noteOff(60 + q) }
+                midi.programChange(4, "test"); midiMonitor.open()
+            }
+            if (t[0] === "about") about.open()
+            if (t[0] === "menu") settingsMenu.open()
+            if (t[0] === "catsearch") categorySearch.openFor(t[1] || "Pd")
+            if (t[0] === "lens") { pages.currentIndex = pages.tabPanel; magnifier.testPoint = Qt.point(Number(t[1]), Number(t[2])) }
+            if (t[0] === "settings") { if (t[3]) height = Number(t[3]); if (t[1] && t[1] !== "ask") catalog.changeArchive(t[1], t[2] === "move"); settingsDlg.open(); if (t[1] === "ask") settingsDlg.askArchive(t[2] === "shared" ? catalog.sharedArchivePath : t[2]) }
+            if (t[0] === "grid") {
+                pages.currentIndex = pages.tabPanel
+                var gb = presets.banks.indexOf(t[1] || "PRE1")
+                for (var f = 3; f < t.length; f++) if (!appSettings.isFavorite(t[1] + ":" + t[f])) appSettings.toggleFavorite(t[1] + ":" + t[f])
+                soundGrid.openFor(gb, Number(t[2] || 0))
+                if (t[3] === "fav") soundGrid.favoritesOnly = true
+            }
+            // Voce di una parte del Multi dalla griglia: "partvoice|<parte>|<banco>|<numero>"
+            if (t[0] === "partvoice") {
+                pages.currentIndex = pages.tabEditor; editorStack.currentIndex = 4; multiEditor.newVoice()
+                multiPageL.item.mixer = true
+                if (t[1] === "led") { midi.noteOn(60, 100); return }   // LED della parte sul canale della tastiera
+                if (t[1] === "page") { multiPageL.item.mixer = false; multiEditor.instanceIndex = 0; multiEditor.page = multiEditor.pages.filter(function(pg) { return pg.element })[0].key; console.log("PAGES", JSON.stringify(multiEditor.pages)); return }
+                var pi = Number(t[1] || 0)
+                soundGrid.openForPart(multiEditor, "37xx00", pi, 0, 0)
+                if (t[2]) {
+                    soundGrid.chosen(presets.banks.indexOf(t[2]), Number(t[3] || 0)); soundGrid.close()
+                    var ps = multiEditor.partSummary().filter(function(p) { return p.index === pi })[0]
+                    console.log("PARTVOICE", ps.bank, ps.number, ps.voice)
+                }
+            }
+            // Selettore per categoria: "gridcat|<banco>|<sigla>|all|<testo>"
+            if (t[0] === "gridcat") {
+                pages.currentIndex = pages.tabPanel
+                soundGrid.openFor(presets.banks.indexOf(t[1] || "PRE1"), 0)
+                soundGrid.category = t[2] || ""
+                soundGrid.allBanks = t[3] === "all"
+                soundGrid.filter = t[4] || ""
+            }
+            if (t[0] === "ab") {
+                // A/B con fotografia: +5, fotografia, +5, A/B acceso (deve mostrare il valore della fotografia)
+                librarian.open("file://" + t[1]); voiceEditor.editLibrarySlot(0)
+                voiceEditor.page = "general"; voiceEditor.moveSelection(1)
+                var id = voiceEditor.selected
+                voiceEditor.abSnapshot(); voiceEditor.nudge(5); voiceEditor.abSelect("B"); voiceEditor.abSnapshot(); voiceEditor.nudge(5)
+                if (t[2] === "reset") voiceEditor.reset(); else if (t[2] === "a") voiceEditor.abSelect("A")
+                console.log("AB", id, JSON.stringify(voiceEditor.editFocus.value), voiceEditor.abLoaded, voiceEditor.abDirty, voiceEditor.hasA, voiceEditor.hasB)
+            }
+            if (t[0] === "conn") { if (t[1]) height = Number(t[1]); conn.openWithCurrent() }
+            if (t[0] === "mirror") {
+                // Copia dello strumento: «read» la legge, «grid» mostra la griglia delle performance
+                pages.currentIndex = pages.tabPanel
+                if (t[1] === "read") librarian.refreshMirror()
+                if (t[1] === "verify") { pages.currentIndex = pages.tabLibrarian; librarian.verifyInstrumentCopy() }
+                if (t[1] === "lib") pages.currentIndex = pages.tabLibrarian
+                if (t[1] === "grid") { panel.act("mode:PERFORM", ""); soundGrid.openForMode("PERFORM", 2) }
+                if (t[1] === "master") panel.act("mode:MASTER", "")
+                if (t[1] === "timing") {
+                    var t1 = Date.now(); masterEditor.newVoice(); perfEditor.newVoice(); voiceEditor.newVoice(); console.log("TIMING new", Date.now() - t1)
+                    var modes = ["MASTER", "PERFORM", "MULTI/SEQPLAY", "VOICE", "MASTER"]
+                    for (var mi = 0; mi < modes.length; mi++) { var t0 = Date.now(); panel.act("mode:" + modes[mi], ""); console.log("TIMING mode", modes[mi], Date.now() - t0) }
+                }
+                if (t[1] === "perform") { panel.act("mode:PERFORM", ""); panel.act("group:ARP FX", ""); midiMonitor.open() }
+                if (t[1] === "slide") { midi.moveSlider("ARP FX", 0, 100); midi.moveSlider("VOLUME", 1, 30); midi.moveSlider("TONE", 0, 90); midiMonitor.open() }
+            }
+            if (t[0] === "panel-mute") {
+                // PERFORM, MUTE e parte 2 zittita (dopo la lettura della performance)
+                pages.currentIndex = pages.tabPanel
+                panel.act("mode:PERFORM", ""); perfEditor.newVoice(); panel.act("mute", ""); panel.act("number#1", "")
+                midiMonitor.open()
+            }
+            // Impostazioni dello strumento: "instr|<pagina>"
+            if (t[0] === "instr") {
+                instrDlg.pageKey = t[1] || "all"; instrDlg.open()
+                // Annulla/Ripeti: "instr|all|undo" cambia il volume, annulla e ripete dopo la lettura
+                if (t[2] === "undo") instrUndoTest.start()
+                if (t[2] === "help") instrDlg.pages.forEach(function(pg) { pg.rows.forEach(function(r) { console.log("HELP", r.id, r.name, "|", instrumentSettings.help(r.id, "it") !== "" ? "ok" : "MANCA") }) })
+            }
+            // Azioni del pannello in fila: "panel-act|mode:UTILITY|app:EDIT"
+            if (t[0] === "panel-act") { pages.currentIndex = pages.tabPanel; for (var ai = 1; ai < t.length; ai++) panel.act(t[ai], t[ai].replace("app:", "")) }
+            if (t[0] === "panel-edit") {
+                // Pannello in modo EDIT sulla voce aperta dal Librarian
+                librarian.open("file://" + t[1]); voiceEditor.editLibrarySlot(0)
+                pages.currentIndex = pages.tabPanel
+                panel.act("app:EDIT", "EDIT"); panel.act("number#8", ""); panel.act("app:F3", "")
+                panel.act("cursor:1", ""); panel.act("cursor:1", ""); panel.act("inc", ""); panel.act("inc", "")
+                if (t[2] === "editor") pages.currentIndex = pages.tabEditor
+            }
+                        if (t[0] === "drum-new") { drumEditor.newVoice(); pages.currentIndex = pages.tabEditor; editorStack.currentIndex = 1 }
+            if (t[0] === "master-new" || t[0] === "multi-new" || t[0] === "voice-new") {
+                var ed = t[0] === "master-new" ? masterEditor : t[0] === "multi-new" ? multiEditor : voiceEditor
+                pages.currentIndex = pages.tabEditor; editorStack.currentIndex = t[0] === "master-new" ? 3 : t[0] === "multi-new" ? 4 : 0; ed.newVoice()
+                if (t[1] === "mixer") {
+                    (t[0] === "multi-new" ? multiPageL : voicePageL).item.mixer = true
+                    if (t[2] === "gm") { multiEditor.resetMulti(true); multiEditor.setMute(2, true); multiEditor.toggleLinked(4); multiEditor.toggleLinked(5) }
+                    if (t[3]) { librarian.open("file://" + t[3]); console.log("COPY", multiEditor.copyVoice(8, 5, 1, false, true, true)) }
+                    return
+                }
+                if (t[1]) { ed.page = t[1]; ed.instanceIndex = Number(t[2] || 0) }
+            }
+            if (t[0] === "perf-new") {
+                pages.currentIndex = pages.tabEditor; editorStack.currentIndex = 2; perfEditor.newVoice()
+                if (t[1]) { perfEditor.page = t[1]; perfEditor.instanceIndex = Number(t[2] || 0) }
+            }
+        }
+    }
+    Connections {
+        target: midi
+        function onTransferFinished(what, error) { notice.text = error === "" ? what : what + ": " + error }
+    }
+
+    // Informazioni (bug 20): marchio, dedica, che cosa fa, collegamenti
+    AboutDialog { id: about }
+
+    // Avvisi dell'avvio del catalogo (spostamento nella nuova cartella predefinita, cartella illeggibile)
+    Timer { interval: 400; running: catalog.lastResult !== ""; onTriggered: notice.text = catalog.lastResult }
+    Component.onCompleted: if (midi.inPort === "" && midi.outPort === "" && catalog.totalSounds > 0 && appSettings.uiTest === "") conn.openWithCurrent()
+    // Manuale: F1 apre la pagina della scheda in uso (o delle finestre aperte)
+    function openManual() {
+        var page = settingsDlg.opened ? "impostazioni" : instrDlg.opened ? "impostazioni"
+                 : ["pannello", "editor", "librarian", "catalogo", "player"][pages.currentIndex] || ""
+        if (!appSettings.openManual(page)) panel.say(qsTr("The manual could not be opened"))
+    }
+    Shortcut { sequence: "F1"; context: Qt.ApplicationShortcut; onActivated: win.openManual() }
+    // Tasti rapidi delle voci del menu ⚙ (Cmd al posto di Ctrl su macOS); Ctrl+1…5 per le schede
+    Shortcut { sequence: "Ctrl+,"; context: Qt.ApplicationShortcut; onActivated: settingsDlg.open() }
+    Shortcut { sequence: "Ctrl+U"; context: Qt.ApplicationShortcut; onActivated: instrDlg.open() }
+    Shortcut { sequence: "Ctrl+Shift+M"; context: Qt.ApplicationShortcut; onActivated: conn.openWithCurrent() }
+    Repeater {
+        model: 5
+        delegate: Item {
+            required property int index
+            Shortcut { sequence: "Ctrl+" + (index + 1); context: Qt.ApplicationShortcut; onActivated: pages.currentIndex = index }
+        }
+    }
+    // Nome dei tasti come li scrive il sistema (Cmd su macOS)
+    function keyText(k) { return Qt.platform.os === "osx" ? k.replace("Ctrl+", "⌘").replace("Shift+", "⇧") : k }
+    component MenuEntry: MenuItem {
+        id: me
+        property string keys: ""
+        implicitHeight: appSettings.touchMode ? 44 : 34
+        Component.onCompleted: settingsMenu.entriesWidth = Math.max(settingsMenu.entriesWidth, meLabel.implicitWidth + meKeys.implicitWidth + 48)
+        contentItem: RowLayout {
+            spacing: 24
+            Text { id: meLabel; text: me.text; color: me.enabled ? Theme.text : Theme.textDim; font.pixelSize: 14; Layout.fillWidth: true; leftPadding: 4 }
+            Text { id: meKeys; text: me.keys; visible: me.keys !== ""; color: Theme.textDim; font.pixelSize: 13; rightPadding: 4 }
+        }
+        background: Rectangle { color: me.highlighted ? Theme.surface2 : "transparent"; radius: 5 }
+    }
+    SettingsDialog { id: settingsDlg }
+    BugReportDialog { id: bugReport }
+    LicenseDialog { id: licenseDlg }
+    // Primo avvio: la licenza, una volta (dopo la schermata iniziale)
+    Timer {
+        interval: 2500; running: !appSettings.licenseNoticeSeen && (appSettings.uiTest === "" || appSettings.uiTest === "license")
+        onTriggered: licenseDlg.showNotice()
+    }
+    Timer {
+        interval: 800; running: appSettings.uiTest === "bug"
+        onTriggered: bugReport.open()
+    }
+    InstrumentSettingsDialog { id: instrDlg }
+    // Tutti i suoni del banco, dal clic sul data dial del pannello
+    MidiMonitor { id: midiMonitor }
+    // Rete di sicurezza alla riconnessione (MIDI-13): l'editor in primo piano ricontrolla lo strumento
+    Connections {
+        target: midi
+        function onReconnected() {
+            var eds = [voiceEditor, drumEditor, perfEditor, masterEditor, multiEditor]
+            var ed = eds[editorStack.currentIndex]
+            if (ed && ed.hasVoice) Qt.callLater(function() { ed.checkAfterReconnect() })
+        }
+    }
+
+    SoundGrid {
+        id: soundGrid
+        // Dal pannello: seleziona; da un editor: seleziona in modo VOICE e legge nell'editor
+        property var targetEditor: null
+        function openForEditor(ed) {
+            targetEditor = ed
+            var b = 0
+            if (ed.kind === "drum") for (var i = 0; i < presets.banks.length; i++) if (presets.isDrum(i)) { b = i; break }
+            openFor(b, 0)
+        }
+        // Da una parte (Performance, Multi) o zona (Master): la voce scelta va in quella parte
+        property var targetPart: null
+        function openForPart(ed, id, index, b, n) {
+            targetPart = { editor: ed, id: id, index: index }
+            openFor(b >= 0 ? b : 0, b >= 0 ? n : 0)
+        }
+        onClosed: { targetEditor = null; targetPart = null }
+        onChosen: function(b, n) {
+            if (targetPart) { var tp = targetPart; targetPart = null; if (b >= 0) tp.editor.setPartVoice(tp.id, tp.index, b, n) }
+            else if (targetEditor) { var ed = targetEditor; targetEditor = null; ed.pickAndRead(b, n) }
+            else panel.select(b < 0 ? panel.bank : b, n)
+        }
+    }
+    Connections {
+        target: panel
+        function onBrowseRequested() {
+            if (panel.mode === "VOICE") soundGrid.openFor(panel.bank, panel.program)
+            else soundGrid.openForMode(panel.mode, panel.program)
+        }
+        function onCategorySearchRequested(c) { categorySearch.openFor(c) }
+        function onInstrumentSettingsRequested() { instrDlg.open() }
+    }
+    CategorySearch {
+        id: categorySearch
+        // Dal pannello: seleziona; da un editor: seleziona in modo VOICE e legge nell'editor
+        property var targetEditor: null
+        function openForEditor(ed) {
+            targetEditor = ed
+            var b = 0
+            if (ed.kind === "drum") for (var i = 0; i < presets.banks.length; i++) if (presets.isDrum(i)) { b = i; break }
+            openFor(b, 0)
+        }
+        onClosed: targetEditor = null
+        onChosen: function(b, n) {
+            if (targetEditor) { var ed = targetEditor; targetEditor = null; ed.pickAndRead(b, n) }
+            else panel.select(b < 0 ? panel.bank : b, n)
+        }
+    }
+
+    // Schermata iniziale con il logo (si spegne nelle Impostazioni); "splash" nelle prove la tiene aperta
+    Loader {
+        parent: Overlay.overlay      // sopra anche la barra delle schede
+        anchors.fill: parent; z: 10000
+        active: appSettings.uiTest === "splash" || (appSettings.splash && appSettings.uiTest === "")
+        sourceComponent: Splash {
+            hold: appSettings.uiTest === "splash"
+            onFinished: parent.active = false
+        }
+    }
+}

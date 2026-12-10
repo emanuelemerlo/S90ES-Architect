@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#E8EAED" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><title>Porta MIDI</title>
+<circle cx="12" cy="12" r="9"/>
+<path d="M10.5 3.3H13.5V5H10.5Z" fill="#E8EAED"/>
+<circle cx="7" cy="12" r="1.1" fill="#E8EAED" stroke="none"/>
+<circle cx="17" cy="12" r="1.1" fill="#E8EAED" stroke="none"/>
+<circle cx="8.5" cy="15.5" r="1.1" fill="#E8EAED" stroke="none"/>
+<circle cx="15.5" cy="15.5" r="1.1" fill="#E8EAED" stroke="none"/>
+<circle cx="12" cy="17" r="1.1" fill="#C6F432" stroke="none"/></svg>

@@ -1,0 +1,182 @@
+# Editor
+
+The **Editor** tab has an editor for each program type: **Voice**, **Drum Kit**, **Performance**, **Master** and **Multi**. They all work the same way; the differences are at the bottom of the page.
+
+![The Voice Editor](img/en/editor-voice.png){ .schermata }
+
+## Opening a sound
+
+```mermaid
+flowchart LR
+    subgraph U[You]
+        A([Start]) --> B{From where?}
+        B -- instrument --> C[Read from the instrument]
+        B -- "instrument program" --> D["Choose a voice… / Choose a kit…"]
+        B -- library --> E["Librarian › Open in the editor<br/>or From the library"]
+        B -- catalogue --> F["Catalogue › Edit"]
+        B -- from scratch --> G[New voice]
+    end
+    subgraph AP[App]
+        H[Loads the sound into the editor]
+        I["Remembers where it comes from<br/>(instrument, library position, catalogue)"]
+    end
+    subgraph S["S90 ES"]
+        J[Edit buffer]
+    end
+    C --> J -. Bulk Dump .-> H
+    D --> J
+    E --> H
+    F --> H
+    G --> H
+    H --> I --> Z([Ready to edit])
+```
+
+| Command | What it does |
+| --- | --- |
+| **Read from the instrument** | Reads the sound in the instrument's edit buffer, that is the one chosen at that moment. |
+| **Choose a voice…** / **Choose a kit…** | Puts the instrument in VOICE mode on the chosen program and reads it into the editor. |
+| **From the library** | Opens the sound selected in the Librarian. |
+| **New voice** (New drum kit, New performance…) | Starts from the initial values. |
+
+The [Sound catalogue](catalogo.md) also opens a copy of a sound with **Edit**.
+
+Next to the name the editor says **where the sound comes from** (for example *Library USER1:001 (A01)*) and **where the values are**:
+
+| State | Meaning |
+| --- | --- |
+| *Values confirmed by the instrument* | What you see is what is in the edit buffer. |
+| *Changes sent live to the instrument* | You are editing with **Live** on. |
+| *Values of the application: not yet in the instrument* | The instrument has another version: **Send** to hear it. |
+| *Offline: values of the application* | The instrument is not connected. |
+
+## Moving between parameters
+
+On the left are the pages, in two boxes: **Common** (General, Arpeggio, Controllers, Common LFO, Effects…) and, for a voice, **Element** with the buttons **1–4** and the pages Wave and key range, Pitch, Filter, Volume and envelope, LFO, Equalizer. Next to each name is the name of the page on the instrument (GENERAL, ARP, CTL SET, OSC, PITCH, FILTER, AMP…), to find it on the panel. Each page is divided into groups.
+
+![The Element pages: AMP](img/en/editor-voice-amp.png){ .schermata }
+
+| To | Do this |
+| --- | --- |
+| Change a value | Drag the slider, use the mouse wheel, or the keyboard arrows (++shift++ for bigger steps). |
+| Type an exact value | **Double-click** the value, type, ++enter++. |
+| Go back to the default, the starting value or the centre | The **⋯** button next to the parameter. |
+| Find out what a parameter does | Select it: the **strip at the bottom** shows description, range and default value. |
+| Edit several Elements (keys, parts, zones) together | ++ctrl++ + click or ++shift++ + click on the numbers: numeric values change by the same amount, lists and switches take the same value. |
+
+Envelopes, filters and EQ have a **graph** with points to drag. For key and velocity ranges (Elements, parts, zones) there is a **keyboard with bands**, whose ends you drag; double-click for the whole range.
+
+A **"?"** next to a parameter means that only one source describes it or the sources disagree: the value is right, the description is to be checked on the instrument.
+
+## Listening and comparing
+
+| Command | What it does |
+| --- | --- |
+| **Live** | Every change goes to the instrument at once (Parameter Change). Off, changes stay in the app until you press **Send**. |
+| **Send** | Sends the whole sound to the edit buffer. Nothing is stored. |
+| **… mode** | Puts the instrument in the mode of the open sound (for example PERFORM for a performance), where the changes can be heard. |
+| **A** / **B**, **Snapshot** | Two snapshots of the sound. **Snapshot A** saves the current values in A; then you edit, **Snapshot B**; switching between A and B you hear the difference. The app asks for confirmation before replacing values that are in neither of the two. |
+| **Reset** | Back to the starting values, as opened or at the last Store. **Undo** brings the changes back. |
+| **Undo** / **Redo** | Every change can be undone. |
+
+## Copy and paste
+
+| What | How |
+| --- | --- |
+| An Element, a key, a part, a zone | **Copy**, choose the destination, **Paste**. **Swap…** exchanges them. |
+| A group of parameters (an envelope, an effect, the EQ) | The group's **⋯** menu › **Copy**, then **Paste here** or **Paste into all Elements** (keys, parts, zones). Envelopes can also be pasted between different types. |
+
+## Keeping your work
+
+```mermaid
+flowchart LR
+    subgraph U[You]
+        A([Edited sound]) --> B{Where do you want it?}
+        B -- "in the instrument" --> C["Store…: choose the USER position"]
+        B -- "in the library" --> D["Back to the library<br/>or Save in the library…"]
+        C --> E{Confirm?}
+        E -- no --> Z([End])
+    end
+    subgraph AP[App]
+        F[Writes, reads back, compares]
+        G[Updates the open library]
+        H[Updates the copy of the instrument]
+    end
+    subgraph S["S90 ES"]
+        M[(USER memory)]
+    end
+    E -- yes --> F --> M
+    F --> H
+    D --> G
+    G --> Z
+    H --> Z
+```
+
+| Command | Where the sound goes |
+| --- | --- |
+| **Store…** | Into a USER position of the instrument. The window shows what is already in that position: what was there is lost. After writing, the app reads back and checks. |
+| **Back to the library** | Into the same library position it was opened from. |
+| **Save in the library…** | Into a position of your choice of the library open in the Librarian, with free and used positions. It works offline too. |
+| **Close** | Closes the sound; if there are changes, the app asks whether to save them first. |
+
+!!! warning "Store"
+    Store replaces the instrument's position and it cannot be recovered from the instrument. If you have not saved it, make a backup first (see [Quick guide](guida-rapida.md#1-back-up-the-memory)). With unstable communication Store is off, unless you confirm explicitly.
+
+## If the connection drops
+
+If the connection drops while you edit and in the meantime the instrument's edit buffer changes, when it comes back the app asks: **Restore on the instrument** (sends the app's version again) or **Keep the instrument's**. The app never writes into the instrument's memory by itself.
+
+## The individual editors
+
+### Voice
+
+Common and four Elements. For each Element: wave (chosen by category or by search), pitch, filter, amplitude, LFO, EQ. The EQ shows only the values the chosen type uses: with P.EQ resonance, frequency and gain; with Boost and thru none.
+
+### Drum Kit
+
+![The Drum Kit Editor](img/en/editor-drum.png){ .schermata }
+
+A Common level and a level for each key of the kit. The key being edited is chosen with the **Previous key** and **Next key** arrows, or with **Follow played notes**: the key you play on the instrument or on the panel becomes the one being edited.
+
+**KEY LIST** shows all the keys in a table: wave, level, pan, tuning, alternate group, sends and output.
+
+![The key list](img/en/editor-drum-tasti.png){ .schermata }
+
+!!! note "Drum kits and the instrument"
+    The instrument sends the edit buffer of a drum kit only when a kit is chosen. If the reading does not arrive, choose a kit on the instrument ([DRUM KITS] button) or use **Choose a kit…**.
+
+### Performance
+
+Four parts, each with its own voice, plus the common effects and arpeggio.
+
+![The Performance Editor](img/en/editor-performance.png){ .schermata }
+
+- **MIXER**: all the parts in a row with voice, channel, volume, pan and sends; **Mute** and **Solo** (for listening only: on the instrument the part goes to volume 0, but the real volume stays in the performance, even if you read it again from the instrument). The LED next to the part name lights up when the part receives notes on its channel: from the MIDI Player, from the app's keyboard, from an external controller or by playing the instrument.
+- **Changing a part's voice**: **Voice…** under the part name in the MIXER, or **Choose…** in the part's **VOICE** page. The sound grid opens, with categories, search and favourites; with **Live** the part changes on the instrument too, at once.
+- **Voice Copier**: copies a user voice or a drum kit of the open library into a part. The options bring along with the voice its name and category, the effects (Reverb and Chorus, with the sends) and the arpeggio, so that the part sounds like the voice in VOICE mode.
+- The part's switch (Layer Switch) takes it out of the sound without losing its settings.
+
+### Multi
+
+Sixteen parts on sixteen channels, to play songs from a sequencer or from the [MIDI Player](player.md).
+
+![The Multi Editor, MIXER view](img/en/editor-multi.png){ .schermata }
+
+- **MIXER** as in the performance, with the parts on a row that scrolls if it does not fit. **Voice…** under the name of each part changes its voice; the LED shows which parts are receiving notes (for example from a MIDI Player song).
+- **Voice Copier**, **Copy a performance** (PF Copy), **Reset** and **GM Reset**.
+- A new multi starts with part *n* on channel *n*.
+
+!!! note "Part voices"
+    On the instrument, in Multi mode only the Normal Voices of the parts can be edited (not Drum Kits nor Plug-in voices), and they are stored as User Voices.
+
+### Master
+
+A master recalls a voice, a performance or a multi and can split the keyboard into **4 zones**.
+
+![The Master Editor](img/en/editor-master.png){ .schermata }
+
+- **Mode**: Voice, Performance or Multi, with the recalled program.
+- **Zones 1–4**: with **Enable Zones** on, each zone has its own channel, its own key range and what it transmits (to the internal tone generator, to the MIDI output).
+
+### PLG parts and boards
+
+The parts and parameters of the Plug-in boards (PLG) are handled according to Yamaha's documentation. It was not possible to try them on an instrument with the boards: the editor points this out.

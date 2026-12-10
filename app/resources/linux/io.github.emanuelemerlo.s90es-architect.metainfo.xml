@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Descrizione per i negozi di app di Linux (AppStream): Flathub, Snap Store, GNOME Software, Discover -->
+<component type="desktop-application">
+  <id>io.github.emanuelemerlo.s90es-architect</id>
+  <name>S90ES Architect</name>
+  <summary>Editor and librarian for the Yamaha S90 ES</summary>
+  <summary xml:lang="it">Editor e librarian per lo Yamaha S90 ES</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-proprietary=https://polyformproject.org/licenses/noncommercial/1.0.0/</project_license>
+  <developer id="io.github.emanuelemerlo">
+    <name>Emanuele Merlo</name>
+  </developer>
+  <description>
+    <p>Edit, organise and transfer the sounds of the Yamaha S90 ES synthesizer from your computer.</p>
+    <ul>
+      <li>Editors for voices, drum kits, performances, multis and masters, with live editing</li>
+      <li>Librarian for libraries and the instrument's USB files, with verified transfers</li>
+      <li>A catalogue of all your sound files, with search and categories</li>
+      <li>A MIDI player with loop, tempo and set lists</li>
+    </ul>
+    <p>Free for non-commercial use. Yamaha and S90 ES are trademarks of Yamaha Corporation; this application is not affiliated with Yamaha.</p>
+  </description>
+  <launchable type="desktop-id">s90es-architect.desktop</launchable>
+  <url type="homepage">https://github.com/emanuelemerlo/S90ES-Architect</url>
+  <url type="bugtracker">https://github.com/emanuelemerlo/S90ES-Architect/issues</url>
+  <url type="help">https://emanuelemerlo.github.io/S90ES-Architect/en/</url>
+  <categories>
+    <category>AudioVideo</category>
+    <category>Audio</category>
+  </categories>
+  <content_rating type="oars-1.1" />
+  <releases>
+    <release version="1.0.0-beta.1" date="2026-12-15" type="development" />
+  </releases>
+</component>

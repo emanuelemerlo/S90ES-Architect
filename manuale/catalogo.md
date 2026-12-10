@@ -1,0 +1,104 @@
+# Catalogo Suoni
+
+Il **Catalogo Suoni** mette in un unico archivio tutti i suoni dei tuoi file, anche se sono sparsi in decine di librerie e cartelle. Lo cerchi come un elenco unico, ascolti i suoni sullo strumento e porti quelli che ti servono in una libreria o direttamente nello strumento.
+
+![Il Catalogo Suoni](img/catalogo.png){ .schermata }
+
+## Riempire il catalogo
+
+```mermaid
+flowchart LR
+    subgraph U[Tu]
+        A([Inizio]) --> B["Importa una cartella…"]
+        B --> C[Scegli la cartella con le tue librerie]
+        E[Controlla la proposta: pacchetti, nomi, file da includere] --> F[Importa]
+    end
+    subgraph AP[App]
+        D["Esamina i file: formati, suoni, documenti<br/>e propone un pacchetto per libreria"]
+        G["Copia i file nell'archivio<br/>e calcola un'impronta per ogni suono"]
+        H[Salta i file identici già importati]
+    end
+    C --> D --> E
+    F --> G --> H --> Z([Suoni nel catalogo])
+```
+
+1. **Importa una cartella…** e scegli la cartella con le tue librerie (anche con sottocartelle).
+2. L'app propone un **pacchetto** per ogni libreria trovata: puoi cambiarne il nome ed escludere pacchetti o singoli file.
+3. **Importa**. I file vengono copiati nell'**archivio** del catalogo, quindi restano disponibili anche se sposti o cancelli gli originali. I file identici già presenti si saltano.
+
+I **documenti** che accompagnano una libreria (note, elenchi in PDF o testo) vengono importati con lei e si aprono dal pannello dei dettagli.
+
+L'archivio è nella cartella `Documenti/S90ES Architect/Catalogo suoni`, oppure in quella scelta in [Impostazioni](impostazioni.md): solo per te o per tutti gli utenti del computer.
+
+## Lo stesso suono, più volte
+
+Il catalogo calcola per ogni suono un'**impronta** dei parametri che contano per il suono, e la usa per due cose:
+
+- **Copie**: lo stesso suono, con gli stessi parametri, in librerie o posizioni diverse, anche con nomi diversi. Con **Una riga per suono** acceso, le copie appaiono in una riga sola; la colonna **Copie** dice quante sono e un clic mostra dove si trovano.
+- **Versioni**: suoni con lo stesso nome ma parametri diversi. Il gruppo appare in una riga che si apre (**Espandi versioni** / **Comprimi versioni**); la prima è la versione di riferimento e per ogni altra il catalogo dice in che cosa differisce.
+
+L'impronta ignora i byte che non cambiano il suono: una voce passata dallo strumento è riconosciuta come la stessa dell'originale anche se lo strumento ha azzerato valori non usati.
+
+## Cercare
+
+| Strumento | Uso |
+| --- | --- |
+| **Ricerca** | Nome, commento, libreria, categoria. |
+| **Librerie** (a sinistra) | **Tutti i suoni**, oppure una libreria importata, con il numero di suoni e di documenti. |
+| **Categorie** | Quali categorie e sottocategorie vedere. |
+| **Filtri di visualizzazione** (a destra) | Origine (S90 ES o **adattati** da altri modelli), valutazione, **Preferiti**, **Commentati**. **Azzera tutto** li toglie. |
+| Intestazioni delle colonne | Ordinano per nome, categoria, libreria, posizione, copie, origine. |
+
+Un suono **adattato** viene da un altro modello della famiglia (per esempio il Motif ES) ed è stato convertito per l'S90 ES: l'etichetta dice da dove.
+
+## Ascoltare e usare un suono
+
+Con **Suona il suono selezionato** acceso, ogni suono che selezioni va all'edit buffer dello strumento: lo senti subito suonando la tastiera, e scorrendo l'elenco con le frecce li provi uno dopo l'altro. Non si memorizza nulla.
+
+Nel pannello dei dettagli del suono scelto:
+
+| Comando | Che cosa fa |
+| --- | --- |
+| **Ascolta** | Manda il suono all'edit buffer e suona una breve frase adatta alla sua categoria (melodia per pianoforte e organo, accordi per la chitarra, accordi lunghi per archi e pad, un giro di basso, un ritmo per i drum kit). Scorrendo l'elenco con l'ascolto automatico il suono va solo nell'edit buffer, per provarlo sulla tastiera. |
+| **Scrivi nello strumento…** | Lo memorizza in una posizione USER, dopo conferma. |
+| **Modifica** | Apre una copia nel Voice Editor o nel Drum Kit Editor; il catalogo non cambia. |
+| **Aggiungi alla libreria** | Lo mette nella libreria aperta nel Librarian, nella posizione che scegli (è proposta la prima libera). |
+| **Valutazione**, **Preferito**, **Commento** | Le tue note sul suono, usate anche dai filtri. |
+
+### Più suoni insieme
+
+Scegli più suoni (++ctrl++ + clic, ++shift++ + clic, ++ctrl+a++) e usa **Aggiungi a una libreria…**. La finestra mostra la **griglia del banco** (USER1 o USER2, con quante posizioni libere ha ciascuno):
+
+- le posizioni **libere** sono verdi (anche quelle con *Init Voice*); la libreria attiva nel Librarian è segnata **attiva**;
+- i suoni vanno nelle **posizioni libere** dalla prima in avanti: ogni casella di destinazione mostra il numero e il nome del suono;
+- **tocca una casella** per partire da lì; con **Di seguito, sostituendo** i suoni prendono le posizioni una dopo l'altra anche se occupate (in arancione);
+- con un solo suono basta toccare la posizione voluta;
+- sostituire posizioni occupate chiede **conferma**; Annulla nel Librarian le riporta.
+
+L'origine di ogni suono può finire nel commento. La finestra si usa allo stesso modo con mouse, tastiera, dito o penna.
+
+![Aggiungi a una libreria](img/catalogo-aggiungi.png){ .schermata }
+
+```mermaid
+sequenceDiagram
+    actor Tu
+    participant Cat as Catalogo
+    participant Lib as Librarian
+    participant S90 as S90 ES
+    Tu->>Cat: selezioni un suono
+    Cat->>S90: Bulk Dump verso l'edit buffer
+    Tu->>S90: suoni la tastiera
+    Tu->>Cat: Aggiungi a una libreria… (più suoni)
+    Cat-->>Tu: anteprima delle posizioni
+    Tu->>Cat: conferma
+    Cat->>Lib: i suoni nelle posizioni scelte
+    Note over Lib: poi Trasmetti allo strumento,<br/>quando vuoi
+```
+
+## Raccolte
+
+Una **raccolta** è una tua scelta di suoni da librerie diverse, senza limiti e nell'ordine che vuoi, per esempio «Live 2027» o «Pad». Si crea con **Nuova raccolta…** e si riempie con **Metti in una raccolta ▾** o trascinando i suoni sulla raccolta. L'ordine della raccolta è l'ordine che avranno nei banchi quando la metti in una libreria. Eliminare una raccolta non elimina i suoni.
+
+## Togliere una libreria
+
+Il pulsante **Togli la libreria dal catalogo**, sulla riga della libreria a sinistra, la rimuove con i suoi suoni e documenti dall'archivio. I tuoi file originali non si toccano.

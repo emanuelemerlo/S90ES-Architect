@@ -1,0 +1,210 @@
+# Pacchetti di installazione e rilascio su GitHub.
+# Parte da un tag vX.Y.Z (o vX.Y.Z-beta.N: rilascio di prova) oppure a mano, solo per provare i pacchetti
+# (in quel caso restano come artefatti dell'esecuzione e non si pubblica nulla).
+#   Windows: cartella pronta in uno .zip (windeployqt), nessuna installazione nel sistema
+#   macOS:   S90ES Architect.app universale (Apple silicon e Intel) in un .dmg (macdeployqt)
+#   Linux:   AppImage (linuxdeploy con il plugin Qt)
+# Ogni pacchetto contiene il manuale (italiano e inglese) da consultare senza rete.
+# Firma facoltativa: se ci sono i segreti di Apple, l'app per macOS viene firmata e autenticata (vedi RELEASING.md).
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  QT_VERSION: "6.8.3"
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      prerelease: ${{ steps.v.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = tag ]; then v="${GITHUB_REF_NAME#v}"; else v="$(sed -n 's/.*project(s90es_architect VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)-dev.${GITHUB_RUN_NUMBER}"; fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          case "$v" in *-*) echo "prerelease=true" >> "$GITHUB_OUTPUT";; *) echo "prerelease=false" >> "$GITHUB_OUTPUT";; esac
+          echo "Version: $v"
+
+  manual:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install "mkdocs>=1.6,<2" "mkdocs-material>=9.5,<10" "mkdocs-static-i18n>=1.2,<2"
+      - run: mkdocs build --strict -f mkdocs-offline.yml
+      - uses: actions/upload-artifact@v4
+        with: { name: manual-offline, path: build/manuale-offline }
+
+  windows:
+    needs: [version, manual]
+    runs-on: windows-2022   # VS 2022: vedi ci.yml (libremidi e il compilatore di VS 2026)
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+      - uses: seanmiddleditch/gha-setup-ninja@v5
+      - uses: jurplel/install-qt-action@v4
+        with: { version: "${{ env.QT_VERSION }}", cache: true }
+      - name: Build
+        shell: bash
+        run: |
+          cmake --preset ninja-release -DS90ES_VERSION="$VERSION"
+          cmake --build --preset ninja-release
+        env:
+          QTDIR: ${{ env.QT_ROOT_DIR }}
+      - uses: actions/download-artifact@v4
+        with: { name: manual-offline, path: manual }
+      - name: Package
+        shell: bash
+        run: |
+          d="S90ES-Architect-$VERSION-windows-x64"
+          mkdir -p "$d/licenses"
+          cp "build/ninja-release/app/S90ES Architect.exe" build/ninja-release/app/s90es-probe.exe "$d/"
+          "$QT_ROOT_DIR/bin/windeployqt.exe" --release --qmldir app/qml --no-translations --no-system-d3d-compiler --no-opengl-sw "$d/S90ES Architect.exe"
+          cp -r manual "$d/manuale"
+          cp LICENSE README.md CHANGELOG.md THIRD_PARTY_NOTICES.md "$d/"
+          cp build/ninja-release/_deps/libremidi-src/LICENSE.md "$d/licenses/libremidi.md"
+          cp app/resources/fonts/*.txt "$d/licenses/"
+          7z a -tzip "$d.zip" "$d" > /dev/null
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: "S90ES-Architect-*-windows-x64.zip" }
+
+  macos:
+    needs: [version, manual]
+    runs-on: macos-14
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: seanmiddleditch/gha-setup-ninja@v5
+      - uses: jurplel/install-qt-action@v4
+        with: { version: "${{ env.QT_VERSION }}", cache: true }
+      - name: Build (universal)
+        run: |
+          cmake --preset ninja-release -DS90ES_VERSION="$VERSION" -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0 "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64"
+          cmake --build --preset ninja-release
+        env:
+          QTDIR: ${{ env.QT_ROOT_DIR }}
+      - uses: actions/download-artifact@v4
+        with: { name: manual-offline, path: manual }
+      - name: Bundle
+        run: |
+          app="build/ninja-release/app/S90ES Architect.app"
+          cp -R manual "$app/Contents/Resources/manuale"
+          mkdir -p "$app/Contents/Resources/licenses"
+          cp LICENSE THIRD_PARTY_NOTICES.md "$app/Contents/Resources/"
+          cp build/ninja-release/_deps/libremidi-src/LICENSE.md "$app/Contents/Resources/licenses/libremidi.md"
+          cp app/resources/fonts/*.txt "$app/Contents/Resources/licenses/"
+          "$QT_ROOT_DIR/bin/macdeployqt" "$app" -qmldir=app/qml
+      - name: Sign and notarize (only with Apple secrets)
+        env:
+          MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          MACOS_SIGN_IDENTITY: ${{ secrets.MACOS_SIGN_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: |
+          if [ -z "$MACOS_CERTIFICATE" ]; then echo "No Apple certificate: the app stays unsigned"; exit 0; fi
+          app="build/ninja-release/app/S90ES Architect.app"
+          echo "$MACOS_CERTIFICATE" | base64 --decode > cert.p12
+          security create-keychain -p ci build.keychain
+          security default-keychain -s build.keychain
+          security unlock-keychain -p ci build.keychain
+          security import cert.p12 -k build.keychain -P "$MACOS_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k ci build.keychain
+          codesign --deep --force --options runtime --timestamp --sign "$MACOS_SIGN_IDENTITY" "$app"
+          ditto -c -k --keepParent "$app" notarize.zip
+          xcrun notarytool submit notarize.zip --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" --password "$APPLE_APP_PASSWORD" --wait
+          xcrun stapler staple "$app"
+      - name: Disk image
+        run: |
+          mkdir dmg
+          cp -R "build/ninja-release/app/S90ES Architect.app" dmg/
+          ln -s /Applications dmg/Applications
+          hdiutil create -volname "S90ES Architect" -srcfolder dmg -ov -format UDZO "S90ES-Architect-$VERSION-macos.dmg"
+      - uses: actions/upload-artifact@v4
+        with: { name: macos, path: "S90ES-Architect-*-macos.dmg" }
+
+  linux:
+    needs: [version, manual]
+    runs-on: ubuntu-22.04   # glibc più vecchia possibile: l'AppImage parte anche sulle distribuzioni meno recenti
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: seanmiddleditch/gha-setup-ninja@v5
+      - run: sudo apt-get update && sudo apt-get install -y libasound2-dev libgl1-mesa-dev libxkbcommon-dev libxkbcommon-x11-0 libxcb-cursor0 libfuse2
+      - uses: jurplel/install-qt-action@v4
+        with: { version: "${{ env.QT_VERSION }}", cache: true }
+      - name: Build
+        run: |
+          cmake --preset ninja-release -DS90ES_VERSION="$VERSION"
+          cmake --build --preset ninja-release
+        env:
+          QTDIR: ${{ env.QT_ROOT_DIR }}
+      - uses: actions/download-artifact@v4
+        with: { name: manual-offline, path: manual }
+      - name: AppImage
+        run: |
+          a=AppDir
+          install -Dm755 "build/ninja-release/app/S90ES Architect" "$a/usr/bin/s90es-architect"
+          install -Dm755 build/ninja-release/app/s90es-probe "$a/usr/bin/s90es-probe"
+          install -Dm644 app/resources/linux/s90es-architect.desktop "$a/usr/share/applications/s90es-architect.desktop"
+          install -Dm644 app/resources/linux/io.github.emanuelemerlo.s90es-architect.metainfo.xml "$a/usr/share/metainfo/io.github.emanuelemerlo.s90es-architect.metainfo.xml"
+          install -Dm644 app/resources/brand/icon_256.png "$a/usr/share/icons/hicolor/256x256/apps/s90es-architect.png"
+          mkdir -p "$a/usr/share/s90es-architect" "$a/usr/share/doc/s90es-architect/licenses"
+          cp -r manual "$a/usr/share/s90es-architect/manuale"
+          cp LICENSE THIRD_PARTY_NOTICES.md "$a/usr/share/doc/s90es-architect/"
+          cp build/ninja-release/_deps/libremidi-src/LICENSE.md "$a/usr/share/doc/s90es-architect/licenses/libremidi.md"
+          cp app/resources/fonts/*.txt "$a/usr/share/doc/s90es-architect/licenses/"
+          base=https://github.com/linuxdeploy
+          wget -q "$base/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage"
+          wget -q "$base/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage"
+          wget -q "$base/linuxdeploy-plugin-appimage/releases/download/continuous/linuxdeploy-plugin-appimage-x86_64.AppImage"
+          chmod +x linuxdeploy*.AppImage
+          export QMAKE="$QT_ROOT_DIR/bin/qmake" QML_SOURCES_PATHS="$PWD/app/qml" EXTRA_PLATFORM_PLUGINS="libqwayland-generic.so;libqoffscreen.so"
+          export LDAI_OUTPUT="S90ES-Architect-$VERSION-x86_64.AppImage"
+          ./linuxdeploy-x86_64.AppImage --appdir "$a" --plugin qt --output appimage \
+            --desktop-file "$a/usr/share/applications/s90es-architect.desktop" \
+            --icon-file "$a/usr/share/icons/hicolor/256x256/apps/s90es-architect.png"
+      - name: The AppImage starts
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+        run: |
+          chmod +x S90ES-Architect-*.AppImage
+          tools/ci/smoke.sh "$PWD/$(ls S90ES-Architect-*.AppImage)" smoke
+      - uses: actions/upload-artifact@v4
+        with: { name: linux, path: "S90ES-Architect-*.AppImage" }
+
+  publish:
+    needs: [version, windows, macos, linux]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: dist, merge-multiple: true }
+      - name: Release notes from CHANGELOG.md
+        run: |
+          v="${{ needs.version.outputs.version }}"
+          awk -v v="$v" '$0 ~ "^## "v {f=1; next} /^## / && f {exit} f' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "S90ES Architect $v" > notes.md
+          printf '\n---\nManual: https://emanuelemerlo.github.io/S90ES-Architect/en/ · Manuale: https://emanuelemerlo.github.io/S90ES-Architect/\n' >> notes.md
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          flags=""; [ "${{ needs.version.outputs.prerelease }}" = true ] && flags="--prerelease"
+          gh release create "${GITHUB_REF_NAME}" dist/* --title "S90ES Architect ${{ needs.version.outputs.version }}" --notes-file notes.md $flags
