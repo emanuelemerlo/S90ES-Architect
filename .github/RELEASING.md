@@ -15,7 +15,7 @@
 1. Update `CHANGELOG.md` (a `## X.Y.Z` section) and, for a new major/minor, `project(... VERSION X.Y.Z)` in `CMakeLists.txt`.
 2. Merge into `main` through a pull request with green CI. Run the macOS workflow by hand if the change touches platform code.
 3. Tag and push: `git tag v1.0.0-beta.1 && git push origin v1.0.0-beta.1`.
-4. Try the packages attached to the release, then announce it.
+4. Try the packages attached to the release, then announce it. GitHub often has no macOS runner free: the release is published anyway with Windows and Linux, and **Re-run failed jobs** on the run adds the `.dmg` later.
 
 The version shown by the app comes from the tag (`-DS90ES_VERSION`); local builds show `X.Y.Z-beta.1` from `CMakeLists.txt`.
 
