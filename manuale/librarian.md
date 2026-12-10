@@ -144,7 +144,7 @@ flowchart LR
 In **Salva con nome…** scegli il formato dello strumento:
 
 - **`.S7V`** (o `.S7E`): le voci della libreria. Le posizioni vuote ricevono una voce iniziale (*Init Voice*, *Init Kit*).
-- **`.S7A`**: tutta la libreria. Un file All contiene anche le impostazioni dello strumento, gli arpeggi utente e la catena, che una libreria non ha: l'app li prende **senza cambiarli** da un file All salvato dal tuo S90 ES (per esempio il backup fatto con FILE › SAVE, tipo All). Se la libreria è stata aperta da un `.S7A`, usa quello; altrimenti te lo chiede.
+- **`.S7A`**: tutta la libreria. Un file All contiene anche le impostazioni dello strumento, gli arpeggi utente e la catena, che una libreria non ha: l'app li prende **senza cambiarli** da un file All salvato dal tuo S90 ES (per esempio il backup fatto con FILE › SAVE, tipo All). Se la libreria è stata aperta da un `.S7A`, usa quello; altrimenti te lo chiede. Accanto al `.S7A` l'app crea un file `.S8A` vuoto con lo stesso nome, come fa lo strumento: copiali entrambi sulla penna.
 
 !!! warning "Prima di caricare"
     Il caricamento sostituisce la memoria utente dello strumento (con All anche le impostazioni, a meno di spuntare *without System*). Prima salvala sulla penna con **FILE › SAVE**, tipo **All**. I file scritti dall'app si ricostruiscono identici agli originali Yamaha, ma il caricamento sullo strumento è ancora da provare.
