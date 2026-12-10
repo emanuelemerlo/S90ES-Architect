@@ -7,7 +7,7 @@
 | `ci.yml` | Every push to `main` and every pull request | Core and tests on Windows and Linux; full app built with Qt on Windows and Linux; start-up smoke test (every tab opens without QML errors); Italian translations complete. |
 | `macos.yml` | 06:00 Italian time, only if a pull request had activity in the last 24 hours; or by hand (*Actions › macOS › Run workflow*) | The same checks on macOS (GitHub's macOS runners are few and slow). |
 | `manuale.yml` | Changes to the manual | Builds the manual (Italian and English) and, on `main` of the public repository, publishes it on GitHub Pages. |
-| `release.yml` | A tag `vX.Y.Z` or `vX.Y.Z-beta.N`; or by hand to try the packages | Windows `.zip`, macOS `.dmg` (universal), Linux `.AppImage`, each with the offline manual; GitHub release (pre-release for `-beta`, `-rc`…) with the notes from `CHANGELOG.md`. |
+| `release.yml` | A tag `vX.Y.Z` or `vX.Y.Z-beta.N`; or by hand to try the packages | Windows installer (Inno Setup) and portable `.zip`, macOS `.dmg` (universal), Linux `.AppImage`, each with the offline manual; GitHub release (pre-release for `-beta`, `-rc`…) with the notes from `CHANGELOG.md`. |
 | `stores.yml` | A final (non-beta) release is published; or by hand | Package managers and stores, each only if its secrets exist. |
 
 ## Making a release
