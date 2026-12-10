@@ -16,7 +16,11 @@ I pacchetti sono nella pagina **Releases** del [repository GitHub](https://githu
 
 === "Windows"
 
-    Scarica `S90ES-Architect-<versione>-windows-x64.zip`, estrailo in una cartella a scelta e fai doppio clic su **S90ES Architect.exe**. Nel sistema non si installa nulla: per togliere l'app basta cancellare la cartella. Windows SmartScreen può avvisare che l'editore è sconosciuto, perché la beta non è firmata: **Ulteriori informazioni › Esegui comunque**.
+    Scarica `S90ES-Architect-<versione>-windows-x64-setup.exe` e avvialo. Puoi installare l'app solo per te (senza permessi di amministratore) o per tutti gli utenti del computer; l'icona va nel menu Start, e se vuoi anche sul desktop. Per toglierla: **Impostazioni › App › App installate › S90ES Architect › Disinstalla**; le librerie, il catalogo e le impostazioni restano.
+
+    In alternativa c'è la versione **portabile**, `S90ES-Architect-<versione>-windows-x64.zip`: estraila in una cartella a scelta e fai doppio clic su **S90ES Architect.exe**; nel sistema non si installa nulla.
+
+    Windows SmartScreen può avvisare che l'editore è sconosciuto, perché la beta non è firmata: **Ulteriori informazioni › Esegui comunque**.
 
 === "macOS"
 

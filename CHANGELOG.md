@@ -2,6 +2,10 @@
 
 All notable changes to S90ES Architect. Versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+- Windows: installer (`-setup.exe`) besides the portable `.zip`.
+
 ## 1.0.0-beta.1 — first public beta
 
 First public release. Tested on Windows and Linux with a real Yamaha S90 ES; macOS packages are built automatically and have had less testing. Plug-in board (PLG) features follow Yamaha's documentation and are not verified on hardware.

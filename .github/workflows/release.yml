@@ -1,7 +1,7 @@
 # Pacchetti di installazione e rilascio su GitHub.
 # Parte da un tag vX.Y.Z (o vX.Y.Z-beta.N: rilascio di prova) oppure a mano, solo per provare i pacchetti
 # (in quel caso restano come artefatti dell'esecuzione e non si pubblica nulla).
-#   Windows: cartella pronta in uno .zip (windeployqt), nessuna installazione nel sistema
+#   Windows: programma di installazione (Inno Setup) e versione portabile in uno .zip (windeployqt)
 #   macOS:   S90ES Architect.app universale (Apple silicon e Intel) in un .dmg (macdeployqt)
 #   Linux:   AppImage (linuxdeploy con il plugin Qt)
 # Ogni pacchetto contiene il manuale (italiano e inglese) da consultare senza rete.
@@ -79,8 +79,20 @@ jobs:
           cp build/ninja-release/_deps/libremidi-src/LICENSE.md "$d/licenses/libremidi.md"
           cp app/resources/fonts/*.txt "$d/licenses/"
           7z a -tzip "$d.zip" "$d" > /dev/null
+          echo "PORTABLE_DIR=$d" >> "$GITHUB_ENV"
+      - name: Installer (Inno Setup)
+        shell: bash
+        run: |
+          choco install innosetup -y --no-progress > /dev/null
+          num="${VERSION%%-*}"
+          "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" -Q "-DAppVersion=$VERSION" "-DNumVersion=$num" \
+            "-DSourceDir=$(cygpath -w "$PWD/$PORTABLE_DIR")" "-DOutputDir=$(cygpath -w "$PWD")" installer/windows/s90es-architect.iss
       - uses: actions/upload-artifact@v4
-        with: { name: windows, path: "S90ES-Architect-*-windows-x64.zip" }
+        with:
+          name: windows
+          path: |
+            S90ES-Architect-*-windows-x64.zip
+            S90ES-Architect-*-windows-x64-setup.exe
 
   macos:
     needs: [version, manual]
