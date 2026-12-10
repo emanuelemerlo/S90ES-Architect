@@ -5,6 +5,8 @@
 #   macOS:   S90ES Architect.app universale (Apple silicon e Intel) in un .dmg (macdeployqt)
 #   Linux:   AppImage (linuxdeploy con il plugin Qt)
 # Ogni pacchetto contiene il manuale (italiano e inglese) da consultare senza rete.
+# Se GitHub non assegna una macchina macOS, la release esce comunque con Windows e Linux: per il dmg
+# basta poi «Re-run failed jobs» sull'esecuzione.
 # Firma facoltativa: se ci sono i segreti di Apple, l'app per macOS viene firmata e autenticata (vedi RELEASING.md).
 name: Release
 
@@ -188,14 +190,16 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: linux, path: "S90ES-Architect-*.AppImage" }
 
+  # La release esce con Windows e Linux anche se GitHub non trova una macchina macOS (succede spesso):
+  # il dmg si aggiunge dopo con publish-macos, anche rilanciando solo i job falliti.
   publish:
-    needs: [version, windows, macos, linux]
+    needs: [version, windows, linux]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { path: dist, merge-multiple: true }
+        with: { path: dist, merge-multiple: true, pattern: "{windows,linux}" }
       - name: Release notes from CHANGELOG.md
         run: |
           v="${{ needs.version.outputs.version }}"
@@ -206,5 +210,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          flags=""; [ "${{ needs.version.outputs.prerelease }}" = true ] && flags="--prerelease"
-          gh release create "${GITHUB_REF_NAME}" dist/* --title "S90ES Architect ${{ needs.version.outputs.version }}" --notes-file notes.md $flags
+          if gh release view "${GITHUB_REF_NAME}" > /dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" dist/* --clobber   # job rilanciato: la release c'è già
+          else
+            flags=""; [ "${{ needs.version.outputs.prerelease }}" = true ] && flags="--prerelease"
+            gh release create "${GITHUB_REF_NAME}" dist/* --title "S90ES Architect ${{ needs.version.outputs.version }}" --notes-file notes.md $flags
+          fi
+          echo "macOS: the dmg is added by publish-macos when its build finishes" >> "$GITHUB_STEP_SUMMARY"
+
+  publish-macos:
+    needs: [publish, macos]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: macos, path: dist }
+      - name: Add the dmg to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${GITHUB_REF_NAME}" dist/*.dmg --clobber -R "${{ github.repository }}"
