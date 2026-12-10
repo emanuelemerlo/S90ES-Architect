@@ -1,0 +1,104 @@
+# Sound catalogue
+
+The **Sound catalogue** puts all the sounds of your files into a single archive, even if they are spread over dozens of libraries and folders. You search it as a single list, listen to the sounds on the instrument and bring the ones you need into a library or straight into the instrument.
+
+![The Sound catalogue](img/en/catalogo.png){ .schermata }
+
+## Filling the catalogue
+
+```mermaid
+flowchart LR
+    subgraph U[You]
+        A([Start]) --> B["Import a folder…"]
+        B --> C[Choose the folder with your libraries]
+        E[Check the proposal: packages, names, files to include] --> F[Import]
+    end
+    subgraph AP[App]
+        D["Examines the files: formats, sounds, documents<br/>and proposes a package per library"]
+        G["Copies the files into the archive<br/>and computes a fingerprint for each sound"]
+        H[Skips identical files already imported]
+    end
+    C --> D --> E
+    F --> G --> H --> Z([Sounds in the catalogue])
+```
+
+1. **Import a folder…** and choose the folder with your libraries (subfolders included).
+2. The app proposes a **package** for each library it finds: you can rename it and leave out packages or single files.
+3. **Import**. The files are copied into the catalogue's **archive**, so they stay available even if you move or delete the originals. Identical files already present are skipped.
+
+The **documents** that come with a library (notes, lists in PDF or text) are imported with it and open from the details panel.
+
+The archive is in the folder `Documents/S90ES Architect/Catalogo suoni`, or in the one chosen in [Settings](impostazioni.md): just for you or for every user of the computer.
+
+## The same sound, several times
+
+For each sound the catalogue computes a **fingerprint** of the parameters that matter for the sound, and uses it for two things:
+
+- **Copies**: the same sound, with the same parameters, in different libraries or positions, even with different names. With **One row per sound** on, the copies appear in a single row; the **Copies** column says how many there are and a click shows where they are.
+- **Versions**: sounds with the same name but different parameters. The group appears in a row that opens (**Expand versions** / **Collapse versions**); the first is the reference version and for each of the others the catalogue says how it differs.
+
+The fingerprint ignores the bytes that do not change the sound: a voice that went through the instrument is recognised as the same as the original even if the instrument cleared unused values.
+
+## Searching
+
+| Tool | Use |
+| --- | --- |
+| **Search** | Name, comment, library, category. |
+| **Libraries** (on the left) | **All sounds**, or an imported library, with the number of sounds and documents. |
+| **Categories** | Which categories and subcategories to show. |
+| **View filters** (on the right) | Origin (S90 ES or **adapted** from other models), rating, **Favourites**, **Commented**. **Clear all** removes them. |
+| Column headers | Sort by name, category, library, position, copies, origin. |
+
+An **adapted** sound comes from another model of the family (for example the Motif ES) and has been converted for the S90 ES: the label says where from.
+
+## Listening to and using a sound
+
+With **Play the selected sound** on, every sound you select goes to the instrument's edit buffer: you hear it at once by playing the keyboard, and moving through the list with the arrows you try them one after the other. Nothing is stored.
+
+In the details panel of the chosen sound:
+
+| Command | What it does |
+| --- | --- |
+| **Listen** | Sends the sound to the edit buffer and plays a short phrase suited to its category (a melody for piano and organ, chords for guitar, long chords for strings and pads, a bass line, a rhythm for drum kits). Moving through the list with automatic listening the sound only goes to the edit buffer, to try it on the keyboard. |
+| **Write to the instrument…** | Stores it into a USER position, after confirmation. |
+| **Edit** | Opens a copy in the Voice Editor or in the Drum Kit Editor; the catalogue does not change. |
+| **Add to the library** | Puts it into the library open in the Librarian, at the position you choose (the first free one is proposed). |
+| **Rating**, **Favourite**, **Comment** | Your notes on the sound, also used by the filters. |
+
+### Several sounds together
+
+Choose several sounds (++ctrl++ + click, ++shift++ + click, ++ctrl+a++) and use **Add to a library…**. The window shows the **bank grid** (USER1 or USER2, with how many free positions each has):
+
+- **free** positions are green (including those with *Init Voice*); the library active in the Librarian is marked **active**;
+- the sounds go into the **free positions** from the first one on: each destination cell shows the number and name of the sound;
+- **tap a cell** to start from there; with **One after another, replacing** the sounds take the positions one after the other even if they are used (in orange);
+- with a single sound just tap the position you want;
+- replacing used positions asks for **confirmation**; Undo in the Librarian brings them back.
+
+The origin of each sound can go into the comment. The window works the same way with mouse, keyboard, finger or pen.
+
+![Add to a library](img/en/catalogo-aggiungi.png){ .schermata }
+
+```mermaid
+sequenceDiagram
+    actor You
+    participant Cat as Catalogue
+    participant Lib as Librarian
+    participant S90 as S90 ES
+    You->>Cat: you select a sound
+    Cat->>S90: Bulk Dump to the edit buffer
+    You->>S90: you play the keyboard
+    You->>Cat: Add to a library… (several sounds)
+    Cat-->>You: preview of the positions
+    You->>Cat: confirm
+    Cat->>Lib: the sounds into the chosen positions
+    Note over Lib: then Transmit to the instrument,<br/>whenever you like
+```
+
+## Collections
+
+A **collection** is your own choice of sounds from different libraries, with no limit and in the order you like, for example "Live 2027" or "Pads". You create it with **New collection…** and fill it with **Put in a collection ▾** or by dragging sounds onto the collection. The order of the collection is the order they will have in the banks when you put it into a library. Deleting a collection does not delete the sounds.
+
+## Removing a library
+
+The **Remove the library from the catalogue** button, on the library's row on the left, removes it with its sounds and documents from the archive. Your original files are not touched.

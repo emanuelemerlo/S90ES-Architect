@@ -1,0 +1,247 @@
+import QtQuick
+import QtQuick.Controls
+
+// Schema della catena degli effetti (UX-31), come lo schema di un mixer:
+//
+//            ┌ Ins A ┐                ┌ Chorus ┐
+//   Voice ──┤       ├──●── diretto ────────────────→ Uscita
+//            └ Ins B ┘                └ Reverb ┘
+//
+// Insertion A e B in serie o in parallelo secondo il collegamento; dal punto ● partono le mandate a
+// Chorus (sopra) e Reverb (sotto), che tornano all'uscita; Chorus→Reverb tratteggiato quando è 0.
+// Dimensioni fisse, centrato nella pagina: non si allarga sugli schermi grandi.
+// I blocchi spenti (Thru, Off) restano leggibili, con il bordo tratteggiato. Un clic seleziona il tipo.
+Item {
+    id: chain
+    required property var editor
+    required property var groups
+    property string sourceLabel: "Voice"
+
+    readonly property var info: {
+        var r = { insA: null, insB: null, connection: -1, reverb: null, chorus: null,
+                  reverbReturn: null, chorusReturn: null, chorusToReverb: null, master: null, masterOn: null }
+        var g = groups || []
+        for (var i = 0; i < g.length; i++) {
+            var ps = g[i].params, kind = ""
+            for (var k = 0; k < ps.length; k++) {
+                var p = ps[k]
+                if (p.table === "INSFX_TYPES") { if (!r.insA) r.insA = p; else r.insB = p }
+                else if (p.table === "INSERT_CONNECT1") r.connection = editor.tableIndex(p.table, p.value)
+                else if (p.table === "REVERB_TYPES") { r.reverb = p; kind = "reverb" }
+                else if (p.table === "CHORUS_TYPES") { r.chorus = p; kind = "chorus" }
+                else if (p.table === "MASTER_FX_TYPES") { r.master = p; kind = "master" }
+                else if (kind === "master" && /^enable$/i.test(p.name)) r.masterOn = p
+                else if (kind !== "" && /^return$/i.test(p.name)) r[kind + "Return"] = p
+                else if (kind === "chorus" && /reverb/i.test(p.name)) r.chorusToReverb = p
+            }
+        }
+        return r
+    }
+    readonly property bool hasInsertion: info.insA !== null
+    readonly property bool hasSystem: info.reverb !== null || info.chorus !== null
+    // Master Effect di Performance e Multi: dopo il missaggio, prima dell'uscita
+    readonly property bool hasMaster: info.master !== null
+    readonly property bool masterOff: !info.master || isOff(info.master) || (info.masterOn !== null && info.masterOn.value === 0)
+    readonly property bool parallel: info.connection === 0
+    readonly property bool bFirst: info.connection === 2
+    readonly property bool serial: info.insB !== null && !parallel
+
+    function typeName(p) {
+        if (!p) return ""
+        var t = String(p.text).replace("|", ": ")
+        var c = t.indexOf(": ")
+        return c >= 0 ? t.substring(c + 2) : t
+    }
+    function isOff(p) { return !p || /^(thru|no effect|off|---)$/i.test(typeName(p).trim()) }
+
+    // ---- Geometria fissa ----
+    readonly property int bw: 150          // blocco effetto
+    readonly property int bh: 46
+    readonly property int tw: 84           // sorgente e uscita
+    readonly property int gap: 34
+    readonly property int h: 156
+    readonly property int mid: h / 2
+    readonly property int insX: tw + gap
+    readonly property int insEnd: !hasInsertion ? tw : serial ? insX + 2 * bw + gap : insX + bw
+    readonly property int busX: insEnd + gap
+    readonly property int sysX: busX + gap + 10
+    readonly property int mixX: (hasSystem ? sysX + bw : busX) + gap + 16   // dove si riuniscono diretto e ritorni
+    readonly property int mfxX: mixX + gap
+    readonly property int outX: hasMaster ? mfxX + bw + gap : mixX
+    readonly property int diagramWidth: outX + tw
+    readonly property real x0: Math.max(0, (width - diagramWidth) / 2)
+
+    visible: hasInsertion || hasSystem || hasMaster
+    implicitHeight: visible ? h + 8 : 0
+
+    readonly property rect rA: !info.insB ? Qt.rect(insX, mid - bh / 2, bw, bh)
+                             : parallel ? Qt.rect(insX, mid - bh - 6, bw, bh)
+                             : Qt.rect(bFirst ? insX + bw + gap : insX, mid - bh / 2, bw, bh)
+    readonly property rect rB: parallel ? Qt.rect(insX, mid + 6, bw, bh)
+                             : Qt.rect(bFirst ? insX : insX + bw + gap, mid - bh / 2, bw, bh)
+    readonly property rect rChorus: Qt.rect(sysX, 4, bw, bh)
+    readonly property rect rReverb: Qt.rect(sysX, h - bh - 4, bw, bh)
+
+    onInfoChanged: wires.requestPaint()
+    onDiagramWidthChanged: wires.requestPaint()
+
+    Item {
+        id: diagram
+        x: chain.x0; width: chain.diagramWidth; height: chain.h
+
+        Canvas {
+            id: wires
+            anchors.fill: parent
+            onPaint: {
+                var ctx = getContext("2d"); ctx.reset()
+                var on = String(Theme.accent), off = String(Theme.textDim)
+                function line(pts, active, dashed) {
+                    ctx.strokeStyle = active ? on : off; ctx.lineWidth = 2
+                    ctx.setLineDash(dashed ? [5, 4] : [])
+                    ctx.beginPath(); ctx.moveTo(pts[0], pts[1])
+                    for (var i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1])
+                    ctx.stroke(); ctx.setLineDash([])
+                }
+                function head(x, y, active) {  // freccia verso destra
+                    ctx.fillStyle = active ? on : off
+                    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 8, y - 5); ctx.lineTo(x - 8, y + 5); ctx.closePath(); ctx.fill()
+                }
+                function headDown(x, y, active) {
+                    ctx.fillStyle = active ? on : off
+                    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 5, y - 8); ctx.lineTo(x + 5, y - 8); ctx.closePath(); ctx.fill()
+                }
+                var i = chain.info, m = chain.mid, a = chain.rA, b = chain.rB
+                // Sorgente → insertion → punto di mandata
+                if (!chain.hasInsertion) {
+                    line([chain.tw, m, chain.busX, m], true)
+                } else if (!i.insB || chain.serial) {
+                    var f = i.insB ? (chain.bFirst ? b : a) : a, s = i.insB ? (chain.bFirst ? a : b) : null
+                    line([chain.tw, m, f.x, m], true); head(f.x, m, true)
+                    if (s) { line([f.x + f.width, m, s.x, m], true); head(s.x, m, true) }
+                    var last = s ? s : f
+                    line([last.x + last.width, m, chain.busX, m], true)
+                } else {
+                    var sx = chain.tw + chain.gap / 2, mx = chain.insEnd + chain.gap / 2
+                    var ya = a.y + a.height / 2, yb = b.y + b.height / 2
+                    line([chain.tw, m, sx, m], true)
+                    line([sx, ya, sx, yb], true)
+                    line([sx, ya, a.x, ya], true); head(a.x, ya, true)
+                    line([sx, yb, b.x, yb], true); head(b.x, yb, true)
+                    line([a.x + a.width, ya, mx, ya, mx, yb, b.x + b.width, yb], true)
+                    line([mx, m, chain.busX, m], true)
+                }
+                // Diretto all'uscita (attraverso il Master Effect, se c'è)
+                if (chain.hasMaster) {
+                    line([chain.busX, m, chain.mfxX, m], true); head(chain.mfxX, m, true)
+                    line([chain.mfxX + chain.bw, m, chain.outX, m], true); head(chain.outX, m, true)
+                } else {
+                    line([chain.busX, m, chain.outX, m], true); head(chain.outX, m, true)
+                }
+                // Mandate e ritorni degli effetti di sistema
+                if (chain.hasSystem) {
+                    var c = chain.rChorus, r = chain.rReverb, rx = chain.mixX - 16
+                    if (i.chorus) {
+                        var yc = c.y + c.height / 2, cOn = !chain.isOff(i.chorus)
+                        line([chain.busX, m, chain.busX, yc, c.x, yc], cOn); head(c.x, yc, cOn)
+                        line([c.x + c.width, yc, rx, yc, rx, m], cOn)
+                    }
+                    if (i.reverb) {
+                        var yr = r.y + r.height / 2, rOn = !chain.isOff(i.reverb)
+                        line([chain.busX, m, chain.busX, yr, r.x, yr], rOn); head(r.x, yr, rOn)
+                        line([r.x + r.width, yr, rx, yr, rx, m], rOn)
+                    }
+                    if (i.chorus && i.reverb && i.chorusToReverb) {
+                        var cr = i.chorusToReverb.value > 0 && !chain.isOff(i.chorus) && !chain.isOff(i.reverb)
+                        var x = c.x + c.width - 24
+                        line([x, c.y + c.height, x, r.y], cr, !cr); headDown(x, r.y, cr)
+                    }
+                }
+                ctx.fillStyle = on; ctx.beginPath(); ctx.arc(chain.busX, m, 4, 0, 2 * Math.PI); ctx.fill()
+            }
+        }
+
+        component Terminal: Rectangle {
+            property string label: ""
+            width: chain.tw; height: chain.bh; y: chain.mid - chain.bh / 2
+            radius: 6; color: Theme.surface2; border.color: Theme.borderStrong
+            Text { anchors.centerIn: parent; text: parent.label; color: Theme.text; font.pixelSize: 13; font.bold: true }
+        }
+        component Node: AbstractButton {
+            id: node
+            property var param: null
+            property rect r: Qt.rect(0, 0, 0, 0)
+            property string title: ""
+            property string extra: ""
+            readonly property bool off: chain.isOff(param)
+            readonly property bool current: param !== null && chain.editor.selected === param.id
+            visible: param !== null
+            x: r.x; y: r.y; width: r.width; height: r.height
+            onClicked: if (param) chain.editor.selected = param.id
+            Accessible.name: title + ": " + chain.typeName(param)
+            ToolTip.visible: hovered; ToolTip.delay: 500; ToolTip.text: title + ": " + chain.typeName(param)
+            background: Rectangle {
+                radius: 6
+                color: node.current ? "#16324a" : (node.hovered ? Theme.surface2 : Theme.surface)
+                border.color: node.current || !node.off ? Theme.accent : Theme.borderStrong
+                border.width: node.current ? 2 : 1
+            }
+            contentItem: Column {
+                leftPadding: 10; rightPadding: 8; topPadding: 6; spacing: 1
+                Text {
+                    width: node.width - 18; elide: Text.ElideRight
+                    text: node.title + (node.extra !== "" ? "  ·  " + node.extra : "")
+                    color: Theme.textSoft; font.pixelSize: 12; font.bold: true
+                }
+                Text {
+                    width: node.width - 18; elide: Text.ElideRight
+                    text: node.off ? qsTr("off") : chain.typeName(node.param)
+                    color: node.off ? Theme.textSoft : Theme.text; font.pixelSize: 14; font.bold: !node.off; font.italic: node.off
+                }
+            }
+        }
+
+        Terminal { x: 0; label: chain.sourceLabel }
+        Terminal { x: chain.outX; label: qsTr("Output") }
+        Node { param: chain.info.insA; r: chain.rA; title: qsTr("Insertion A") }
+        Node { param: chain.info.insB; r: chain.rB; title: qsTr("Insertion B") }
+        Node {
+            param: chain.info.chorus; r: chain.rChorus; title: qsTr("Chorus")
+            extra: chain.info.chorusReturn ? qsTr("return %1").arg(chain.info.chorusReturn.text) : ""
+        }
+        Node {
+            param: chain.info.reverb; r: chain.rReverb; title: qsTr("Reverb")
+            extra: chain.info.reverbReturn ? qsTr("return %1").arg(chain.info.reverbReturn.text) : ""
+        }
+        AbstractButton {
+            id: mfx
+            visible: chain.hasMaster
+            x: chain.mfxX; y: chain.mid - chain.bh / 2; width: chain.bw; height: chain.bh
+            readonly property bool current: chain.info.master !== null && chain.editor.selected === chain.info.master.id
+            onClicked: if (chain.info.master) chain.editor.selected = chain.info.master.id
+            Accessible.name: qsTr("Master Effect") + ": " + chain.typeName(chain.info.master)
+            background: Rectangle {
+                radius: 6
+                color: mfx.current ? "#16324a" : (mfx.hovered ? Theme.surface2 : Theme.surface)
+                border.color: mfx.current || !chain.masterOff ? Theme.accent : Theme.borderStrong
+                border.width: mfx.current ? 2 : 1
+            }
+            contentItem: Column {
+                leftPadding: 10; rightPadding: 8; topPadding: 6; spacing: 1
+                Text { width: mfx.width - 18; elide: Text.ElideRight; text: qsTr("Master Effect"); color: Theme.textSoft; font.pixelSize: 12; font.bold: true }
+                Text { width: mfx.width - 18; elide: Text.ElideRight; text: chain.masterOff ? qsTr("off") : chain.typeName(chain.info.master)
+                       color: chain.masterOff ? Theme.textSoft : Theme.text; font.pixelSize: 14; font.bold: !chain.masterOff; font.italic: chain.masterOff }
+            }
+        }
+        Text {
+            visible: chain.info.insB !== null
+            x: chain.insX; y: chain.parallel ? chain.h - 12 : chain.mid + chain.bh / 2 + 6
+            text: chain.parallel ? qsTr("A and B in parallel") : chain.bFirst ? qsTr("B → A") : qsTr("A → B")
+            color: Theme.textSoft; font.pixelSize: 12
+        }
+        Text {
+            visible: chain.hasSystem
+            x: chain.busX + 10; y: chain.mid - 17
+            text: qsTr("dry"); color: Theme.textSoft; font.pixelSize: 12
+        }
+    }
+}

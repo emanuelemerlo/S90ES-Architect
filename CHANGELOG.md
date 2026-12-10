@@ -1,0 +1,15 @@
+# Changelog
+
+All notable changes to S90ES Architect. Versions follow [Semantic Versioning](https://semver.org/).
+
+## 1.0.0-beta.1 — first public beta
+
+First public release. Tested on Windows and Linux with a real Yamaha S90 ES; macOS packages are built automatically and have had less testing. Plug-in board (PLG) features follow Yamaha's documentation and are not verified on hardware.
+
+- **Keyboard**: the S90 ES front panel on screen, following the instrument; sound grid with categories, search and favourites; EDIT mode drives the app's editor.
+- **Editors**: Voice, Drum Kit, Performance, Multi and Master, with live Parameter Change, A/B snapshots, undo/redo, copy/paste/swap of elements, keys, parts and zones, Voice Copier, PF Copy, GM Reset, verified Store.
+- **Librarian**: `.s90es` libraries (same content as ES Tools `.all`), the instrument's `.S7A` / `.S7V` / `.S7E` USB files, receive and transmit with read-back verification, dependencies, duplicates, library check, recovery copies of unsaved libraries, copy of the instrument's memory.
+- **Sound catalogue**: folder import with packages, copies and versions, favourites, ratings, comments, collections; files from Motif ES, MO and Motif Rack ES adapted to the S90 ES.
+- **MIDI Player**: MIDI files of type 0 and 1, loop, tempo, transpose, mute/solo, set lists like the instrument's Chain, MIDI Clock, Format 0 export.
+- **Instrument settings** (UTILITY) with undo/redo; **MIDI monitor**; daily log; bug reports to GitHub from the app.
+- Italian and English interface and manual; built-in simulator.

@@ -1,0 +1,447 @@
+#include "s90es/midi.hpp"
+
+#include <algorithm>
+
+#include <cstdio>
+
+namespace s90es::midi {
+
+const char* to_string(State s) {
+    switch (s) {
+        case State::Offline: return "Offline";
+        case State::Checking: return "Checking";
+        case State::Online: return "Online";
+        case State::Unstable: return "Unstable";
+    }
+    return "?";
+}
+
+Bytes make_identity_request() { return {0xF0, 0x7E, 0x7F, 0x06, 0x01, 0xF7}; }
+
+std::optional<IdentityReply> parse_identity_reply(ByteView m) {
+    if (m.size() != 15 || m[0] != 0xF0 || m[1] != 0x7E || m[3] != 0x06 || m[4] != 0x02 || m[14] != 0xF7)
+        return std::nullopt;
+    IdentityReply r;
+    r.manufacturer = m[5];
+    r.family = std::uint16_t((m[6] << 8) | m[7]);
+    r.member = std::uint16_t((m[8] << 8) | m[9]);
+    for (int i = 0; i < 4; ++i) r.version[i] = m[10 + i];
+    return r;
+}
+
+Bytes make_dump_request(std::uint8_t device, Address h) {
+    return {0xF0, kYamahaId, std::uint8_t(0x20 | (device & 0x0F)), kModelHi, kModelLo, h.hi, h.mid, h.lo, 0xF7};
+}
+
+Bytes make_parameter_change(std::uint8_t device, Address a, ByteView data) {
+    Bytes m{0xF0, kYamahaId, std::uint8_t(0x10 | (device & 0x0F)), kModelHi, kModelLo, a.hi, a.mid, a.lo};
+    m.insert(m.end(), data.begin(), data.end());
+    m.push_back(0xF7);
+    return m;
+}
+
+std::uint8_t edit_buffer_bank(PatchKind k) {
+    switch (k) {
+        case PatchKind::NormalVoice: return 0x0F;
+        case PatchKind::PlgVoice: return 0x1F;
+        case PatchKind::DrumKit: return 0x2F;
+        case PatchKind::Performance: return 0x4F;
+        case PatchKind::Multi: return 0x5F;
+        case PatchKind::Master: return 0x7F;
+    }
+    return 0x0F;
+}
+
+std::optional<std::pair<PatchKind, std::size_t>> locate(Address a) {
+    for (auto k : {PatchKind::NormalVoice, PatchKind::DrumKit, PatchKind::PlgVoice, PatchKind::Performance,
+                   PatchKind::Multi, PatchKind::Master}) {
+        std::size_t o = 0;
+        for (const auto& b : layout(k)) {
+            if (b.addr.hi == a.hi && b.addr.mid == a.mid && a.lo >= b.addr.lo && a.lo < b.addr.lo + b.size)
+                return std::pair{k, o + (a.lo - b.addr.lo)};
+            o += b.size;
+        }
+    }
+    return std::nullopt;
+}
+
+namespace {
+
+std::uint32_t key(Address a) { return (std::uint32_t(a.hi) << 16) | (std::uint32_t(a.mid) << 8) | a.lo; }
+
+bool is_s90es_bulk(const Bytes& m) {
+    return m.size() >= 12 && m[0] == 0xF0 && m[1] == kYamahaId && (m[2] & 0xF0) == 0 && m[3] == kModelHi &&
+           m[4] == kModelLo;
+}
+
+std::string hex(unsigned v, int digits) {
+    char b[8];
+    std::snprintf(b, sizeof b, "%0*X", digits, v);
+    return b;
+}
+
+}  // namespace
+
+void Service::set_state(State s, Message note) {
+    bool changed = s != state_ || note.key != note_.key;
+    state_ = s;
+    note_ = std::move(note);
+    if (changed && l_) l_->state_changed(state_, note_);
+}
+
+Message Service::configure(const Settings& s, Clock now) {
+    disconnect();
+    s_ = s;
+    if (s.in.empty() || s.out.empty()) {
+        set_state(State::Offline);
+        return {};
+    }
+    if (auto e = t_.open(s.in, s.out); !e.empty()) {
+        set_state(State::Offline, e);
+        return e;
+    }
+    misses_ = 0;
+    set_state(State::Checking);
+    send_identity(now);
+    return {};
+}
+
+void Service::disconnect() {
+    if (job_) fail_job(msg("midi.cancelled"));
+    t_.close();
+    identity_pending_ = false;
+    set_state(State::Offline);
+}
+
+void Service::set_working_offline(bool on) {
+    if (working_offline_ == on) return;
+    working_offline_ = on;
+    if (on && job_) fail_job(msg("midi.working_offline"));
+    if (l_) l_->state_changed(state_, note_);
+}
+
+Message Service::precheck(bool writes, bool force) const {
+    if (working_offline_) return msg("midi.working_offline");
+    if (!t_.is_open() || state_ == State::Offline || state_ == State::Checking) return msg("midi.offline");
+    if (writes && state_ == State::Unstable && !force) return msg("midi.unstable_no_write");
+    return {};
+}
+
+Message Service::unavailable_reason(bool writes_memory) const { return precheck(writes_memory, false); }
+
+void Service::send_identity(Clock now) {
+    if (auto e = t_.send(make_identity_request()); !e.empty()) {
+        t_.close();
+        set_state(State::Offline, e);
+        return;
+    }
+    identity_pending_ = true;
+    identity_deadline_ = now + s_.identity_timeout_ms;
+}
+
+void Service::alive(bool full) {
+    misses_ = 0;
+    // Da instabile si torna collegati dopo due risposte di controllo di fila, o dopo un
+    // trasferimento di dati riuscito.
+    if (state_ == State::Unstable && !full && ++good_ < 2) return;
+    good_ = 0;
+    if (state_ != State::Online) set_state(State::Online, msg("midi.connected"));
+}
+
+void Service::miss(Clock now) {
+    ++misses_;
+    if (state_ == State::Checking) {
+        if (note_.key != "midi.other_instrument") set_state(State::Checking, msg("midi.no_reply"));
+    } else if (misses_ >= s_.lost_after_misses) {
+        if (job_) fail_job(msg("midi.no_reply"));
+        set_state(State::Checking, msg("midi.no_reply"));
+    } else {
+        good_ = 0;
+        set_state(State::Unstable, msg("midi.unstable_no_write"));
+    }
+    next_identity_ = now + s_.check_period_ms;
+}
+
+namespace {
+constexpr Clock kStallMs = 250;
+}
+
+void Service::poll(Clock now) {
+    if (!t_.is_open()) return;
+    // Ciclo rimasto fermo (l'interfaccia era occupata): il tempo passato non è attesa dello strumento.
+    // Le scadenze slittano della durata del blocco, altrimenti una risposta arrivata in tempo ma letta
+    // tardi diventerebbe "non richiesta" e la lettura passerebbe al tipo successivo (log 4/12/2026).
+    if (last_poll_ >= 0 && now - last_poll_ > kStallMs) {
+        const Clock lost = now - last_poll_;
+        if (job_) job_->deadline += lost;
+        if (identity_pending_) identity_deadline_ += lost;
+    }
+    last_poll_ = now;
+    for (const auto& m : t_.receive()) handle(m, now);
+    if (!t_.is_open()) return;
+
+    if (identity_pending_ && now >= identity_deadline_) {
+        identity_pending_ = false;
+        miss(now);
+    }
+    if (!identity_pending_ && !job_) {
+        bool due = state_ == State::Online ? (now >= next_identity_ && now - last_activity_ >= s_.heartbeat_period_ms)
+                                           : now >= next_identity_;
+        if (due) {
+            send_identity(now);
+            next_identity_ = now + s_.check_period_ms;
+        }
+    }
+    step_job(now);
+}
+
+void Service::handle(const Bytes& m, Clock now) {
+    if (m.empty()) return;
+    if (auto id = parse_identity_reply(m)) {
+        identity_pending_ = false;
+        last_activity_ = now;
+        if (id->is_s90es()) {
+            alive(state_ == State::Checking);
+        } else {
+            set_state(State::Checking, msg("midi.other_instrument", hex(id->manufacturer, 2), hex(id->family, 4)));
+            next_identity_ = now + s_.check_period_ms;
+        }
+        return;
+    }
+    // Blocchi dell'area System (00 mm 00: impostazioni di [UTILITY]) non fanno parte di nessuna
+    // patch: vanno a chi li ha chiesti, anche se intanto è in corso la lettura di una patch
+    if (is_s90es_bulk(m) && m.size() > 8 && m[7] == 0x00) {
+        last_activity_ = now;
+        if (l_) l_->other_sysex(m);
+        return;
+    }
+    if (is_s90es_bulk(m) && job_ && job_->expect && job_->out.empty()) {
+        last_activity_ = now;
+        job_->deadline = now + (job_->timeout_ms ? job_->timeout_ms : s_.timeout_ms);
+        auto d = parse_bulk_dump(m);
+        if (!d) {
+            job_->bad = true;
+            return;
+        }
+        if (d->addr.hi == 0x0E) {
+            job_->header = true;
+        } else if (d->addr.hi == 0x0F) {
+            finish_request(now);
+        } else {
+            job_->blocks[key(d->addr)] = std::move(d->data);
+            if (l_) l_->progress(int(job_->blocks.size()), job_->total);
+            // Alcuni invii arrivano senza Bulk Footer: chiudi quando ci sono tutti i blocchi.
+            if (!job_->header && job_->blocks.size() == layout(*job_->expect).size()) finish_request(now);
+        }
+        return;
+    }
+    if (m[0] == 0xF0) {
+        if (l_) l_->other_sysex(m);
+    } else if (l_) {
+        l_->short_message(m);
+    }
+}
+
+void Service::step_job(Clock now) {
+    if (!job_) return;
+    Job& j = *job_;
+    while (!j.out.empty() && now >= j.next_send) {
+        Bytes m = std::move(j.out.front());
+        j.out.pop_front();
+        if (auto e = t_.send(m); !e.empty()) {
+            fail_job(e);
+            t_.close();
+            set_state(State::Offline, e);
+            return;
+        }
+        last_activity_ = now;
+        j.next_send = now + s_.sysex_gap_ms;
+        j.deadline = now + (j.timeout_ms ? j.timeout_ms : s_.timeout_ms);
+        if (!j.expect && l_) l_->progress(j.total - int(j.out.size()), j.total);
+        if (s_.sysex_gap_ms > 0) break;
+    }
+    if (!j.out.empty()) return;
+    if (!j.expect) {
+        if (j.verify) {
+            // Scrittura finita: rilettura di verifica dalla stessa posizione.
+            j.expect = j.verify->kind();
+            j.request = make_dump_request(s_.device, {0x0E, j.bank, j.number});
+            j.out.push_back(j.request);
+            j.retries = s_.retries;
+            j.total = int(layout(*j.expect).size());
+            j.next_send = now + s_.sysex_gap_ms;
+            return;
+        }
+        auto done = std::move(j.on_done);
+        job_.reset();
+        if (done) done({});
+        return;
+    }
+    if (now >= j.deadline) {
+        if (j.retries > 0) {
+            --j.retries;
+            j.blocks.clear();
+            j.header = j.bad = false;
+            j.out.push_back(j.request);
+            return;
+        }
+        if (!j.next.empty()) {  // read_current: prova il tipo successivo
+            const PatchKind k = j.next.front();
+            j.next.erase(j.next.begin());
+            j.expect = k;
+            j.request = make_dump_request(s_.device, {0x0E, edit_buffer_bank(k), 0});
+            j.blocks.clear();
+            j.header = j.bad = false;
+            j.total = int(layout(k).size());
+            j.out.push_back(j.request);
+            j.next_send = now;
+            return;
+        }
+        const bool quiet = j.quiet;
+        fail_job(msg("midi.timeout", std::to_string(j.timeout_ms ? j.timeout_ms : s_.timeout_ms) + " ms"));
+        if (!quiet) miss(now);
+    }
+}
+
+void Service::finish_request(Clock now) {
+    Job j = std::move(*job_);
+    job_.reset();
+    (void)now;
+    Message err;
+    std::optional<Patch> patch;
+    if (j.bad) {
+        err = msg("midi.bad_checksum");
+    } else {
+        Bytes data;
+        for (const auto& b : layout(*j.expect)) {
+            auto it = j.blocks.find(key(b.addr));
+            if (it == j.blocks.end() || it->second.size() != b.size) {
+                err = msg("midi.incomplete");
+                break;
+            }
+            data.insert(data.end(), it->second.begin(), it->second.end());
+        }
+        if (err.empty()) patch.emplace(*j.expect, std::move(data));
+    }
+    if (err.empty()) alive(true);
+    if (j.verify) {
+        if (err.empty() && patch->data() != j.verify->data()) err = msg("midi.verify_failed");
+        if (j.on_done) j.on_done(err);
+    } else if (j.on_patch) {
+        j.on_patch(err.empty() ? std::move(patch) : std::nullopt, err);
+    }
+}
+
+void Service::fail_job(Message why) {
+    if (!job_) return;
+    Job j = std::move(*job_);
+    job_.reset();
+    if (j.on_patch) j.on_patch(std::nullopt, why);
+    if (j.on_done) j.on_done(why);
+}
+
+void Service::cancel() { fail_job(msg("midi.cancelled")); }
+
+Message Service::send_short(ByteView m) {
+    if (auto e = precheck(false, false); !e.empty()) return e;
+    return t_.send(m);
+}
+
+Message Service::parameter_change(Address a, ByteView data) {
+    if (auto e = precheck(false, false); !e.empty()) return e;
+    return t_.send(make_parameter_change(s_.device, a, data));
+}
+
+Message Service::parameter_request(Address a) {
+    if (auto e = precheck(false, false); !e.empty()) return e;
+    const Bytes m{0xF0, 0x43, std::uint8_t(0x30 | (s_.device & 0x0F)), 0x7F, 0x01, a.hi, a.mid, a.lo, 0xF7};
+    return t_.send(m);
+}
+
+Message Service::request_patch(PatchKind k, std::uint8_t bank, std::uint8_t number, PatchCallback cb, Clock now) {
+    if (auto e = precheck(false, false); !e.empty()) return e;
+    if (playback_) return msg("midi.playback");
+    if (job_) return msg("midi.busy");
+    Job j;
+    j.expect = k;
+    j.request = make_dump_request(s_.device, {0x0E, bank, number});
+    j.out.push_back(j.request);
+    j.retries = s_.retries;
+    j.total = int(layout(k).size());
+    j.next_send = now;
+    j.on_patch = std::move(cb);
+    job_ = std::move(j);
+    step_job(now);
+    return {};
+}
+
+Message Service::read_current(PatchCallback cb, Clock now, std::optional<PatchKind> prefer) {
+    if (auto e = precheck(false, false); !e.empty()) return e;
+    if (playback_) return msg("midi.playback");
+    if (job_) return msg("midi.busy");
+    Job j;
+    // Prima il master: in MASTER lo strumento potrebbe rispondere anche per la voce o la performance
+    // che il master richiama (da verificare), mentre negli altri modi il master non risponde mai
+    j.expect = PatchKind::Master;
+    j.request = make_dump_request(s_.device, {0x0E, edit_buffer_bank(PatchKind::Master), 0});
+    j.out.push_back(j.request);
+    j.retries = 0;
+    j.timeout_ms = std::min(s_.timeout_ms, 800);  // l'intestazione arriva in circa 100 ms
+    j.quiet = true;
+    // Multi prima della voce: in MULTI risponde anche l'edit buffer della voce (la voce della parte),
+    // mentre in VOICE il multi non risponde (prove B1 dell'8/12/2026)
+    j.next = {PatchKind::Multi, PatchKind::NormalVoice, PatchKind::DrumKit, PatchKind::Performance};
+    if (prefer && *prefer != PatchKind::Master) {
+        std::erase(j.next, *prefer);
+        j.next.insert(j.next.begin(), *prefer);
+    }
+    j.total = int(layout(PatchKind::Master).size());
+    j.next_send = now;
+    j.on_patch = std::move(cb);
+    job_ = std::move(j);
+    step_job(now);
+    return {};
+}
+
+Message Service::send_edit_buffer(const Patch& p, DoneCallback cb, Clock now) {
+    if (auto e = precheck(false, false); !e.empty()) return e;
+    if (playback_) return msg("midi.playback");
+    if (job_) return msg("midi.busy");
+    Job j;
+    // Bulk Header e Footer dell'edit buffer (0E/0F mm 00), come il Bulk che lo strumento stesso invia
+    // ([JOB] → BULK). Prove del 4/12/2026: i soli blocchi, senza Header, non cambiano l'edit buffer.
+    const auto eb = edit_buffer_bank(p.kind());
+    j.out.push_back(make_bulk_header(s_.device, eb, 0));
+    Bytes all = p.to_messages(s_.device);
+    for (auto m : split_messages(all)) j.out.emplace_back(m.begin(), m.end());
+    j.out.push_back(make_bulk_footer(s_.device, eb, 0));
+    j.total = int(j.out.size());
+    j.next_send = now;
+    j.on_done = std::move(cb);
+    job_ = std::move(j);
+    step_job(now);
+    return {};
+}
+
+Message Service::store(const Patch& p, std::uint8_t bank, std::uint8_t number, bool force, DoneCallback cb,
+                        Clock now) {
+    if (auto e = precheck(true, force); !e.empty()) return e;
+    if (playback_) return msg("midi.playback");
+    if (job_) return msg("midi.busy");
+    Job j;
+    j.out.push_back(make_bulk_header(s_.device, bank, number));
+    Bytes all = p.to_messages(s_.device);
+    for (auto m : split_messages(all)) j.out.emplace_back(m.begin(), m.end());
+    j.out.push_back(make_bulk_footer(s_.device, bank, number));
+    j.total = int(j.out.size());
+    j.next_send = now;
+    j.on_done = std::move(cb);
+    j.verify = p;
+    j.bank = bank;
+    j.number = number;
+    job_ = std::move(j);
+    step_job(now);
+    return {};
+}
+
+}  // namespace s90es::midi

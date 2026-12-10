@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=S90ES Architect
+GenericName=Synthesizer editor and librarian
+GenericName[it]=Editor e librarian per sintetizzatore
+Comment=Editor and librarian for the Yamaha S90 ES
+Comment[it]=Editor e librarian per lo Yamaha S90 ES
+Exec=s90es-architect
+Icon=s90es-architect
+Terminal=false
+Categories=AudioVideo;Audio;Midi;
+Keywords=Yamaha;S90;synthesizer;MIDI;SysEx;librarian;

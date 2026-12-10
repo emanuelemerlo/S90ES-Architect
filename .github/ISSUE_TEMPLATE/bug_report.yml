@@ -1,0 +1,27 @@
+name: Segnalazione di un problema / Bug report
+description: Qualcosa non funziona in S90ES Architect / Something does not work in S90ES Architect
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Che cosa è successo? / What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Come farlo accadere di nuovo / How to make it happen again
+      placeholder: "1. …\n2. …"
+  - type: textarea
+    id: expected
+    attributes:
+      label: Che cosa ti aspettavi / What you expected
+  - type: textarea
+    id: system
+    attributes:
+      label: Versione e sistema / Version and system
+      description: "Dalla finestra Informazioni dell'app / From the app's About window"
+  - type: markdown
+    attributes:
+      value: "Per un problema con lo strumento allega il log di oggi (⚙ › Segnala un problema… › Apri la cartella dei log). / For a problem with the instrument, attach today's log (⚙ › Report a problem… › Open the log folder)."

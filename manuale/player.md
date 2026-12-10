@@ -1,0 +1,136 @@
+# MIDI Player
+
+Il **MIDI Player** suona file MIDI (tipo 0 e tipo 1) sull'S90 ES. È pensato per provare, studiare e suonare dal vivo: loop, tempo, mute e solo, i suoni giusti per ogni brano e una scaletta per la serata.
+
+L'S90 ES ha un suo modo **Sequence Play**, che suona file MIDI Format 0 da una penna USB in una *Chain* di brani, ognuno con il suo Multi. Il MIDI Player porta la stessa idea nell'app, con più controllo e senza il limite del Format 0.
+
+![Il MIDI Player](img/player.png){ .schermata }
+
+## Aprire e suonare un brano
+
+- **Apri…**, oppure **trascina** un file `.mid` sulla pagina.
+- Sotto il titolo: formato, tracce, durata, tempo e numero di note.
+
+| Comando | Effetto |
+| --- | --- |
+| Inizio, misura precedente, **Play/Pausa** (++space++), **Stop**, misura successiva | Il trasporto. Stop torna all'inizio, o all'inizio del loop se è acceso. |
+| **Panic** | All Notes Off e Reset All Controllers sui 16 canali. |
+| Posizione | Misura e movimento (grande, in verde), tempo trascorso e totale, BPM. |
+
+Partendo da un punto qualsiasi, il player manda prima lo stato dei canali in quel punto (banco, programma, controller), così il brano suona come se fosse partito dall'inizio. Stop e Pausa spengono tutte le note e rilasciano i pedali: nessuna nota resta appesa.
+
+## Il righello e il loop
+
+![Il righello con il loop](img/player-scaletta.png){ .schermata }
+
+Il righello mostra le **misure**, i **cambi di metro** (per esempio `3/4`, in verde) e il **tratto del loop**.
+
+| Per | Fai così |
+| --- | --- |
+| Spostarti nel brano | Tocca o fai clic sul righello, oppure trascina. |
+| Impostare il loop | Trascina le maniglie **A** e **B**: scattano alla misura più vicina e il loop si accende. Oppure **A qui** e **B qui** alla misura corrente, o **4 misure da qui**. |
+| Accendere e spegnere il loop | **Loop**. Accanto, le misure comprese. |
+
+Le maniglie sono grandi apposta, per il tocco su un tablet.
+
+Al giro del loop il player non rimanda banco e programma se non sono cambiati, così lo strumento non ricarica la voce a ogni ripetizione.
+
+## Tempo, trasposizione e MIDI Clock
+
+- **Tempo**: dal 25 al 200 %; doppio clic sul valore per tornare al 100 %.
+- **Trasposizione**: ±24 semitoni. La batteria (canale 10) non si traspone.
+- **Invia il MIDI Clock**: il player manda anche il clock, con posizione, Start, Continue e Stop. Così l'**arpeggio** dello strumento segue il tempo del brano, se sullo strumento [UTILITY] → MIDI → **MIDI Sync** è impostato su **MIDI**.
+
+## I suoni del brano
+
+Ogni brano può impostare lo strumento prima di suonare. È l'equivalente del Multi di ogni passo della Chain dello strumento.
+
+| Scelta | Che cosa manda |
+| --- | --- |
+| **Lascia lo strumento com'è** | Niente: il brano suona con quello che è scelto. |
+| **GM** | Modo Multi e GM System On: le parti 1–16 sui canali 1–16 con i suoni GM. |
+| **Un Multi dello strumento** | Modo Multi e il **Multi USER** scelto. |
+
+L'impostazione parte **all'apertura del brano** (opzione accesa di default) o con **Imposta lo strumento**, mai a ogni Play. Per cambiare il suono di una parte modifica il multi nell'[Editor](editor.md#multi).
+
+| Opzione | Effetto |
+| --- | --- |
+| **Ignora i cambi di programma del file** | Bank Select e Program Change del file non partono: le parti tengono le voci del Multi. Si accende da sola quando scegli un Multi USER. |
+| **Ignora volume, pan e mandate effetti del file** | Volume, pan, mandate agli effetti e controlli del timbro (CC 7, 10, 71–74, 91, 93, 94) non partono: resta il mix del Multi. |
+
+```mermaid
+sequenceDiagram
+    actor Tu
+    participant P as MIDI Player
+    participant S90 as S90 ES
+    Tu->>P: apri il brano (Suoni del brano: Multi USER 005)
+    P->>S90: Mode Change: MULTI
+    P->>S90: Bank Select 63/65 e Program Change 4
+    Tu->>P: Play
+    P->>S90: stato dei canali (senza programmi, se ignorati)
+    loop fino alla fine del brano
+        P->>S90: note e controller, al momento giusto
+    end
+    P->>S90: note spente, pedali rilasciati
+```
+
+### SysEx nel file
+
+Alcuni file contengono messaggi di sistema (SysEx). Il player li riassume sopra il trasporto:
+
+- gli **universali** (GM System On, Master Volume) partono sempre;
+- quelli **per l'S90 ES** cambiano impostazioni o memoria dello strumento: partono solo se scegli **Invia**;
+- quelli **per altri strumenti** non partono mai.
+
+## Canali, mute e solo
+
+L'elenco dei **Canali** mostra per ogni canale usato il nome della traccia, il suono indicato dal file e il numero di note. **M** zittisce il canale, **S** lo mette in solo (con almeno un solo acceso suonano solo i canali in solo); **Togli i solo** li spegne tutti. Le note di un canale zittito si spengono subito.
+
+**Mostra sulla tastiera** sceglie un canale: le sue note si accendono sulla tastiera sotto l'elenco (e sul pannello dello strumento), con un colore diverso da quelle che suoni tu. Utile per imparare una parte.
+
+## La scaletta
+
+A sinistra, la **scaletta**: i brani da suonare in ordine, ognuno con i suoi suoni.
+
+| Per | Fai così |
+| --- | --- |
+| Aggiungere brani | **Aggiungi brani…**, oppure trascina i file sulla scaletta. |
+| Aprire un brano | Doppio clic. |
+| Cambiare l'ordine, togliere | **▲ ▼ ✕** sulla riga. |
+| Impostare i suoni di un brano | Aprilo e scegli i **Suoni del brano**: la scaletta li ricorda, con le opzioni di filtro. |
+| Andare avanti da soli | **Alla fine, passa al brano successivo**: finito un brano, il player apre il successivo, imposta i suoi suoni e parte dopo poco più di un secondo. |
+| Suonare in ordine casuale | **Ordine casuale**: il prossimo brano è scelto a caso tra quelli non ancora suonati. |
+
+In alto: il numero di brani e la durata totale, poi a che brano sei, il tempo trascorso della serata e una barra di avanzamento. La scaletta si salva da sola; con il menu **⋯** la salvi in un file `.s90chain`, ne apri un'altra o ne cominci una nuova. Un file `.s90chain` si apre anche trascinandolo sulla pagina.
+
+```mermaid
+flowchart LR
+    subgraph U[Tu]
+        A([Inizio serata]) --> B[Doppio clic sul primo brano]
+        B --> C[Play]
+    end
+    subgraph P[MIDI Player]
+        D[Imposta i suoni del brano] --> E[Suona]
+        E --> F{Brano finito}
+        F --> G{"Passa al successivo<br/>e ce n'è un altro?"}
+        G -- sì --> H[Apre il brano successivo] --> D
+        G -- no --> Z([Fine])
+    end
+    subgraph S["S90 ES"]
+        M[Modo Multi, Multi del brano]
+    end
+    B --> D
+    C --> E
+    D --> M
+```
+
+## Salva per lo strumento
+
+**Salva per lo strumento…** scrive il brano in **Format 0**, l'unico formato che il Sequence Play dell'S90 ES legge da una penna USB. Copia il file sulla penna e suonalo direttamente dallo strumento. I SysEx per altri strumenti vengono tolti.
+
+## Durante la riproduzione
+
+- Le letture periodiche dello strumento (master, arpeggio) si sospendono, per non disturbare il tempo.
+- Tutto quello che il player manda si vede nel [monitor MIDI](impostazioni.md#monitor-midi).
+- Ricezioni e trasmissioni del Librarian non partono: l'app chiede di fermare prima il player.
+- Se lo strumento non è collegato, la riproduzione va avanti ma non si sente nulla, e l'app lo dice.

@@ -1,0 +1,2768 @@
+[
+ {
+  "ids": [
+   "40701F",
+   "46701F",
+   "30001F",
+   "36001F",
+   "4C701F"
+  ],
+  "en": "When a newly chosen arpeggio type takes over while the arpeggio is playing: realtime switches at once, measure at the start of the next bar.",
+  "it": "Quando subentra il nuovo tipo di arpeggio scelto mentre l'arpeggio suona: realtime cambia subito, measure all'inizio della battuta successiva."
+ },
+ {
+  "ids": [
+   "407020",
+   "467020",
+   "300020",
+   "360020",
+   "4C7020"
+  ],
+  "en": "The note value the arpeggio notes are aligned to, and the beats the Swing is applied to.",
+  "it": "Il valore di nota su cui si allineano le note dell'arpeggio e su cui si applica lo Swing."
+ },
+ {
+  "ids": [
+   "407021",
+   "467021",
+   "300021",
+   "360021",
+   "4C7021"
+  ],
+  "en": "How strongly the arpeggio notes are pulled to the quantize grid: 100% exact timing, 0% no quantize.",
+  "it": "Quanto le note dell'arpeggio vengono attirate sulla griglia: 100% tempo esatto, 0% nessuna quantizzazione."
+ },
+ {
+  "ids": [
+   "300011",
+   "360011"
+  ],
+  "en": "Sends the arpeggio notes out through MIDI, so an external sound module or sequencer can play or record them.",
+  "it": "Invia le note dell'arpeggio sull'uscita MIDI, così un modulo esterno o un sequencer può suonarle o registrarle."
+ },
+ {
+  "ids": [
+   "000034"
+  ],
+  "en": "In Voice mode, sends the arpeggio notes out through MIDI, so an external sound module or sequencer can play or record them.",
+  "it": "Nel modo Voice invia le note dell'arpeggio sull'uscita MIDI, così un modulo esterno o un sequencer può suonarle o registrarle."
+ },
+ {
+  "ids": [
+   "4C7014"
+  ],
+  "en": "The arpeggio type of the plug-in voice.",
+  "it": "Il tipo di arpeggio della voce plug-in."
+ },
+ {
+  "ids": [
+   "4C7017"
+  ],
+  "en": "Hold: on keeps the arpeggio cycling after you release the keys; sync-off keeps it running silently and the keys only unmute it.",
+  "it": "Hold: on fa continuare l'arpeggio anche dopo aver lasciato i tasti; sync-off lo fa correre in silenzio e i tasti lo rendono solo udibile."
+ },
+ {
+  "ids": [
+   "4C701D"
+  ],
+  "en": "How the arpeggio uses the notes you play: sort and thru play the pattern (sorted or in playing order), direct plays only your notes, the +direct modes play both.",
+  "it": "Come l'arpeggio usa le note suonate: sort e thru suonano lo schema (in ordine o nell'ordine suonato), direct solo le tue note, le modalità +direct entrambe."
+ },
+ {
+  "ids": [
+   "4C701E"
+  ],
+  "en": "Velocity of the arpeggio notes: original uses the pattern's velocities, thru follows how hard you play.",
+  "it": "Dinamica delle note dell'arpeggio: original usa quella dello schema, thru segue la forza con cui suoni."
+ },
+ {
+  "ids": [
+   "4C702A",
+   "4C702C",
+   "4C702E",
+   "4C7030",
+   "4C7032"
+  ],
+  "en": "The arpeggio type recalled by this sub-function button (SF1–SF5) while the voice is selected.",
+  "it": "Il tipo di arpeggio richiamato da questo tasto (SF1–SF5) quando la voce è selezionata."
+ },
+ {
+  "ids": [
+   "300034",
+   "360034",
+   "4C7034"
+  ],
+  "en": "Which function row the four Control sliders take when this program is selected: pan/send, tone, assign, master EQ offset, master effect, arpeggio FX or volume.",
+  "it": "Quale fila di funzioni prendono i quattro cursori quando si sceglie questo programma: pan/mandate, timbro, assign, offset dell'EQ master, effetto master, arpeggio FX o volume."
+ },
+ {
+  "ids": [
+   "407037",
+   "467037",
+   "300037",
+   "4C7037"
+  ],
+  "en": "Offset to the amplitude EG decay time of all elements, as moved with the DECAY slider: negative shorter, positive longer.",
+  "it": "Correzione del tempo di decadimento dell'inviluppo di ampiezza di tutti gli elementi, come con il cursore DECAY: negativo più corto, positivo più lungo."
+ },
+ {
+  "ids": [
+   "407038",
+   "300038"
+  ],
+  "en": "Offset to the amplitude EG sustain level of all elements: negative lower, positive higher.",
+  "it": "Correzione del livello di sostegno dell'inviluppo di ampiezza di tutti gli elementi: negativo più basso, positivo più alto."
+ },
+ {
+  "ids": [
+   "407049",
+   "467049",
+   "300049",
+   "4C7049"
+  ],
+  "en": "Offset to the amplitude EG attack time, as moved with the ATTACK slider: positive gives a slower, softer start.",
+  "it": "Correzione del tempo di attacco dell'inviluppo di ampiezza, come con il cursore ATTACK: positivo dà un inizio più lento e morbido."
+ },
+ {
+  "ids": [
+   "40704A",
+   "30004A",
+   "4C704A"
+  ],
+  "en": "Offset to the amplitude EG release time, as moved with the RELEASE slider: positive lets the sound ring longer after the key is released.",
+  "it": "Correzione del tempo di rilascio dell'inviluppo di ampiezza, come con il cursore RELEASE: positivo fa durare di più il suono dopo aver lasciato il tasto."
+ },
+ {
+  "ids": [
+   "407039",
+   "300039"
+  ],
+  "en": "Offset to the filter EG attack time of all elements: positive makes the filter open more slowly.",
+  "it": "Correzione del tempo di attacco dell'inviluppo del filtro di tutti gli elementi: positivo apre il filtro più lentamente."
+ },
+ {
+  "ids": [
+   "40703A",
+   "30003A"
+  ],
+  "en": "Offset to the filter EG decay time of all elements: positive makes the tone change last longer.",
+  "it": "Correzione del tempo di decadimento dell'inviluppo del filtro di tutti gli elementi: positivo allunga il cambiamento di timbro."
+ },
+ {
+  "ids": [
+   "40703B",
+   "30003B"
+  ],
+  "en": "Offset to the filter EG release time of all elements: how long the tone keeps changing after the key is released.",
+  "it": "Correzione del tempo di rilascio dell'inviluppo del filtro di tutti gli elementi: quanto continua a cambiare il timbro dopo aver lasciato il tasto."
+ },
+ {
+  "ids": [
+   "300058",
+   "360058",
+   "000036"
+  ],
+  "en": "The Control Change number sent by the ASSIGN 1 slider; when the S90 ES receives this number from outside it reacts as if the ASSIGN 1 slider were moved. Off sends nothing.",
+  "it": "Il numero di Control Change inviato da il cursore ASSIGN 1; se l'S90 ES riceve questo numero dall'esterno reagisce come se si muovesse il cursore ASSIGN 1. Off non invia nulla."
+ },
+ {
+  "ids": [
+   "300059",
+   "360059",
+   "000037"
+  ],
+  "en": "The Control Change number sent by the ASSIGN 2 slider; when the S90 ES receives this number from outside it reacts as if the ASSIGN 2 slider were moved. Off sends nothing.",
+  "it": "Il numero di Control Change inviato da il cursore ASSIGN 2; se l'S90 ES riceve questo numero dall'esterno reagisce come se si muovesse il cursore ASSIGN 2. Off non invia nulla."
+ },
+ {
+  "ids": [
+   "30005A",
+   "36005A",
+   "000038"
+  ],
+  "en": "The Control Change number sent by the breath controller; when the S90 ES receives this number from outside it reacts as if the breath controller were moved. Off sends nothing.",
+  "it": "Il numero di Control Change inviato da il breath controller; se l'S90 ES riceve questo numero dall'esterno reagisce come se si muovesse il breath controller. Off non invia nulla."
+ },
+ {
+  "ids": [
+   "30005B",
+   "36005B",
+   "000039"
+  ],
+  "en": "The Control Change number sent by the second foot controller (FC2); when the S90 ES receives this number from outside it reacts as if the second foot controller (FC2) were moved. Off sends nothing.",
+  "it": "Il numero di Control Change inviato da il secondo pedale d'espressione (FC2); se l'S90 ES riceve questo numero dall'esterno reagisce come se si muovesse il secondo pedale d'espressione (FC2). Off non invia nulla."
+ },
+ {
+  "ids": [
+   "30005C",
+   "36005C",
+   "00003A"
+  ],
+  "en": "The Control Change number sent by the foot controller (FC1); when the S90 ES receives this number from outside it reacts as if the foot controller (FC1) were moved. Off sends nothing.",
+  "it": "Il numero di Control Change inviato da il pedale d'espressione (FC1); se l'S90 ES riceve questo numero dall'esterno reagisce come se si muovesse il pedale d'espressione (FC1). Off non invia nulla."
+ },
+ {
+  "ids": [
+   "30005E",
+   "36005E",
+   "000030"
+  ],
+  "en": "The S90 ES has no ribbon controller: when it receives this Control Change number it reacts as if a ribbon (RB) were used, for example to play patterns made for the Motif ES.",
+  "it": "L'S90 ES non ha il ribbon: quando riceve questo numero di Control Change reagisce come se si usasse il ribbon (RB), per esempio con suoni pensati per il Motif ES."
+ },
+ {
+  "ids": [
+   "000033"
+  ],
+  "en": "The Control Change number that turns Arpeggio Hold on and off.",
+  "it": "Il numero di Control Change che accende e spegne l'Hold dell'arpeggio."
+ },
+ {
+  "ids": [
+   "00002A",
+   "00002B"
+  ],
+  "en": "What the ASSIGN slider controls in the whole instrument (one destination for all programs); the slider also sends its Control Change number.",
+  "it": "Cosa controlla il cursore ASSIGN in tutto lo strumento (una sola destinazione per tutti i programmi); il cursore invia anche il suo numero di Control Change."
+ },
+ {
+  "ids": [
+   "000031"
+  ],
+  "en": "What the footswitch in the ASSIGNABLE jack does: a Control Change number, or arpeggio on/off, arpeggio hold, sequence play/stop, program up/down, octave reset.",
+  "it": "Cosa fa l'interruttore a pedale nella presa ASSIGNABLE: un numero di Control Change, oppure arpeggio on/off, hold dell'arpeggio, play/stop della sequenza, programma su/giù, ritorno dell'ottava."
+ },
+ {
+  "ids": [
+   "00003B"
+  ],
+  "en": "The pedal type in the SUSTAIN jack: FC3 with or without half damper, or FC4/FC5 (no half damper).",
+  "it": "Il tipo di pedale nella presa SUSTAIN: FC3 con o senza mezzo pedale (half damper), oppure FC4/FC5 (senza mezzo pedale)."
+ },
+ {
+  "ids": [
+   "000000"
+  ],
+  "en": "Overall output level of the instrument, before the OUTPUT jacks (the VOLUME slider still acts on top of it).",
+  "it": "Livello d'uscita generale dello strumento, prima delle prese OUTPUT (il cursore VOLUME agisce comunque in più)."
+ },
+ {
+  "ids": [
+   "000001"
+  ],
+  "en": "Shifts the pitch of the whole tone generator in semitones (±24): every sound plays higher or lower, whatever the source of the notes.",
+  "it": "Sposta di semitoni (±24) l'intonazione di tutto il generatore di suoni: ogni suono suona più alto o più basso, da qualunque parte arrivino le note."
+ },
+ {
+  "ids": [
+   "000012"
+  ],
+  "en": "How the keyboard turns playing strength into velocity: norm is linear, soft gives more velocity with a light touch, hard needs a firmer touch, wide widens the range, fixed always sends the Keyboard Fixed Velocity.",
+  "it": "Come la tastiera trasforma la forza del tocco in velocity: norm è lineare, soft dà più velocity con un tocco leggero, hard vuole un tocco più deciso, wide allarga la gamma, fixed invia sempre la Keyboard Fixed Velocity."
+ },
+ {
+  "ids": [
+   "00000A"
+  ],
+  "en": "MIDI channel on which the instrument receives in Voice and Performance mode (omni: all channels). If it differs from the channel the app sends on, the instrument does not answer the notes.",
+  "it": "Canale MIDI su cui lo strumento riceve nei modi Voice e Performance (omni: tutti i canali). Se è diverso da quello su cui l'app invia, lo strumento non risponde alle note."
+ },
+ {
+  "ids": [
+   "00002D"
+  ],
+  "en": "Control Change number sent and received by the ASSIGN A knob.",
+  "it": "Numero di Control Change inviato e ricevuto dalla manopola ASSIGN A."
+ },
+ {
+  "ids": [
+   "00002E"
+  ],
+  "en": "Control Change number sent and received by the ASSIGN B knob.",
+  "it": "Numero di Control Change inviato e ricevuto dalla manopola ASSIGN B."
+ },
+ {
+  "ids": [
+   "000032"
+  ],
+  "en": "Control Change number that switches the arpeggio on and off, received over MIDI and sent by the [ARPEGGIO ON/OFF] button.",
+  "it": "Numero di Control Change che accende e spegne l'arpeggio, ricevuto via MIDI e inviato dal tasto [ARPEGGIO ON/OFF]."
+ },
+ {
+  "ids": [
+   "000035"
+  ],
+  "en": "MIDI channel on which the arpeggio notes are sent, when ARP MIDI Out Switch is on.",
+  "it": "Canale MIDI su cui escono le note dell'arpeggio, quando ARP MIDI Out Switch è acceso."
+ },
+ {
+  "ids": [
+   "000002"
+  ],
+  "en": "Fine tuning of the whole instrument, in steps of 0.1 cent (about ±1 semitone).",
+  "it": "Accordatura fine di tutto lo strumento, a passi di 0,1 cent (circa ±1 semitono)."
+ },
+ {
+  "ids": [
+   "000006"
+  ],
+  "en": "What happens to wheels, pedals and sliders when you change program: reset returns them to their rest position, hold keeps the current values.",
+  "it": "Cosa succede a rotelle, pedali e cursori quando si cambia programma: reset li riporta a riposo, hold mantiene i valori attuali."
+ },
+ {
+  "ids": [
+   "000007"
+  ],
+  "en": "Transposes the keyboard in semitones; it changes the notes the keyboard sends, also over MIDI.",
+  "it": "Traspone la tastiera di semitoni; cambia le note che la tastiera invia, anche via MIDI."
+ },
+ {
+  "ids": [
+   "000008"
+  ],
+  "en": "Shifts the keyboard by octaves (also the notes sent over MIDI).",
+  "it": "Sposta la tastiera di ottave (anche le note inviate via MIDI)."
+ },
+ {
+  "ids": [
+   "000009"
+  ],
+  "en": "Local Control: off disconnects the keyboard from the internal sounds (it still sends MIDI). Use off with a sequencer that echoes the notes back, to avoid double notes.",
+  "it": "Local Control: off scollega la tastiera dai suoni interni (che continua a inviare MIDI). Si usa off con un sequencer che rimanda indietro le note, per evitare note doppie."
+ },
+ {
+  "ids": [
+   "00000B"
+  ],
+  "en": "The MIDI channel the keyboard sends on in Voice and Performance mode; also used for bank and program changes from the panel.",
+  "it": "Il canale MIDI su cui trasmette la tastiera nei modi Voice e Performance; lo usano anche i cambi di banco e programma dal pannello."
+ },
+ {
+  "ids": [
+   "00000E"
+  ],
+  "en": "Extra gain of the main OUTPUT L/R jacks: 0 dB or +6 dB.",
+  "it": "Guadagno in più delle uscite principali OUTPUT L/R: 0 dB o +6 dB."
+ },
+ {
+  "ids": [
+   "00000F"
+  ],
+  "en": "Extra gain of the ASSIGNABLE OUT L/R jacks: 0 dB or +6 dB.",
+  "it": "Guadagno in più delle uscite ASSIGNABLE OUT L/R: 0 dB o +6 dB."
+ },
+ {
+  "ids": [
+   "000010"
+  ],
+  "en": "Extra gain (0 or +6 dB) of each pair of individual outputs of the optional mLAN16E board.",
+  "it": "Guadagno in più (0 o +6 dB) di ogni coppia di uscite individuali della scheda opzionale mLAN16E."
+ },
+ {
+  "ids": [
+   "000011"
+  ],
+  "en": "How the internal sounds respond to a breath controller: thru, soft, hard or wide curve.",
+  "it": "Come rispondono i suoni interni al breath controller: curva thru, soft, hard o wide."
+ },
+ {
+  "ids": [
+   "000013"
+  ],
+  "en": "The velocity sent for every note when the velocity curve is fixed.",
+  "it": "La dinamica inviata per ogni nota quando la curva di dinamica è fixed."
+ },
+ {
+  "ids": [
+   "000014"
+  ],
+  "en": "Whether a multi-part plug-in board in slot 3 reacts to GM On and XG On messages.",
+  "it": "Se una scheda plug-in multi-part nello slot 3 reagisce ai messaggi GM On e XG On."
+ },
+ {
+  "ids": [
+   "000015"
+  ],
+  "en": "Bank Select on or off, in both directions: with on the S90 ES follows received bank changes and sends them from the panel.",
+  "it": "Bank Select acceso o spento, in entrambe le direzioni: con on l'S90 ES segue i cambi di banco ricevuti e li invia dal pannello."
+ },
+ {
+  "ids": [
+   "000016"
+  ],
+  "en": "Program Change on or off, in both directions: with on the S90 ES follows received program changes and sends them from the panel.",
+  "it": "Program Change acceso o spento, in entrambe le direzioni: con on l'S90 ES segue i cambi di programma ricevuti e li invia dal pannello."
+ },
+ {
+  "ids": [
+   "000017"
+  ],
+  "en": "How the AEG Sustain message is received: mode1 as a Parameter Change, mode2 as a Control Change.",
+  "it": "Come si riceve il messaggio AEG Sustain: mode1 come Parameter Change, mode2 come Control Change."
+ },
+ {
+  "ids": [
+   "000018"
+  ],
+  "en": "With USB or mLAN, the MIDI port whose data are passed on to the MIDI OUT jack, to play a second sound module with 16 more channels.",
+  "it": "Con USB o mLAN, la porta MIDI i cui dati passano alla presa MIDI OUT, per suonare un secondo modulo con altri 16 canali."
+ },
+ {
+  "ids": [
+   "000019"
+  ],
+  "en": "Which connection carries MIDI: the MIDI IN/OUT jacks, USB or mLAN (only one at a time).",
+  "it": "Quale collegamento porta il MIDI: le prese MIDI IN/OUT, USB o mLAN (uno alla volta)."
+ },
+ {
+  "ids": [
+   "00001A"
+  ],
+  "en": "Which system effects (reverb, chorus) the EFFECT BYPASS button switches off.",
+  "it": "Quali effetti di sistema (riverbero, chorus) spegne il tasto EFFECT BYPASS."
+ },
+ {
+  "ids": [
+   "00001B"
+  ],
+  "en": "Whether the EFFECT BYPASS button also switches off the master effect.",
+  "it": "Se il tasto EFFECT BYPASS spegne anche l'effetto master."
+ },
+ {
+  "ids": [
+   "00001C"
+  ],
+  "en": "Which insertion effects (internal, plug-in board) the EFFECT BYPASS button switches off.",
+  "it": "Quali effetti insertion (interni, della scheda plug-in) spegne il tasto EFFECT BYPASS."
+ },
+ {
+  "ids": [
+   "00001E"
+  ],
+  "en": "Auto Load: at power-on the instrument loads the chosen files from the USB storage device into user memory.",
+  "it": "Auto Load: all'accensione lo strumento carica i file scelti dalla memoria USB nella memoria utente."
+ },
+ {
+  "ids": [
+   "00001F"
+  ],
+  "en": "What the instrument shows at power-on: a performance, a voice (USER1, PRE1 or GM), the last saved program, a master or a multi.",
+  "it": "Cosa mostra lo strumento all'accensione: una performance, una voce (USER1, PRE1 o GM), l'ultimo programma memorizzato, un master o un multi."
+ },
+ {
+  "ids": [
+   "000021"
+  ],
+  "en": "In Multi mode, the MIDI port a single-part plug-in board listens to (port 1 in the other modes).",
+  "it": "Nel modo Multi, la porta MIDI che ascolta una scheda plug-in single-part (porta 1 negli altri modi)."
+ },
+ {
+  "ids": [
+   "000022"
+  ],
+  "en": "In Multi mode, the MIDI port a multi-part plug-in board listens to (port 1 in the other modes).",
+  "it": "Nel modo Multi, la porta MIDI che ascolta una scheda plug-in multi-part (porta 1 negli altri modi)."
+ },
+ {
+  "ids": [
+   "000025"
+  ],
+  "en": "Input level of the A/D INPUT jacks: mic for low-level sources (microphone, guitar), line for keyboards, synths and players.",
+  "it": "Livello d'ingresso delle prese A/D INPUT: mic per sorgenti deboli (microfono, chitarra), line per tastiere, synth e lettori."
+ },
+ {
+  "ids": [
+   "000029"
+  ],
+  "en": "With the mLAN16E: on also sends the audio exchanged with the computer to the main outputs, for monitoring.",
+  "it": "Con la mLAN16E: on manda anche alle uscite principali l'audio scambiato con il computer, per l'ascolto."
+ },
+ {
+  "ids": [
+   "002000"
+  ],
+  "en": "Voice mode master EQ, low band: boost or cut in dB.",
+  "it": "EQ master del modo Voice, banda bassa: aumento o taglio in dB."
+ },
+ {
+  "ids": [
+   "002001"
+  ],
+  "en": "Voice mode master EQ, low band: the frequency it works around.",
+  "it": "EQ master del modo Voice, banda bassa: la frequenza su cui agisce."
+ },
+ {
+  "ids": [
+   "002002"
+  ],
+  "en": "Voice mode master EQ, low band: width of the band (Q); higher values act on a narrower range.",
+  "it": "EQ master del modo Voice, banda bassa: larghezza (Q); valori alti agiscono su una zona più stretta."
+ },
+ {
+  "ids": [
+   "002004"
+  ],
+  "en": "Voice mode master EQ, low-mid band: boost or cut in dB.",
+  "it": "EQ master del modo Voice, banda medio-bassa: aumento o taglio in dB."
+ },
+ {
+  "ids": [
+   "002005"
+  ],
+  "en": "Voice mode master EQ, low-mid band: the frequency it works around.",
+  "it": "EQ master del modo Voice, banda medio-bassa: la frequenza su cui agisce."
+ },
+ {
+  "ids": [
+   "002006"
+  ],
+  "en": "Voice mode master EQ, low-mid band: width of the band (Q); higher values act on a narrower range.",
+  "it": "EQ master del modo Voice, banda medio-bassa: larghezza (Q); valori alti agiscono su una zona più stretta."
+ },
+ {
+  "ids": [
+   "002008"
+  ],
+  "en": "Voice mode master EQ, mid band: boost or cut in dB.",
+  "it": "EQ master del modo Voice, banda media: aumento o taglio in dB."
+ },
+ {
+  "ids": [
+   "002009"
+  ],
+  "en": "Voice mode master EQ, mid band: the frequency it works around.",
+  "it": "EQ master del modo Voice, banda media: la frequenza su cui agisce."
+ },
+ {
+  "ids": [
+   "00200A"
+  ],
+  "en": "Voice mode master EQ, mid band: width of the band (Q); higher values act on a narrower range.",
+  "it": "EQ master del modo Voice, banda media: larghezza (Q); valori alti agiscono su una zona più stretta."
+ },
+ {
+  "ids": [
+   "00200C"
+  ],
+  "en": "Voice mode master EQ, high-mid band: boost or cut in dB.",
+  "it": "EQ master del modo Voice, banda medio-alta: aumento o taglio in dB."
+ },
+ {
+  "ids": [
+   "00200D"
+  ],
+  "en": "Voice mode master EQ, high-mid band: the frequency it works around.",
+  "it": "EQ master del modo Voice, banda medio-alta: la frequenza su cui agisce."
+ },
+ {
+  "ids": [
+   "00200E"
+  ],
+  "en": "Voice mode master EQ, high-mid band: width of the band (Q); higher values act on a narrower range.",
+  "it": "EQ master del modo Voice, banda medio-alta: larghezza (Q); valori alti agiscono su una zona più stretta."
+ },
+ {
+  "ids": [
+   "002010"
+  ],
+  "en": "Voice mode master EQ, high band: boost or cut in dB.",
+  "it": "EQ master del modo Voice, banda alta: aumento o taglio in dB."
+ },
+ {
+  "ids": [
+   "002011"
+  ],
+  "en": "Voice mode master EQ, high band: the frequency it works around.",
+  "it": "EQ master del modo Voice, banda alta: la frequenza su cui agisce."
+ },
+ {
+  "ids": [
+   "002012"
+  ],
+  "en": "Voice mode master EQ, high band: width of the band (Q); higher values act on a narrower range.",
+  "it": "EQ master del modo Voice, banda alta: larghezza (Q); valori alti agiscono su una zona più stretta."
+ },
+ {
+  "ids": [
+   "002003",
+   "002013"
+  ],
+  "en": "Voice mode master EQ: shelving raises or lowers everything beyond the frequency, peaking only around it.",
+  "it": "EQ master del modo Voice: shelving alza o abbassa tutto oltre la frequenza, peaking solo intorno."
+ },
+ {
+  "ids": [
+   "002100"
+  ],
+  "en": "The master effect type used for all voices in Voice mode.",
+  "it": "Il tipo di effetto master usato per tutte le voci nel modo Voice."
+ },
+ {
+  "ids": [
+   "002122"
+  ],
+  "en": "Switches the master effect on or off in Voice mode.",
+  "it": "Accende o spegne l'effetto master nel modo Voice."
+ },
+ {
+  "ids": [
+   "002200"
+  ],
+  "en": "Which parameter of master effect type 1 Control slider 1 moves, when the sliders are set to the master effect.",
+  "it": "Quale parametro dell'effetto master di tipo 1 muove il cursore 1, quando i cursori sono sull'effetto master."
+ },
+ {
+  "ids": [
+   "002201"
+  ],
+  "en": "Which parameter of master effect type 1 Control slider 2 moves, when the sliders are set to the master effect.",
+  "it": "Quale parametro dell'effetto master di tipo 1 muove il cursore 2, quando i cursori sono sull'effetto master."
+ },
+ {
+  "ids": [
+   "002202"
+  ],
+  "en": "Which parameter of master effect type 1 Control slider 3 moves, when the sliders are set to the master effect.",
+  "it": "Quale parametro dell'effetto master di tipo 1 muove il cursore 3, quando i cursori sono sull'effetto master."
+ },
+ {
+  "ids": [
+   "002203"
+  ],
+  "en": "Which parameter of master effect type 1 Control slider 4 moves, when the sliders are set to the master effect.",
+  "it": "Quale parametro dell'effetto master di tipo 1 muove il cursore 4, quando i cursori sono sull'effetto master."
+ },
+ {
+  "ids": [
+   "002204"
+  ],
+  "en": "Which parameter of master effect type 2 Control slider 1 moves, when the sliders are set to the master effect.",
+  "it": "Quale parametro dell'effetto master di tipo 2 muove il cursore 1, quando i cursori sono sull'effetto master."
+ },
+ {
+  "ids": [
+   "002205"
+  ],
+  "en": "Which parameter of master effect type 2 Control slider 2 moves, when the sliders are set to the master effect.",
+  "it": "Quale parametro dell'effetto master di tipo 2 muove il cursore 2, quando i cursori sono sull'effetto master."
+ },
+ {
+  "ids": [
+   "002206"
+  ],
+  "en": "Which parameter of master effect type 2 Control slider 3 moves, when the sliders are set to the master effect.",
+  "it": "Quale parametro dell'effetto master di tipo 2 muove il cursore 3, quando i cursori sono sull'effetto master."
+ },
+ {
+  "ids": [
+   "002207"
+  ],
+  "en": "Which parameter of master effect type 2 Control slider 4 moves, when the sliders are set to the master effect.",
+  "it": "Quale parametro dell'effetto master di tipo 2 muove il cursore 4, quando i cursori sono sull'effetto master."
+ },
+ {
+  "ids": [
+   "002208"
+  ],
+  "en": "Which parameter of master effect type 3 Control slider 1 moves, when the sliders are set to the master effect.",
+  "it": "Quale parametro dell'effetto master di tipo 3 muove il cursore 1, quando i cursori sono sull'effetto master."
+ },
+ {
+  "ids": [
+   "002209"
+  ],
+  "en": "Which parameter of master effect type 3 Control slider 2 moves, when the sliders are set to the master effect.",
+  "it": "Quale parametro dell'effetto master di tipo 3 muove il cursore 2, quando i cursori sono sull'effetto master."
+ },
+ {
+  "ids": [
+   "00220A"
+  ],
+  "en": "Which parameter of master effect type 3 Control slider 3 moves, when the sliders are set to the master effect.",
+  "it": "Quale parametro dell'effetto master di tipo 3 muove il cursore 3, quando i cursori sono sull'effetto master."
+ },
+ {
+  "ids": [
+   "00220B"
+  ],
+  "en": "Which parameter of master effect type 3 Control slider 4 moves, when the sliders are set to the master effect.",
+  "it": "Quale parametro dell'effetto master di tipo 3 muove il cursore 4, quando i cursori sono sull'effetto master."
+ },
+ {
+  "ids": [
+   "00220C"
+  ],
+  "en": "Which parameter of master effect type 4 Control slider 1 moves, when the sliders are set to the master effect.",
+  "it": "Quale parametro dell'effetto master di tipo 4 muove il cursore 1, quando i cursori sono sull'effetto master."
+ },
+ {
+  "ids": [
+   "00220D"
+  ],
+  "en": "Which parameter of master effect type 4 Control slider 2 moves, when the sliders are set to the master effect.",
+  "it": "Quale parametro dell'effetto master di tipo 4 muove il cursore 2, quando i cursori sono sull'effetto master."
+ },
+ {
+  "ids": [
+   "00220E"
+  ],
+  "en": "Which parameter of master effect type 4 Control slider 3 moves, when the sliders are set to the master effect.",
+  "it": "Quale parametro dell'effetto master di tipo 4 muove il cursore 3, quando i cursori sono sull'effetto master."
+ },
+ {
+  "ids": [
+   "00220F"
+  ],
+  "en": "Which parameter of master effect type 4 Control slider 4 moves, when the sliders are set to the master effect.",
+  "it": "Quale parametro dell'effetto master di tipo 4 muove il cursore 4, quando i cursori sono sull'effetto master."
+ },
+ {
+  "ids": [
+   "002210"
+  ],
+  "en": "Which parameter of master effect type 5 Control slider 1 moves, when the sliders are set to the master effect.",
+  "it": "Quale parametro dell'effetto master di tipo 5 muove il cursore 1, quando i cursori sono sull'effetto master."
+ },
+ {
+  "ids": [
+   "002211"
+  ],
+  "en": "Which parameter of master effect type 5 Control slider 2 moves, when the sliders are set to the master effect.",
+  "it": "Quale parametro dell'effetto master di tipo 5 muove il cursore 2, quando i cursori sono sull'effetto master."
+ },
+ {
+  "ids": [
+   "002212"
+  ],
+  "en": "Which parameter of master effect type 5 Control slider 3 moves, when the sliders are set to the master effect.",
+  "it": "Quale parametro dell'effetto master di tipo 5 muove il cursore 3, quando i cursori sono sull'effetto master."
+ },
+ {
+  "ids": [
+   "002213"
+  ],
+  "en": "Which parameter of master effect type 5 Control slider 4 moves, when the sliders are set to the master effect.",
+  "it": "Quale parametro dell'effetto master di tipo 5 muove il cursore 4, quando i cursori sono sull'effetto master."
+ },
+ {
+  "ids": [
+   "002214"
+  ],
+  "en": "Which parameter of master effect type 6 Control slider 1 moves, when the sliders are set to the master effect.",
+  "it": "Quale parametro dell'effetto master di tipo 6 muove il cursore 1, quando i cursori sono sull'effetto master."
+ },
+ {
+  "ids": [
+   "002215"
+  ],
+  "en": "Which parameter of master effect type 6 Control slider 2 moves, when the sliders are set to the master effect.",
+  "it": "Quale parametro dell'effetto master di tipo 6 muove il cursore 2, quando i cursori sono sull'effetto master."
+ },
+ {
+  "ids": [
+   "002216"
+  ],
+  "en": "Which parameter of master effect type 6 Control slider 3 moves, when the sliders are set to the master effect.",
+  "it": "Quale parametro dell'effetto master di tipo 6 muove il cursore 3, quando i cursori sono sull'effetto master."
+ },
+ {
+  "ids": [
+   "002217"
+  ],
+  "en": "Which parameter of master effect type 6 Control slider 4 moves, when the sliders are set to the master effect.",
+  "it": "Quale parametro dell'effetto master di tipo 6 muove il cursore 4, quando i cursori sono sull'effetto master."
+ },
+ {
+  "ids": [
+   "002218"
+  ],
+  "en": "Which parameter of master effect type 7 Control slider 1 moves, when the sliders are set to the master effect.",
+  "it": "Quale parametro dell'effetto master di tipo 7 muove il cursore 1, quando i cursori sono sull'effetto master."
+ },
+ {
+  "ids": [
+   "002219"
+  ],
+  "en": "Which parameter of master effect type 7 Control slider 2 moves, when the sliders are set to the master effect.",
+  "it": "Quale parametro dell'effetto master di tipo 7 muove il cursore 2, quando i cursori sono sull'effetto master."
+ },
+ {
+  "ids": [
+   "00221A"
+  ],
+  "en": "Which parameter of master effect type 7 Control slider 3 moves, when the sliders are set to the master effect.",
+  "it": "Quale parametro dell'effetto master di tipo 7 muove il cursore 3, quando i cursori sono sull'effetto master."
+ },
+ {
+  "ids": [
+   "00221B"
+  ],
+  "en": "Which parameter of master effect type 7 Control slider 4 moves, when the sliders are set to the master effect.",
+  "it": "Quale parametro dell'effetto master di tipo 7 muove il cursore 4, quando i cursori sono sull'effetto master."
+ },
+ {
+  "ids": [
+   "00221C"
+  ],
+  "en": "Which parameter of master effect type 8 Control slider 1 moves, when the sliders are set to the master effect.",
+  "it": "Quale parametro dell'effetto master di tipo 8 muove il cursore 1, quando i cursori sono sull'effetto master."
+ },
+ {
+  "ids": [
+   "00221D"
+  ],
+  "en": "Which parameter of master effect type 8 Control slider 2 moves, when the sliders are set to the master effect.",
+  "it": "Quale parametro dell'effetto master di tipo 8 muove il cursore 2, quando i cursori sono sull'effetto master."
+ },
+ {
+  "ids": [
+   "00221E"
+  ],
+  "en": "Which parameter of master effect type 8 Control slider 3 moves, when the sliders are set to the master effect.",
+  "it": "Quale parametro dell'effetto master di tipo 8 muove il cursore 3, quando i cursori sono sull'effetto master."
+ },
+ {
+  "ids": [
+   "00221F"
+  ],
+  "en": "Which parameter of master effect type 8 Control slider 4 moves, when the sliders are set to the master effect.",
+  "it": "Quale parametro dell'effetto master di tipo 8 muove il cursore 4, quando i cursori sono sull'effetto master."
+ },
+ {
+  "ids": [
+   "0A0000"
+  ],
+  "en": "Selects a master program on the instrument (Master mode).",
+  "it": "Sceglie un master sullo strumento (modo Master)."
+ },
+ {
+  "ids": [
+   "0A0001"
+  ],
+  "en": "Switches the instrument's mode (Voice, Performance, Multi, Master...).",
+  "it": "Cambia il modo dello strumento (Voice, Performance, Multi, Master...)."
+ },
+ {
+  "ids": [
+   "0A0100"
+  ],
+  "en": "The part shown for editing on the instrument.",
+  "it": "La parte mostrata per la modifica sullo strumento."
+ },
+ {
+  "ids": [
+   "300060",
+   "360060"
+  ],
+  "en": "Sends the A/D input part through the insertion effects A and B.",
+  "it": "Fa passare la parte d'ingresso A/D attraverso gli effetti insertion A e B."
+ },
+ {
+  "ids": [
+   "300300",
+   "360300"
+  ],
+  "en": "Insertion effect A for the A/D input part.",
+  "it": "Effetto insertion A per la parte d'ingresso A/D."
+ },
+ {
+  "ids": [
+   "300400",
+   "360400"
+  ],
+  "en": "Insertion effect B for the A/D input part.",
+  "it": "Effetto insertion B per la parte d'ingresso A/D."
+ },
+ {
+  "ids": [
+   "300064",
+   "360064"
+  ],
+  "en": "Which part uses the insertion effect of the plug-in board: an internal part, the A/D part, a plug-in part, or off.",
+  "it": "Quale parte usa l'effetto insertion della scheda plug-in: una parte interna, la parte A/D, una parte plug-in, oppure nessuna."
+ },
+ {
+  "ids": [
+   "301003",
+   "361003"
+  ],
+  "en": "Low band of the master EQ: shelving changes everything below the frequency, peaking only around it.",
+  "it": "Banda bassa dell'EQ master: shelving cambia tutto sotto la frequenza, peaking solo intorno."
+ },
+ {
+  "ids": [
+   "301013",
+   "361013"
+  ],
+  "en": "High band of the master EQ: shelving changes everything above the frequency, peaking only around it.",
+  "it": "Banda alta dell'EQ master: shelving cambia tutto sopra la frequenza, peaking solo intorno."
+ },
+ {
+  "ids": [
+   "301100"
+  ],
+  "en": "The master effect type: it processes the whole mix of the performance, after the other effects.",
+  "it": "Il tipo di effetto master: lavora sul mix completo della performance, dopo gli altri effetti."
+ },
+ {
+  "ids": [
+   "301122",
+   "361122"
+  ],
+  "en": "Switches the master effect on or off for this program.",
+  "it": "Accende o spegne l'effetto master per questo programma."
+ },
+ {
+  "ids": [
+   "302040",
+   "362040",
+   "4C2040"
+  ],
+  "en": "Identifies the plug-in board the data are meant for (not verified: no board to test).",
+  "it": "Identifica la scheda plug-in a cui sono destinati i dati (non verificato: nessuna scheda per provarlo)."
+ },
+ {
+  "ids": [
+   "34xx00",
+   "38xx00"
+  ],
+  "en": "How the audio input is used: stereo, left only, right only, or left and right mixed in mono.",
+  "it": "Come si usa l'ingresso audio: stereo, solo sinistro, solo destro, oppure sinistro e destro uniti in mono."
+ },
+ {
+  "ids": [
+   "34xx07",
+   "38xx07"
+  ],
+  "en": "Which output jacks the audio input part goes to: main L&R or the assignable outputs.",
+  "it": "A quali uscite va la parte d'ingresso audio: L&R principali o le uscite assegnabili."
+ },
+ {
+  "ids": [
+   "31xx01",
+   "37xx01"
+  ],
+  "en": "Bank Select LSB of the voice played by the part (with the MSB it chooses the bank).",
+  "it": "Bank Select LSB della voce suonata dalla parte (con l'MSB sceglie il banco)."
+ },
+ {
+  "ids": [
+   "31xx02",
+   "37xx02"
+  ],
+  "en": "Number of the voice played by the part, within its bank.",
+  "it": "Numero della voce suonata dalla parte, nel suo banco."
+ },
+ {
+  "ids": [
+   "31xx09",
+   "37xx09"
+  ],
+  "en": "How far up the pitch bend wheel bends the part, in semitones.",
+  "it": "Di quanto la rotella del pitch bend alza l'intonazione della parte, in semitoni."
+ },
+ {
+  "ids": [
+   "31xx0B",
+   "37xx0B"
+  ],
+  "en": "How much the part's volume follows how hard you play: 0 always the same, higher values more dynamic.",
+  "it": "Quanto il volume della parte segue la forza con cui suoni: 0 sempre uguale, valori alti più dinamica."
+ },
+ {
+  "ids": [
+   "31xx0C",
+   "37xx0C"
+  ],
+  "en": "Shifts the velocity response of the part: higher values make soft playing louder.",
+  "it": "Sposta la risposta alla dinamica della parte: valori alti rendono più forte il suonare piano."
+ },
+ {
+  "ids": [
+   "31xx16",
+   "37xx16"
+  ],
+  "en": "Transposes the part in semitones.",
+  "it": "Traspone la parte di semitoni."
+ },
+ {
+  "ids": [
+   "31xx1A",
+   "37xx1A"
+  ],
+  "en": "Portamento on or off for the part: the pitch glides from one note to the next.",
+  "it": "Portamento acceso o spento per la parte: l'intonazione scivola da una nota all'altra."
+ },
+ {
+  "ids": [
+   "31xx1B",
+   "37xx1B"
+  ],
+  "en": "How long the portamento glide takes: higher values are slower.",
+  "it": "Quanto dura lo scivolamento del portamento: valori alti più lento."
+ },
+ {
+  "ids": [
+   "31xx1C",
+   "37xx1C"
+  ],
+  "en": "Portamento mode: fingered glides only when notes overlap (legato), fulltime always.",
+  "it": "Modo del portamento: fingered scivola solo quando le note si sovrappongono (legato), fulltime sempre."
+ },
+ {
+  "ids": [
+   "31xx1E",
+   "37xx1E"
+  ],
+  "en": "Which output jacks the part goes to: main L&R, a pair or a single assignable output; drum follows the drum kit's key settings.",
+  "it": "A quali uscite va la parte: L&R principali, una coppia o una singola uscita assegnabile; drum segue le impostazioni dei tasti del drum kit."
+ },
+ {
+  "ids": [
+   "31xx22",
+   "37xx22"
+  ],
+  "en": "Offset to the sustain level of the voice's amplitude EG.",
+  "it": "Correzione del livello di sostegno dell'inviluppo di ampiezza della voce."
+ },
+ {
+  "ids": [
+   "31xx23",
+   "37xx23"
+  ],
+  "en": "Offset to the attack time of the voice's amplitude EG: positive gives a slower start.",
+  "it": "Correzione del tempo di attacco dell'inviluppo di ampiezza della voce: positivo dà un inizio più lento."
+ },
+ {
+  "ids": [
+   "31xx25",
+   "37xx25"
+  ],
+  "en": "Offset to the decay time of the voice's amplitude EG.",
+  "it": "Correzione del tempo di decadimento dell'inviluppo di ampiezza della voce."
+ },
+ {
+  "ids": [
+   "31xx26",
+   "37xx26"
+  ],
+  "en": "Offset to the release time of the voice's amplitude EG: positive lets the sound ring longer.",
+  "it": "Correzione del tempo di rilascio dell'inviluppo di ampiezza della voce: positivo fa durare di più il suono."
+ },
+ {
+  "ids": [
+   "31xx27",
+   "37xx27"
+  ],
+  "en": "Offset to the sustain level of the voice's filter EG.",
+  "it": "Correzione del livello di sostegno dell'inviluppo del filtro della voce."
+ },
+ {
+  "ids": [
+   "31xx28",
+   "37xx28"
+  ],
+  "en": "Offset to the attack time of the voice's filter EG.",
+  "it": "Correzione del tempo di attacco dell'inviluppo del filtro della voce."
+ },
+ {
+  "ids": [
+   "31xx2A",
+   "37xx2A"
+  ],
+  "en": "Offset to the decay time of the voice's filter EG.",
+  "it": "Correzione del tempo di decadimento dell'inviluppo del filtro della voce."
+ },
+ {
+  "ids": [
+   "31xx2B",
+   "37xx2B"
+  ],
+  "en": "Offset to the release time of the voice's filter EG.",
+  "it": "Correzione del tempo di rilascio dell'inviluppo del filtro della voce."
+ },
+ {
+  "ids": [
+   "37xx24"
+  ],
+  "en": "On keeps the pan set in the voice; off uses the part's own pan.",
+  "it": "On mantiene il pan impostato nella voce; off usa il pan della parte."
+ },
+ {
+  "ids": [
+   "32xx01"
+  ],
+  "en": "Transposes the zone by octaves.",
+  "it": "Traspone la zona di ottave."
+ },
+ {
+  "ids": [
+   "32xx02"
+  ],
+  "en": "Transposes the zone in semitones.",
+  "it": "Traspone la zona di semitoni."
+ },
+ {
+  "ids": [
+   "32xx0A"
+  ],
+  "en": "Bank Select LSB the zone sends to the external instrument.",
+  "it": "Bank Select LSB che la zona invia allo strumento esterno."
+ },
+ {
+  "ids": [
+   "32xx0B"
+  ],
+  "en": "Program number the zone sends to the external instrument.",
+  "it": "Numero di programma che la zona invia allo strumento esterno."
+ },
+ {
+  "ids": [
+   "32xx0E"
+  ],
+  "en": "The Control Change number sent by the zone's Control slider when the sliders are set to Zone.",
+  "it": "Il numero di Control Change inviato dal cursore della zona quando i cursori sono su Zone."
+ },
+ {
+  "ids": [
+   "32xx0F"
+  ],
+  "en": "A further zone controller setting; the S90 ES Data List marks this address as reserved (to verify).",
+  "it": "Un'ulteriore impostazione dei controller della zona; la Data List dell'S90 ES indica questo indirizzo come riservato (da verificare)."
+ },
+ {
+  "ids": [
+   "33000D"
+  ],
+  "en": "The kind of program the master recalls: a voice, a performance or a multi.",
+  "it": "Il tipo di programma che il master richiama: una voce, una performance o un multi."
+ },
+ {
+  "ids": [
+   "33000E"
+  ],
+  "en": "Bank Select MSB of the voice or performance the master recalls.",
+  "it": "Bank Select MSB della voce o performance che il master richiama."
+ },
+ {
+  "ids": [
+   "33000F"
+  ],
+  "en": "Bank Select LSB of the voice or performance the master recalls.",
+  "it": "Bank Select LSB della voce o performance che il master richiama."
+ },
+ {
+  "ids": [
+   "330010"
+  ],
+  "en": "Number of the program the master recalls.",
+  "it": "Numero del programma che il master richiama."
+ },
+ {
+  "ids": [
+   "330011"
+  ],
+  "en": "On: the keyboard is split or layered into the four zones, each with its own channel and range, to play internal and external instruments.",
+  "it": "On: la tastiera è divisa o sovrapposta nelle quattro zone, ognuna con il suo canale e la sua estensione, per suonare strumenti interni ed esterni."
+ },
+ {
+  "ids": [
+   "400600"
+  ],
+  "en": "The point of the wave where the common LFO starts when it is reset by a key.",
+  "it": "Il punto dell'onda da cui riparte l'LFO comune quando un tasto lo azzera."
+ },
+ {
+  "ids": [
+   "400603"
+  ],
+  "en": "With tempo sync on, the note value of one LFO cycle, following the arpeggio or sequence tempo.",
+  "it": "Con la sincronizzazione al tempo, il valore di nota di un ciclo dell'LFO, che segue il tempo dell'arpeggio o della sequenza."
+ },
+ {
+  "ids": [
+   "400607"
+  ],
+  "en": "How long the LFO stays at its full depth before fading out.",
+  "it": "Quanto l'LFO resta alla massima profondità prima di sfumare."
+ },
+ {
+  "ids": [
+   "400608"
+  ],
+  "en": "How long the LFO takes to fade out after the hold time.",
+  "it": "Quanto impiega l'LFO a sfumare dopo il tempo di hold."
+ },
+ {
+  "ids": [
+   "40060A"
+  ],
+  "en": "What LFO box 1 modulates: amplitude (tremolo), pitch (vibrato), filter (wah), resonance, pan or the element LFO speed.",
+  "it": "Cosa modula il riquadro LFO 1: ampiezza (tremolo), intonazione (vibrato), filtro (wah), risonanza, pan o velocità dell'LFO dell'elemento."
+ },
+ {
+  "ids": [
+   "40060B"
+  ],
+  "en": "How much LFO box 1 modulates its destination.",
+  "it": "Quanto il riquadro LFO 1 modula la sua destinazione."
+ },
+ {
+  "ids": [
+   "40060D"
+  ],
+  "en": "What LFO box 2 modulates: amplitude (tremolo), pitch (vibrato), filter (wah), resonance, pan or the element LFO speed.",
+  "it": "Cosa modula il riquadro LFO 2: ampiezza (tremolo), intonazione (vibrato), filtro (wah), risonanza, pan o velocità dell'LFO dell'elemento."
+ },
+ {
+  "ids": [
+   "40060E"
+  ],
+  "en": "How much LFO box 2 modulates its destination.",
+  "it": "Quanto il riquadro LFO 2 modula la sua destinazione."
+ },
+ {
+  "ids": [
+   "400610"
+  ],
+  "en": "What LFO box 3 modulates: amplitude (tremolo), pitch (vibrato), filter (wah), resonance, pan or the element LFO speed.",
+  "it": "Cosa modula il riquadro LFO 3: ampiezza (tremolo), intonazione (vibrato), filtro (wah), risonanza, pan o velocità dell'LFO dell'elemento."
+ },
+ {
+  "ids": [
+   "400611"
+  ],
+  "en": "How much LFO box 3 modulates its destination.",
+  "it": "Quanto il riquadro LFO 3 modula la sua destinazione."
+ },
+ {
+  "ids": [
+   "400613"
+  ],
+  "en": "How many steps the user LFO wave has (2 to 16).",
+  "it": "Quanti passi ha l'onda LFO utente (da 2 a 16)."
+ },
+ {
+  "ids": [
+   "400614"
+  ],
+  "en": "How the user wave moves between steps: off jumps, up, down or up&down slide.",
+  "it": "Come si muove l'onda utente tra un passo e l'altro: off salta, up, down o up&down scivolano."
+ },
+ {
+  "ids": [
+   "400615",
+   "400616",
+   "400617",
+   "400618",
+   "400619",
+   "40061A",
+   "40061B",
+   "40061C",
+   "40061D",
+   "40061E",
+   "40061F",
+   "400620",
+   "400621",
+   "400622",
+   "400623",
+   "400624"
+  ],
+  "en": "Value of this step of the user LFO wave (0–127).",
+  "it": "Valore di questo passo dell'onda LFO utente (0–127)."
+ },
+ {
+  "ids": [
+   "400625"
+  ],
+  "en": "How much the LFO speed changes at random; 0 keeps it steady.",
+  "it": "Quanto cambia a caso la velocità dell'LFO; 0 la tiene fissa."
+ },
+ {
+  "ids": [
+   "41xx00"
+  ],
+  "en": "Switches the element on or off.",
+  "it": "Accende o spegne l'elemento."
+ },
+ {
+  "ids": [
+   "41xx0B"
+  ],
+  "en": "How the key position moves the element's pan around C3: positive moves low notes left and high notes right.",
+  "it": "Quanto la posizione del tasto sposta il pan dell'elemento intorno a C3: positivo porta le note gravi a sinistra e le acute a destra."
+ },
+ {
+  "ids": [
+   "41xx12"
+  ],
+  "en": "Synchronises the element's key-on delay to the arpeggio or sequence tempo.",
+  "it": "Sincronizza il ritardo d'attacco dell'elemento al tempo dell'arpeggio o della sequenza."
+ },
+ {
+  "ids": [
+   "41xx1C"
+  ],
+  "en": "With tempo sync on, the note value of the element's key-on delay.",
+  "it": "Con la sincronizzazione al tempo, il valore di nota del ritardo d'attacco dell'elemento."
+ },
+ {
+  "ids": [
+   "41xx13"
+  ],
+  "en": "Level of the element sent to the reverb.",
+  "it": "Livello dell'elemento inviato al riverbero."
+ },
+ {
+  "ids": [
+   "41xx14"
+  ],
+  "en": "Level of the element sent to the chorus.",
+  "it": "Livello dell'elemento inviato al chorus."
+ },
+ {
+  "ids": [
+   "41xx16"
+  ],
+  "en": "Which insertion effect processes the element: A, B, or thru to bypass both.",
+  "it": "Quale effetto insertion elabora l'elemento: A, B, oppure thru per saltarli entrambi."
+ },
+ {
+  "ids": [
+   "42xx01"
+  ],
+  "en": "Fine tuning of the element.",
+  "it": "Accordatura fine dell'elemento."
+ },
+ {
+  "ids": [
+   "42xx02"
+  ],
+  "en": "How much velocity changes the element's pitch: positive raises it the harder you play.",
+  "it": "Quanto la dinamica cambia l'intonazione dell'elemento: positivo la alza più forte suoni."
+ },
+ {
+  "ids": [
+   "42xx1D"
+  ],
+  "en": "How the key position affects the fine tuning around C3: positive makes low notes flatter and high notes sharper (stretched tuning).",
+  "it": "Quanto la posizione del tasto influisce sull'accordatura fine intorno a C3: positivo abbassa le note gravi e alza le acute (accordatura allargata)."
+ },
+ {
+  "ids": [
+   "43xx00"
+  ],
+  "en": "The filter type: low pass, high pass, band pass, band eliminate and their combinations; it shapes the tone of the element.",
+  "it": "Il tipo di filtro: passa basso, passa alto, passa banda, elimina banda e le loro combinazioni; dà forma al timbro dell'elemento."
+ },
+ {
+  "ids": [
+   "43xx06"
+  ],
+  "en": "How much velocity changes the resonance: positive gives more resonance the harder you play.",
+  "it": "Quanto la dinamica cambia la risonanza: positivo dà più risonanza più forte suoni."
+ },
+ {
+  "ids": [
+   "43xx07"
+  ],
+  "en": "Cutoff of the extra high pass filter (with the LPF12 and LPF6 types).",
+  "it": "Frequenza di taglio del filtro passa alto aggiuntivo (con i tipi LPF12 e LPF6)."
+ },
+ {
+  "ids": [
+   "43xx0A"
+  ],
+  "en": "Distance between the two cutoff frequencies of the dual filter types and LPF12+BPF6.",
+  "it": "Distanza tra le due frequenze di taglio dei filtri doppi e di LPF12+BPF6."
+ },
+ {
+  "ids": [
+   "43xx0C"
+  ],
+  "en": "Gain of the signal going into the filter: higher values drive it harder.",
+  "it": "Guadagno del segnale che entra nel filtro: valori alti lo spingono di più."
+ },
+ {
+  "ids": [
+   "44xx00"
+  ],
+  "en": "The element's EQ: low/high shelving, parametric, a fixed boost of 6, 12 or 18 dB, or thru.",
+  "it": "L'EQ dell'elemento: low/high a scaffale, parametrico, un aumento fisso di 6, 12 o 18 dB, oppure thru."
+ },
+ {
+  "ids": [
+   "44xx41"
+  ],
+  "en": "Restarts the element LFO with each key you play.",
+  "it": "Fa ripartire l'LFO dell'elemento a ogni tasto suonato."
+ },
+ {
+  "ids": [
+   "44xx42"
+  ],
+  "en": "How long after the key is pressed the element LFO starts.",
+  "it": "Dopo quanto tempo dalla pressione del tasto parte l'LFO dell'elemento."
+ },
+ {
+  "ids": [
+   "44xx44"
+  ],
+  "en": "Depth of the element LFO on the volume (tremolo).",
+  "it": "Profondità dell'LFO dell'elemento sul volume (tremolo)."
+ },
+ {
+  "ids": [
+   "44xx45"
+  ],
+  "en": "Depth of the element LFO on the pitch (vibrato).",
+  "it": "Profondità dell'LFO dell'elemento sull'intonazione (vibrato)."
+ },
+ {
+  "ids": [
+   "44xx46"
+  ],
+  "en": "Depth of the element LFO on the filter cutoff (wah).",
+  "it": "Profondità dell'LFO dell'elemento sul filtro (wah)."
+ },
+ {
+  "ids": [
+   "44xx50"
+  ],
+  "en": "Phase offset of the common LFO for this element: elements can move out of step with each other.",
+  "it": "Spostamento di fase dell'LFO comune per questo elemento: gli elementi possono muoversi sfasati tra loro."
+ },
+ {
+  "ids": [
+   "44xx51"
+  ],
+  "en": "How much of the LFO box 1 depth reaches this element.",
+  "it": "Quanto della profondità del riquadro LFO 1 arriva a questo elemento."
+ },
+ {
+  "ids": [
+   "44xx52"
+  ],
+  "en": "How much of the LFO box 2 depth reaches this element.",
+  "it": "Quanto della profondità del riquadro LFO 2 arriva a questo elemento."
+ },
+ {
+  "ids": [
+   "44xx53"
+  ],
+  "en": "How much of the LFO box 3 depth reaches this element.",
+  "it": "Quanto della profondità del riquadro LFO 3 arriva a questo elemento."
+ },
+ {
+  "ids": [
+   "47xx00"
+  ],
+  "en": "Switches the drum key on or off.",
+  "it": "Accende o spegne il tasto della batteria."
+ },
+ {
+  "ids": [
+   "47xx01"
+  ],
+  "en": "What the key plays: a preset wave or a voice.",
+  "it": "Cosa suona il tasto: una wave di fabbrica o una voce."
+ },
+ {
+  "ids": [
+   "47xx03"
+  ],
+  "en": "Whether the key reacts to note-off; off lets a hit ring out naturally even if the key is released.",
+  "it": "Se il tasto reagisce al rilascio della nota; off lascia suonare il colpo fino in fondo anche se si lascia il tasto."
+ },
+ {
+  "ids": [
+   "47xx05"
+  ],
+  "en": "Keys in the same alternate group cut each other off, like open and closed hi-hat.",
+  "it": "I tasti dello stesso gruppo alternato si interrompono a vicenda, come hi-hat aperto e chiuso."
+ },
+ {
+  "ids": [
+   "47xx08"
+  ],
+  "en": "Bank of the voice played by the key, when the key plays a voice.",
+  "it": "Banco della voce suonata dal tasto, quando il tasto suona una voce."
+ },
+ {
+  "ids": [
+   "47xx0C"
+  ],
+  "en": "How much the key's sound jumps to a random pan position at each hit.",
+  "it": "Quanto il suono del tasto si sposta a caso nel pan a ogni colpo."
+ },
+ {
+  "ids": [
+   "47xx0E"
+  ],
+  "en": "Level of the key sent to the reverb.",
+  "it": "Livello del tasto inviato al riverbero."
+ },
+ {
+  "ids": [
+   "47xx0F"
+  ],
+  "en": "Level of the key sent to the chorus.",
+  "it": "Livello del tasto inviato al chorus."
+ },
+ {
+  "ids": [
+   "47xx11"
+  ],
+  "en": "Which insertion effect processes the key: A, B, or thru to bypass both.",
+  "it": "Quale effetto insertion elabora il tasto: A, B, oppure thru per saltarli entrambi."
+ },
+ {
+  "ids": [
+   "47xx12"
+  ],
+  "en": "Which output the key goes to: main L&R or an assignable output (to treat it separately on a mixer).",
+  "it": "A quale uscita va il tasto: L&R principali o un'uscita assegnabile (per trattarlo a parte sul mixer)."
+ },
+ {
+  "ids": [
+   "47xx20"
+  ],
+  "en": "Volume of the drum key.",
+  "it": "Volume del tasto della batteria."
+ },
+ {
+  "ids": [
+   "47xx21"
+  ],
+  "en": "How much the key's volume follows how hard you play.",
+  "it": "Quanto il volume del tasto segue la forza con cui suoni."
+ },
+ {
+  "ids": [
+   "47xx24"
+  ],
+  "en": "Decay 1 time of the key's amplitude envelope: how fast the hit drops after the attack.",
+  "it": "Tempo di decadimento 1 dell'inviluppo del tasto: quanto in fretta scende il colpo dopo l'attacco."
+ },
+ {
+  "ids": [
+   "48xx02"
+  ],
+  "en": "How much velocity changes the key's pitch: positive raises it the harder you hit.",
+  "it": "Quanto la dinamica cambia l'intonazione del tasto: positivo la alza più forte colpisci."
+ },
+ {
+  "ids": [
+   "49xx06"
+  ],
+  "en": "Cutoff of the key's high pass filter: higher values remove more low end.",
+  "it": "Frequenza di taglio del filtro passa alto del tasto: valori alti tolgono più bassi."
+ },
+ {
+  "ids": [
+   "4Axx00"
+  ],
+  "en": "The key's EQ: low/high shelving, parametric, a fixed boost of 6, 12 or 18 dB, or thru.",
+  "it": "L'EQ del tasto: low/high a scaffale, parametrico, un aumento fisso di 6, 12 o 18 dB, oppure thru."
+ },
+ {
+  "ids": [
+   "4C0002"
+  ],
+  "en": "What happens when the same note is played twice: single stops the previous one, multi lets both ring. Plug-in voice: from the documentation, not verified.",
+  "it": "Cosa succede se si suona due volte la stessa nota: single interrompe la precedente, multi le lascia suonare entrambe. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C0003"
+  ],
+  "en": "Mono plays one note at a time, poly plays chords. Plug-in voice: from the documentation, not verified.",
+  "it": "Mono suona una nota alla volta, poly suona gli accordi. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C0005"
+  ],
+  "en": "Pitch bend range, in semitones. Plug-in voice: from the documentation, not verified.",
+  "it": "Estensione del pitch bend, in semitoni. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C0008"
+  ],
+  "en": "Portamento on or off: the pitch glides from one note to the next. Plug-in voice: from the documentation, not verified.",
+  "it": "Portamento acceso o spento: l'intonazione scivola da una nota all'altra. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C0009"
+  ],
+  "en": "How long the portamento glide takes. Plug-in voice: from the documentation, not verified.",
+  "it": "Quanto dura lo scivolamento del portamento. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C000A"
+  ],
+  "en": "How insertion effects A and B are connected: parallel, A into B, or B into A. Plug-in voice: from the documentation, not verified.",
+  "it": "Come sono collegati gli effetti insertion A e B: in parallelo, A verso B o B verso A. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C0100"
+  ],
+  "en": "The reverb type. Plug-in voice: from the documentation, not verified.",
+  "it": "Il tipo di riverbero. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C0122"
+  ],
+  "en": "Level of the reverb return in the mix. Plug-in voice: from the documentation, not verified.",
+  "it": "Livello del ritorno del riverbero nel mix. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C0123"
+  ],
+  "en": "Pan of the reverb return. Plug-in voice: from the documentation, not verified.",
+  "it": "Pan del ritorno del riverbero. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C0200"
+  ],
+  "en": "The chorus type. Plug-in voice: from the documentation, not verified.",
+  "it": "Il tipo di chorus. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C0222"
+  ],
+  "en": "Level of the chorus return in the mix. Plug-in voice: from the documentation, not verified.",
+  "it": "Livello del ritorno del chorus nel mix. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C0223"
+  ],
+  "en": "Pan of the chorus return. Plug-in voice: from the documentation, not verified.",
+  "it": "Pan del ritorno del chorus. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C0224"
+  ],
+  "en": "How much of the chorus is sent on to the reverb. Plug-in voice: from the documentation, not verified.",
+  "it": "Quanto del chorus viene mandato al riverbero. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C0300"
+  ],
+  "en": "Type of insertion effect A. Plug-in voice: from the documentation, not verified.",
+  "it": "Tipo dell'effetto insertion A. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C0400"
+  ],
+  "en": "Type of insertion effect B. Plug-in voice: from the documentation, not verified.",
+  "it": "Tipo dell'effetto insertion B. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C0500",
+   "4C0505"
+  ],
+  "en": "The controller used by this controller set. Plug-in voice: from the documentation, not verified.",
+  "it": "Il controller usato da questo set di controller. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C0501",
+   "4C0506"
+  ],
+  "en": "The parameter the controller set changes. Plug-in voice: from the documentation, not verified.",
+  "it": "Il parametro che il set di controller cambia. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C0503",
+   "4C0508"
+  ],
+  "en": "How much the controller changes its destination; negative reverses it. Plug-in voice: from the documentation, not verified.",
+  "it": "Quanto il controller cambia la sua destinazione; negativo la inverte. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C1000"
+  ],
+  "en": "Bank Select MSB of the plug-in board voice used. Plug-in voice: from the documentation, not verified.",
+  "it": "Bank Select MSB della voce della scheda plug-in usata. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C1001"
+  ],
+  "en": "Bank Select LSB of the plug-in board voice used. Plug-in voice: from the documentation, not verified.",
+  "it": "Bank Select LSB della voce della scheda plug-in usata. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C1002"
+  ],
+  "en": "Number of the plug-in board voice used. Plug-in voice: from the documentation, not verified.",
+  "it": "Numero della voce della scheda plug-in usata. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C1004"
+  ],
+  "en": "How much the volume follows how hard you play. Plug-in voice: from the documentation, not verified.",
+  "it": "Quanto il volume segue la forza con cui suoni. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C1005"
+  ],
+  "en": "Shifts the velocity response: higher values make soft playing louder. Plug-in voice: from the documentation, not verified.",
+  "it": "Sposta la risposta alla dinamica: valori alti rendono più forte il suonare piano. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C1007"
+  ],
+  "en": "Vibrato depth of the LFO on the pitch. Plug-in voice: from the documentation, not verified.",
+  "it": "Profondità del vibrato dell'LFO sull'intonazione. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C1008"
+  ],
+  "en": "How long after the key is pressed the vibrato starts. Plug-in voice: from the documentation, not verified.",
+  "it": "Dopo quanto tempo dalla pressione del tasto parte il vibrato. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C1009"
+  ],
+  "en": "How much the modulation wheel moves the filter cutoff. Plug-in voice: from the documentation, not verified.",
+  "it": "Quanto la rotella della modulazione sposta il filtro. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C100B"
+  ],
+  "en": "How much vibrato the modulation wheel adds. Plug-in voice: from the documentation, not verified.",
+  "it": "Quanto vibrato aggiunge la rotella della modulazione. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C100C"
+  ],
+  "en": "How much filter modulation (wah) the modulation wheel adds. Plug-in voice: from the documentation, not verified.",
+  "it": "Quanta modulazione del filtro (wah) aggiunge la rotella della modulazione. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C100D"
+  ],
+  "en": "How much tremolo the modulation wheel adds. Plug-in voice: from the documentation, not verified.",
+  "it": "Quanto tremolo aggiunge la rotella della modulazione. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C100E"
+  ],
+  "en": "How much aftertouch bends the pitch. Plug-in voice: from the documentation, not verified.",
+  "it": "Quanto l'aftertouch piega l'intonazione. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C100F"
+  ],
+  "en": "How much aftertouch moves the filter cutoff. Plug-in voice: from the documentation, not verified.",
+  "it": "Quanto l'aftertouch sposta il filtro. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C1011"
+  ],
+  "en": "How much vibrato aftertouch adds. Plug-in voice: from the documentation, not verified.",
+  "it": "Quanto vibrato aggiunge l'aftertouch. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C1012"
+  ],
+  "en": "How much filter modulation (wah) aftertouch adds. Plug-in voice: from the documentation, not verified.",
+  "it": "Quanta modulazione del filtro (wah) aggiunge l'aftertouch. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C1013"
+  ],
+  "en": "How much tremolo aftertouch adds. Plug-in voice: from the documentation, not verified.",
+  "it": "Quanto tremolo aggiunge l'aftertouch. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C1014"
+  ],
+  "en": "The Control Change number used as assignable controller 1 (AC1). Plug-in voice: from the documentation, not verified.",
+  "it": "Il numero di Control Change usato come controller assegnabile 1 (AC1). Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C1015"
+  ],
+  "en": "How much AC1 moves the filter cutoff. Plug-in voice: from the documentation, not verified.",
+  "it": "Quanto AC1 sposta il filtro. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C1017"
+  ],
+  "en": "How much vibrato AC1 adds. Plug-in voice: from the documentation, not verified.",
+  "it": "Quanto vibrato aggiunge AC1. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C1018"
+  ],
+  "en": "How much filter modulation (wah) AC1 adds. Plug-in voice: from the documentation, not verified.",
+  "it": "Quanta modulazione del filtro (wah) aggiunge AC1. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C1019"
+  ],
+  "en": "How much tremolo AC1 adds. Plug-in voice: from the documentation, not verified.",
+  "it": "Quanto tremolo aggiunge AC1. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C101A"
+  ],
+  "en": "Pitch at the moment the key is pressed, relative to the normal pitch. Plug-in voice: from the documentation, not verified.",
+  "it": "Intonazione nel momento in cui si preme il tasto, rispetto a quella normale. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C101B"
+  ],
+  "en": "How long the pitch takes to reach the normal pitch. Plug-in voice: from the documentation, not verified.",
+  "it": "Quanto impiega l'intonazione a raggiungere quella normale. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C101C"
+  ],
+  "en": "Pitch reached after the key is released. Plug-in voice: from the documentation, not verified.",
+  "it": "Intonazione raggiunta dopo aver lasciato il tasto. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C101D"
+  ],
+  "en": "How long the pitch takes to move after the key is released. Plug-in voice: from the documentation, not verified.",
+  "it": "Quanto impiega l'intonazione a spostarsi dopo aver lasciato il tasto. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C101E"
+  ],
+  "en": "Boost or cut of the low band. Plug-in voice: from the documentation, not verified.",
+  "it": "Aumento o taglio della banda bassa. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C101F"
+  ],
+  "en": "Boost or cut of the high band. Plug-in voice: from the documentation, not verified.",
+  "it": "Aumento o taglio della banda alta. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C1020"
+  ],
+  "en": "Frequency of the low band. Plug-in voice: from the documentation, not verified.",
+  "it": "Frequenza della banda bassa. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C1021"
+  ],
+  "en": "Frequency of the high band. Plug-in voice: from the documentation, not verified.",
+  "it": "Frequenza della banda alta. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C1022"
+  ],
+  "en": "Cutoff of the high pass filter: higher values remove more low end. Plug-in voice: from the documentation, not verified.",
+  "it": "Frequenza del filtro passa alto: valori alti tolgono più bassi. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C700C"
+  ],
+  "en": "Main category of the plug-in voice, as used by Category Search. Plug-in voice: from the documentation, not verified.",
+  "it": "Categoria principale della voce plug-in, come la usa Category Search. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C7041"
+  ],
+  "en": "Offset to the low band of the master EQ. Plug-in voice: from the documentation, not verified.",
+  "it": "Correzione della banda bassa dell'EQ master. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C7042"
+  ],
+  "en": "Offset to the low-mid band of the master EQ. Plug-in voice: from the documentation, not verified.",
+  "it": "Correzione della banda medio-bassa dell'EQ master. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C7043"
+  ],
+  "en": "Offset to the high-mid band of the master EQ. Plug-in voice: from the documentation, not verified.",
+  "it": "Correzione della banda medio-alta dell'EQ master. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "4C7044"
+  ],
+  "en": "Offset to the high band of the master EQ. Plug-in voice: from the documentation, not verified.",
+  "it": "Correzione della banda alta dell'EQ master. Voce plug-in: dalla documentazione, non verificato."
+ },
+ {
+  "ids": [
+   "31xx1F.0"
+  ],
+  "en": "The part plays from the keyboard (Layer). Off: the part is silent from the keyboard but still receives MIDI on its channel.",
+  "it": "La parte suona dalla tastiera (Layer). Spento: la parte non suona dalla tastiera, ma riceve ancora il MIDI sul suo canale."
+ },
+ {
+  "ids": [
+   "31xx1F.1",
+   "37xx1F.1"
+  ],
+  "en": "The arpeggio plays this part.",
+  "it": "L'arpeggio suona questa parte."
+ },
+ {
+  "ids": [
+   "31xx1F.2",
+   "37xx1F.2"
+  ],
+  "en": "The part receives Control Change messages (wheels, sliders, pedals assigned to a CC).",
+  "it": "La parte riceve i Control Change (rotelle, cursori, pedali assegnati a un CC)."
+ },
+ {
+  "ids": [
+   "31xx1F.5",
+   "37xx1F.5"
+  ],
+  "en": "The part receives aftertouch (key pressure).",
+  "it": "La parte riceve l'aftertouch (pressione sui tasti)."
+ },
+ {
+  "ids": [
+   "31xx1F.6",
+   "37xx1F.6"
+  ],
+  "en": "The part receives pitch bend.",
+  "it": "La parte riceve il pitch bend."
+ },
+ {
+  "ids": [
+   "31xx20.0",
+   "37xx20.0"
+  ],
+  "en": "The part receives expression (CC 11).",
+  "it": "La parte riceve l'expression (CC 11)."
+ },
+ {
+  "ids": [
+   "31xx20.3",
+   "37xx20.3"
+  ],
+  "en": "The part receives sustain and sostenuto pedals.",
+  "it": "La parte riceve i pedali sustain e sostenuto."
+ },
+ {
+  "ids": [
+   "31xx20.5",
+   "37xx20.5"
+  ],
+  "en": "The part receives the modulation wheel.",
+  "it": "La parte riceve la rotella della modulazione."
+ },
+ {
+  "ids": [
+   "31xx21.1",
+   "37xx21.1"
+  ],
+  "en": "The part receives the assignable footswitch.",
+  "it": "La parte riceve l'interruttore a pedale assegnabile."
+ },
+ {
+  "ids": [
+   "31xx21.2",
+   "37xx21.2"
+  ],
+  "en": "The part receives foot controller 1.",
+  "it": "La parte riceve il foot controller 1."
+ },
+ {
+  "ids": [
+   "31xx21.0",
+   "37xx21.0"
+  ],
+  "en": "The part receives foot controller 2.",
+  "it": "La parte riceve il foot controller 2."
+ },
+ {
+  "ids": [
+   "31xx21.3",
+   "37xx21.3"
+  ],
+  "en": "The part receives the breath controller.",
+  "it": "La parte riceve il breath controller."
+ },
+ {
+  "ids": [
+   "31xx21.4",
+   "37xx21.4"
+  ],
+  "en": "The part receives the ASSIGN 1 slider.",
+  "it": "La parte riceve il cursore ASSIGN 1."
+ },
+ {
+  "ids": [
+   "31xx21.5",
+   "37xx21.5"
+  ],
+  "en": "The part receives the ASSIGN 2 slider.",
+  "it": "La parte riceve il cursore ASSIGN 2."
+ },
+ {
+  "ids": [
+   "31xx21.6",
+   "37xx21.6"
+  ],
+  "en": "The part receives the ribbon controller.",
+  "it": "La parte riceve il ribbon controller."
+ },
+ {
+  "ids": [
+   "32xx00.0"
+  ],
+  "en": "The MIDI channel the zone sends on: the internal part on that channel, or the external instrument set to it.",
+  "it": "Il canale MIDI su cui trasmette la zona: la parte interna su quel canale, o lo strumento esterno impostato su di esso."
+ },
+ {
+  "ids": [
+   "32xx00.4"
+  ],
+  "en": "The zone plays external instruments through MIDI OUT.",
+  "it": "La zona suona strumenti esterni attraverso il MIDI OUT."
+ },
+ {
+  "ids": [
+   "32xx00.5"
+  ],
+  "en": "The zone plays the internal tone generator.",
+  "it": "La zona suona il generatore interno."
+ },
+ {
+  "ids": [
+   "32xx05.0"
+  ],
+  "en": "When the master is selected, the zone sends Bank Select to the internal tone generator.",
+  "it": "Quando si sceglie il master, la zona invia il Bank Select al generatore interno."
+ },
+ {
+  "ids": [
+   "32xx05.1"
+  ],
+  "en": "When the master is selected, the zone sends Program Change to the internal tone generator.",
+  "it": "Quando si sceglie il master, la zona invia il Program Change al generatore interno."
+ },
+ {
+  "ids": [
+   "32xx05.2"
+  ],
+  "en": "Third bit of the zone's transmit switches for the tone generator, usually read as ribbon (the Data List describes only Bank Select and Program Change).",
+  "it": "Terzo bit degli interruttori di trasmissione della zona verso il generatore, di solito letto come ribbon (la Data List descrive solo Bank Select e Program Change)."
+ },
+ {
+  "ids": [
+   "32xx0C.3"
+  ],
+  "en": "When the master is selected, the zone sends Bank Select to the external instrument.",
+  "it": "Quando si sceglie il master, la zona invia il Bank Select allo strumento esterno."
+ },
+ {
+  "ids": [
+   "32xx0C.4"
+  ],
+  "en": "When the master is selected, the zone sends Program Change to the external instrument.",
+  "it": "Quando si sceglie il master, la zona invia il Program Change allo strumento esterno."
+ },
+ {
+  "ids": [
+   "32xx0C.0"
+  ],
+  "en": "The zone sends volume and expression.",
+  "it": "La zona invia volume ed expression."
+ },
+ {
+  "ids": [
+   "32xx0C.1"
+  ],
+  "en": "The zone sends pan.",
+  "it": "La zona invia il pan."
+ },
+ {
+  "ids": [
+   "32xx0C.2"
+  ],
+  "en": "The zone sends the sustain pedal.",
+  "it": "La zona invia il pedale sustain."
+ },
+ {
+  "ids": [
+   "32xx0C.5"
+  ],
+  "en": "The zone sends aftertouch.",
+  "it": "La zona invia l'aftertouch."
+ },
+ {
+  "ids": [
+   "32xx0C.6"
+  ],
+  "en": "The zone sends pitch bend.",
+  "it": "La zona invia il pitch bend."
+ },
+ {
+  "ids": [
+   "32xx0D.0"
+  ],
+  "en": "The zone sends foot controller 2.",
+  "it": "La zona invia il foot controller 2."
+ },
+ {
+  "ids": [
+   "32xx0D.1"
+  ],
+  "en": "The zone sends the assignable footswitch.",
+  "it": "La zona invia l'interruttore a pedale assegnabile."
+ },
+ {
+  "ids": [
+   "32xx0D.2"
+  ],
+  "en": "The zone sends foot controller 1.",
+  "it": "La zona invia il foot controller 1."
+ },
+ {
+  "ids": [
+   "32xx0D.3"
+  ],
+  "en": "The zone sends the breath controller.",
+  "it": "La zona invia il breath controller."
+ },
+ {
+  "ids": [
+   "32xx0D.4"
+  ],
+  "en": "The zone sends the modulation wheel.",
+  "it": "La zona invia la rotella della modulazione."
+ },
+ {
+  "ids": [
+   "32xx0D.5"
+  ],
+  "en": "The zone sends the zone's control slider.",
+  "it": "La zona invia il cursore della zona."
+ },
+ {
+  "ids": [
+   "32xx0D.6"
+  ],
+  "en": "The zone sends the assign knob.",
+  "it": "La zona invia la manopola assegnabile."
+ },
+ {
+  "ids": [
+   "41xx18.0"
+  ],
+  "en": "Controller Set 1 affects this element.",
+  "it": "Il Controller Set 1 agisce su questo elemento."
+ },
+ {
+  "ids": [
+   "41xx18.1"
+  ],
+  "en": "Controller Set 2 affects this element.",
+  "it": "Il Controller Set 2 agisce su questo elemento."
+ },
+ {
+  "ids": [
+   "41xx18.2"
+  ],
+  "en": "Controller Set 3 affects this element.",
+  "it": "Il Controller Set 3 agisce su questo elemento."
+ },
+ {
+  "ids": [
+   "41xx18.3"
+  ],
+  "en": "Controller Set 4 affects this element.",
+  "it": "Il Controller Set 4 agisce su questo elemento."
+ },
+ {
+  "ids": [
+   "41xx18.4"
+  ],
+  "en": "Controller Set 5 affects this element.",
+  "it": "Il Controller Set 5 agisce su questo elemento."
+ },
+ {
+  "ids": [
+   "41xx18.5"
+  ],
+  "en": "Controller Set 6 affects this element.",
+  "it": "Il Controller Set 6 agisce su questo elemento."
+ },
+ {
+  "ids": [
+   "41xx1A.0"
+  ],
+  "en": "Box 1 of the common LFO affects this element.",
+  "it": "Il riquadro 1 dell'LFO comune agisce su questo elemento."
+ },
+ {
+  "ids": [
+   "41xx1A.1"
+  ],
+  "en": "Box 2 of the common LFO affects this element.",
+  "it": "Il riquadro 2 dell'LFO comune agisce su questo elemento."
+ },
+ {
+  "ids": [
+   "41xx1A.2"
+  ],
+  "en": "Box 3 of the common LFO affects this element.",
+  "it": "Il riquadro 3 dell'LFO comune agisce su questo elemento."
+ },
+ {
+  "name": "Level Sens",
+  "section": "Key Follow",
+  "en": "How much the key position changes the volume: positive values make higher notes louder, around the centre key.",
+  "it": "Quanto la posizione del tasto cambia il volume: valori positivi rendono più forti le note acute, intorno al tasto centrale."
+ },
+ {
+  "name": "Time Sens",
+  "section": "Key Follow",
+  "en": "How much the key position changes the envelope times: positive values make higher notes faster, around the centre key.",
+  "it": "Quanto la posizione del tasto cambia i tempi dell'inviluppo: valori positivi rendono più veloci le note acute, intorno al tasto centrale."
+ },
+ {
+  "name": "Cutoff Sens|Key Follow",
+  "section": "Filter.*Key Follow",
+  "en": "How much the key position moves the cutoff: positive values open the filter on higher notes.",
+  "it": "Quanto la posizione del tasto sposta il taglio: valori positivi aprono il filtro sulle note acute."
+ },
+ {
+  "name": "Center Key",
+  "section": "",
+  "en": "Key around which key follow acts: notes above and below it are changed in opposite directions.",
+  "it": "Tasto intorno a cui agisce il key follow: le note sopra e sotto cambiano in direzioni opposte."
+ },
+ {
+  "name": "^Note$",
+  "section": "Scaling",
+  "en": "Key of this scaling point. The four points draw a curve of offsets across the keyboard.",
+  "it": "Tasto di questo punto di scala. I quattro punti disegnano una curva di variazioni lungo la tastiera."
+ },
+ {
+  "name": "^Offset$",
+  "section": "Scaling",
+  "en": "Change applied at this scaling point, added to the normal value.",
+  "it": "Variazione applicata in questo punto di scala, aggiunta al valore normale."
+ },
+ {
+  "name": "Velocity Curve",
+  "section": "",
+  "en": "Shape of the response to key velocity: from soft to hard, and fixed curves.",
+  "it": "Forma della risposta alla dinamica del tocco: da morbida a dura, e curve fisse."
+ },
+ {
+  "name": "Half Damper",
+  "section": "",
+  "en": "The element reacts to a half-pressed sustain pedal (needs a pedal that supports it).",
+  "it": "L'element reagisce al pedale di sustain premuto a metà (serve un pedale che lo supporti)."
+ },
+ {
+  "name": "Time Dest",
+  "section": "",
+  "en": "Which envelope stages are changed by the velocity time sensitivity.",
+  "it": "Quali fasi dell'inviluppo cambiano con la sensibilità dei tempi alla dinamica."
+ },
+ {
+  "name": "Time$",
+  "section": "EG:(Attack|Init)|AEG:Attack|FEG:Attack|PEG:Attack",
+  "en": "How long the envelope takes to go from the start level to its attack level after a key is pressed. Higher values give a slower, softer start.",
+  "it": "Quanto impiega l'inviluppo a passare dal livello iniziale al livello di attacco dopo la pressione del tasto. Valori alti danno un inizio più lento e morbido."
+ },
+ {
+  "name": "Time$",
+  "section": "Decay 1",
+  "en": "Time of the first decay stage, from the attack level to the Decay 1 level.",
+  "it": "Durata del primo decadimento, dal livello di attacco al livello Decay 1."
+ },
+ {
+  "name": "Time$",
+  "section": "Decay 2",
+  "en": "Time of the second decay stage, towards the sustain level held while the key stays down.",
+  "it": "Durata del secondo decadimento, verso il livello di sostegno mantenuto finché il tasto resta premuto."
+ },
+ {
+  "name": "Time$",
+  "section": "Release",
+  "en": "How long the sound takes to fade after the key is released.",
+  "it": "Quanto impiega il suono a spegnersi dopo il rilascio del tasto."
+ },
+ {
+  "name": "Time$",
+  "section": "Hold",
+  "en": "Time the envelope holds its initial level before the attack begins.",
+  "it": "Tempo per cui l'inviluppo resta al livello iniziale prima che cominci l'attacco."
+ },
+ {
+  "name": "Time$",
+  "section": "Sustain",
+  "en": "How long the sustain level is held: 127 holds it while the key is down; lower values let it fall even with the key held.",
+  "it": "Per quanto si mantiene il livello di sostegno: 127 lo tiene finché il tasto è premuto; valori più bassi lo lasciano calare anche con il tasto premuto."
+ },
+ {
+  "name": "Level$",
+  "section": "EG:(Init|Attack|Decay|Release|Hold|Sustain)|AEG|FEG|PEG",
+  "en": "Level reached at the end of this stage of the envelope. For pitch and filter it is relative to the normal value (negative = below).",
+  "it": "Livello raggiunto alla fine di questa fase dell'inviluppo. Per altezza e filtro è relativo al valore normale (negativo = sotto)."
+ },
+ {
+  "name": "Time Sens",
+  "section": "",
+  "en": "How much the key velocity changes the envelope times: positive values make harder playing faster.",
+  "it": "Quanto la dinamica del tocco cambia i tempi dell'inviluppo: valori positivi rendono più veloce un tocco più forte."
+ },
+ {
+  "name": "Depth$",
+  "section": "FEG|Filter:FEG",
+  "en": "Amount of the filter envelope applied to the cutoff: positive opens the filter, negative closes it.",
+  "it": "Quantità dell'inviluppo del filtro applicata al taglio: positivo apre il filtro, negativo lo chiude."
+ },
+ {
+  "name": "Depth$",
+  "section": "PEG|Pitch",
+  "en": "Amount of the pitch envelope: how far the pitch moves following the envelope.",
+  "it": "Quantità dell'inviluppo di altezza: di quanto si sposta l'intonazione seguendo l'inviluppo."
+ },
+ {
+  "name": "^(Cutoff|Cutoff Frequency)$",
+  "section": "",
+  "en": "Cutoff frequency of the filter: frequencies beyond it are reduced. Lower values make the sound darker.",
+  "it": "Frequenza di taglio del filtro: le frequenze oltre questo punto si attenuano. Valori bassi rendono il suono più scuro."
+ },
+ {
+  "name": "^(Reso|Resonance)$",
+  "section": "",
+  "en": "Emphasis around the cutoff frequency. High values give a more pronounced, whistling peak.",
+  "it": "Enfasi intorno alla frequenza di taglio. Valori alti danno un picco più marcato, quasi un fischio."
+ },
+ {
+  "name": "^Type$",
+  "section": "Filter",
+  "en": "Kind of filter: low pass (LPF), high pass (HPF), band pass (BPF), band eliminate (BEF) and their slopes. «thru» leaves the sound unfiltered.",
+  "it": "Tipo di filtro: passa basso (LPF), passa alto (HPF), passa banda (BPF), elimina banda (BEF) e le loro pendenze. «thru» lascia il suono senza filtro."
+ },
+ {
+  "name": "FEG Depth",
+  "section": "",
+  "en": "How much the filter envelope moves the cutoff.",
+  "it": "Quanto l'inviluppo del filtro sposta la frequenza di taglio."
+ },
+ {
+  "name": "Cutoff Sens|Velo Sens",
+  "section": "Filter",
+  "en": "How much key velocity changes the cutoff: positive opens the filter when playing harder.",
+  "it": "Quanto la dinamica cambia il taglio: positivo apre il filtro suonando più forte."
+ },
+ {
+  "name": "^Volume$",
+  "section": "",
+  "en": "Output level. 100 is the usual level; 127 is the maximum.",
+  "it": "Livello d'uscita. 100 è il livello abituale; 127 il massimo."
+ },
+ {
+  "name": "^(Pan|Voice Pan|Alt Pan)$",
+  "section": "",
+  "en": "Position in the stereo image: L63 full left, C centre, R63 full right. «Alt Pan» alternates the position at every note.",
+  "it": "Posizione nel panorama stereo: L63 tutto a sinistra, C al centro, R63 tutto a destra. «Alt Pan» alterna la posizione a ogni nota."
+ },
+ {
+  "name": "^Random$",
+  "section": "Pan|Amp|Elem",
+  "en": "Random variation of the pan position at every note.",
+  "it": "Variazione casuale della posizione stereo a ogni nota."
+ },
+ {
+  "name": "Level Sens",
+  "section": "",
+  "en": "How much key velocity changes the volume: positive values make soft playing quieter.",
+  "it": "Quanto la dinamica cambia il volume: valori positivi rendono più piano il tocco leggero."
+ },
+ {
+  "name": "^(Reverb|Reverb Send)$",
+  "section": "",
+  "en": "Amount of this sound sent to the Reverb effect.",
+  "it": "Quantità di questo suono mandata all'effetto Reverb."
+ },
+ {
+  "name": "^(Chorus|Chorus Send)$",
+  "section": "",
+  "en": "Amount of this sound sent to the Chorus effect.",
+  "it": "Quantità di questo suono mandata all'effetto Chorus."
+ },
+ {
+  "name": "^Return$",
+  "section": "Reverb",
+  "en": "Level of the Reverb effect coming back into the mix.",
+  "it": "Livello dell'effetto Reverb che torna nel mix."
+ },
+ {
+  "name": "^Return$",
+  "section": "Chorus",
+  "en": "Level of the Chorus effect coming back into the mix.",
+  "it": "Livello dell'effetto Chorus che torna nel mix."
+ },
+ {
+  "name": "Send To Reverb",
+  "section": "",
+  "en": "Part of the Chorus output sent on to the Reverb: 0 keeps the two effects separate.",
+  "it": "Parte dell'uscita del Chorus mandata al Reverb: 0 tiene separati i due effetti."
+ },
+ {
+  "name": "^Dry Level$",
+  "section": "",
+  "en": "Level of the sound without effects.",
+  "it": "Livello del suono senza effetti."
+ },
+ {
+  "name": "^(Coarse|Note Shift)$",
+  "section": "",
+  "en": "Transposition in semitones.",
+  "it": "Trasposizione in semitoni."
+ },
+ {
+  "name": "^(Fine|Detune)$",
+  "section": "",
+  "en": "Fine tuning, in small steps of a semitone.",
+  "it": "Intonazione fine, a piccoli passi di semitono."
+ },
+ {
+  "name": "^PB (Upper|Lower)$",
+  "section": "",
+  "en": "Range of the pitch bend wheel upward or downward, in semitones.",
+  "it": "Escursione della rotella pitch bend verso l'alto o verso il basso, in semitoni."
+ },
+ {
+  "name": "^Microtuning$",
+  "section": "",
+  "en": "Tuning system of the scale: equal temperament or historical and ethnic tunings.",
+  "it": "Sistema di accordatura della scala: temperamento equabile o accordature storiche ed etniche."
+ },
+ {
+  "name": "M\\.tuning Root",
+  "section": "",
+  "en": "Key note the chosen tuning system is built on.",
+  "it": "Nota di riferimento su cui si costruisce l'accordatura scelta."
+ },
+ {
+  "name": "^(Polyphony|Mono/Poly)$",
+  "section": "",
+  "en": "Poly plays several notes at once; mono plays one at a time (useful for leads and basses).",
+  "it": "Poly suona più note insieme; mono una alla volta (utile per assoli e bassi)."
+ },
+ {
+  "name": "Key On Assign",
+  "section": "",
+  "en": "With «single» a repeated note cuts the previous one; with «multi» they overlap.",
+  "it": "Con «single» una nota ripetuta interrompe la precedente; con «multi» si sovrappongono."
+ },
+ {
+  "name": "^(Switch|Portamento)$",
+  "section": "Portamento",
+  "en": "Turns portamento on: the pitch glides from one note to the next.",
+  "it": "Attiva il portamento: l'intonazione scivola da una nota alla successiva."
+ },
+ {
+  "name": "^(Time|PortaTime)$",
+  "section": "Portamento",
+  "en": "Duration of the portamento glide.",
+  "it": "Durata della scivolata del portamento."
+ },
+ {
+  "name": "^(Mode|PortaMode)$",
+  "section": "Portamento",
+  "en": "«fingered» glides only when notes are played legato; «fulltime» always.",
+  "it": "«fingered» scivola solo suonando legato; «fulltime» sempre."
+ },
+ {
+  "name": "Time Mode",
+  "section": "",
+  "en": "«rate»: constant speed, so wider intervals take longer; «time»: constant duration whatever the interval.",
+  "it": "«rate»: velocità costante, gli intervalli ampi durano di più; «time»: durata costante qualunque sia l'intervallo."
+ },
+ {
+  "name": "Legato Slope",
+  "section": "",
+  "en": "How the attack of notes played legato is softened in mono mode.",
+  "it": "Quanto si ammorbidisce l'attacco delle note legate in modo mono."
+ },
+ {
+  "name": "Key Range|Note Limit",
+  "section": "",
+  "en": "Lowest and highest key that play this element or part.",
+  "it": "Tasto più basso e più alto che suonano questo element o questa parte."
+ },
+ {
+  "name": "Velocity Range|Velocity Limit",
+  "section": "",
+  "en": "Lowest and highest velocity that play this element or part: useful for layers that change with touch.",
+  "it": "Dinamica minima e massima che suonano questo element o questa parte: utile per strati che cambiano con il tocco."
+ },
+ {
+  "name": "^Wave$",
+  "section": "",
+  "en": "Waveform (sample) played by the element. Choose it by category in the selection window.",
+  "it": "Forma d'onda (campione) suonata dall'element. Si sceglie per categoria nella finestra di scelta."
+ },
+ {
+  "name": "Element Switch|^Switch$",
+  "section": "Elem",
+  "en": "Turns the element on or off.",
+  "it": "Accende o spegne l'element."
+ },
+ {
+  "name": "VelCrossFade",
+  "section": "",
+  "en": "Softens the edges of the velocity range: the element fades in and out instead of switching.",
+  "it": "Ammorbidisce i bordi dell'intervallo di dinamica: l'element sfuma invece di accendersi di colpo."
+ },
+ {
+  "name": "KeyOnDelay",
+  "section": "",
+  "en": "Delay between the key press and the start of the element.",
+  "it": "Ritardo tra la pressione del tasto e l'inizio dell'element."
+ },
+ {
+  "name": "LFO Wave|^Wave$",
+  "section": "LFO",
+  "en": "Shape of the low frequency oscillator that modulates pitch, filter or volume.",
+  "it": "Forma dell'oscillatore a bassa frequenza che modula altezza, filtro o volume."
+ },
+ {
+  "name": "LFO Speed|^Speed$",
+  "section": "",
+  "en": "Speed of the LFO modulation.",
+  "it": "Velocità della modulazione dell'LFO."
+ },
+ {
+  "name": "Tempo Sync",
+  "section": "",
+  "en": "Locks the LFO speed to the tempo of the arpeggiator or sequencer.",
+  "it": "Lega la velocità dell'LFO al tempo dell'arpeggiatore o del sequencer."
+ },
+ {
+  "name": "Delay Time",
+  "section": "LFO",
+  "en": "Time before the LFO starts after a key is pressed.",
+  "it": "Tempo prima che l'LFO cominci dopo la pressione del tasto."
+ },
+ {
+  "name": "Fade In Time",
+  "section": "",
+  "en": "Time the LFO takes to reach full depth.",
+  "it": "Tempo che l'LFO impiega a raggiungere la profondità piena."
+ },
+ {
+  "name": "Key On Reset",
+  "section": "",
+  "en": "Restarts the LFO cycle at every new note.",
+  "it": "Fa ripartire il ciclo dell'LFO a ogni nuova nota."
+ },
+ {
+  "name": "ARP Switch",
+  "section": "",
+  "en": "Turns the arpeggiator on.",
+  "it": "Accende l'arpeggiatore."
+ },
+ {
+  "name": "Main Type|ARP[1-5]$|ARPType",
+  "section": "",
+  "en": "Arpeggio pattern, chosen by category. ARP1–5 are the five patterns recalled by the panel buttons.",
+  "it": "Figura dell'arpeggio, scelta per categoria. ARP1–5 sono le cinque figure richiamate dai pulsanti del pannello."
+ },
+ {
+  "name": "^Hold$",
+  "section": "Arp",
+  "en": "The arpeggio keeps playing after the keys are released.",
+  "it": "L'arpeggio continua anche dopo il rilascio dei tasti."
+ },
+ {
+  "name": "Unit Multiply",
+  "section": "",
+  "en": "Stretches or shortens the arpeggio timing (200% = half speed, 50% = double speed).",
+  "it": "Allunga o accorcia i tempi dell'arpeggio (200% = metà velocità, 50% = doppia)."
+ },
+ {
+  "name": "Swing",
+  "section": "",
+  "en": "Delays the off-beat notes for a swing feel.",
+  "it": "Ritarda le note in levare per un andamento swing."
+ },
+ {
+  "name": "Gate Time Rate",
+  "section": "",
+  "en": "Length of the arpeggio notes compared with the pattern.",
+  "it": "Durata delle note dell'arpeggio rispetto alla figura."
+ },
+ {
+  "name": "Velocity Rate",
+  "section": "",
+  "en": "Velocity of the arpeggio notes compared with the pattern.",
+  "it": "Dinamica delle note dell'arpeggio rispetto alla figura."
+ },
+ {
+  "name": "^Key Mode$",
+  "section": "",
+  "en": "How the arpeggio follows the keys: in the order played, sorted, or directly.",
+  "it": "Come l'arpeggio segue i tasti: nell'ordine suonato, ordinato o diretto."
+ },
+ {
+  "name": "^Velocity Mode$",
+  "section": "",
+  "en": "Whether the arpeggio uses the velocity of the pattern or of the keys played.",
+  "it": "Se l'arpeggio usa la dinamica della figura o quella dei tasti suonati."
+ },
+ {
+  "name": "^Tempo$|ARP Tempo",
+  "section": "",
+  "en": "Tempo of the arpeggiator in beats per minute.",
+  "it": "Tempo dell'arpeggiatore in battiti al minuto."
+ },
+ {
+  "name": "^Source$",
+  "section": "Controllers",
+  "en": "Physical controller that drives this assignment (wheel, aftertouch, knobs, foot controller…).",
+  "it": "Controller fisico che comanda questa assegnazione (rotella, aftertouch, manopole, pedale…)."
+ },
+ {
+  "name": "^Destination$",
+  "section": "Controllers",
+  "en": "Parameter changed by the controller.",
+  "it": "Parametro modificato dal controller."
+ },
+ {
+  "name": "^Depth$",
+  "section": "Controllers",
+  "en": "How much the controller changes the destination; negative values work the other way round.",
+  "it": "Quanto il controller cambia la destinazione; valori negativi agiscono al contrario."
+ },
+ {
+  "name": "^(AssignA|AssignB|Assign1|Assign2)$",
+  "section": "",
+  "en": "Value of the assignable knob: it changes the parameter chosen in the controller settings.",
+  "it": "Valore della manopola assegnabile: cambia il parametro scelto nelle impostazioni dei controller."
+ },
+ {
+  "name": "Knob Function",
+  "section": "",
+  "en": "What the panel knobs control for this sound.",
+  "it": "Che cosa controllano le manopole del pannello per questo suono."
+ },
+ {
+  "name": "InsFX Connection|Effects Connection",
+  "section": "",
+  "en": "How Insertion A and B are connected: in parallel, or one after the other.",
+  "it": "Come sono collegate le Insertion A e B: in parallelo o una dopo l'altra."
+ },
+ {
+  "name": "^(InsA|InsB|Type)$",
+  "section": "Effects|Insert",
+  "en": "Effect type of this block. Thru or Off bypasses it.",
+  "it": "Tipo di effetto di questo blocco. Thru o Off lo esclude."
+ },
+ {
+  "name": "Freq",
+  "section": "EQ|Equalizer|MEQ",
+  "en": "Centre or corner frequency of the equalizer band.",
+  "it": "Frequenza centrale o di taglio della banda dell'equalizzatore."
+ },
+ {
+  "name": "Gain",
+  "section": "EQ|Equalizer|MEQ",
+  "en": "Boost or cut of the equalizer band, in dB.",
+  "it": "Aumento o riduzione della banda dell'equalizzatore, in dB."
+ },
+ {
+  "name": "^Q$|Mid Q",
+  "section": "",
+  "en": "Width of the equalizer band: high values affect a narrower range.",
+  "it": "Larghezza della banda dell'equalizzatore: valori alti agiscono su un intervallo più stretto."
+ },
+ {
+  "name": "^(Low|Low Mid|High Mid|High)$",
+  "section": "Equalizer|EQ",
+  "en": "Overall adjustment of this frequency range.",
+  "it": "Regolazione complessiva di questa zona di frequenze."
+ },
+ {
+  "name": "^Cat$",
+  "section": "",
+  "en": "Main category of the sound, used by Category Search on the instrument.",
+  "it": "Categoria principale del suono, usata dalla Category Search dello strumento."
+ },
+ {
+  "name": "Sub category|Category \\(Sub\\)",
+  "section": "",
+  "en": "Sub category within the main category.",
+  "it": "Sottocategoria all'interno della categoria principale."
+ },
+ {
+  "name": "^Voice$",
+  "section": "",
+  "en": "Voice played by the part or zone: bank and number.",
+  "it": "Voce suonata dalla parte o dalla zona: banco e numero."
+ },
+ {
+  "name": "Receive Channel|^Channel$|MIDI Out Channel",
+  "section": "",
+  "en": "MIDI channel of the part or zone.",
+  "it": "Canale MIDI della parte o della zona."
+ },
+ {
+  "name": "Element Group Number|Alternate Group|Rcv Note Off|Key Assign",
+  "section": "",
+  "en": "Parameter described only in the Data List: its effect on normal voices is still to be checked on the instrument.",
+  "it": "Parametro descritto solo nella Data List: il suo effetto sulle voci normali è ancora da verificare sullo strumento."
+ }
+]

@@ -1,0 +1,19 @@
+name: Proposta / Feature request
+description: Un'idea per migliorare S90ES Architect / An idea to improve S90ES Architect
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Che cosa vorresti fare? / What would you like to do?
+      description: "Il lavoro che vuoi fare con lo strumento, non ancora la soluzione / The job you want to do with the instrument, not the solution yet"
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Come te lo immagini / How you picture it
+  - type: textarea
+    id: now
+    attributes:
+      label: Come fai oggi / How you do it today

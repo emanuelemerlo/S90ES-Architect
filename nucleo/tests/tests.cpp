@@ -1,0 +1,376 @@
+// Test del nucleo sui file di esempio (cartella passata come argomento).
+// Ogni verifica confronta il nucleo C++ con i risultati già ottenuti nella Fase 1
+// (prototipi Python in tools/, specifica 03, docs/Formati).
+#include "s90es/detect.hpp"
+#include "s90es/esall.hpp"
+#include "s90es/ysfc.hpp"
+
+#include <filesystem>
+#include <functional>
+#include <iostream>
+#include <limits>
+#include <string>
+#include <vector>
+
+namespace fs = std::filesystem;
+using namespace s90es;
+
+namespace {
+
+int failures = 0, checks = 0;
+fs::path ex;
+
+#define CHECK(cond)                                                                          \
+    do {                                                                                     \
+        ++checks;                                                                            \
+        if (!(cond)) {                                                                       \
+            ++failures;                                                                      \
+            std::cerr << "  FALLITO " << __FILE__ << ":" << __LINE__ << "  " #cond << "\n"; \
+        }                                                                                    \
+    } while (0)
+
+#define CHECK_EQ(a, b)                                                                                   \
+    do {                                                                                                 \
+        ++checks;                                                                                        \
+        auto va = (a);                                                                                   \
+        auto vb = (b);                                                                                   \
+        if (!(va == vb)) {                                                                               \
+            ++failures;                                                                                  \
+            std::cerr << "  FALLITO " << __FILE__ << ":" << __LINE__ << "  " #a " = " << va << ", atteso " \
+                      << vb << "\n";                                                                     \
+        }                                                                                                \
+    } while (0)
+
+Bytes load(const std::string& rel) { return read_file((ex / rel).string()); }
+
+std::vector<fs::path> files_with(const std::function<bool(const Bytes&)>& pred) {
+    std::vector<fs::path> out;
+    for (const auto& e : fs::recursive_directory_iterator(ex)) {
+        if (!e.is_regular_file()) continue;
+        auto b = read_file(e.path().string());
+        if (pred(b)) out.push_back(e.path());
+    }
+    return out;
+}
+
+// --- SysEx --------------------------------------------------------------------------------
+
+void test_sysex() {
+    Bytes data{0x48, 0x6F};
+    auto m = make_bulk_dump(0, {0x40, 0x70, 0x00}, data);
+    CHECK_EQ(m.size(), std::size_t(14));
+    auto d = parse_bulk_dump(m);
+    CHECK(d.has_value());
+    CHECK(d && d->addr == (Address{0x40, 0x70, 0x00}) && d->data == data);
+    m[11] ^= 1;  // dato alterato: checksum non più valida
+    CHECK(!parse_bulk_dump(m).has_value());
+    CHECK_EQ(data_size(PatchKind::NormalVoice), std::size_t(956));
+    CHECK_EQ(data_size(PatchKind::DrumKit), std::size_t(3915));
+    CHECK_EQ(data_size(PatchKind::PlgVoice), std::size_t(349));
+    CHECK_EQ(data_size(PatchKind::Performance), std::size_t(811));
+    CHECK_EQ(data_size(PatchKind::Multi), std::size_t(1507));
+    CHECK_EQ(data_size(PatchKind::Master), std::size_t(83));
+}
+
+// --- Contenitore YSFC: lettura e riscrittura identica ------------------------------------
+
+void test_ysfc_roundtrip() {
+    auto files = files_with([](const Bytes& b) { return looks_like_ysfc(b) && !is_sample_file(b); });
+    int ok = 0;
+    for (const auto& p : files) {
+        auto b = read_file(p.string());
+        try {
+            if (YsfcFile::parse(b).serialize() == b) ++ok;
+            else std::cerr << "  riscrittura diversa: " << p << "\n";
+        } catch (const FormatError& e) {
+            std::cerr << "  non letto: " << p << ": " << e.what() << "\n";
+        }
+    }
+    std::cout << "  YSFC riscritti identici: " << ok << "/" << files.size() << "\n";
+    CHECK(files.size() > 70);
+    CHECK_EQ(ok, int(files.size()));
+}
+
+// Costruzione da zero: ogni file YSFC (S90 ES, Motif ES, MO) rifatto dai suoi oggetti è identico
+void test_ysfc_build() {
+    // Obbligatori i file S90 ES; per Motif ES e MO si conta e basta: alcuni esempi sono fatti da altri
+    // programmi (id non in sequenza) e i .M7A del MO hanno un'altra disposizione della directory.
+    auto files = files_with([](const Bytes& b) { return looks_like_ysfc(b) && !is_sample_file(b); });
+    int ok = 0, tried = 0, other_ok = 0, other = 0;
+    for (const auto& p : files) {
+        auto b = read_file(p.string());
+        auto f = YsfcFile::parse(b);
+        if (f.model() == YsfcModel::Other) continue;
+        const bool s90 = f.model() == YsfcModel::S90ES;
+        (s90 ? tried : other)++;
+        Bytes again;
+        try {
+            again = build_ysfc(f.model_code(), f.file_type(), ysfc_groups(f), ysfc_root_id(f));
+        } catch (const FormatError& e) {
+            if (s90) std::cerr << "  non ricostruito: " << p.filename() << ": " << e.what() << "\n";
+            continue;
+        }
+        if (again == b) (s90 ? ok : other_ok)++;
+        else if (s90) {
+            std::size_t i = 0;
+            while (i < again.size() && i < b.size() && again[i] == b[i]) ++i;
+            std::cerr << "  ricostruzione diversa: " << p.filename() << " al byte " << i << "\n";
+        }
+    }
+    std::cout << "  S90 ES ricostruiti da zero identici: " << ok << "/" << tried << "; Motif ES e MO: " << other_ok << "/" << other << "\n";
+    CHECK(tried >= 20);
+    CHECK_EQ(ok, tried);
+    CHECK(other_ok >= 10);
+
+    // .S7V dalle patch di un .S7E: stessi byte salvo il tipo nell'intestazione
+    auto e = load("YAMAHA S90/FOLKIII.S7E");
+    auto y = YsfcFile::parse(e);
+    std::vector<Patch> nv, dk, pl;
+    for (const auto& o : y.objects("NVC")) nv.push_back(y.patch(o, PatchKind::NormalVoice));
+    for (const auto& o : y.objects("DVC")) dk.push_back(y.patch(o, PatchKind::DrumKit));
+    for (const auto& o : y.objects("PVC")) pl.push_back(y.patch(o, PatchKind::PlgVoice));
+    auto s7e = build_voice_file(nv, dk, pl, true);
+    std::size_t diff = 0;
+    for (std::size_t i = 0; i < std::min(s7e.size(), e.size()); ++i) diff += s7e[i] != e[i];
+    CHECK_EQ(s7e.size(), e.size());
+    CHECK_EQ(diff, std::size_t(0));
+    auto s7v = build_voice_file(nv, dk, pl, false);
+    CHECK_EQ(YsfcFile::parse(s7v).file_type(), std::string("VOICE"));
+    CHECK(std::equal(s7v.begin() + 16, s7v.end(), e.begin() + 16));
+}
+
+// --- Total Library .all --------------------------------------------------------------------
+
+void test_esall() {
+    auto files = files_with([](const Bytes& b) { return looks_like_esall(b); });
+    CHECK(files.size() >= 3);
+    for (const auto& p : files) {
+        auto b = read_file(p.string());
+        auto f = EsAllFile::parse(b);
+        CHECK(f.serialize() == b);
+        // Ogni posizione piena si ricostruisce identica dai dati della patch.
+        int slots = 0, same = 0;
+        for (const auto& bank : f.banks) {
+            for (std::size_t i = 0; i < bank.positions.size(); ++i) {
+                auto pt = f.patch(bank.code, i);
+                if (!pt) continue;
+                ++slots;
+                if (pt->to_messages(0) == bank.positions[i].sysex) ++same;
+            }
+        }
+        std::cout << "  " << p.filename().string() << ": " << slots << " patch, ricostruite identiche " << same << "\n";
+        CHECK_EQ(same, slots);
+    }
+
+    // Stessa modifica fatta in ES Tools: nome della prima voce USER1 e commento.
+    auto orig = EsAllFile::parse(load("FOLKIII 30U1.all"));
+    auto p = *orig.patch(0x08, 0);
+    p.set_name("Test Claude");  // troncato a 10 caratteri, come fa ES Tools
+    orig.set_patch(0x08, 0, p);
+    orig.bank(0x08)->positions[0].comment = "Test Claude";
+    CHECK(orig.serialize() == load("FOLKIII 30U1 modificato (nome e commento).all"));
+}
+
+// --- Stessi dati nei due formati -------------------------------------------------------------
+
+void test_ysfc_vs_esall() {
+    auto y = YsfcFile::parse(load("YAMAHA S90/FOLKIII.S7E"));
+    auto a = EsAllFile::parse(load("FOLKIII 30U1.all"));
+    auto nv = y.objects("NVC");
+    CHECK_EQ(nv.size(), std::size_t(256));
+    int same = 0;
+    for (std::size_t i = 0; i < nv.size(); ++i)
+        if (y.patch(nv[i], PatchKind::NormalVoice).data() == a.patch(i < 128 ? 0x08 : 0x09, i % 128)->data()) ++same;
+    CHECK_EQ(same, 256);
+    auto dk = y.objects("DVC");
+    int dsame = 0;
+    for (std::size_t i = 0; i < dk.size(); ++i)
+        if (y.patch(dk[i], PatchKind::DrumKit).data() == a.patch(0x28, i)->data()) ++dsame;
+    CHECK_EQ(dsame, 32);
+    auto pv = y.objects("PVC");
+    int psame = 0;
+    for (std::size_t i = 0; i < pv.size(); ++i)
+        if (y.patch(pv[i], PatchKind::PlgVoice).data() == a.patch(std::uint8_t(0x18 + i / 64), i % 64)->data()) ++psame;
+    CHECK_EQ(psame, 192);
+}
+
+// --- Rinomina coerente in un file YSFC --------------------------------------------------------
+
+void test_ysfc_bounds() {
+    YsfcItem item;
+    item.name = "bounds";
+    item.data.resize(data_size(PatchKind::NormalVoice));
+    Bytes source = build_ysfc(" 8E24", "VOICE", {{"NVC", {item}}});
+    auto directory_offset = [&](const char* tag) {
+        for (std::size_t p = 0x80; p + 8 <= 0x200; p += 8)
+            if (std::string(source.begin() + std::ptrdiff_t(p), source.begin() + std::ptrdiff_t(p + 4)) == tag)
+                return std::size_t(read_be32(source, p + 4));
+        throw std::runtime_error("YSFC chunk missing in test fixture");
+    };
+    auto write_be = [](Bytes& bytes, std::size_t p, std::uint32_t value) {
+        bytes[p] = std::uint8_t(value >> 24);
+        bytes[p + 1] = std::uint8_t(value >> 16);
+        bytes[p + 2] = std::uint8_t(value >> 8);
+        bytes[p + 3] = std::uint8_t(value);
+    };
+    const auto entry = directory_offset("ENVC") + 0x20;
+    const auto record = directory_offset("DNVC") + 0x20;
+    bool threw = false;
+
+    auto badRecord = source;
+    write_be(badRecord, entry + 24, std::numeric_limits<std::uint32_t>::max());
+    try { (void)YsfcFile::parse(badRecord).objects("NVC"); }
+    catch (const FormatError&) { threw = true; }
+    CHECK(threw);
+
+    threw = false;
+    auto badData = source;
+    write_be(badData, entry + 20, 0x40);
+    write_be(badData, record + 8, 0xFFFFFFF0);
+    try { (void)YsfcFile::parse(badData).objects("NVC"); }
+    catch (const FormatError&) { threw = true; }
+    CHECK(threw);
+
+    auto f = YsfcFile::parse(source);
+    auto o = f.objects("NVC").at(0);
+    threw = false;
+    o.data_offset = std::numeric_limits<std::size_t>::max();
+    try { (void)f.object_data(o); }
+    catch (const FormatError&) { threw = true; }
+    CHECK(threw);
+
+    threw = false;
+    o = f.objects("NVC").at(0);
+    o.size = 9;
+    try { f.set_object_data(o, Bytes(9)); }
+    catch (const FormatError&) { threw = true; }
+    CHECK(threw);
+
+    threw = false;
+    o = f.objects("NVC").at(0);
+    o.entry = std::numeric_limits<std::size_t>::max();
+    try { f.set_object_data(o, Bytes(data_size(PatchKind::NormalVoice))); }
+    catch (const FormatError&) { threw = true; }
+    CHECK(threw);
+}
+
+void test_ysfc_rename() {
+    auto b = load("FilippoPooh.S7A");
+    auto f = YsfcFile::parse(b);
+    auto o = f.objects("NVC").at(5);
+    auto p = f.patch(o, PatchKind::NormalVoice);
+    p.set_name("Rinominata");
+    f.set_object_data(o, p.data());
+    auto g = YsfcFile::parse(f.serialize());
+    auto o2 = g.objects("NVC").at(5);
+    CHECK_EQ(o2.name, std::string("Rinominata"));
+    CHECK_EQ(g.patch(o2, PatchKind::NormalVoice).name(), std::string("Rinominata"));
+    CHECK_EQ(g.serialize().size(), b.size());
+
+    // Nomi leggibili all'inizio dei record di performance, multi e master (verifica dei layout).
+    for (auto [tag, kind] : {std::pair{"PFM", PatchKind::Performance}, std::pair{"MLT", PatchKind::Multi},
+                             std::pair{"MST", PatchKind::Master}}) {
+        auto objs = f.objects(tag);
+        CHECK(!objs.empty());
+        if (objs.empty()) continue;
+        CHECK_EQ(f.object_data(objs[0]).size(), data_size(kind));
+        CHECK_EQ(f.patch(objs[0], kind).name(), objs[0].name);
+    }
+}
+
+// --- Conversioni: stessi risultati della Fase 1 (specifica 03) -------------------------------
+
+int same_sounds(const std::string& from, const std::string& to) {
+    auto a = analyze(load(from), from), b = analyze(load(to), to);
+    int n = 0;
+    for (std::size_t i = 0; i < std::min(a.voices.size(), b.voices.size()); ++i)
+        if (sound_key(a.voices[i].voice) == sound_key(b.voices[i].voice)) ++n;
+    std::cout << "  " << from << " -> " << n << "/" << a.voices.size() << "\n";
+    return n;
+}
+
+void test_conversions() {
+    const std::string air = "S90 ES Air/AIRS90ESEditor.s7e", orch = "S90 ES Orchestr'ale/OrchAle.s7e",
+                      myst = "S90 ES Mystic Spheres/S90 ES MYSTC Spheres.s7e",
+                      pop = "Pop Xpanded/Pop Xpanded/S90ES_PopXpanded/POPXPAND.S7A";
+    CHECK_EQ(same_sounds("AIR MotifES/AIR.W7E", air), 256);
+    CHECK_EQ(same_sounds("S90 ES Orchestr'ale/MO/OrchAle.w7e", orch), 256);
+    CHECK_EQ(same_sounds("S90 ES Mystic Spheres/MO6_MO8_Mystic/MYSTC_MO.W7E", myst), 255);
+    CHECK_EQ(same_sounds("Pop Xpanded/Pop Xpanded/MO6_MO8_PopXpanded/POPXPAND.M7A", pop), 256);
+    CHECK_EQ(same_sounds("S90 ES Mystic Spheres/MOTIF-RACK ES_Mystic/MYSTC_MR.w9e", myst), 256);
+    CHECK_EQ(same_sounds("S90 ES Orchestr'ale/Rack Es/OrchAle.w9e", orch), 256);
+    CHECK_EQ(same_sounds("AIRRACKES.w9e", air), 249);
+    CHECK_EQ(same_sounds("Pop Xpanded/Pop Xpanded/MOTIF-RACK ES/Pop Xpanded.w9e", pop), 127);
+}
+
+// --- Riconoscimento ----------------------------------------------------------------------------
+
+void test_detect() {
+    CHECK(analyze(load("FilippoPooh.S7A"), "FilippoPooh.S7A").compat == Compatibility::NativeS90ES);
+    CHECK(analyze(load("80S_PR.W7A"), "80S_PR.W7A").compat == Compatibility::Adaptable);
+    CHECK(analyze(load("80S_PR.W8A"), "80S_PR.W8A").compat == Compatibility::NotCompatible);
+    CHECK(analyze(load("G_BENDS1.W3G"), "G_BENDS1.W3G").compat == Compatibility::NotCompatible);
+    CHECK(analyze(load("DX Easy Edit.LSO"), "DX Easy Edit.LSO").compat == Compatibility::NotCompatible);
+    CHECK(analyze(load("ES Pre123+Dr1-32.X0V"), "ES Pre123+Dr1-32.X0V").compat == Compatibility::NotCompatible);
+    CHECK(analyze(load("STAGE_90.all"), "STAGE_90.all").compat == Compatibility::NativeS90ES);
+}
+
+
+
+// Senza file di esempio (repository pubblico): un file YSFC costruito qui si rilegge e si riscrive identico
+void test_ysfc_synthetic() {
+    YsfcItem voice;
+    voice.name = "Synth";
+    voice.category = 5;
+    voice.data.assign(data_size(PatchKind::NormalVoice), 0x11);
+    YsfcItem kit;
+    kit.name = "Kit";
+    kit.data.assign(data_size(PatchKind::DrumKit), 0x22);
+    Bytes b = build_ysfc(" 8E24", "VOICE", {{"NVC", {voice}}, {"DVC", {kit}}});
+    auto f = YsfcFile::parse(b);
+    CHECK(f.model() == YsfcModel::S90ES);
+    CHECK_EQ(f.file_type(), std::string("VOICE"));
+    CHECK_EQ(f.objects("NVC").size(), std::size_t(1));
+    CHECK_EQ(f.objects("DVC").size(), std::size_t(1));
+    CHECK(f.serialize() == b);
+    CHECK(build_ysfc(f.model_code(), f.file_type(), ysfc_groups(f), ysfc_root_id(f)) == b);
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+    ex = argc > 1 ? argv[1] : "Example Files";
+    // I file di esempio sono di terze parti e restano nel repository interno: senza, girano solo
+    // le verifiche che costruiscono i dati da sé.
+    const bool have_examples = fs::is_directory(ex);
+    struct Test { const char* name; void (*fn)(); bool needs_files; };
+    const Test tests[] = {
+        {"SysEx e layout", test_sysex, false},
+        {"YSFC: costruzione e rilettura sintetica", test_ysfc_synthetic, false},
+        {"YSFC: limiti degli oggetti", test_ysfc_bounds, false},
+        {"YSFC: riscrittura", test_ysfc_roundtrip, true},
+        {"YSFC: costruzione da zero", test_ysfc_build, true},
+        {".all", test_esall, true},
+        {"YSFC e .all a confronto", test_ysfc_vs_esall, true},
+        {"YSFC: rinomina", test_ysfc_rename, true},
+        {"Conversioni", test_conversions, true},
+        {"Riconoscimento", test_detect, true},
+    };
+    int skipped = 0;
+    for (const auto& t : tests) {
+        if (t.needs_files && !have_examples) {
+            ++skipped;
+            continue;
+        }
+        std::cout << "== " << t.name << "\n";
+        try {
+            t.fn();
+        } catch (const std::exception& e) {
+            ++failures;
+            std::cerr << "  ECCEZIONE: " << e.what() << "\n";
+        }
+    }
+    if (skipped) std::cout << "(file di esempio assenti in " << ex << ": " << skipped << " gruppi saltati)\n";
+    std::cout << checks << " verifiche, " << failures << " fallite\n";
+    return failures ? 1 : 0;
+}

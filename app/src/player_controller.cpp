@@ -1,0 +1,1032 @@
+#include "player_controller.hpp"
+
+#include "app_log.hpp"
+#include "core_text.hpp"
+#include "midi_controller.hpp"
+#include "s90es/message.hpp"
+
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QMetaObject>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QRandomGenerator>
+#include <QSettings>
+#include <QStandardPaths>
+
+#include <algorithm>
+#include <cmath>
+
+#ifdef _WIN32
+#include <windows.h>
+#include <timeapi.h>
+#endif
+
+using s90es::ByteView;
+using s90es::SysexClass;
+using s90es::smf::Player;
+using s90es::smf::Song;
+
+namespace {
+QString hms(double ms) {
+    const int s = int(std::max(0.0, ms) / 1000);
+    return QStringLiteral("%1:%2").arg(s / 60).arg(s % 60, 2, 10, QLatin1Char('0'));
+}
+}  // namespace
+
+PlayerController::PlayerController(MidiController* midi, QObject* parent) : QObject(parent), midi_(midi) {
+    QSettings st;
+    tempo_ = 100;
+    setupOnOpen_ = st.value(QStringLiteral("player/setupOnOpen"), true).toBool();
+    autoNext_ = st.value(QStringLiteral("player/autoNext"), true).toBool();
+    clockOut_ = st.value(QStringLiteral("player/clock"), false).toBool();
+    chainPath_ = st.value(QStringLiteral("player/chainPath")).toString();
+    loadChainAuto();
+    thread_ = std::thread([this] { run(); });
+    timer_.setInterval(33);
+    connect(&timer_, &QTimer::timeout, this, &PlayerController::onTimer);
+    timer_.start();
+}
+
+PlayerController::~PlayerController() {
+    {
+        std::lock_guard l(m_);
+        if (player_ && run_ == Run::Playing) send(player_->silence());
+        quit_ = true;
+    }
+    cv_.notify_all();
+    if (thread_.joinable()) thread_.join();
+    midi_->setPlayback(false);
+}
+
+// ---- Thread di riproduzione (MPL-10): dorme fino al prossimo evento, non controlla a intervalli ----
+
+void PlayerController::run() {
+#ifdef _WIN32
+    SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_TIME_CRITICAL);
+    bool fineTimer = false;
+#endif
+    std::unique_lock l(m_);
+    while (!quit_) {
+        if (run_ != Run::Playing || !player_) {
+#ifdef _WIN32
+            if (fineTimer) {
+                timeEndPeriod(1);
+                fineTimer = false;
+            }
+#endif
+            cv_.wait(l);
+            continue;
+        }
+#ifdef _WIN32
+        if (!fineTimer) {  // risveglio al millisecondo invece dei 15,6 ms predefiniti di Windows
+            timeBeginPeriod(1);
+            fineTimer = true;
+        }
+#endif
+        const auto now = Clock::now();
+        const double ms = songMsNow();
+        const auto events = player_->advance(ms);
+        if (auto jump = player_->take_jump()) {  // loop: si riparte da A all'istante in cui si è arrivati a B
+            const double b = song_->tick_to_ms(player_->loop()->second);
+            baseWall_ += std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double, std::milli>((b - baseSong_) / rate_));
+            baseSong_ = *jump;
+        }
+        if (!send(events)) {
+            parked_ = tickNow();
+            run_ = Run::Stopped;
+            player_->forget();
+            continue;
+        }
+        const double next = player_->next_ms();
+        if (next < 0 && ms >= song_->length_ms()) {
+            const bool silenced = send(player_->silence());
+            run_ = Run::Stopped;
+            parked_ = 0;
+            ended_ = silenced;
+            continue;
+        }
+        const double target = next < 0 ? song_->length_ms() : std::min(next, song_->length_ms() + 1);
+        const auto wake = baseWall_ + std::chrono::duration_cast<Clock::duration>(
+                                          std::chrono::duration<double, std::milli>((target - baseSong_) / rate_));
+        if (wake > now) cv_.wait_until(l, wake);
+    }
+#ifdef _WIN32
+    if (fineTimer) timeEndPeriod(1);
+#endif
+}
+
+bool PlayerController::send(const std::vector<Player::Out>& out) {
+    for (const auto& o : out)
+        if (!sendMessage(ByteView(o.data.data(), o.data.size()))) return false;
+    return true;
+}
+
+bool PlayerController::sendMessage(ByteView message) {
+    if (midi_->sendFromPlayer(message)) return true;
+    // Strumento non collegato: la riproduzione va avanti senza suono, come annunciato da play()
+    // (tastiere, testi e posizione restano utili); si ferma solo se l'uscita cade mentre è in linea
+    if (!midi_->online()) return true;
+    reportSendFailure();
+    return false;
+}
+
+void PlayerController::reportSendFailure() {
+    bool expected = false;
+    if (!sendFailureQueued_.compare_exchange_strong(expected, true)) return;
+    if (!QMetaObject::invokeMethod(this, [this] {
+            {
+                std::lock_guard l(m_);
+                if (run_ == Run::Playing) parked_ = tickNow();
+                run_ = Run::Stopped;
+                if (player_) player_->forget();
+                ended_ = false;
+            }
+            cv_.notify_all();
+            midi_->setPlayback(false);
+            setRun(Run::Stopped);
+            emit positionChanged();
+            say(tr("MIDI output failed; playback stopped."));
+            sendFailureQueued_ = false;
+        }, Qt::QueuedConnection))
+        sendFailureQueued_ = false;
+}
+
+double PlayerController::songMsNow() const {
+    if (!song_) return 0;
+    if (run_ != Run::Playing) return song_->tick_to_ms(parked_);
+    const std::chrono::duration<double, std::milli> d = Clock::now() - baseWall_;
+    return baseSong_ + d.count() * rate_;
+}
+
+std::uint32_t PlayerController::tickNow() const {
+    if (!song_) return 0;
+    if (run_ != Run::Playing) return parked_;
+    return song_->ms_to_tick(std::min(songMsNow(), song_->length_ms()));
+}
+
+// ---- File ----
+
+bool PlayerController::open(const QUrl& file) {
+    const QString path = file.isLocalFile() ? file.toLocalFile() : file.toString();
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly)) {
+        say(tr("Cannot open %1.").arg(QFileInfo(path).fileName()));
+        return false;
+    }
+    const QByteArray bytes = f.readAll();
+    std::unique_ptr<Song> song;
+    try {
+        song = std::make_unique<Song>(Song::parse(ByteView(reinterpret_cast<const std::uint8_t*>(bytes.constData()), std::size_t(bytes.size()))));
+    } catch (const s90es::FormatError& e) {
+        say(tr("%1 is not a MIDI file that can be played: %2").arg(QFileInfo(path).fileName(), coreText(e.message())));
+        AppLog::event(AppLog::Level::Warning, QStringLiteral("player"), QStringLiteral("player.open_failed"), {{QStringLiteral("file_path"), path}});
+        return false;
+    }
+    {
+        std::lock_guard l(m_);
+        if (player_ && run_ == Run::Playing) send(player_->silence());
+        run_ = Run::Stopped;
+        player_.reset();
+        song_ = std::move(song);
+        player_ = std::make_unique<Player>(*song_);
+        parked_ = 0;
+        player_->set_transpose(transpose_);
+        player_->set_clock(clockOut_);
+        applyFilter();
+        loopA_ = 1;
+        loopB_ = std::min(5, bars() + 1);
+        loopOn_ = false;
+        applyLoop();
+        const auto& s = *song_;
+        const int writes = s.count(SysexClass::S90Memory) + s.count(SysexClass::S90System) + s.count(SysexClass::S90EditBuffer) +
+                           s.count(SysexClass::S90Parameter);
+        sysexAsk_ = writes > 0;
+        sysexSend_ = false;
+        applySysexPolicy();
+    }
+    ended_ = false;
+    path_ = path;
+    chainIndex_ = -1;  // openChainEntry() lo rimette se il brano viene dalla scaletta
+    midi_->setPlayback(false);
+    AppLog::event(AppLog::Level::Info, QStringLiteral("player"), QStringLiteral("player.opened"),
+                  {{QStringLiteral("file_path"), path}, {QStringLiteral("events"), qint64(song_->events.size())}});
+    emit songChanged();
+    emit channelsChanged();
+    emit sysexChanged();
+    emit settingsChanged();
+    setRun(Run::Stopped);
+    emit positionChanged();
+    say(QString());
+    return true;
+}
+
+QString PlayerController::fileName() const { return path_.isEmpty() ? QString() : QFileInfo(path_).fileName(); }
+
+QString PlayerController::songInfo() const {
+    if (!song_) return {};
+    const auto& s = *song_;
+    return tr("Format %1 · %2 · %3 · %4 BPM")
+        .arg(s.format)
+        .arg(tr("%n track(s)", "", int(s.tracks.size())))
+        .arg(hms(s.length_ms()))
+        .arg(s.bpm_at(0), 0, 'f', 0) + QStringLiteral(" · ") + tr("%n note(s)", "", s.notes);
+}
+
+int PlayerController::bars() const {
+    if (!song_) return 0;
+    const auto p = song_->position(song_->length_ticks);
+    return p.beat == 1 && p.tick == 0 ? std::max(1, p.bar - 1) : p.bar;
+}
+
+QVariantList PlayerController::channels() const {
+    QVariantList out;
+    if (!song_) return out;
+    std::lock_guard l(m_);
+    std::array<int, 16> notes{}, program{}, msb{}, lsb{};
+    program.fill(-1);
+    msb.fill(-1);
+    lsb.fill(-1);
+    std::array<bool, 16> used{};
+    for (const auto& e : song_->events) {
+        const int ch = e.channel();
+        if (ch < 0) continue;
+        used[std::size_t(ch)] = true;
+        if (e.is_note_on()) ++notes[std::size_t(ch)];
+        const int st = e.data[0] & 0xF0;
+        if (st == 0xC0 && program[std::size_t(ch)] < 0 && e.data.size() >= 2) program[std::size_t(ch)] = e.data[1];
+        if (st == 0xB0 && e.data.size() >= 3 && program[std::size_t(ch)] < 0) {
+            if (e.data[1] == 0) msb[std::size_t(ch)] = e.data[2];
+            if (e.data[1] == 32) lsb[std::size_t(ch)] = e.data[2];
+        }
+    }
+    for (int ch = 0; ch < 16; ++ch) {
+        if (!used[std::size_t(ch)]) continue;
+        QString name;
+        for (const auto& t : song_->tracks)
+            if (!t.name.empty() && std::find(t.channels.begin(), t.channels.end(), ch) != t.channels.end()) {
+                name = QString::fromStdString(t.name).trimmed();
+                break;
+            }
+        const int p = program[std::size_t(ch)];
+        QString sound = ch == 9 ? tr("Drums (GM convention)") : p >= 0 ? QString::fromLatin1(s90es::smf::gm_name(p)) : QString();
+        if (p >= 0 && msb[std::size_t(ch)] >= 0 && msb[std::size_t(ch)] != 0 && ch != 9)
+            sound = tr("Bank %1/%2 · Program %3").arg(msb[std::size_t(ch)]).arg(std::max(0, lsb[std::size_t(ch)])).arg(p + 1);
+        out.append(QVariantMap{{QStringLiteral("channel"), ch},
+                               {QStringLiteral("name"), name},
+                               {QStringLiteral("sound"), sound},
+                               {QStringLiteral("notes"), notes[std::size_t(ch)]},
+                               {QStringLiteral("mute"), player_->muted(ch)},
+                               {QStringLiteral("solo"), player_->soloed(ch)},
+                               {QStringLiteral("audible"), player_->audible(ch)}});
+    }
+    return out;
+}
+
+QString PlayerController::sysexSummary() const {
+    if (!song_ || !song_->sysex) return {};
+    const auto& s = *song_;
+    QStringList parts;
+    const int s90 = s.count(SysexClass::S90Memory) + s.count(SysexClass::S90System) + s.count(SysexClass::S90EditBuffer) +
+                    s.count(SysexClass::S90Parameter);
+    if (s90) {
+        QString t = tr("%n message(s) for the S90 ES", "", s90);
+        if (s.count(SysexClass::S90Memory)) t += tr(" (%n write(s) to user memory)", "", s.count(SysexClass::S90Memory));
+        parts << t;
+    }
+    if (s.count(SysexClass::Universal)) parts << tr("%n universal (GM On, Master Volume), sent", "", s.count(SysexClass::Universal));
+    const int other = s.count(SysexClass::MotifEs) + s.count(SysexClass::OtherYamaha) + s.count(SysexClass::OtherMaker) +
+                      s.count(SysexClass::Invalid) + s.count(SysexClass::S90Request);
+    if (other) {
+        QStringList who;
+        for (const auto& t : s.sysex_targets) who << QString::fromStdString(t);
+        parts << (who.isEmpty() ? tr("%n for other instruments, not sent", "", other)
+                                : tr("%n for other instruments (%1), not sent", "", other).arg(who.join(QStringLiteral(", "))));
+    }
+    return tr("SysEx in the file: %1.").arg(parts.join(QStringLiteral("; ")));
+}
+
+void PlayerController::answerSysex(bool sendIt) {
+    {
+        std::lock_guard l(m_);
+        sysexSend_ = sendIt;
+        sysexAsk_ = false;
+        applySysexPolicy();
+    }
+    emit sysexChanged();
+}
+
+void PlayerController::applySysexPolicy() {
+    if (!player_) return;
+    Player::SysexPolicy p;
+    p.universal = true;
+    p.s90 = sysexSend_;
+    p.motif_es = false;  // da verificare sullo strumento (spec 10, punto aperto 4)
+    p.device = sysexSend_ ? midi_->deviceNumber() - 1 : -1;
+    player_->set_sysex_policy(p);
+}
+
+QString PlayerController::saveFormat0(const QUrl& file) {
+    if (!song_) return tr("No song is open.");
+    const QString path = file.isLocalFile() ? file.toLocalFile() : file.toString();
+    s90es::Bytes data;
+    {
+        std::lock_guard l(m_);
+        data = s90es::smf::write_format0(*song_);
+    }
+    QFile f(path);
+    if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate) || f.write(reinterpret_cast<const char*>(data.data()), qint64(data.size())) != qint64(data.size())) {
+        const QString m = tr("Cannot write %1.").arg(QFileInfo(path).fileName());
+        say(m);
+        return m;
+    }
+    say(tr("Saved %1 in Format 0: copy it to a USB stick and play it in the instrument's Sequence Play mode.").arg(QFileInfo(path).fileName()));
+    return {};
+}
+
+// ---- Trasporto ----
+
+void PlayerController::play() {
+    if (!song_) return;
+    // Un'operazione MIDI in corso (per esempio la lettura che segue un cambio di modo, o l'impostazione
+    // del brano prima del Play automatico) non si mescola con le note: si aspetta fino a 3 secondi che
+    // finisca, poi si rinuncia con un avviso (onTimer)
+    if (midi_->transferBusy()) {
+        if (playWait_ == 0) playWait_ = 90;
+        return;
+    }
+    playWait_ = 0;
+    if (!midi_->online()) say(tr("The instrument is not connected: playback runs, but nothing is heard."));
+    {
+        std::lock_guard l(m_);
+        if (run_ == Run::Playing) return;
+        if (parked_ >= song_->length_ticks) parked_ = 0;
+        applySysexPolicy();
+        send(player_->seek(parked_));  // stato dei canali in quel punto (MPL-09)
+        if (clockOut_) sendClock(parked_ == 0 ? 0xFA : 0xFB, parked_);
+        baseSong_ = song_->tick_to_ms(parked_);
+        baseWall_ = Clock::now();
+        run_ = Run::Playing;
+    }
+    ended_ = false;
+    midi_->setPlayback(true);
+    cv_.notify_all();
+    setRun(Run::Playing);
+}
+
+void PlayerController::pause() {
+    playWait_ = 0;
+    {
+        std::lock_guard l(m_);
+        if (run_ != Run::Playing) return;
+        parked_ = tickNow();
+        run_ = Run::Paused;
+        send(player_->silence());
+        if (clockOut_) sendClock(0xFC, 0);
+    }
+    cv_.notify_all();
+    midi_->setPlayback(false);
+    setRun(Run::Paused);
+}
+
+void PlayerController::stop() {
+    playWait_ = 0;
+    {
+        std::lock_guard l(m_);
+        if (player_) {
+            send(player_->silence());
+            player_->forget();  // il Play successivo rimanda tutto lo stato dei canali
+            if (clockOut_ && run_ != Run::Stopped) sendClock(0xFC, 0);
+        }
+        run_ = Run::Stopped;
+        parked_ = loopOn_ && song_ ? song_->tick_of_bar(loopA_) : 0;
+    }
+    cv_.notify_all();
+    midi_->setPlayback(false);
+    setRun(Run::Stopped);
+    emit positionChanged();
+}
+
+void PlayerController::toStart() { seekTick(loopOn_ && song_ ? song_->tick_of_bar(loopA_) : 0); }
+
+void PlayerController::stepBar(int delta) {
+    if (!song_) return;
+    int b;
+    {
+        std::lock_guard l(m_);
+        b = song_->position(tickNow()).bar;
+    }
+    seekTick(song_->tick_of_bar(std::clamp(b + delta, 1, bars())));
+}
+
+void PlayerController::seekProgress(double f) {
+    if (!song_) return;
+    seekTick(std::uint32_t(std::clamp(f, 0.0, 1.0) * song_->length_ticks));
+}
+
+void PlayerController::seekTick(std::uint32_t tick) {
+    if (!song_) return;
+    {
+        std::lock_guard l(m_);
+        tick = std::min(tick, song_->length_ticks);
+        if (run_ == Run::Playing) {
+            if (clockOut_) sendClock(0xFC, 0);
+            send(player_->seek(tick));
+            if (clockOut_) sendClock(0xFB, tick);
+            baseSong_ = song_->tick_to_ms(tick);
+            baseWall_ = Clock::now();
+        } else {
+            parked_ = tick;
+        }
+    }
+    cv_.notify_all();
+    emit positionChanged();
+}
+
+void PlayerController::panic() {
+    {
+        std::lock_guard l(m_);
+        if (player_) send(player_->silence());
+        send(Player::panic());
+    }
+    say(tr("Panic: All Notes Off and Reset All Controllers sent on the 16 channels."));
+}
+
+void PlayerController::setMute(int ch, bool on) {
+    if (!player_ || ch < 0 || ch > 15) return;
+    {
+        std::lock_guard l(m_);
+        send(player_->set_mute(ch, on));
+    }
+    emit channelsChanged();
+}
+
+void PlayerController::setSolo(int ch, bool on) {
+    if (!player_ || ch < 0 || ch > 15) return;
+    {
+        std::lock_guard l(m_);
+        send(player_->set_solo(ch, on));
+    }
+    emit channelsChanged();
+}
+
+void PlayerController::clearSolo() {
+    if (!player_) return;
+    {
+        std::lock_guard l(m_);
+        for (int ch = 0; ch < 16; ++ch)
+            if (player_->soloed(ch)) send(player_->set_solo(ch, false));
+    }
+    emit channelsChanged();
+}
+
+void PlayerController::setTempoPercent(int p) {
+    p = std::clamp(p, 25, 200);
+    if (p == tempo_) return;
+    {
+        std::lock_guard l(m_);
+        if (run_ == Run::Playing) {  // stessa posizione musicale, nuovo passo
+            baseSong_ = songMsNow();
+            baseWall_ = Clock::now();
+        }
+        tempo_ = p;
+        rate_ = p / 100.0;
+    }
+    cv_.notify_all();
+    emit settingsChanged();
+    emit chainChanged();  // durate della scaletta al nuovo tempo
+    emit positionChanged();
+}
+
+void PlayerController::setTranspose(int t) {
+    t = std::clamp(t, -24, 24);
+    if (t == transpose_) return;
+    {
+        std::lock_guard l(m_);
+        transpose_ = t;
+        if (player_) player_->set_transpose(t);
+    }
+    emit settingsChanged();
+}
+
+void PlayerController::setLoopOn(bool on) {
+    if (on == loopOn_) return;
+    {
+        std::lock_guard l(m_);
+        loopOn_ = on;
+        applyLoop();
+    }
+    cv_.notify_all();
+    emit settingsChanged();
+}
+
+void PlayerController::setLoop(int a, int b) {
+    if (!song_) return;
+    a = std::clamp(a, 1, bars());
+    b = std::clamp(b, a + 1, bars() + 1);
+    {
+        std::lock_guard l(m_);
+        loopA_ = a;
+        loopB_ = b;
+        applyLoop();
+    }
+    cv_.notify_all();
+    emit settingsChanged();
+}
+
+void PlayerController::loopHere() {
+    setLoop(bar(), bar() + 4);
+    setLoopOn(true);
+}
+
+void PlayerController::applyLoop() {
+    if (!player_) return;
+    if (loopOn_) player_->set_loop(std::make_pair(song_->tick_of_bar(loopA_), song_->tick_of_bar(loopB_)));
+    else player_->set_loop(std::nullopt);
+}
+
+QString PlayerController::state() const {
+    switch (shownRun_) {
+    case Run::Playing: return QStringLiteral("playing");
+    case Run::Paused: return QStringLiteral("paused");
+    default: return QStringLiteral("stopped");
+    }
+}
+
+void PlayerController::setRun(Run r) {
+    if (r == shownRun_) return;
+    shownRun_ = r;
+    emit stateChanged();
+}
+
+double PlayerController::progress() const {
+    if (!song_ || !song_->length_ticks) return 0;
+    std::lock_guard l(m_);
+    return double(tickNow()) / song_->length_ticks;
+}
+
+int PlayerController::bar() const {
+    if (!song_) return 1;
+    std::lock_guard l(m_);
+    return song_->position(tickNow()).bar;
+}
+
+QString PlayerController::positionText() const {
+    if (!song_) return QStringLiteral("—");
+    std::lock_guard l(m_);
+    const auto p = song_->position(tickNow());
+    return QStringLiteral("%1 . %2").arg(p.bar, 3, 10, QLatin1Char(' ')).arg(p.beat);
+}
+
+QString PlayerController::timeText() const {
+    if (!song_) return {};
+    std::lock_guard l(m_);
+    // Tempo reale con il tempo impostato
+    return QStringLiteral("%1 / %2").arg(hms(songMsNow() / rate_), hms(song_->length_ms() / rate_));
+}
+
+double PlayerController::bpm() const {
+    if (!song_) return 0;
+    std::lock_guard l(m_);
+    return song_->bpm_at(tickNow()) * rate_;
+}
+
+void PlayerController::onTimer() {
+    if (shownRun_ == Run::Playing) emit positionChanged();
+    if (ended_.exchange(false)) {
+        midi_->setPlayback(false);
+        setRun(Run::Stopped);
+        emit positionChanged();
+        if (autoNext_ && chainIndex_ >= 0) {
+            if (const int n = nextEntry(); n >= 0 && openChainEntry(n))
+                startAfterSetup_ = 36;  // circa 1,2 s: l'impostazione arriva prima delle note
+        }
+    }
+    if (startAfterSetup_ > 0 && --startAfterSetup_ == 0) play();
+    if (playWait_ > 0) {
+        if (!midi_->transferBusy()) {
+            playWait_ = 0;
+            play();
+        } else if (--playWait_ == 0) {
+            say(tr("A MIDI operation is in progress. Wait until it finishes."));
+        }
+    }
+}
+
+// ---- Filtro e MIDI Clock ----
+
+void PlayerController::applyFilter() {
+    if (player_) player_->set_filter({filterPrograms_, filterMixer_});
+}
+
+void PlayerController::setFilterPrograms(bool on) {
+    {
+        std::lock_guard l(m_);
+        filterPrograms_ = on;
+        applyFilter();
+    }
+    storeEntry();
+    emit setupChanged();
+}
+
+void PlayerController::setFilterMixer(bool on) {
+    {
+        std::lock_guard l(m_);
+        filterMixer_ = on;
+        applyFilter();
+    }
+    storeEntry();
+    emit setupChanged();
+}
+
+void PlayerController::setClockOut(bool on) {
+    {
+        std::lock_guard l(m_);
+        if (clockOut_ && !on && run_ == Run::Playing) sendClock(0xFC, 0);
+        clockOut_ = on;
+        if (player_) player_->set_clock(on);
+        if (on && run_ == Run::Playing) sendClock(0xFB, tickNow());
+    }
+    QSettings().setValue(QStringLiteral("player/clock"), on);
+    emit settingsChanged();
+}
+
+// Song Position Pointer in sedicesimi (6 impulsi di clock), poi Start, Continue o Stop
+void PlayerController::sendClock(std::uint8_t status, std::uint32_t tick) {
+    if (status != 0xFC && song_) {
+        const std::uint32_t six = std::max(1, song_->division / 4);
+        const std::uint32_t pos = std::min<std::uint32_t>(tick / six, 0x3FFF);
+        const s90es::Bytes spp{0xF2, std::uint8_t(pos & 0x7F), std::uint8_t(pos >> 7)};
+        if (!sendMessage(ByteView(spp.data(), spp.size()))) return;
+    }
+    const s90es::Bytes m{status};
+    sendMessage(ByteView(m.data(), m.size()));
+}
+
+// ---- Suoni del brano (MPL-18) ----
+
+QString PlayerController::setupText() const {
+    if (setupKind_ == QStringLiteral("gm")) return tr("GM: Multi mode and GM System On (parts 1–16 on channels 1–16)");
+    if (setupKind_ == QStringLiteral("multi")) return tr("Multi USER %1").arg(setupMulti_ + 1, 3, 10, QLatin1Char('0'));
+    return tr("Leave the instrument as it is");
+}
+
+void PlayerController::setSetup(const QString& kind, int multi) {
+    const QString k = kind == QStringLiteral("gm") || kind == QStringLiteral("multi") ? kind : QStringLiteral("none");
+    if (k != setupKind_) {
+        // Con un Multi USER i Program Change del file cambierebbero le voci del Multi: di default
+        // non partono. Con GM o lasciando com'è servono.
+        std::lock_guard l(m_);
+        filterPrograms_ = k == QStringLiteral("multi");
+        filterMixer_ = false;
+        applyFilter();
+    }
+    setupKind_ = k;
+    setupMulti_ = std::clamp(multi, 0, 127);
+    storeEntry();
+    emit setupChanged();
+}
+
+void PlayerController::storeEntry() {
+    if (chainIndex_ < 0 || chainIndex_ >= int(chain_.size()) || chain_[std::size_t(chainIndex_)].path != path_) return;
+    auto& e = chain_[std::size_t(chainIndex_)];
+    e.setup = setupKind_;
+    e.multi = setupMulti_;
+    e.filterPrograms = filterPrograms_;
+    e.filterMixer = filterMixer_;
+    saveChainAuto();
+    emit chainChanged();
+}
+
+QString PlayerController::applySetup() {
+    if (setupKind_ == QStringLiteral("none")) return {};
+    if (!midi_->online()) {
+        const QString m = tr("The instrument is not connected: the song's sounds were not set.");
+        say(m);
+        return m;
+    }
+    {
+        std::lock_guard l(m_);
+        if (player_) player_->forget();  // lo strumento cambia: il chase successivo manda tutto
+    }
+    midi_->modeChange(QStringLiteral("MULTI/SEQPLAY"));
+    // Dopo il cambio di modo lo strumento ha bisogno di un attimo prima della scelta del multi
+    if (setupKind_ == QStringLiteral("gm")) {
+        QTimer::singleShot(200, this, [this] {
+            static const s90es::Bytes gmOn{0xF0, 0x7E, 0x7F, 0x09, 0x01, 0xF7};
+            sendMessage(ByteView(gmOn.data(), gmOn.size()));
+        });
+        say(tr("Instrument set: Multi mode and GM System On."));
+    } else {
+        const int n = setupMulti_;
+        QTimer::singleShot(200, this, [this, n] {
+            midi_->selectModeProgram(QStringLiteral("MULTI/SEQPLAY"), n, tr("Multi USER %1").arg(n + 1, 3, 10, QLatin1Char('0')));
+        });
+        say(tr("Instrument set: Multi USER %1.").arg(n + 1, 3, 10, QLatin1Char('0')));
+    }
+    return {};
+}
+
+void PlayerController::setSetupOnOpen(bool on) {
+    setupOnOpen_ = on;
+    QSettings().setValue(QStringLiteral("player/setupOnOpen"), on);
+    emit settingsChanged();
+}
+
+void PlayerController::setAutoNext(bool on) {
+    autoNext_ = on;
+    QSettings().setValue(QStringLiteral("player/autoNext"), on);
+    emit settingsChanged();
+}
+
+// ---- Scaletta (MPL-13) ----
+
+QVariantList PlayerController::chain() const {
+    QVariantList out;
+    for (const auto& e : chain_) {
+        QString setup = e.setup == QStringLiteral("gm")      ? QStringLiteral("GM")
+                        : e.setup == QStringLiteral("multi") ? tr("Multi USER %1").arg(e.multi + 1, 3, 10, QLatin1Char('0'))
+                                                             : QStringLiteral("—");
+        out.append(QVariantMap{{QStringLiteral("name"), QFileInfo(e.path).completeBaseName()},
+                               {QStringLiteral("path"), e.path},
+                               {QStringLiteral("setup"), setup},
+                               {QStringLiteral("length"), e.ms >= 0 ? hms(e.ms) : QString()},
+                               {QStringLiteral("played"), e.played},
+                               {QStringLiteral("exists"), QFileInfo::exists(e.path)}});
+    }
+    return out;
+}
+
+void PlayerController::addToChain(const QVariantList& urls) {
+    for (const auto& u : urls) {
+        const QUrl url = u.toUrl();
+        const QString p = url.isLocalFile() ? url.toLocalFile() : u.toString();
+        if (p.isEmpty()) continue;
+        Entry e;
+        e.path = p;
+        e.ms = songLength(p);
+        chain_.push_back(e);
+    }
+    saveChainAuto();
+    emit chainChanged();
+}
+
+void PlayerController::removeFromChain(int i) {
+    if (i < 0 || i >= int(chain_.size())) return;
+    chain_.erase(chain_.begin() + i);
+    if (chainIndex_ == i) chainIndex_ = -1;
+    else if (chainIndex_ > i) --chainIndex_;
+    saveChainAuto();
+    emit chainChanged();
+}
+
+void PlayerController::moveInChain(int i, int delta) {
+    const int j = i + delta;
+    if (i < 0 || j < 0 || i >= int(chain_.size()) || j >= int(chain_.size())) return;
+    std::swap(chain_[std::size_t(i)], chain_[std::size_t(j)]);
+    if (chainIndex_ == i) chainIndex_ = j;
+    else if (chainIndex_ == j) chainIndex_ = i;
+    saveChainAuto();
+    emit chainChanged();
+}
+
+bool PlayerController::openChainEntry(int i) {
+    if (i < 0 || i >= int(chain_.size())) return false;
+    const Entry e = chain_[std::size_t(i)];
+    if (!open(QUrl::fromLocalFile(e.path))) return false;
+    chainIndex_ = i;
+    chain_[std::size_t(i)].played = true;
+    if (song_) chain_[std::size_t(i)].ms = song_->length_ms();
+    setupKind_ = e.setup;
+    setupMulti_ = e.multi;
+    {
+        std::lock_guard l(m_);
+        filterPrograms_ = e.filterPrograms;
+        filterMixer_ = e.filterMixer;
+        applyFilter();
+    }
+    emit setupChanged();
+    emit chainChanged();
+    if (setupOnOpen_) applySetup();
+    return true;
+}
+
+void PlayerController::newChain() {
+    chain_.clear();
+    chainIndex_ = -1;
+    chainPath_.clear();
+    QSettings().remove(QStringLiteral("player/chainPath"));
+    saveChainAuto();
+    emit chainChanged();
+}
+
+QString PlayerController::chainFile() const {
+    if (!chainPath_.isEmpty()) return chainPath_;
+    const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    QDir().mkpath(dir);
+    return dir + QStringLiteral("/scaletta.s90chain");
+}
+
+bool PlayerController::saveChain(const QUrl& file) {
+    chainPath_ = file.isLocalFile() ? file.toLocalFile() : file.toString();
+    if (!chainPath_.endsWith(QStringLiteral(".s90chain"), Qt::CaseInsensitive)) chainPath_ += QStringLiteral(".s90chain");
+    QSettings().setValue(QStringLiteral("player/chainPath"), chainPath_);
+    saveChainAuto();
+    emit chainChanged();
+    return true;
+}
+
+bool PlayerController::openChain(const QUrl& file) {
+    const QString p = file.isLocalFile() ? file.toLocalFile() : file.toString();
+    if (!QFileInfo::exists(p)) return false;
+    chainPath_ = p;
+    QSettings().setValue(QStringLiteral("player/chainPath"), chainPath_);
+    loadChainAuto();
+    emit chainChanged();
+    return true;
+}
+
+// File della scaletta: JSON con versione, percorsi dei brani e Suoni del brano
+void PlayerController::saveChainAuto() {
+    QJsonArray songs;
+    for (const auto& e : chain_)
+        songs.append(QJsonObject{{QStringLiteral("file"), e.path},
+                                 {QStringLiteral("setup"), e.setup},
+                                 {QStringLiteral("multi"), e.multi},
+                                 {QStringLiteral("filterPrograms"), e.filterPrograms},
+                                 {QStringLiteral("filterMixer"), e.filterMixer}});
+    QFile f(chainFile());
+    if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+        say(tr("Cannot save the set list to %1.").arg(f.fileName()));
+        return;
+    }
+    f.write(QJsonDocument(QJsonObject{{QStringLiteral("format"), QStringLiteral("S90ES Architect set list")},
+                                      {QStringLiteral("version"), 1},
+                                      {QStringLiteral("songs"), songs}})
+                .toJson());
+}
+
+void PlayerController::loadChainAuto() {
+    chain_.clear();
+    chainIndex_ = -1;
+    QFile f(chainFile());
+    if (!f.open(QIODevice::ReadOnly)) return;
+    const auto doc = QJsonDocument::fromJson(f.readAll());
+    for (const auto& v : doc.object().value(QStringLiteral("songs")).toArray()) {
+        const auto o = v.toObject();
+        Entry e;
+        e.path = o.value(QStringLiteral("file")).toString();
+        e.setup = o.value(QStringLiteral("setup")).toString(QStringLiteral("none"));
+        e.multi = std::clamp(o.value(QStringLiteral("multi")).toInt(), 0, 127);
+        e.filterPrograms = o.value(QStringLiteral("filterPrograms")).toBool(e.setup == QStringLiteral("multi"));
+        e.filterMixer = o.value(QStringLiteral("filterMixer")).toBool(false);
+        e.ms = songLength(e.path);
+        if (!e.path.isEmpty()) chain_.push_back(e);
+    }
+}
+
+double PlayerController::songLength(const QString& path) {
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly)) return -1;
+    const QByteArray b = f.readAll();
+    try {
+        return Song::parse(ByteView(reinterpret_cast<const std::uint8_t*>(b.constData()), std::size_t(b.size()))).length_ms();
+    } catch (const s90es::FormatError&) {
+        return -1;
+    }
+}
+
+int PlayerController::nextEntry() const {
+    const int n = int(chain_.size());
+    if (!shuffle_) return chainIndex_ + 1 < n ? chainIndex_ + 1 : -1;
+    std::vector<int> left;
+    for (int i = 0; i < n; ++i)
+        if (!chain_[std::size_t(i)].played && i != chainIndex_ && QFileInfo::exists(chain_[std::size_t(i)].path)) left.push_back(i);
+    if (left.empty()) return -1;
+    return left[std::size_t(QRandomGenerator::global()->bounded(int(left.size())))];
+}
+
+void PlayerController::setShuffle(bool on) {
+    shuffle_ = on;
+    if (on)  // si ricomincia: tutti i brani da suonare, tranne quello aperto
+        for (int i = 0; i < int(chain_.size()); ++i) chain_[std::size_t(i)].played = i == chainIndex_;
+    emit settingsChanged();
+    emit chainChanged();
+}
+
+QString PlayerController::chainTotal() const {
+    double total = 0;
+    for (const auto& e : chain_)
+        if (e.ms > 0) total += e.ms;
+    return tr("%n song(s)", "", int(chain_.size())) + QStringLiteral(" · ") + hms(total / (tempo_ / 100.0));
+}
+
+double PlayerController::chainFraction() const {
+    double total = 0, done = 0;
+    for (int i = 0; i < int(chain_.size()); ++i) {
+        const auto& e = chain_[std::size_t(i)];
+        if (e.ms <= 0) continue;
+        total += e.ms;
+        if (i == chainIndex_) {
+            std::lock_guard l(m_);
+            done += song_ && path_ == e.path ? std::min(songMsNow(), song_->length_ms()) : 0;
+        } else if (shuffle_ ? e.played : i < chainIndex_) {
+            done += e.ms;
+        }
+    }
+    return total > 0 ? done / total : 0;
+}
+
+QString PlayerController::chainProgress() const {
+    double total = 0;
+    for (const auto& e : chain_)
+        if (e.ms > 0) total += e.ms;
+    if (chainIndex_ < 0 || total <= 0) return {};
+    const double rate = tempo_ / 100.0;
+    return tr("Song %1 of %2 · %3 / %4").arg(chainIndex_ + 1).arg(chain_.size()).arg(hms(chainFraction() * total / rate), hms(total / rate));
+}
+
+void PlayerController::setKeyboardChannel(int ch) {
+    keyboardChannel_ = std::clamp(ch, -1, 15);
+    midi_->setPlayerKeyboardChannel(keyboardChannel_);
+    emit settingsChanged();
+}
+
+QVariantList PlayerController::ruler() const {
+    QVariantList out;
+    if (!song_ || !song_->length_ticks) return out;
+    const double len = song_->length_ticks;
+    std::size_t sig = 0;
+    QString last;
+    for (int b = 1; b <= bars() + 1; ++b) {
+        const std::uint32_t t = song_->tick_of_bar(b);
+        if (t > song_->length_ticks) break;
+        while (sig + 1 < song_->signatures.size() && song_->signatures[sig + 1].tick <= t) ++sig;
+        QString meter;
+        if (!song_->signatures.empty()) {
+            const auto& ts = song_->signatures[sig];
+            meter = QStringLiteral("%1/%2").arg(ts.numerator).arg(ts.denominator);
+        }
+        out.append(QVariantMap{{QStringLiteral("bar"), b},
+                               {QStringLiteral("at"), t / len},
+                               {QStringLiteral("meter"), meter != last ? meter : QString()}});
+        last = meter;
+    }
+    return out;
+}
+
+double PlayerController::loopAAt() const { return song_ && song_->length_ticks ? song_->tick_of_bar(loopA_) / double(song_->length_ticks) : 0; }
+double PlayerController::loopBAt() const {
+    return song_ && song_->length_ticks ? std::min(1.0, song_->tick_of_bar(loopB_) / double(song_->length_ticks)) : 0;
+}
+
+int PlayerController::barAt(double at) const {
+    if (!song_) return 1;
+    const auto tick = std::uint32_t(std::clamp(at, 0.0, 1.0) * song_->length_ticks);
+    const int b = song_->position(tick).bar;
+    const auto a = song_->tick_of_bar(b), n = song_->tick_of_bar(b + 1);
+    return tick - a > n - tick ? b + 1 : b;  // la misura più vicina
+}
+
+void PlayerController::setLoopAt(bool a, double at) {
+    const int b = std::clamp(barAt(at), 1, bars() + 1);
+    if (a) setLoop(std::min(b, bars()), std::max(loopB_, b + 1));
+    else setLoop(std::min(loopA_, b - 1), std::max(b, 2));
+    setLoopOn(true);
+}
+
+void PlayerController::loopEdgeHere(bool a) {
+    const int b = bar();
+    if (a) setLoop(b, std::max(loopB_, b + 1));
+    else setLoop(std::min(loopA_, b), b + 1);
+    setLoopOn(true);
+}
+
+void PlayerController::dropFiles(const QVariantList& urls, bool toChain) {
+    QVariantList songs;
+    for (const auto& u : urls) {
+        const QUrl url = u.toUrl();
+        const QString p = url.isLocalFile() ? url.toLocalFile() : u.toString();
+        const QString ext = QFileInfo(p).suffix().toLower();
+        if (ext == QStringLiteral("s90chain")) {
+            openChain(url);
+            return;
+        }
+        if (ext == QStringLiteral("mid") || ext == QStringLiteral("midi") || ext == QStringLiteral("smf") || ext == QStringLiteral("kar"))
+            songs.append(url);
+    }
+    if (songs.isEmpty()) {
+        say(tr("Only MIDI files (.mid) and set lists (.s90chain) can be dropped here."));
+        return;
+    }
+    if (toChain) addToChain(songs);
+    else open(songs.first().toUrl());
+}
+
+void PlayerController::say(const QString& m) {
+    if (m == message_) return;
+    message_ = m;
+    emit messageChanged();
+}

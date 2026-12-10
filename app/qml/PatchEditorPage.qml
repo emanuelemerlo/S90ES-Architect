@@ -1,0 +1,1341 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+
+// Base comune degli editor (Voice, specifica 04; Drum Kit, specifica 05): pagine come sullo strumento,
+// controlli dal catalogo dei parametri, modifica dal vivo, annulla e ripeti, A/B, lettura e scrittura.
+Item {
+    id: page
+    required property var editor
+    readonly property bool drum: editor.kind === "drum"
+    // Pagina, istanza e parametro scelto stanno nel controller: li condivide con il pannello
+    readonly property string pageKey: editor.page
+    // Mixer delle parti (Performance, Multi): vista d'insieme al posto delle pagine (bug 5)
+    signal chooseVoiceRequested()
+    signal choosePartVoiceRequested(string id, int index, int bank, int number)   // voce di una parte o zona dalla griglia dei suoni
+    property bool mixer: false
+    readonly property bool hasMixer: editor.kind === "multi" || editor.kind === "performance"
+    readonly property bool elementPage: editor.instancePage
+    readonly property int element: editor.instanceIndex
+    property bool followNotes: true
+    // I gruppi si ricreano solo quando cambia la struttura (pagina, tipo di effetto, categoria...).
+    // Quando cambiano solo i valori si aggiorna «live»: i controlli restano gli stessi e un
+    // trascinamento in corso non si interrompe (prima ogni valore ricreava tutti i cursori).
+    readonly property var rawGroups: { editor.revision; return editor.groups(pageKey, element) }
+    property var groups: []
+    property var live: ({})
+    property string structure: ""
+    function signatureOf(g) {
+        var s = []
+        for (var i = 0; i < g.length; i++) {
+            s.push(g[i].name + (g[i].envelope ? "~" : ""))
+            for (var k = 0; k < g[i].params.length; k++) {
+                var q = g[i].params[k]
+                s.push([q.id, q.name, q.widget, q.control, q.table, q.min, q.max, q.status, q.stage, q.role, (q.labels || []).join("/")].join("|"))
+            }
+        }
+        return s.join("\n")
+    }
+    function liveOf(g) {
+        var m = {}
+        for (var i = 0; i < g.length; i++)
+            for (var k = 0; k < g[i].params.length; k++) {
+                var q = g[i].params[k]
+                m[q.id] = { value: q.value, text: q.text, bank: q.bank, number: q.number }
+                if (q.low) m[q.low.id] = { value: q.low.value, text: q.low.text }
+                if (q.high) m[q.high.id] = { value: q.high.value, text: q.high.text }
+            }
+        return m
+    }
+    // Parametro con i valori attuali
+    function current(q) {
+        if (!q) return q
+        var o = Object.assign({}, q), l = live[q.id]
+        if (l) { o.value = l.value; o.text = l.text; o.bank = l.bank; o.number = l.number }
+        if (q.low && live[q.low.id]) o.low = Object.assign({}, q.low, live[q.low.id])
+        if (q.high && live[q.high.id]) o.high = Object.assign({}, q.high, live[q.high.id])
+        if (q.low && q.high) o.text = o.low.text + " – " + o.high.text
+        return o
+    }
+    function currentAll(list) { var r = []; for (var i = 0; i < list.length; i++) r.push(current(list[i])); return r }
+    Component.onCompleted: rebuildGroups()
+    onRawGroupsChanged: rebuildGroups()
+    function rebuildGroups() {
+        live = liveOf(rawGroups)
+        var sg = signatureOf(rawGroups)
+        if (sg !== structure) { structure = sg; groups = rawGroups }
+    }
+
+    // Testi che cambiano con il tipo di patch
+    readonly property var texts: ({
+        voice: {
+            none: qsTr("No voice open"), read: qsTr("Reads the voice in the edit buffer of the instrument"),
+            send: qsTr("Sends the whole voice to the edit buffer: nothing is stored"), fromLib: qsTr("Opens the voice selected in the Librarian"),
+            compare: qsTr("Compare with the voice as it was opened (COMPARE on the instrument)"),
+            open: qsTr("Open a voice: read it from the instrument, take it from the Librarian or the Sound catalogue, or start a new one."),
+            neu: qsTr("New voice"), instances: "ELEMENT",
+            replaced: qsTr("The voice in %1 is replaced; afterwards it is read back and checked.")
+        },
+        drum: {
+            none: qsTr("No drum kit open"), read: qsTr("Reads the drum kit in the edit buffer of the instrument"),
+            send: qsTr("Sends the whole drum kit to the edit buffer: nothing is stored"), fromLib: qsTr("Opens the drum kit selected in the Librarian"),
+            compare: qsTr("Compare with the drum kit as it was opened (COMPARE on the instrument)"),
+            open: qsTr("Open a drum kit: read it from the instrument, take it from the Librarian or the Sound catalogue, or start a new one."),
+            neu: qsTr("New drum kit"), instances: "KEY",
+            replaced: qsTr("The drum kit in %1 is replaced; afterwards it is read back and checked.")
+        },
+        master: {
+            none: qsTr("No master open"), read: qsTr("Reads the master in the edit buffer of the instrument"),
+            send: qsTr("Sends the whole master to the edit buffer: nothing is stored"), fromLib: qsTr("Opens the master selected in the Librarian"),
+            compare: qsTr("Compare with the master as it was opened (COMPARE on the instrument)"),
+            open: qsTr("Open a master: read it from the instrument, take it from the Librarian, or start a new one."),
+            neu: qsTr("New master"), instances: "ZONE",
+            replaced: qsTr("The master in %1 is replaced; afterwards it is read back and checked.")
+        },
+        multi: {
+            none: qsTr("No multi open"), read: qsTr("Reads the multi in the edit buffer of the instrument"),
+            send: qsTr("Sends the whole multi to the edit buffer: nothing is stored"), fromLib: qsTr("Opens the multi selected in the Librarian"),
+            compare: qsTr("Compare with the multi as it was opened (COMPARE on the instrument)"),
+            open: qsTr("Open a multi: read it from the instrument, take it from the Librarian, or start a new one."),
+            neu: qsTr("New multi"), instances: "PART",
+            replaced: qsTr("The multi in %1 is replaced; afterwards it is read back and checked.")
+        },
+        performance: {
+            none: qsTr("No performance open"), read: qsTr("Reads the performance in the edit buffer of the instrument"),
+            send: qsTr("Sends the whole performance to the edit buffer: nothing is stored"), fromLib: qsTr("Opens the performance selected in the Librarian"),
+            compare: qsTr("Compare with the performance as it was opened (COMPARE on the instrument)"),
+            open: qsTr("Open a performance: read it from the instrument, take it from the Librarian, or start a new one."),
+            neu: qsTr("New performance"), instances: "PART",
+            replaced: qsTr("The performance in %1 is replaced; afterwards it is read back and checked.")
+        }
+    })[editor.kind]
+    readonly property string tNone: texts.none
+    readonly property string tRead: texts.read
+    readonly property string tSend: texts.send
+    readonly property string tFromLib: texts.fromLib
+    readonly property string tCompare: texts.compare
+    readonly property string tOpen: texts.open
+    readonly property string tNew: texts.neu
+    readonly property string tInstances: texts.instances
+
+    // STORE dal pannello dello strumento
+    Connections {
+        target: editor
+        function onStoreRequested() { storeVoice.open() }
+    }
+
+    // Drum Kit: il tasto suonato sullo strumento o sul pannello sceglie il Key (come sullo strumento)
+    Connections {
+        target: midi
+        enabled: page.drum && page.followNotes && page.visible
+        function onNoteEvent(note, on, source) {
+            if (!on || source === "player") return
+            var i = note - editor.firstNote
+            if (i >= 0 && i < editor.instanceLabels.length) editor.instanceIndex = i
+        }
+    }
+
+    component Btn: Button {
+        id: b
+        property bool primary: false
+        property string tip: ""
+        implicitHeight: 30
+        leftPadding: 10; rightPadding: 10
+        ToolTip.visible: hovered && tip !== ""; ToolTip.text: tip; ToolTip.delay: 500
+        property string iconName: ""
+        contentItem: IconText { text: b.text; icon: b.iconName; allowStack: false; dark: b.primary; iconOpacity: 1; color: b.primary ? Theme.accentText : Theme.text; bold: b.primary || b.checked; fontSize: 13; opacity: b.enabled ? 1 : 0.4 }
+        background: Rectangle { radius: 6; color: b.primary ? Theme.accent : (b.checked ? "#203543" : (b.down ? Theme.borderStrong : Theme.surface2)); border.color: b.checked ? Theme.accent : (b.primary ? Theme.accent : Theme.borderStrong); opacity: b.enabled ? 1 : 0.6 }
+    }
+
+    ColumnLayout {
+        anchors.fill: parent
+        spacing: 10
+
+        // ---- Barra della voce ----
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: bar.implicitHeight + 16
+            radius: 8; color: Theme.surface; border.color: Theme.border
+            RowLayout {
+                id: bar
+                anchors.fill: parent; anchors.margins: 8; spacing: 8
+                TextField {
+                    id: nameField
+                    Layout.preferredWidth: 170
+                    enabled: editor.hasVoice
+                    text: editor.name
+                    maximumLength: 10
+                    font.family: Theme.mono; font.pixelSize: 18; font.bold: true
+                    color: Theme.text
+                    background: Rectangle { radius: 6; color: Theme.surface2; border.color: nameField.activeFocus ? Theme.accent : Theme.borderStrong }
+                    onEditingFinished: editor.setName(text)
+                }
+                ColumnLayout {
+                    Layout.preferredWidth: 190; Layout.minimumWidth: 60; Layout.alignment: Qt.AlignTop
+                    spacing: 0
+                    Text { Layout.fillWidth: true; elide: Text.ElideRight; text: editor.hasVoice ? editor.source : page.tNone; color: Theme.textSoft; font.pixelSize: 12
+                        ToolTip.visible: srcMa.containsMouse && truncated; ToolTip.text: text
+                        MouseArea { id: srcMa; anchors.fill: parent; hoverEnabled: true } }
+                    Text {
+                        Layout.fillWidth: true; elide: Text.ElideRight
+                        text: !editor.hasVoice ? "" : editor.confirmed ? (editor.modified ? qsTr("Changes sent live to the instrument") : qsTr("Values confirmed by the instrument")) : (midi.online ? qsTr("Values of the application: not yet in the instrument") : qsTr("Offline: values of the application"))
+                        color: editor.confirmed ? Theme.ok : Theme.warn; font.pixelSize: 12
+                    }
+                }
+                // Comandi a gruppi, come nel Librarian: la patch, lo strumento, la libreria, il confronto.
+                // Ogni gruppo va a capo intero quando la finestra è stretta (linee guida UI §7.1)
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: 8
+                // Patch: scegliere, crearne una nuova, chiudere
+                ToolGroup {
+                    Btn {
+                        visible: editor.kind === "voice" || editor.kind === "drum"
+                        text: editor.kind === "drum" ? qsTr("Choose a kit…") : qsTr("Choose a voice…")
+                        iconName: "dial"
+                        enabled: midi.online
+                        tip: qsTr("Puts the instrument in VOICE mode on the chosen program and reads it into the editor")
+                        onClicked: page.guardClose(function() { page.chooseVoiceRequested() })
+                    }
+                    Btn { text: page.tNew; onClicked: page.guardClose(function() { editor.newVoice() }) }
+                    // Chiudere il patch (bug 14): con modifiche si chiede prima
+                    Btn {
+                        text: qsTr("Close"); enabled: editor.hasVoice
+                        tip: qsTr("Closes the patch being edited; if there are changes you can save them first")
+                        onClicked: page.guardClose(function() { editor.closePatch() })
+                    }
+                }
+                // Strumento: leggere, inviare, dal vivo, Store
+                ToolGroup {
+                    Btn { text: qsTr("Read from the instrument"); iconName: "ricevi"; enabled: midi.online; onClicked: editor.receive(); tip: page.tRead }
+                    Btn { text: qsTr("Send"); iconName: "invia"; enabled: midi.online && editor.hasVoice; onClicked: editor.send(); tip: page.tSend }
+                    Check { text: qsTr("Live"); checked: editor.live; onToggled: editor.live = checked; ToolTip.visible: hovered; ToolTip.text: qsTr("Every change is sent at once to the instrument (Parameter Change)") }
+                    Btn {
+                        visible: editor.mode !== "VOICE"
+                        text: qsTr("%1 mode").arg(editor.mode); enabled: midi.online
+                        onClicked: midi.modeChange(editor.mode)
+                        tip: qsTr("Switches the instrument to %1 mode, where the changes can be heard").arg(editor.mode)
+                    }
+                    Btn { text: qsTr("Store…"); iconName: "store"; primary: true; enabled: midi.online && editor.hasVoice; onClicked: storeVoice.open() }
+                }
+                // Libreria aperta nel Librarian
+                ToolGroup {
+                    Btn { text: qsTr("From the library"); enabled: { librarian.bank; return librarian.current >= 0 && editor.libraryHasMine(librarian.current) } onClicked: editor.editLibrarySlot(librarian.current); tip: page.tFromLib }
+                    Btn { text: qsTr("Back to the library"); enabled: { editor.revision; return editor.fromLibrary() } onClicked: editor.backToLibrary() }
+                    Btn {
+                        text: qsTr("Save in the library…"); iconName: "librarian"; enabled: editor.hasVoice
+                        tip: qsTr("Puts the patch in a position of your choice in the library open in the Librarian (works offline too)")
+                        onClicked: page.saveToLibrary(null)
+                    }
+                }
+                // Modifiche e confronto: annulla, A/B, reset
+                ToolGroup {
+                    Btn { text: "↶"; tip: qsTr("Undo"); enabled: editor.canUndo; onClicked: editor.undo() }
+                    Btn { text: "↷"; tip: qsTr("Redo"); enabled: editor.canRedo; onClicked: editor.redo() }
+                    // A/B con due fotografie (bug 13): A e B mostrano cosa contengono e quale è caricata;
+                    // «Fotografa» mette i valori attuali nello slot scelto
+                    Rectangle {
+                        implicitWidth: abRow.implicitWidth + 8; implicitHeight: 34
+                        radius: 7; color: "transparent"
+                        border.color: editor.abDirty ? Theme.warn : "transparent"
+                        RowLayout {
+                            id: abRow
+                            anchors.centerIn: parent; spacing: 4
+                            Repeater {
+                                model: ["A", "B"]
+                                delegate: AbstractButton {
+                                    id: ab
+                                    required property string modelData
+                                    readonly property bool full: modelData === "A" ? editor.hasA : editor.hasB
+                                    readonly property bool loaded: editor.abLoaded === modelData
+                                    readonly property bool target: editor.abSelected === modelData
+                                    enabled: editor.hasVoice && (modelData === "A" || editor.canUseB)
+                                    implicitWidth: 34; implicitHeight: 28
+                                    onClicked: page.abChoose(modelData)
+                                    Accessible.name: qsTr("Snapshot %1").arg(modelData) + (full ? "" : " " + qsTr("(empty)")) + (loaded ? " " + qsTr("(loaded)") : "")
+                                    ToolTip.visible: hovered; ToolTip.delay: 400
+                                    ToolTip.text: !full ? qsTr("%1 is empty: select it, then press Snapshot").arg(modelData)
+                                                : loaded ? qsTr("The current values are those of %1").arg(modelData)
+                                                : qsTr("Load the values of %1").arg(modelData)
+                                    contentItem: Text { text: ab.modelData; color: ab.loaded ? Theme.accentText : Theme.text; font.bold: true; font.pixelSize: 14; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; opacity: ab.enabled ? 1 : 0.35 }
+                                    background: Rectangle {
+                                        radius: 5
+                                        color: ab.loaded ? Theme.accent : (ab.down ? Theme.borderStrong : Theme.surface2)
+                                        border.color: ab.full ? Theme.accent : Theme.borderStrong
+                                        border.width: ab.full ? 2 : 1
+                                        // slot di destinazione della prossima fotografia
+                                        Rectangle { visible: ab.target; anchors.bottom: parent.bottom; anchors.horizontalCenter: parent.horizontalCenter; anchors.bottomMargin: 2; width: 14; height: 3; radius: 1.5; color: ab.loaded ? Theme.accentText : Theme.accent }
+                                    }
+                                }
+                            }
+                            Btn {
+                                text: qsTr("Snapshot %1").arg(editor.abSelected)
+                                iconName: "confronta"
+                                enabled: editor.hasVoice
+                                implicitHeight: 28
+                                tip: qsTr("Puts the current values in %1").arg(editor.abSelected)
+                                onClicked: page.abShoot()
+                            }
+                            Text {
+                                visible: editor.abDirty
+                                text: qsTr("modified"); color: Theme.warn; font.pixelSize: 12; font.italic: true; rightPadding: 4
+                                Accessible.name: qsTr("The current values are not in A nor in B")
+                            }
+                        }
+                    }
+
+                    Btn {
+                        text: qsTr("Reset"); enabled: editor.modified
+                        onClicked: editor.reset()
+                        tip: qsTr("Back to the starting values, as opened or last stored (Undo brings the changes back)")
+                    }
+                }
+                }
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true; Layout.fillHeight: true
+            spacing: 10
+
+            // ---- Pagine ----
+            // Pagine in due schede separate: la parte comune e quella di Element/Key/Part/Zone
+            Item {
+                Layout.preferredWidth: 224; Layout.fillHeight: true
+                // La colonna scorre quando le pagine e le parti non ci stanno (Multi: 16 parti)
+                Flickable {
+                    id: pagesFlick
+                    anchors.fill: parent
+                    clip: true
+                    contentHeight: pagesCol.implicitHeight
+                    boundsBehavior: Flickable.StopAtBounds
+                    ScrollBar.vertical: ScrollBar { policy: pagesFlick.contentHeight > pagesFlick.height ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff }
+                ColumnLayout {
+                    id: pagesCol
+                    width: pagesFlick.width - (pagesFlick.contentHeight > pagesFlick.height ? 10 : 0); spacing: 10
+                    Rectangle {
+                    Layout.fillWidth: true; implicitHeight: commonCol.implicitHeight + 16
+                    radius: 8; color: Theme.surface; border.color: Theme.border
+                    ColumnLayout {
+                    id: commonCol
+                    x: 8; y: 8; width: parent.width - 16; spacing: 4
+                    Text { text: qsTr("Common").toUpperCase(); color: Theme.textDim; font.pixelSize: 12; font.bold: true; font.letterSpacing: 0.8 }
+                    AbstractButton {
+                        id: mixBtn
+                        visible: page.hasMixer || page.drum
+                        Layout.fillWidth: true; implicitHeight: 30
+                        onClicked: page.mixer = true
+                        contentItem: Text { text: page.drum ? qsTr("Key list") : qsTr("Mixer"); color: page.mixer ? Theme.text : Theme.textSoft; font.bold: page.mixer; leftPadding: 8; verticalAlignment: Text.AlignVCenter }
+                        background: Rectangle { radius: 6; color: page.mixer ? "#203543" : (mixBtn.hovered ? Theme.surface2 : "transparent") }
+                    }
+                    Repeater {
+                        model: editor.pages.filter(function(p) { return !p.element })
+                        delegate: PageButton { required property var modelData; key: modelData.key; title: modelData.title; isElement: false }
+                    }
+                    }
+                    }
+                    Rectangle {
+                    Layout.fillWidth: true; implicitHeight: elemCol.implicitHeight + 16
+                    radius: 8; color: Theme.surface; border.color: Theme.border
+                    ColumnLayout {
+                    id: elemCol
+                    x: 8; y: 8; width: parent.width - 16; spacing: 4
+                    Text { text: page.tInstances; color: Theme.textDim; font.pixelSize: 12; font.bold: true; font.letterSpacing: 0.8 }
+                    // Voice: 4 Element con la spia di accensione
+                    Flow {
+                        Layout.fillWidth: true
+                        visible: !page.drum
+                        spacing: 4
+                        Repeater {
+                            model: page.drum ? 0 : editor.instanceLabels.length
+                            delegate: AbstractButton {
+                                id: eb
+                                required property int index
+                                implicitWidth: editor.instanceLabels[index].length > 2 ? 52 : 38; implicitHeight: 30
+                                readonly property bool on: editor.instanceSwitches.length === 0 || editor.instanceSwitches[index] === true
+                                readonly property bool isLinked: editor.linked.indexOf(index) >= 0
+                                MouseArea { id: ebm; anchors.fill: parent; hoverEnabled: true; onClicked: function(m) { page.pickInstance(eb.index, m.modifiers) } }
+                                ToolTip.visible: ebm.containsMouse; ToolTip.delay: 700
+                                ToolTip.text: page.tInstances + " " + editor.instanceLabels[index] + " — " + qsTr("Ctrl+click or Shift+click to edit several together.")
+                                Accessible.name: page.tInstances + " " + editor.instanceLabels[index] + (isLinked ? " · " + qsTr("edited together") : "")
+                                contentItem: Text { text: editor.instanceLabels[eb.index]; color: eb.on ? Theme.text : Theme.textDim; font.bold: page.element === eb.index; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                                background: Rectangle { radius: 6; color: page.element === eb.index ? "#203543" : eb.isLinked ? "#2a2440" : Theme.surface2; border.color: page.element === eb.index ? Theme.accent : eb.isLinked ? "#a58bff" : Theme.borderStrong; border.width: eb.isLinked ? 2 : 1
+                                    Rectangle { visible: editor.instanceSwitches.length > 0; width: 6; height: 6; radius: 3; anchors.top: parent.top; anchors.right: parent.right; anchors.margins: 3; color: eb.on ? Theme.ok : "#555" } }
+                            }
+                        }
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        visible: { editor.revision; return !editor.instanceVerifiable(page.element) }
+                        text: qsTr("PLG part: supported from the documentation only, it could not be tested on an instrument with boards.")
+                        color: Theme.warn; font.pixelSize: 12; wrapMode: Text.WordWrap
+                    }
+                    // Drum Kit: tasto scelto, precedente e successivo; la tastiera sopra i parametri
+                    RowLayout {
+                        visible: page.drum
+                        spacing: 4
+                        Btn { text: "◀"; enabled: page.element > 0; onClicked: editor.instanceIndex = page.element - 1; Accessible.name: qsTr("Previous key") }
+                        Text {
+                            Layout.fillWidth: true
+                            text: editor.instanceLabels[page.element] || ""
+                            color: Theme.text; font.family: Theme.mono; font.pixelSize: 16; font.bold: true; horizontalAlignment: Text.AlignHCenter
+                        }
+                        Btn { text: "▶"; enabled: page.element < editor.instanceLabels.length - 1; onClicked: editor.instanceIndex = page.element + 1; Accessible.name: qsTr("Next key") }
+                    }
+                    Check {
+                        visible: page.drum
+                        text: qsTr("Follow played notes"); checked: page.followNotes; onToggled: page.followNotes = checked
+                        ToolTip.visible: hovered; ToolTip.text: qsTr("The key played on the instrument or on the panel becomes the key being edited")
+                    }
+                    // Copia, incolla e scambio (EDC-20) su una riga, in tre parti uguali; Ctrl+clic o Maiusc+clic
+                    // per modificarne più insieme (DRM-10) sta nel suggerimento dei pulsanti 1–4
+                    RowLayout {
+                        Layout.fillWidth: true; spacing: 4
+                        visible: editor.hasVoice
+                        Btn {
+                            text: qsTr("Copy"); implicitHeight: 26; Layout.fillWidth: true; Layout.preferredWidth: 1; leftPadding: 4; rightPadding: 4
+                            tip: editor.linked.length > 1 ? qsTr("Copies the %n selected", "", editor.linked.length) : qsTr("Copies %1 %2").arg(page.tInstance).arg(editor.instanceLabels[page.element] || "")
+                            onClicked: editor.copyInstances(editor.linked.length > 1 ? editor.linked : [page.element])
+                        }
+                        Btn {
+                            text: qsTr("Paste"); implicitHeight: 26; Layout.fillWidth: true; Layout.preferredWidth: 1; leftPadding: 4; rightPadding: 4
+                            enabled: { editor.revision; return editor.instanceClip !== "" && editor.canPasteInstances(page.element) }
+                            tip: editor.instanceClip !== "" ? qsTr("Pastes %1 from %2 %3 on").arg(editor.instanceClip).arg(page.tInstance).arg(editor.instanceLabels[page.element] || "") : qsTr("Copy first")
+                            onClicked: editor.pasteInstances(page.element)
+                        }
+                        Btn {
+                            text: qsTr("Swap…"); implicitHeight: 26; Layout.fillWidth: true; Layout.preferredWidth: 1; leftPadding: 4; rightPadding: 4
+                            tip: qsTr("Swaps %1 %2 with another one").arg(page.tInstance).arg(editor.instanceLabels[page.element] || "")
+                            onClicked: swapPicker.openWith(qsTr("Swap %1 %2 with…").arg(page.tInstance).arg(editor.instanceLabels[page.element] || ""), editor.instanceLabels, page.element)
+                        }
+                    }
+                    Text {
+                        visible: editor.linked.length > 1
+                        Layout.fillWidth: true; wrapMode: Text.WordWrap; font.pixelSize: 12
+                        color: "#c9b8ff"
+                        text: qsTr("Edited together: %1. Numbers change by the same amount, lists and switches take the same value.").arg(editor.linked.map(function(i) { return editor.instanceLabels[i] }).join(", "))
+                    }
+                    Btn {
+                        visible: editor.linked.length > 1; implicitHeight: 26
+                        text: qsTr("Edit one at a time"); onClicked: editor.clearLinked()
+                    }
+                    Text {
+                        visible: editor.instanceClip !== "" || editor.groupClip !== ""
+                        Layout.fillWidth: true; wrapMode: Text.WordWrap; font.pixelSize: 12; color: Theme.textDim
+                        text: qsTr("Clipboard: %1").arg([editor.instanceClip, editor.groupClip].filter(function(x) { return x !== "" }).join(" · "))
+                    }
+                    Rectangle { Layout.fillWidth: true; Layout.topMargin: 4; Layout.bottomMargin: 2; height: 1; color: Theme.border }
+                    Repeater {
+                        model: editor.pages.filter(function(p) { return p.element })
+                        delegate: PageButton { required property var modelData; key: modelData.key; title: modelData.title; isElement: true }
+                    }
+                    }
+                    }
+                }
+                }
+            }
+
+            // ---- Parametri ----
+            Rectangle {
+                Layout.fillWidth: true; Layout.fillHeight: true
+                radius: 8; color: Theme.surface; border.color: Theme.border
+                DrumKeyList {
+                    anchors.fill: parent; anchors.margins: 10
+                    visible: page.mixer && page.drum && editor.hasVoice
+                    editor: page.editor
+                    onOpenKey: function(i) {
+                        page.mixer = false
+                        editor.instanceIndex = i
+                        var el = editor.pages.filter(function(p) { return p.element })
+                        if (el.length && !page.elementPage) editor.page = el[0].key
+                    }
+                }
+                PartMixer {
+                    anchors.fill: parent; anchors.margins: 10
+                    visible: page.mixer && page.hasMixer && editor.hasVoice
+                    editor: page.editor
+                    onChooseVoice: function(id, i, b, n) { page.choosePartVoiceRequested(id, i, b, n) }
+                    onOpenPart: function(i) {
+                        page.mixer = false
+                        editor.instanceIndex = i
+                        var el = editor.pages.filter(function(p) { return p.element })
+                        if (el.length && !page.elementPage) editor.page = el[0].key
+                    }
+                }
+                // Parte, zona o element in modifica sempre in evidenza (bug 5)
+                Rectangle {
+                    id: partBanner
+                    visible: !page.mixer && editor.hasVoice && page.elementPage && !page.drum && editor.kind !== "voice"
+                    anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 10
+                    height: visible ? bannerCol.implicitHeight + 10 : 0
+                    radius: 6; color: "#16283a"; border.color: Theme.accent
+                    readonly property var part: {
+                        editor.revision
+                        var l = page.hasMixer ? editor.partSummary() : []
+                        for (var i = 0; i < l.length; i++) if (l[i].index === page.element) return l[i]
+                        return null
+                    }
+                    Column {
+                        id: bannerCol
+                        anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; anchors.leftMargin: 10
+                        Text {
+                            width: parent.width; elide: Text.ElideRight; color: Theme.text; font.pixelSize: 14; textFormat: Text.StyledText
+                            text: qsTr("Editing %1 <b>%2</b>").arg(page.tInstances.toLowerCase()).arg(editor.instanceLabels[page.element] || "")
+                                  + (partBanner.part ? "  ·  <b>" + partBanner.part.voice + "</b>" + (partBanner.part.channel ? "  ·  " + qsTr("ch %1").arg(partBanner.part.channel) : "") : "")
+                        }
+                        Text {
+                            visible: editor.kind === "multi"
+                            width: parent.width; wrapMode: Text.WordWrap; color: Theme.textDim; font.pixelSize: 12
+                            text: qsTr("On the instrument, in Multi mode only Normal Voices of the parts can be edited (not Drum Kits nor Plug-in voices), and they are stored as User Voices.")
+                        }
+                    }
+                }
+                KeyStrip {
+                    id: strip
+                    visible: page.drum && editor.hasVoice && page.elementPage
+                    anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 10
+                    height: visible ? 54 : 0
+                }
+                // Striscia informativa del parametro scelto (bug 17): sempre visibile, anche al tocco,
+                // al posto dei tooltip. L'indirizzo SysEx solo in modalità di debug.
+                Rectangle {
+                    id: legend
+                    visible: editor.hasVoice && !page.mixer
+                    anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
+                    anchors.margins: 8
+                    height: infoCol.implicitHeight + 12
+                    radius: 6; color: Theme.surface2; border.color: Theme.border
+                    readonly property var info: { editor.revision; editor.selected; return editor.selected ? editor.paramInfo(editor.selected, page.element, appSettings.effectiveLanguage) : ({}) }
+                    Column {
+                        id: infoCol
+                        anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                        anchors.leftMargin: 10; anchors.rightMargin: 10; spacing: 2
+                        Text {
+                            width: parent.width; elide: Text.ElideRight; textFormat: Text.StyledText; font.pixelSize: 12; color: Theme.textSoft
+                            visible: !!legend.info.name
+                            text: "<b>" + (legend.info.name || "") + "</b>  <font color='" + Theme.textDim + "'>" + (legend.info.section || "") + "</font>"
+                                  + "  ·  " + qsTr("value %1").arg(legend.info.text || "")
+                                  + "  ·  " + qsTr("range %1 … %2").arg(legend.info.minText || "").arg(legend.info.maxText || "")
+                                  + (legend.info.defaultText !== undefined ? "  ·  " + qsTr("default %1").arg(legend.info.defaultText) : "")
+                                  + (appSettings.showAddresses ? "  ·  <font color='" + Theme.warn + "'>" + (legend.info.address || "") + " · " + (legend.info.datalist || "") + "</font>" : "")
+                        }
+                        Text {
+                            width: parent.width; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight; font.pixelSize: 12; color: Theme.text
+                            text: !legend.info.name ? qsTr("Choose a parameter to see what it does. Double-click a value to type it; the ⋯ button has default, starting value and centre.")
+                                : (legend.info.description || qsTr("No description yet for this parameter."))
+                                  + (legend.info.status ? "  " + qsTr("“?”: only one source describes it or the sources disagree; to be checked on the instrument.") : "")
+                        }
+                    }
+                }
+                // Tastiera con gli intervalli di Element, parti e zone (VCE-21, MST-12)
+                RangeKeyboard {
+                    id: rangeKb
+                    visible: editor.hasVoice && !page.drum && !page.mixer
+                    editor: page.editor
+                    collapsed: editor.kind === "multi"
+                    anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: legend.top
+                    anchors.leftMargin: 10; anchors.rightMargin: 10; anchors.bottomMargin: 6
+                    height: visible ? implicitHeight : 0
+                }
+                ScrollView {
+                    id: sv
+                    anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: rangeKb.visible ? rangeKb.top : legend.top
+                    anchors.top: strip.visible ? strip.bottom : partBanner.visible ? partBanner.bottom : parent.top
+                    anchors.margins: 10
+                    contentWidth: availableWidth
+                    visible: editor.hasVoice && !page.mixer
+                    // Gruppi su colonne bilanciate: ogni gruppo va nella colonna più corta, così non
+                    // restano buchi sotto i gruppi brevi
+                    Column {
+                    width: sv.availableWidth
+                    spacing: 10
+                    // Master EQ: le cinque bande in una curva sola (bug 15)
+                    ResponseCurve {
+                        visible: page.pageKey === "meq" && page.groups.length > 0
+                        width: parent.width; height: visible ? 150 : 0
+                        editor: page.editor
+                        mode: "meq"
+                        instance: 0
+                        bands: visible ? page.groups.map(function(g) { return { title: g.title, params: page.currentAll(g.params) } }) : []
+                    }
+                    EffectChain {
+                        width: parent.width
+                        editor: page.editor
+                        groups: page.rawGroups
+                        sourceLabel: ({ voice: qsTr("Voice"), drum: qsTr("Drum Kit"), performance: qsTr("Parts"), multi: qsTr("Parts"), master: qsTr("Master") })[editor.kind] || ""
+                    }
+                    Row {
+                        id: columnsRow
+                        spacing: 10
+                        readonly property int count: Math.max(1, Math.min(4, Math.floor((sv.availableWidth + 10) / 330)))
+                        readonly property real colWidth: (sv.availableWidth - (count - 1) * 10) / count
+                        // Pagina degli effetti: le colonne seguono lo schema da sinistra a destra
+                        // (Insertion, poi Chorus, poi Reverb), non l'altezza
+                        function effectKind(grp) {
+                            var ps = grp.params
+                            for (var i = 0; i < ps.length; i++) {
+                                var t = ps[i].table
+                                if (t === "INSERT_CONNECT1" || t === "INSFX_TYPES") return "ins"
+                                if (t === "CHORUS_TYPES") return "chorus"
+                                if (t === "REVERB_TYPES") return "reverb"
+                            }
+                            return ""
+                        }
+                        function effectColumns(g) {
+                            var ins = [], ch = [], rv = [], rest = []
+                            for (var i = 0; i < g.length; i++) {
+                                var k = effectKind(g[i])
+                                if (k === "ins") ins.push(g[i]); else if (k === "chorus") ch.push(g[i]); else if (k === "reverb") rv.push(g[i]); else rest.push(g[i])
+                            }
+                            var slots = []
+                            // Con 4 colonne Insertion B ha la sua; altrimenti A e B stanno insieme, come in parallelo
+                            if (ins.length > 2 && count >= 4) { slots.push(ins.slice(0, ins.length - 1)); slots.push([ins[ins.length - 1]]) }
+                            else if (ins.length) slots.push(ins)
+                            if (ch.length) slots.push(ch)
+                            if (rv.length) slots.push(rv)
+                            var cols = []
+                            for (var c = 0; c < count; c++) cols.push([])
+                            for (var j = 0; j < slots.length; j++) cols[Math.min(j, count - 1)] = cols[Math.min(j, count - 1)].concat(slots[j])
+                            // Il resto (Master Effect...) nella colonna più corta
+                            for (var r = 0; r < rest.length; r++) {
+                                var best = 0
+                                for (var c2 = 1; c2 < count; c2++) if (cols[c2].length < cols[best].length) best = c2
+                                cols[best].push(rest[r])
+                            }
+                            return cols
+                        }
+                        readonly property var columns: {
+                            var g = page.groups
+                            for (var e = 0; e < g.length; e++) if (effectKind(g[e]) === "chorus" || effectKind(g[e]) === "reverb") return effectColumns(g)
+                            var cols = [], h = []
+                            for (var c = 0; c < count; c++) { cols.push([]); h.push(0) }
+                            for (var i = 0; i < g.length; i++) {
+                                var est = 34 + (g[i].envelope ? 140 : 0) + (curveKind(g[i]) !== "" ? 128 : 0)
+                                for (var k = 0; k < g[i].params.length; k++) est += (g[i].params[k].control === "patch" ? 54 : 28) + 4
+                                var best = 0
+                                for (var j = 1; j < count; j++) if (h[j] < h[best] - 1) best = j
+                                cols[best].push(g[i]); h[best] += est + 10
+                            }
+                            return cols
+                        }
+                        Repeater {
+                            model: columnsRow.columns
+                            delegate: Column {
+                                id: column
+                                required property var modelData
+                                width: columnsRow.colWidth
+                                spacing: 10
+                                Repeater {
+                                    model: column.modelData
+                                    delegate: Rectangle {
+                                        id: card
+                                        required property var modelData
+                                        width: column.width
+                                        height: col.implicitHeight + 16
+                                        radius: 8; color: Theme.surface2; border.color: Theme.border
+                                        Column {
+                                            id: col
+                                            x: 10; y: 8; width: parent.width - 20; spacing: 4
+                                            RowLayout {
+                                                width: col.width; spacing: 4
+                                                Text { Layout.fillWidth: true; text: card.modelData.title; color: Theme.textDim; font.pixelSize: 12; font.bold: true; font.letterSpacing: 0.6; bottomPadding: 2; elide: Text.ElideRight }
+                                                AbstractButton {
+                                                    id: gmb
+                                                    implicitWidth: 24; implicitHeight: 18
+                                                    onClicked: page.openGroupMenu(card.modelData.title, gmb)
+                                                    Accessible.name: qsTr("Copy and paste %1").arg(card.modelData.title)
+                                                    contentItem: Text { text: "⋯"; color: gmb.hovered ? Theme.text : Theme.textDim; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                                                    background: Rectangle { radius: 4; color: gmb.hovered ? Theme.surface : "transparent" }
+                                                }
+                                            }
+                                            Envelope {
+                                                visible: card.modelData.envelope === true
+                                                width: col.width; height: visible ? implicitHeight : 0
+                                                editor: page.editor
+                                                params: page.currentAll(card.modelData.params)
+                                                instance: page.element
+                                            }
+                                            // Curva del filtro o dell'EQ (bug 15): teorica, con i punti da trascinare
+                                            ResponseCurve {
+                                                readonly property string kindOf: page.curveKind(card.modelData)
+                                                visible: kindOf !== ""
+                                                width: col.width; height: visible ? implicitHeight : 0
+                                                editor: page.editor
+                                                mode: kindOf || "filter"
+                                                params: visible ? page.currentAll(card.modelData.params) : []
+                                                instance: page.element
+                                            }
+                                            Repeater {
+                                                model: card.modelData.params
+                                                delegate: ParamRow { required property var modelData; param: modelData; width: col.width }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    }
+                }
+                Column {
+                    anchors.centerIn: parent; spacing: 12
+                    visible: !editor.hasVoice
+                    Text { text: page.tOpen; color: Theme.textDim; width: 460; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter }
+                    Row {
+                        anchors.horizontalCenter: parent.horizontalCenter; spacing: 8
+                        Btn { text: qsTr("Read from the instrument"); enabled: midi.online; onClicked: editor.receive() }
+                        Btn { text: page.tNew; onClicked: page.guardClose(function() { editor.newVoice() }) }
+                // Chiudere il patch (bug 14): con modifiche si chiede prima
+                Btn {
+                    text: qsTr("Close"); enabled: editor.hasVoice
+                    tip: qsTr("Closes the patch being edited; if there are changes you can save them first")
+                    onClicked: page.guardClose(function() { editor.closePatch() })
+                }
+                    }
+                }
+            }
+        }
+    }
+
+
+    // Tastiera dei 73 tasti del Drum Kit (C0-C6): il tasto scelto è evidenziato, un clic lo sceglie
+    // e lo fa sentire, come premere il tasto sullo strumento.
+    component KeyStrip: Item {
+        id: ks
+        readonly property int first: editor.firstNote
+        readonly property int count: editor.instanceLabels.length
+        function isBlack(n) { var k = n % 12; return k === 1 || k === 3 || k === 6 || k === 8 || k === 10 }
+        function whiteIndex(n) { var c = 0; for (var i = first; i < n; i++) if (!isBlack(i)) c++; return c }
+        readonly property int whites: whiteIndex(first + count)
+        readonly property real kw: width / Math.max(1, whites)
+        Repeater {
+            model: ks.count
+            delegate: Rectangle {
+                id: k
+                required property int index
+                readonly property int note: ks.first + index
+                readonly property bool black: ks.isBlack(note)
+                readonly property bool sel: page.element === index
+                readonly property bool on: editor.instanceSwitches[index] !== false
+                x: black ? ks.whiteIndex(note) * ks.kw - ks.kw * 0.32 : ks.whiteIndex(note) * ks.kw
+                z: black ? 2 : 1
+                width: black ? ks.kw * 0.64 : ks.kw - 1
+                height: black ? ks.height * 0.6 : ks.height
+                radius: 2
+                readonly property bool isLinked: editor.linked.indexOf(index) >= 0
+                color: sel ? Theme.accent : isLinked ? (black ? "#4b3d8a" : "#b9a8ff") : (black ? (on ? "#1c1c1e" : "#3a3a3c") : (on ? "#eeeeea" : "#8f8f8c"))
+                border.color: black ? "#000" : "#9a9a96"
+                Rectangle { visible: k.sel; width: parent.width; height: 3; color: Theme.felt }
+                Text {
+                    visible: !k.black && (k.note % 12 === 0 || k.sel)
+                    text: editor.instanceLabels[k.index]
+                    anchors.bottom: parent.bottom; anchors.bottomMargin: 2; anchors.horizontalCenter: parent.horizontalCenter
+                    font.pixelSize: Math.max(8, Math.min(11, ks.kw * 0.45)); color: k.sel ? Theme.accentText : "#6a6d74"
+                }
+                Accessible.role: Accessible.Button
+                Accessible.name: qsTr("Key %1").arg(editor.instanceLabels[k.index]) + (k.on ? "" : " · " + qsTr("off"))
+                MouseArea {
+                    anchors.fill: parent
+                    onPressed: function(m) { page.pickInstance(k.index, m.modifiers); if (midi.online) midi.noteOn(k.note, 100) }
+                    onReleased: if (midi.online) midi.noteOff(k.note)
+                }
+            }
+        }
+    }
+
+    // Nomi chiari delle pagine; il nome dello strumento resta accanto (GENERAL, ARP, CTL SET…)
+    function pageLabel(key, title) {
+        var names = {
+            general: qsTr("General page"), arp: qsTr("Arpeggio"), ctlset: qsTr("Controllers"), lfo: qsTr("Common LFO"),
+            effect: qsTr("Effects"), other: qsTr("Other parameters"), meq: qsTr("Master EQ"), adin: qsTr("Audio input"),
+            osc: qsTr("Wave and key range"), pitch: qsTr("Pitch"), filter: qsTr("Filter"), amp: qsTr("Volume and envelope"),
+            elfo: qsTr("LFO"), eq: qsTr("Equalizer"), eother: qsTr("Other parameters"), keffect: qsTr("Effects"),
+            kother: qsTr("Other parameters"), voice: qsTr("Voice and notes"), output: qsTr("Volume and pan"),
+            tone: qsTr("Pitch and filter"), peq: qsTr("Equalizer"), rcvsw: qsTr("Received controllers"),
+            pother: qsTr("Other parameters"), zone: qsTr("Zone"), transmit: qsTr("Transmitted controllers"), zother: qsTr("Other parameters")
+        }
+        return names[key] || title
+    }
+
+    // Gruppo di comandi (bordo leggero, senza titolo), come nel Librarian
+    component ToolGroup: Rectangle {
+        default property alias content: tgRow.data
+        width: tgRow.implicitWidth + 10; height: tgRow.implicitHeight + 8
+        radius: 8; color: "transparent"; border.color: Theme.border
+        Row { id: tgRow; x: 5; y: 4; spacing: 4 }
+    }
+
+    component PageButton: AbstractButton {
+        id: pb
+        property string key
+        property string title
+        property bool isElement
+        Layout.fillWidth: true
+        implicitHeight: 30
+        readonly property bool on: page.pageKey === pb.key && !page.mixer
+        onClicked: { page.mixer = false; editor.page = key }
+        // Nome chiaro della pagina, e a destra il nome della pagina sullo strumento (per chi lavora sul pannello)
+        readonly property string label: page.pageLabel(pb.key, pb.title)
+        contentItem: RowLayout {
+            spacing: 6
+            Text { Layout.fillWidth: true; text: pb.label; color: pb.on ? Theme.text : Theme.textSoft; font.bold: pb.on; leftPadding: 8; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter }
+            Text { visible: pb.label !== pb.title; text: pb.title; color: Theme.textDim; font.pixelSize: 10; font.family: Theme.mono; rightPadding: 6 }
+        }
+        ToolTip.visible: hovered && pb.label !== pb.title; ToolTip.delay: 600
+        ToolTip.text: qsTr("%1 — on the instrument: %2").arg(pb.label).arg(pb.title)
+        background: Rectangle { radius: 6; color: pb.on ? "#203543" : (pb.hovered ? Theme.surface2 : "transparent") }
+    }
+
+    component ParamRow: Item {
+        id: row
+        property var param
+        readonly property var p: page.current(param)
+        readonly property int inst: page.element
+        height: param.control === "patch" ? 54 : (appSettings.touchMode ? 44 : 28)
+        readonly property bool chosen: editor.selected === param.id
+        // Parametro scelto: è quello che mostrano il display e la manopola del pannello
+        Rectangle {
+            anchors.fill: parent; anchors.margins: -3
+            radius: 5; color: row.chosen ? "#18303d" : "transparent"; border.color: row.chosen ? Theme.accent : "transparent"
+        }
+        MouseArea {
+            anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton
+            onPressed: function(m) {
+                editor.selected = row.param.id
+                page.forceActiveFocus()
+                if (m.button === Qt.RightButton) { page.openParamMenu(row, row); m.accepted = true } else m.accepted = false
+            }
+            pressAndHoldInterval: 600
+            onPressAndHold: page.openParamMenu(row, row)
+        }
+        RowLayout {
+            anchors.fill: parent; spacing: 6
+            Text {
+                Layout.preferredWidth: 130
+                text: row.param.name; color: Theme.textSoft; font.pixelSize: 12; elide: Text.ElideRight
+                ToolTip.visible: nameMa.containsMouse; ToolTip.delay: 400
+                ToolTip.text: (appSettings.showAddresses ? row.param.datalist + " · " + row.param.address + "\n" : "")
+                              + qsTr("Click to select; the description is in the strip at the bottom.")
+                              + (row.param.status === "verify" ? "\n" + qsTr("Sources disagree: to be checked") : row.param.status === "single" ? "\n" + qsTr("Single source") : "")
+                MouseArea { id: nameMa; anchors.fill: parent; hoverEnabled: true }
+            }
+            Text { visible: row.param.status !== ""; text: "?"; color: Theme.warn; font.bold: true }
+            Loader {
+                Layout.fillWidth: true
+                // Forma del controllo decisa dal controller (UX-30)
+                sourceComponent: ({ "switch": sw, "patch": patchPick, "segments": segments, "steps": steps,
+                                    "picker": pickerButton, "combo": combo, "bipolar": bipolar, "range": range,
+                                    "slider": slider })[row.param.widget] || slider
+            }
+            Text {
+                id: valueText
+                Layout.preferredWidth: row.param.widget === "range" ? 96 : 64
+                visible: ["slider", "bipolar", "steps", "range"].indexOf(row.param.widget) >= 0
+                text: row.p.text; elide: Text.ElideRight; color: vma.containsMouse ? Theme.accent : Theme.text; font.family: Theme.mono; font.pixelSize: 12; horizontalAlignment: Text.AlignRight
+                font.underline: vma.containsMouse
+                // Doppio clic (o tocco sul valore in modalità tocco): inserimento del valore esatto (linee guida §3.2)
+                MouseArea {
+                    id: vma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.IBeamCursor
+                    onClicked: { editor.selected = row.param.id; if (appSettings.touchMode) page.typeValue(row, valueText) }
+                    onDoubleClicked: page.typeValue(row, valueText)
+                }
+            }
+            // Menu del parametro: inserimento, predefinito, valore iniziale, centro (linee guida §3.2, §8)
+            AbstractButton {
+                id: more
+                Layout.preferredWidth: appSettings.touchMode ? 40 : 20; Layout.fillHeight: true
+                visible: row.param.widget !== "patch"
+                opacity: row.chosen || hovered || appSettings.touchMode ? 1 : 0.25
+                onClicked: { editor.selected = row.param.id; page.openParamMenu(row, more) }
+                Accessible.name: qsTr("Options of %1").arg(row.param.name)
+                contentItem: Text { text: "⋯"; color: more.hovered ? Theme.accent : Theme.textDim; font.pixelSize: 16; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                background: Rectangle { radius: 4; color: more.hovered ? Theme.surface2 : "transparent" }
+            }
+        }
+        // Voce di una parte: banco e numero, con il nome del preset
+        Component {
+            id: patchPick
+            GridLayout {
+                columns: 2; rowSpacing: 2; columnSpacing: 4
+                // Master in modo PERFORM o MULTI: memoria utente e numero, nome dalla libreria aperta
+                Text {
+                    visible: row.p.memory !== undefined && row.p.memory !== ""
+                    Layout.preferredWidth: 96; text: row.p.memory || ""; color: Theme.textSoft; font.pixelSize: 12
+                }
+                NumSpin {
+                    visible: row.p.memory !== undefined && row.p.memory !== ""
+                    Layout.preferredWidth: 120
+                    from: 1; to: Math.max(1, row.p.memSize || 1); editable: true
+                    value: row.p.number + 1
+                    onValueModified: editor.setValue(row.p.programId, row.inst, value - 1)
+                }
+                ComboBox {
+                    id: bankBox
+                    visible: !row.p.memory
+                    implicitHeight: 26; Layout.preferredWidth: 96
+                    model: presets.banks
+                    currentIndex: row.p.bank
+                    onActivated: function(i) { editor.setPartVoice(row.param.id, row.inst, i, row.p.number) }
+                    contentItem: Text { leftPadding: 6; text: bankBox.displayText; color: Theme.text; font.pixelSize: 12; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
+                    background: Rectangle { radius: 5; color: Theme.surface; border.color: Theme.borderStrong }
+                }
+                NumSpin {
+                    visible: !row.p.memory
+                    Layout.preferredWidth: 120
+                    from: 1; to: Math.max(1, presets.size(row.p.bank)); editable: true
+                    value: row.p.number + 1
+                    onValueModified: editor.setPartVoice(row.param.id, row.inst, row.p.bank, value - 1)
+                }
+                RowLayout {
+                    Layout.columnSpan: 2; Layout.fillWidth: true; spacing: 6
+                    Text {
+                        Layout.fillWidth: true
+                        text: { presets.revision; return row.p.memory ? row.p.text.replace(/^\S+ \d+\s+/, "") : row.p.bank >= 0 ? presets.name(row.p.bank, row.p.number) : row.p.text }
+                        color: Theme.text; font.pixelSize: 12; elide: Text.ElideRight
+                    }
+                    // La stessa scelta dalla griglia dei suoni (categorie, ricerca, preferiti)
+                    Btn {
+                        visible: !row.p.memory
+                        implicitHeight: 26
+                        text: qsTr("Choose…"); iconName: "dial"
+                        onClicked: page.choosePartVoiceRequested(row.param.id, row.inst, row.p.bank, row.p.number)
+                    }
+                }
+            }
+        }
+        Component {
+            id: sw
+            Check { checked: row.p.value !== 0; text: row.p.text; onToggled: editor.setValue(row.param.id, row.inst, checked ? 1 : 0) }
+        }
+        Component {
+            id: combo
+            ComboBox {
+                id: cb
+                implicitHeight: 26
+                model: editor.tableLabels(row.param.table)
+                currentIndex: editor.tableIndex(row.param.table, row.p.value)
+                onActivated: function(i) { editor.setValue(row.param.id, row.inst, editor.tableValue(row.param.table, i)) }
+                contentItem: Text { leftPadding: 8; text: cb.currentIndex >= 0 ? cb.displayText : (row.p.text !== "" ? row.p.text : "—"); color: Theme.text; font.pixelSize: 12; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
+                background: Rectangle { radius: 5; color: Theme.surface; border.color: Theme.borderStrong }
+                // Tendina con i colori dell'app (lo stile di base la fa nera)
+                delegate: ItemDelegate {
+                    required property int index
+                    required property var modelData
+                    width: cb.width; height: 28
+                    highlighted: cb.highlightedIndex === index
+                    contentItem: Text { text: modelData; color: index === cb.currentIndex ? Theme.accent : Theme.text; font.pixelSize: 12; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
+                    background: Rectangle { color: parent.highlighted ? Theme.borderStrong : Theme.surface }
+                }
+                popup.background: Rectangle { color: Theme.surface; border.color: Theme.borderStrong; radius: 6 }
+                WheelHandler { onWheel: function(w) { var i = Math.max(0, Math.min(cb.count - 1, cb.currentIndex + (w.angleDelta.y > 0 ? -1 : 1))); editor.setValue(row.param.id, row.inst, editor.tableValue(row.param.table, i)) } }
+            }
+        }
+        // Liste brevi: tutte le voci come pulsanti affiancati
+        Component {
+            id: segments
+            Row {
+                id: seg
+                spacing: 2
+                // Etichette dal controller (sottocategoria) o dalla tabella del parametro
+                readonly property bool own: row.param.labels !== undefined && row.param.labels.length > 0
+                readonly property var labels: own ? row.param.labels : editor.tableLabels(row.param.table)
+                readonly property int cur: own ? row.p.value : editor.tableIndex(row.param.table, row.p.value)
+                Repeater {
+                    model: seg.labels
+                    delegate: AbstractButton {
+                        id: sb
+                        required property string modelData
+                        required property int index
+                        width: (seg.parent.width - (seg.labels.length - 1) * 2) / seg.labels.length; height: 24
+                        onClicked: editor.setValue(row.param.id, row.inst, seg.own ? index : editor.tableValue(row.param.table, index))
+                        Accessible.role: Accessible.RadioButton; Accessible.name: row.param.name + " " + modelData
+                        contentItem: Text { text: sb.modelData; color: sb.index === seg.cur ? Theme.accentText : Theme.textSoft; font.pixelSize: 12; font.bold: sb.index === seg.cur; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
+                        background: Rectangle { radius: 4; color: sb.index === seg.cur ? Theme.accent : (sb.hovered ? Theme.borderStrong : Theme.surface); border.color: sb.index === seg.cur ? Theme.accent : Theme.borderStrong }
+                    }
+                }
+            }
+        }
+        // Tabelle numeriche (tempi, frequenze): slider a passi sulle voci della tabella
+        Component {
+            id: steps
+            Slider {
+                id: st
+                readonly property int count: editor.tableLabels(row.param.table).length
+                from: 0; to: Math.max(1, count - 1); stepSize: 1; snapMode: Slider.SnapAlways
+                value: editor.tableIndex(row.param.table, row.p.value)
+                onMoved: editor.setValue(row.param.id, row.inst, editor.tableValue(row.param.table, Math.round(value)))
+                background: Rectangle { x: st.leftPadding; y: st.topPadding + st.availableHeight / 2 - 2; width: st.availableWidth; height: 4; radius: 2; color: "#0d0f12"
+                    Rectangle { width: st.visualPosition * parent.width; height: 4; radius: 2; color: Theme.accent } }
+                handle: Rectangle { x: st.leftPadding + st.visualPosition * (st.availableWidth - width); y: st.topPadding + st.availableHeight / 2 - 7; width: 14; height: 14; radius: 7; color: st.pressed ? Theme.text : Theme.textSoft }
+            }
+        }
+        // Liste lunghe: pulsante con la voce attuale; apre la schermata di scelta
+        Component {
+            id: pickerButton
+            AbstractButton {
+                id: pb
+                implicitHeight: 26
+                readonly property var labels: editor.tableLabels(row.param.table)
+                readonly property int cur: editor.tableIndex(row.param.table, row.p.value)
+                onClicked: {
+                    listPicker.paramId = row.param.id; listPicker.table = row.param.table; listPicker.inst = row.inst
+                    listPicker.openWith(row.param.name, pb.labels, pb.cur)
+                }
+                Accessible.name: row.param.name + ": " + (pb.labels[pb.cur] || "")
+                contentItem: RowLayout {
+                    spacing: 4
+                    Text { Layout.fillWidth: true; leftPadding: 8; text: (pb.labels[pb.cur] || row.p.text).split("|").slice(-2).join(" · "); color: Theme.text; font.pixelSize: 12; elide: Text.ElideRight }
+                    Text { text: "▦"; color: Theme.textDim; font.pixelSize: 12; rightPadding: 6 }
+                }
+                background: Rectangle { radius: 5; color: pb.hovered ? Theme.surface2 : Theme.surface; border.color: pb.hovered ? Theme.accent : Theme.borderStrong }
+                WheelHandler { onWheel: function(w) { var i = Math.max(0, Math.min(pb.labels.length - 1, pb.cur + (w.angleDelta.y > 0 ? -1 : 1))); editor.setValue(row.param.id, row.inst, editor.tableValue(row.param.table, i)) } }
+            }
+        }
+        // Valori con segno e pan: la barra parte dal centro
+        Component {
+            id: bipolar
+            Slider {
+                id: bp
+                from: row.param.min; to: row.param.max; stepSize: 1
+                value: row.p.value
+                onMoved: editor.setValue(row.param.id, row.inst, Math.round(value))
+                readonly property real zero: row.param.table === "PAN" ? 0.5 : Math.max(0, Math.min(1, (-row.param.offset - row.param.min) / Math.max(1, row.param.max - row.param.min)))
+                background: Rectangle { x: bp.leftPadding; y: bp.topPadding + bp.availableHeight / 2 - 2; width: bp.availableWidth; height: 4; radius: 2; color: "#0d0f12"
+                    Rectangle { x: Math.min(bp.zero, bp.visualPosition) * parent.width; width: Math.abs(bp.visualPosition - bp.zero) * parent.width; height: 4; radius: 2; color: Theme.accent }
+                    Rectangle { x: bp.zero * parent.width - 1; y: -3; width: 2; height: 10; color: Theme.textDim } }
+                handle: Rectangle { x: bp.leftPadding + bp.visualPosition * (bp.availableWidth - width); y: bp.topPadding + bp.availableHeight / 2 - 7; width: 14; height: 14; radius: 7; color: bp.pressed ? Theme.text : Theme.textSoft }
+            }
+        }
+        // Coppie low/high: un solo controllo a due maniglie
+        Component {
+            id: range
+            RangeSlider {
+                id: rs
+                from: row.p.low.min; to: row.p.low.max; stepSize: 1
+                first.value: row.p.low.value
+                second.value: row.p.high.value
+                first.onMoved: editor.setValue(row.p.low.id, row.inst, Math.round(first.value))
+                second.onMoved: editor.setValue(row.p.high.id, row.inst, Math.round(second.value))
+                background: Rectangle { x: rs.leftPadding; y: rs.topPadding + rs.availableHeight / 2 - 2; width: rs.availableWidth; height: 4; radius: 2; color: "#0d0f12"
+                    Rectangle { x: rs.first.visualPosition * parent.width; width: (rs.second.visualPosition - rs.first.visualPosition) * parent.width; height: 4; radius: 2; color: Theme.accent } }
+                first.handle: Rectangle { x: rs.leftPadding + rs.first.visualPosition * (rs.availableWidth - width); y: rs.topPadding + rs.availableHeight / 2 - 7; width: 14; height: 14; radius: 7; color: rs.first.pressed ? Theme.text : Theme.textSoft }
+                second.handle: Rectangle { x: rs.leftPadding + rs.second.visualPosition * (rs.availableWidth - width); y: rs.topPadding + rs.availableHeight / 2 - 7; width: 14; height: 14; radius: 7; color: rs.second.pressed ? Theme.text : Theme.textSoft }
+            }
+        }
+        Component {
+            id: slider
+            Slider {
+                id: sl
+                from: row.param.min; to: row.param.max; stepSize: 1
+                value: row.p.value
+                live: true
+                onMoved: editor.setValue(row.param.id, row.inst, Math.round(value))
+                background: Rectangle { x: sl.leftPadding; y: sl.topPadding + sl.availableHeight / 2 - 2; width: sl.availableWidth; height: 4; radius: 2; color: "#0d0f12"
+                    Rectangle { width: sl.visualPosition * parent.width; height: 4; radius: 2; color: Theme.accent } }
+                handle: Rectangle { x: sl.leftPadding + sl.visualPosition * (sl.availableWidth - width); y: sl.topPadding + sl.availableHeight / 2 - 7; width: 14; height: 14; radius: 7; color: sl.pressed ? Theme.text : Theme.textSoft }
+            }
+        }
+    }
+
+    // Solo per le prove automatiche: apre la schermata di scelta su una tabella
+    function testPick(table, title) {
+        listPicker.table = table
+        listPicker.openWith(title || table, editor.tableLabels(table), 0)
+    }
+
+    // Tipo di curva di un gruppo: filtro dell'Element o del tasto, EQ dell'Element, del tasto o della parte
+    function curveKind(g) {
+        var ps = g.params, hasCut = false, hasReso = false
+        for (var i = 0; i < ps.length; i++) {
+            if (ps[i].table === "FILTERS") return "filter"
+            if (ps[i].table === "EQFrequency") return "eq"
+            if (ps[i].name === "Cutoff") hasCut = true
+            if (ps[i].name === "Reso") hasReso = true
+        }
+        return page.drum && hasCut && hasReso ? "filter" : ""
+    }
+    // Riconnessione (MIDI-13): lo strumento ha una versione diversa da quella dell'app
+    Connections {
+        target: page.editor
+        function onReconnectDiffers(unsaved) { reconDlg.unsaved = unsaved; reconDlg.open() }
+    }
+    Dialog {
+        id: reconDlg
+        property bool unsaved: false
+        anchors.centerIn: parent
+        modal: true
+        Overlay.modal: Rectangle { color: Theme.scrim }
+        // Mai negativa: alla creazione della pagina page.width è ancora 0 e il testo a capo con
+        // larghezza negativa creava un ciclo su implicitHeight (log 4/12/2026)
+        width: Math.max(280, Math.min(520, page.width - 40))
+        title: qsTr("Reconnected: the instrument has something different")
+        background: DialogFrame {}
+        header: Text { width: reconDlg.width; text: reconDlg.title; color: Theme.text; font.pixelSize: 16; font.bold: true; padding: 16; bottomPadding: 4; wrapMode: Text.WordWrap }
+        contentItem: Text {
+            wrapMode: Text.WordWrap; color: Theme.textSoft
+            text: (reconDlg.unsaved ? qsTr("While the connection was lost, the edit buffer of the instrument changed, and the application has changes that are not saved.")
+                                    : qsTr("While the connection was lost, the edit buffer of the instrument changed."))
+                  + " " + qsTr("Restore the application's version on the instrument, or keep the instrument's?")
+        }
+        footer: RowLayout {
+            spacing: 8
+            Item { Layout.fillWidth: true }
+            Btn { text: qsTr("Keep the instrument's"); onClicked: { reconDlg.close(); page.editor.keepInstrument() } }
+            Btn { text: qsTr("Restore on the instrument"); primary: true; onClicked: { reconDlg.close(); page.editor.restoreToInstrument() } }
+            Item { implicitWidth: 8 }
+        }
+    }
+
+    // Scelta dell'istanza: clic, Ctrl+clic (aggiunge o toglie dal gruppo modificato insieme), Maiusc+clic (intervallo)
+    function pickInstance(i, mods) {
+        if (mods === undefined) mods = 0
+        if (mods & Qt.ControlModifier) { editor.toggleLinked(i); return }
+        if (mods & Qt.ShiftModifier) { editor.linkRange(page.element, i); return }
+        editor.instanceIndex = i
+    }
+    readonly property string tInstance: ({ voice: qsTr("Element"), drum: qsTr("key"), performance: qsTr("part"), multi: qsTr("part"), master: qsTr("zone") })[editor.kind] || ""
+    ListPicker {
+        id: swapPicker
+        onChosen: function(i) { editor.swapInstances(page.element, i) }
+    }
+    // Menu del gruppo: copia e incolla di inviluppi, effetti, EQ... (VCE-11, VCE-14, DRM-08)
+    function openGroupMenu(title, anchor) {
+        groupMenu.groupTitle = title
+        groupMenu.canPaste = editor.canPasteGroup(page.pageKey, title)
+        groupMenu.popup(anchor, 0, anchor.height)
+    }
+    function allInstances() { var l = []; for (var i = 0; i < editor.instanceLabels.length; i++) l.push(i); return l }
+    Menu {
+        id: groupMenu
+        property string groupTitle: ""
+        property bool canPaste: false
+        MenuItem { text: qsTr("Copy “%1”").arg(groupMenu.groupTitle); onTriggered: editor.copyGroup(page.pageKey, page.element, groupMenu.groupTitle) }
+        MenuItem {
+            text: editor.groupClip ? qsTr("Paste “%1” here").arg(editor.groupClip) : qsTr("Paste")
+            enabled: groupMenu.canPaste
+            onTriggered: editor.pasteGroup(page.pageKey, groupMenu.groupTitle, [page.element])
+        }
+        MenuItem {
+            visible: page.elementPage && editor.linked.length > 1; height: visible ? implicitHeight : 0
+            text: qsTr("Paste into the %n edited together", "", editor.linked.length)
+            enabled: groupMenu.canPaste
+            onTriggered: editor.pasteGroup(page.pageKey, groupMenu.groupTitle, editor.linked)
+        }
+        MenuItem {
+            visible: page.elementPage; height: visible ? implicitHeight : 0
+            text: page.drum ? qsTr("Paste into all keys") : editor.kind === "voice" ? qsTr("Paste into all Elements") : editor.kind === "master" ? qsTr("Paste into all zones") : qsTr("Paste into all parts")
+            enabled: groupMenu.canPaste
+            onTriggered: editor.pasteGroup(page.pageKey, groupMenu.groupTitle, page.allInstances())
+        }
+    }
+
+    // Scelta da liste lunghe: una sola schermata per la pagina
+    ListPicker {
+        id: listPicker
+        property string paramId: ""
+        property string table: ""
+        property int inst: 0
+        onChosen: function(i) { editor.setValue(paramId, inst, editor.tableValue(table, i)) }
+    }
+
+    // ---- Valore esatto e menu del parametro (linee guida UI §3, §8) ----
+    property var menuRow: null
+    function typeValue(r, anchor) {
+        menuRow = r
+        var pt = anchor.mapToItem(page, 0, 0)
+        valueEdit.x = Math.max(0, Math.min(page.width - valueEdit.width, pt.x + anchor.width - valueEdit.width))
+        valueEdit.y = pt.y - 4
+        valueField.text = r.p.text
+        valueField.bad = false
+        valueEdit.open()
+    }
+    function openParamMenu(r, anchor) {
+        menuRow = r
+        paramMenu.info = editor.paramInfo(r.param.id, page.element, appSettings.effectiveLanguage)
+        var pt = anchor.mapToItem(page, anchor.width, anchor.height)
+        paramMenu.popup(page, Math.min(pt.x, page.width - paramMenu.width), pt.y)
+    }
+    Popup {
+        id: valueEdit
+        parent: page
+        width: 170; padding: 4
+        focus: true
+        background: Rectangle { radius: 6; color: Theme.surface; border.color: valueField.bad ? Theme.warn : Theme.accent }
+        contentItem: ColumnLayout {
+            spacing: 2
+            TextField {
+                id: valueField
+                property bool bad: false
+                Layout.fillWidth: true
+                font.family: Theme.mono; color: Theme.text; selectByMouse: true
+                inputMethodHints: Qt.ImhPreferNumbers
+                background: Rectangle { radius: 4; color: Theme.surface2 }
+                Component.onCompleted: selectAll()
+                onAccepted: {
+                    if (page.menuRow && editor.setFromText(page.menuRow.param.id, page.menuRow.inst, text)) valueEdit.close()
+                    else bad = true
+                }
+                Keys.onEscapePressed: valueEdit.close()
+            }
+            Text { text: valueField.bad ? qsTr("Not a valid value") : qsTr("Enter to confirm, Esc to cancel"); color: valueField.bad ? Theme.warn : Theme.textDim; font.pixelSize: 11 }
+        }
+        onOpened: { valueField.forceActiveFocus(); valueField.selectAll() }
+        onClosed: page.forceActiveFocus()
+    }
+    Menu {
+        id: paramMenu
+        property var info: ({})
+        MenuItem {
+            text: qsTr("Type the value…")
+            enabled: page.menuRow && ["slider", "bipolar", "steps", "range", "combo", "picker", "segments"].indexOf(page.menuRow.param.widget) >= 0
+            onTriggered: page.typeValue(page.menuRow, page.menuRow)
+        }
+        MenuItem {
+            text: paramMenu.info.defaultText !== undefined ? qsTr("Default value (%1)").arg(paramMenu.info.defaultText) : qsTr("Default value (not known)")
+            enabled: paramMenu.info.defaultRaw !== undefined
+            onTriggered: editor.setValue(page.menuRow.param.id, page.menuRow.inst, paramMenu.info.defaultRaw)
+        }
+        MenuItem {
+            text: paramMenu.info.originalText !== undefined ? qsTr("Starting value (%1)").arg(paramMenu.info.originalText) : qsTr("Starting value")
+            enabled: paramMenu.info.originalRaw !== undefined && paramMenu.info.originalRaw !== paramMenu.info.value
+            onTriggered: editor.setValue(page.menuRow.param.id, page.menuRow.inst, paramMenu.info.originalRaw)
+        }
+        MenuItem {
+            visible: paramMenu.info.centerRaw !== undefined
+            height: visible ? implicitHeight : 0
+            text: qsTr("Centre (0)")
+            enabled: paramMenu.info.centerRaw !== paramMenu.info.value
+            onTriggered: editor.setValue(page.menuRow.param.id, page.menuRow.inst, paramMenu.info.centerRaw)
+        }
+    }
+
+    // Tastiera (linee guida §3.2): ↑↓ parametro precedente/successivo, ←→ uno step, Maiusc dieci,
+    // Invio per scrivere il valore, Pagina su/giù per cambiare pagina
+    focus: true
+    Keys.onPressed: function(e) {
+        if (!editor.hasVoice) return
+        const big = (e.modifiers & Qt.ShiftModifier) ? 10 : 1
+        if (e.key === Qt.Key_Up) { editor.moveSelection(-1); e.accepted = true }
+        else if (e.key === Qt.Key_Down) { editor.moveSelection(1); e.accepted = true }
+        else if (e.key === Qt.Key_Left) { editor.nudge(-big); e.accepted = true }
+        else if (e.key === Qt.Key_Right) { editor.nudge(big); e.accepted = true }
+    }
+
+    // ---- A/B (bug 13) ----
+    function abChoose(slot) {
+        var full = slot === "A" ? editor.hasA : editor.hasB
+        // Caricare uno slot quando i valori attuali non sono in nessuno dei due: si avvisa prima
+        if (full && editor.abDirty) { abConfirm.ask("load", slot); return }
+        editor.abSelect(slot)
+    }
+    function abShoot() {
+        var full = editor.abSelected === "A" ? editor.hasA : editor.hasB
+        if (full && editor.abLoaded !== editor.abSelected) { abConfirm.ask("shoot", editor.abSelected); return }
+        editor.abSnapshot()
+    }
+    Dialog {
+        id: abConfirm
+        property string action: ""
+        property string slot: ""
+        function ask(a, s) { action = a; slot = s; open() }
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        modal: true; width: 440
+        Overlay.modal: Rectangle { color: Theme.scrim }
+        title: action === "load" ? qsTr("Load %1?").arg(slot) : qsTr("Replace snapshot %1?").arg(slot)
+        background: DialogFrame {}
+        header: Text { text: abConfirm.title; color: Theme.text; font.pixelSize: 16; font.bold: true; padding: 16; bottomPadding: 4 }
+        contentItem: Text {
+            wrapMode: Text.WordWrap; color: Theme.textSoft
+            text: abConfirm.action === "load"
+                  ? qsTr("The current values are not in A nor in B: loading %1 replaces them (Undo brings them back).").arg(abConfirm.slot)
+                  : qsTr("%1 already holds a snapshot: it will be replaced by the current values.").arg(abConfirm.slot)
+        }
+        footer: RowLayout {
+            spacing: 8
+            Item { Layout.fillWidth: true }
+            Btn { text: qsTr("Cancel"); onClicked: abConfirm.close() }
+            Btn {
+                text: abConfirm.action === "load" ? qsTr("Load") : qsTr("Replace"); primary: true
+                onClicked: { abConfirm.close(); if (abConfirm.action === "load") editor.abSelect(abConfirm.slot); else editor.abSnapshot() }
+            }
+            Item { implicitWidth: 6; implicitHeight: 50 }
+        }
+    }
+
+    // ---- Chiudere e salvare (bug 14) ----
+    property var afterClose: null
+    function guardClose(action) {
+        if (!editor.unsaved) { action(); return }
+        afterClose = action
+        closeConfirm.open()
+    }
+    function saveToLibrary(then) {
+        afterSave = then
+        slotPicker.openFor(qsTr("Save “%1” in the library").arg(editor.name), editor.kind)
+    }
+    property var afterSave: null
+    SlotPicker {
+        id: slotPicker
+        onAccepted: function(code, index) {
+            editor.saveToLibrary(code, index)
+            if (page.afterSave) { var f = page.afterSave; page.afterSave = null; f() }
+        }
+        onClosed: page.afterSave = null
+    }
+    Dialog {
+        id: closeConfirm
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        modal: true; width: 500
+        Overlay.modal: Rectangle { color: Theme.scrim }
+        title: qsTr("Changes not saved")
+        background: DialogFrame {}
+        header: Text { text: closeConfirm.title; color: Theme.text; font.pixelSize: 16; font.bold: true; padding: 16; bottomPadding: 4 }
+        contentItem: Text {
+            wrapMode: Text.WordWrap; color: Theme.textSoft
+            text: qsTr("“%1” has not been stored in the instrument nor saved in the library. Save it before going on?").arg(editor.name)
+        }
+        footer: RowLayout {
+            spacing: 8
+            Item { Layout.fillWidth: true }
+            Btn { text: qsTr("Cancel"); onClicked: { page.afterClose = null; closeConfirm.close() } }
+            Btn { text: qsTr("Don't save"); onClicked: { closeConfirm.close(); var f = page.afterClose; page.afterClose = null; if (f) f() } }
+            Btn { text: qsTr("Store…"); enabled: midi.online; onClicked: { closeConfirm.close(); page.afterClose = null; storeVoice.open() } }
+            Btn { text: qsTr("Save in the library…"); primary: true; onClicked: { closeConfirm.close(); var f = page.afterClose; page.afterClose = null; page.saveToLibrary(f) } }
+            Item { implicitWidth: 6; implicitHeight: 50 }
+        }
+    }
+
+    // Scrittura in una posizione USER, con conferma
+    Popup {
+        id: storeVoice
+        modal: true
+        Overlay.modal: Rectangle { color: Theme.scrim }
+        anchors.centerIn: Overlay.overlay
+        width: 480; padding: 18
+        property int bank: 0
+        property int number: 0
+        property bool force: false
+        background: DialogFrame {}
+        contentItem: ColumnLayout {
+            spacing: 12
+            Text { text: qsTr("Store “%1”").arg(editor.name); color: Theme.text; font.pixelSize: 17; font.bold: true }
+            RowLayout {
+                ComboBox { model: editor.storeBanks; currentIndex: storeVoice.bank; onActivated: function(i) { storeVoice.bank = i; storeVoice.number = Math.min(storeVoice.number, editor.storeSizes[i] - 1) } }
+                NumSpin { from: 1; to: editor.storeSizes[storeVoice.bank] || 1; value: storeVoice.number + 1; editable: true; onValueModified: storeVoice.number = value - 1 }
+            }
+            Text {
+                Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.text
+                readonly property string where: editor.storeBanks[storeVoice.bank] + ":" + String(storeVoice.number + 1).padStart(3, "0")
+                text: page.texts.replaced.arg(where)
+            }
+            Check { visible: midi.state === "unstable"; text: qsTr("The communication is unstable: write anyway, only this time"); checked: storeVoice.force; onToggled: storeVoice.force = checked }
+            RowLayout {
+                Item { Layout.fillWidth: true }
+                Btn { text: qsTr("Cancel"); onClicked: storeVoice.close() }
+                Btn { text: qsTr("Store"); primary: true; enabled: midi.canWriteMemory || storeVoice.force; onClicked: { editor.store(storeVoice.bank, storeVoice.number, storeVoice.force); storeVoice.close() } }
+            }
+        }
+    }
+}

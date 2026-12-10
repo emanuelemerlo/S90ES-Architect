@@ -1,0 +1,9 @@
+- **The instrument's panel** on screen: buttons, LEDs, display and keyboard, following the instrument in real time; sound grid by category.
+- **Editors** for voices, drum kits, performances, multis and masters: every parameter, with explanations, several elements or keys edited together, A/B compare, undo and redo, live sending.
+- **Part mixer** for performances and multis, with each part's voice choice and activity light.
+- **Librarian**: several libraries open, complete banks, copy, swap, sort, duplicates, dependencies between patches, receiving and transmitting with verification.
+- **Files**: `.s90es` libraries and ES Tools `.all` files; instrument files `.S7A`, `.S7V`, `.S7E` to load from a USB stick; voices from Motif ES, MO and Motif Rack ES adapted to the S90 ES.
+- **Sound catalogue**: all your sounds in one archive, with search, filters, listening, collections and library documents.
+- **MIDI Player** with set list, lyrics and the song's sound setup.
+- **Instrument settings** (UTILITY) from the computer, with undo and redo.
+- Recovery copies, safe saving, diagnostic log, online manual (F1).

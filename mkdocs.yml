@@ -1,0 +1,109 @@
+# Manuale utente di S90ES Architect (GitHub Pages), in italiano (radice) e in inglese (/en/).
+# Le pagine inglesi sono i file *.en.md accanto a quelle italiane, con le schermate in img/en.
+# Compilazione: mkdocs build --strict
+site_name: S90ES Architect — Manuale
+site_description: Editor e librarian per Yamaha S90 ES
+site_url: https://emanuelemerlo.github.io/S90ES-Architect/
+docs_dir: manuale
+site_dir: build/manuale
+use_directory_urls: true
+copyright: «Yamaha» e «S90 ES» sono marchi di Yamaha Corporation. S90ES Architect è un'applicazione indipendente.
+
+theme:
+  name: material
+  language: it
+  palette:
+    - scheme: slate
+      primary: black
+      accent: lime
+      toggle: { icon: material/brightness-4, name: Tema chiaro }
+    - scheme: default
+      primary: black
+      accent: green
+      toggle: { icon: material/brightness-7, name: Tema scuro }
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - navigation.indexes
+    - search.highlight
+    - content.tabs.link
+    - toc.follow
+  logo: img/logo.png
+  favicon: img/logo.png
+
+plugins:
+  - search
+  - i18n:
+      docs_structure: suffix
+      fallback_to_default: true
+      reconfigure_material: true
+      reconfigure_search: true
+      languages:
+        - locale: it
+          default: true
+          name: Italiano
+          build: true
+        - locale: en
+          name: English
+          build: true
+          site_name: S90ES Architect — Manual
+          site_description: Editor and librarian for the Yamaha S90 ES
+          copyright: "\"Yamaha\" and \"S90 ES\" are trademarks of Yamaha Corporation. S90ES Architect is an independent application."
+          nav_translations:
+            Benvenuto: Welcome
+            Per cominciare: Getting started
+            Installazione e primo avvio: Installation and first start
+            Collegare lo strumento: Connecting the instrument
+            Come è fatta l'app: How the app is built
+            Guida rapida: Quick guide
+            Riferimento: Reference
+            Tastiera (pannello dello strumento): Keyboard (instrument panel)
+            Catalogo Suoni: Sound catalogue
+            Impostazioni, monitor e log: Settings, monitor and log
+            Aiuto: Help
+            Risoluzione dei problemi: Troubleshooting
+            Glossario: Glossary
+            Come leggere i diagrammi: How to read the diagrams
+
+extra_css:
+  - stili/manuale.css
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - md_in_html
+  - tables
+  - toc: { permalink: true }
+  - pymdownx.details
+  - pymdownx.keys
+  - pymdownx.tabbed: { alternate_style: true }
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+nav:
+  - Benvenuto: index.md
+  - Per cominciare:
+      - Installazione e primo avvio: installazione.md
+      - Collegare lo strumento: collegamento.md
+      - Come è fatta l'app: concetti.md
+      - Guida rapida: guida-rapida.md
+  - Riferimento:
+      - Tastiera (pannello dello strumento): pannello.md
+      - Editor: editor.md
+      - Librarian: librarian.md
+      - Catalogo Suoni: catalogo.md
+      - MIDI Player: player.md
+      - Impostazioni, monitor e log: impostazioni.md
+  - Aiuto:
+      - Risoluzione dei problemi: problemi.md
+      - Glossario: glossario.md
+      - Come leggere i diagrammi: diagrammi.md
+
+validation:
+  anchors: warn
+  unrecognized_links: warn

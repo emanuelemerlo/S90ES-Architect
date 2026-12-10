@@ -1,0 +1,826 @@
+#include "midi_controller.hpp"
+
+#include <QElapsedTimer>
+
+#include "s90es/simulator.hpp"
+
+#include "app_log.hpp"
+
+#include "core_text.hpp"
+#include "presets.hpp"
+#include "s90es/library.hpp"
+#include "s90es/params.hpp"
+
+#include <QSettings>
+
+#include <algorithm>
+
+using s90es::midi::State;
+
+MidiController::MidiController(Presets* presets, QObject* parent) : QObject(parent), presets_(presets) {
+    QSettings s;
+    s.beginGroup(QStringLiteral("midi"));
+    in_ = s.value(QStringLiteral("in")).toString();
+    out_ = s.value(QStringLiteral("out")).toString();
+    device_ = s.value(QStringLiteral("device"), 1).toInt();
+    channel_ = s.value(QStringLiteral("channel"), 1).toInt();
+    gap_ = s.value(QStringLiteral("sysexGap"), 20).toInt();
+    autoReconnect_ = s.value(QStringLiteral("autoReconnect"), true).toBool();
+    follow_ = s.value(QStringLiteral("follow"), true).toBool();
+    const QString auxIn = s.value(QStringLiteral("auxIn")).toString(), auxOut = s.value(QStringLiteral("auxOut")).toString();
+    const bool auxThru = s.value(QStringLiteral("auxThru"), true).toBool(), auxTo = s.value(QStringLiteral("auxToInstrument"), true).toBool();
+    s.endGroup();
+    transport_.tap = [this](bool out, s90es::ByteView m) { monitor_.add(out ? QStringLiteral("out") : QStringLiteral("in"), m); };
+    if (!auxIn.isEmpty() || !auxOut.isEmpty()) setAux(auxIn, auxOut, auxThru, auxTo);
+    else { auxThru_ = auxThru; auxToInstrument_ = auxTo; }
+
+    clock_.start();
+    timer_.setInterval(5);
+    timer_.setTimerType(Qt::PreciseTimer);
+    connect(&timer_, &QTimer::timeout, this, &MidiController::tick);
+    timer_.start();
+    refreshPorts();
+    if (autoReconnect_ && !in_.isEmpty() && !out_.isEmpty()) configure(in_, out_, device_);
+}
+
+MidiController::~MidiController() {
+    allNotesOff();
+    service_.disconnect();
+}
+
+QString MidiController::state() const {
+    if (service_.working_offline()) return QStringLiteral("workingOffline");
+    switch (service_.state()) {
+        case State::Offline: return QStringLiteral("offline");
+        case State::Checking: return QStringLiteral("checking");
+        case State::Online: return QStringLiteral("online");
+        case State::Unstable: return QStringLiteral("unstable");
+    }
+    return {};
+}
+
+bool MidiController::simulated() const {
+    const auto cur = service_.settings();
+    return cur.in == s90es::midi::Simulator::kPortName || cur.out == s90es::midi::Simulator::kPortName;
+}
+
+QString MidiController::stateText() const {
+    if (service_.state() == State::Online && simulated())
+        return tr("Connected to the built-in simulator, not to the instrument: what you read and send stays in the application. Choose the instrument's ports to work with the S90 ES.");
+    if (service_.working_offline()) return tr("You chose to work offline: nothing is sent to the instrument.");
+    if (!service_.note().empty()) return coreText(service_.note());
+    switch (service_.state()) {
+        case State::Offline: return tr("Not connected. Choose the instrument's ports or use “Find the S90 ES”.");
+        case State::Checking: return tr("Asking the instrument who it is…");
+        case State::Online: return tr("Connected: an S90 ES replies.");
+        case State::Unstable: return coreText(s90es::msg("midi.unstable_no_write"));
+    }
+    return {};
+}
+
+QString MidiController::offlineReason() const { return coreText(service_.unavailable_reason()); }
+
+void MidiController::setWorkingOffline(bool on) {
+    if (on) allNotesOff();
+    service_.set_working_offline(on);
+    emit stateChanged();
+}
+
+void MidiController::setChannel(int ch) {
+    ch = std::clamp(ch, 1, 16);
+    if (ch == channel_) return;
+    allNotesOff();
+    channel_ = ch;
+    QSettings().setValue(QStringLiteral("midi/channel"), channel_);
+    emit settingsChanged();
+}
+
+void MidiController::refreshPorts() {
+    inputs_.clear();
+    outputs_.clear();
+    for (const auto& p : transport_.input_ports()) inputs_ << QString::fromStdString(p);
+    for (const auto& p : transport_.output_ports()) outputs_ << QString::fromStdString(p);
+    emit portsChanged();
+}
+
+void MidiController::configure(const QString& in, const QString& out, int device) {
+    if (!connectionTrace_.id.isEmpty())
+        AppLog::end(connectionTrace_, QStringLiteral("midi"), QStringLiteral("connect"), false, QStringLiteral("superseded"));
+    connectionTrace_ = AppLog::begin(QStringLiteral("midi"), QStringLiteral("connect"),
+                                     {{QStringLiteral("device_number"), std::clamp(device, 1, 16)}});
+    s90es::midi::Settings s;
+    s.in = in.toStdString();
+    s.out = out.toStdString();
+    s.device = std::uint8_t(std::clamp(device, 1, 16) - 1);
+    s.sysex_gap_ms = gap_;
+    service_.configure(s, clock_.elapsed());
+    emit stateChanged();
+}
+
+void MidiController::tryPorts(const QString& in, const QString& out, int device) {
+    findIndex_ = -1;
+    emit searchingChanged();
+    configure(in, out, device);
+}
+
+void MidiController::findInstrument(int device) {
+    refreshPorts();
+    // Prima le coppie con lo stesso nome o con «S90» nel nome, poi tutte le altre:
+    // con un'interfaccia MIDI il nome è quello dell'interfaccia (MIDI-15).
+    candidates_.clear();
+    auto add = [&](const QString& i, const QString& o) {
+        if (!candidates_.contains({i, o})) candidates_ << qMakePair(i, o);
+    };
+    // Il simulatore interno non si cerca: si sceglie a mano. Altrimenti, se lo strumento non risponde,
+    // la ricerca si fermerebbe lì e l'app sembrerebbe collegata all'S90 ES.
+    const QString sim = QString::fromLatin1(s90es::midi::Simulator::kPortName);
+    for (const auto& i : inputs_)
+        for (const auto& o : outputs_)
+            if (i != sim && o != sim && (i == o || (i.contains(QStringLiteral("S90")) && o.contains(QStringLiteral("S90"))))) add(i, o);
+    for (const auto& i : inputs_)
+        for (const auto& o : outputs_)
+            if (i != sim && o != sim) add(i, o);
+    findDevice_ = device;
+    findIndex_ = -1;
+    stepSearch();
+}
+
+void MidiController::stepSearch() {
+    ++findIndex_;
+    if (findIndex_ >= candidates_.size()) {
+        findIndex_ = -1;
+        service_.disconnect();
+        emit searchingChanged();
+        emit stateChanged();
+        setLast(coreText(s90es::msg("midi.not_found")));
+        return;
+    }
+    emit searchingChanged();
+    configure(candidates_[findIndex_].first, candidates_[findIndex_].second, findDevice_);
+    findDeadline_ = clock_.elapsed() + 1200;
+}
+
+void MidiController::apply(const QString& in, const QString& out, int device, int channel, int gap,
+                           bool autoReconnect, bool follow) {
+    findIndex_ = -1;
+    emit searchingChanged();
+    in_ = in;
+    out_ = out;
+    device_ = device;
+    channel_ = channel;
+    gap_ = gap;
+    autoReconnect_ = autoReconnect;
+    follow_ = follow;
+    QSettings s;
+    s.beginGroup(QStringLiteral("midi"));
+    s.setValue(QStringLiteral("in"), in_);
+    s.setValue(QStringLiteral("out"), out_);
+    s.setValue(QStringLiteral("device"), device_);
+    s.setValue(QStringLiteral("channel"), channel_);
+    s.setValue(QStringLiteral("sysexGap"), gap_);
+    s.setValue(QStringLiteral("autoReconnect"), autoReconnect_);
+    s.setValue(QStringLiteral("follow"), follow_);
+    s.endGroup();
+    emit settingsChanged();
+    auto cur = service_.settings();
+    if (QString::fromStdString(cur.in) != in_ || QString::fromStdString(cur.out) != out_ ||
+        cur.device != device_ - 1 || service_.state() == State::Offline)
+        configure(in_, out_, device_);
+}
+
+void MidiController::restore() {
+    findIndex_ = -1;
+    emit searchingChanged();
+    auto cur = service_.settings();
+    if (QString::fromStdString(cur.in) != in_ || QString::fromStdString(cur.out) != out_ || cur.device != device_ - 1) {
+        if (in_.isEmpty() || out_.isEmpty())
+            service_.disconnect();
+        else
+            configure(in_, out_, device_);
+    }
+    emit stateChanged();
+}
+
+namespace {
+// Gestori dell'interfaccia lenti (log 4/12/2026: cicli MIDI fermi fino a 2,4 s dopo l'allineamento):
+// i segnali che ridisegnano pannello ed editor girano dentro il ciclo MIDI, quindi si misurano e
+// quelli oltre 150 ms finiscono nel log con il loro nome.
+template <class F>
+void timed(const char* what, F&& f) {
+    QElapsedTimer t;
+    t.start();
+    f();
+    if (const qint64 ms = t.elapsed(); ms > 150)
+        AppLog::event(AppLog::Level::Warning, QStringLiteral("ui"), QStringLiteral("ui.slow_handler"),
+                      {{QStringLiteral("signal"), QString::fromLatin1(what)}, {QStringLiteral("duration_ms"), ms}});
+}
+}  // namespace
+
+void MidiController::tick() {
+    // Latenza del ciclo MIDI (revisione architetturale, criticità 5): il ciclo gira sul thread
+    // dell'interfaccia ogni 5 ms. Si misurano l'intervallo tra due cicli e la durata di poll();
+    // il peggiore dei valori finisce nel log al massimo una volta ogni 10 s, solo se supera le soglie.
+    const qint64 start = clock_.elapsed();
+    if (lastTick_ > 0) worstGap_ = std::max(worstGap_, start - lastTick_);
+    lastTick_ = start;
+    service_.poll(start);
+    if (const auto dropped = transport_.takeInputDrops(); dropped)
+        AppLog::event(AppLog::Level::Warning, QStringLiteral("midi"), QStringLiteral("input_queue_overflow"),
+                      {{QStringLiteral("dropped_messages"), qint64(dropped)}});
+    // poll() può emettere segnali che bloccano l'interfaccia a lungo: le richieste seguenti usano l'ora
+    // aggiornata, altrimenti partono con una scadenza già passata
+    const qint64 now = clock_.elapsed();
+    if (syncDue_ && now >= syncDue_ && service_.online()) {
+        syncDue_ = 0;
+        syncPending_ = true;
+    }
+    if (syncPending_ && !playback_ && service_.online() && !service_.busy()) syncWithInstrument();
+    if (!playback_) pollMaster(now);
+    if (const auto a = arpAddress(); a && follow_ && !playback_ && service_.online() && !service_.busy() && now >= nextArpPoll_) {
+        nextArpPoll_ = now + 1500;
+        service_.parameter_request(*a);
+    }
+    if (pendingRead_ && now >= pendingRead_->due && service_.online() && !service_.busy()) {
+        const auto r = *pendingRead_;
+        pendingRead_.reset();
+        service_.request_patch(r.kind, std::uint8_t(r.memory), std::uint8_t(r.number), [this, r](std::optional<s90es::Patch> p, const s90es::Message&) {
+            if (p) timed("memoryKnown", [&] { emit memoryKnown(r.memory, r.number, *p); });
+        }, now);
+    }
+    pollAux();
+    // Messaggi del MIDI Player: nel log e nel monitor dal thread dell'interfaccia
+    for (const auto& m : transport_.takePlayed()) {
+        const s90es::ByteView v(m.data(), m.size());
+        AppLog::midi("OUT", v);
+        if (transport_.tap) transport_.tap(true, v);
+        trackActivity(m.data(), m.size());
+        if (playerKeyboard_ >= 0 && m.size() >= 3 && (m[0] & 0x0F) == playerKeyboard_) {
+            if ((m[0] & 0xF0) == 0x90) emit noteEvent(m[1], m[2] > 0, QStringLiteral("player"));
+            else if ((m[0] & 0xF0) == 0x80) emit noteEvent(m[1], false, QStringLiteral("player"));
+        }
+    }
+    updateActivity(clock_.elapsed());
+    worstPoll_ = std::max(worstPoll_, clock_.elapsed() - start);
+    if (start - latencyReported_ >= 10000) {
+        if (worstGap_ > 50 || worstPoll_ > 10)
+            AppLog::event(AppLog::Level::Warning, QStringLiteral("midi"), QStringLiteral("loop.latency"),
+                          {{QStringLiteral("worst_gap_ms"), worstGap_}, {QStringLiteral("worst_poll_ms"), worstPoll_}});
+        worstGap_ = worstPoll_ = 0;
+        latencyReported_ = start;
+    }
+    if (findIndex_ >= 0) {
+        if (service_.state() == State::Online) {
+            const auto [i, o] = candidates_[findIndex_];
+            findIndex_ = -1;
+            emit searchingChanged();
+            in_ = i;
+            out_ = o;
+            device_ = findDevice_;
+            emit settingsChanged();
+        } else if (clock_.elapsed() >= findDeadline_) {
+            stepSearch();
+        }
+    }
+}
+
+void MidiController::state_changed(State state, const s90es::Message& error) {
+    AppLog::event(error.empty() ? AppLog::Level::Info : AppLog::Level::Warning, QStringLiteral("midi"),
+                  QStringLiteral("connection.state_changed"),
+                  {{QStringLiteral("state_code"), int(state)},
+                   {QStringLiteral("has_error"), !error.empty()},
+                   {QStringLiteral("error_code"), QString::fromStdString(error.key)}});
+    if (!connectionTrace_.id.isEmpty() && state != State::Checking) {
+        AppLog::end(connectionTrace_, QStringLiteral("midi"), QStringLiteral("connect"), state == State::Online,
+                    error.empty() ? (state == State::Online ? QString() : QStringLiteral("not_connected"))
+                                  : QString::fromStdString(error.key),
+                    {{QStringLiteral("state_code"), int(state)}});
+        connectionTrace_ = {};
+    }
+    // Rete di sicurezza (MIDI-13): tornati in linea dopo essere stati collegati
+    const bool on = state == State::Online;
+    if (on && !wasOnline_ && everOnline_) {
+        AppLog::event(AppLog::Level::Info, QStringLiteral("midi"), QStringLiteral("connection.reconnected"), {});
+        emit reconnected();
+    }
+    // Primo collegamento: l'app si allinea a ciò che è scelto sullo strumento (modo, programma, editor)
+    if (on && !everOnline_) syncPending_ = true;
+    if (on) everOnline_ = true;
+    // Instabile non è una disconnessione: tornando in linea da lì non si rilegge (MIDI-13 è per cavo e
+    // alimentazione); da Checking (risposte perse) e da Offline sì
+    if (state != State::Unstable) wasOnline_ = on;
+    emit stateChanged();
+}
+
+void MidiController::short_message(s90es::ByteView m) {
+    if (m.empty()) return;
+    const int status = m[0] & 0xF0;
+    const auto src = QStringLiteral("instrument");
+    trackActivity(m.data(), m.size());
+    if (status == 0x90 && m.size() >= 3) {
+        emit noteEvent(m[1], m[2] > 0, src);
+    } else if (status == 0x80 && m.size() >= 3) {
+        emit noteEvent(m[1], false, src);
+    } else if (status == 0xE0 && m.size() >= 3) {
+        emit pitchBendEvent(((m[2] << 7) | m[1]) - 8192, src);
+    } else if (status == 0xB0 && m.size() >= 3) {
+        if (m[1] == 1) emit modulationEvent(m[2], src);
+        incomingSlider(m[1], nullptr, m[2]);
+        if (m[1] == 0) bankMsb_ = m[2];
+        if (m[1] == 32) bankLsb_ = m[2];
+    } else if (status == 0xC0 && m.size() >= 2 && follow_) {
+        // Lo strumento non dice il modo: scegliendo un master trasmette il programma che il master richiama,
+        // uguale a una scelta in VOICE o PERFORM. Poco dopo l'ultimo cambio si rilegge che cosa è scelto
+        // (l'edit buffer risponde solo per il modo corrente) e il pannello si allinea.
+        syncDue_ = clock_.elapsed() + 700;
+        // Prove del 4/12/2026: i tasti dei modi non trasmettono il Mode Change; in PERFORM lo strumento
+        // manda Bank Select 63/64 e il Program Change della performance. Così il pannello segue il modo.
+        if (bankMsb_ == 63 && (bankLsb_ == 64 || bankLsb_ == 65)) {
+            emit modeProgramEvent(bankLsb_ == 64 ? QStringLiteral("PERFORM") : QStringLiteral("MULTI/SEQPLAY"), m[1]);
+            if (bankLsb_ == 64) scheduleMemoryRead(s90es::PatchKind::Performance, 0x40, m[1]);
+            else if (m[1] < 64) scheduleMemoryRead(s90es::PatchKind::Multi, 0x41, m[1]);
+            return;
+        }
+        int bank = presets_->bankFor(bankMsb_, bankLsb_);
+        if (bank >= 0) timed("programEvent", [&] { emit programEvent(bank, m[1], src); });
+        // USER1/2 e DR USER: le memorie che si possono cambiare (i preset no)
+        if (bankMsb_ == 63 && (bankLsb_ == 8 || bankLsb_ == 9)) scheduleMemoryRead(s90es::PatchKind::NormalVoice, bankLsb_, m[1]);
+        else if (bankMsb_ == 63 && bankLsb_ == 40 && m[1] < 32) scheduleMemoryRead(s90es::PatchKind::DrumKit, 0x28, m[1]);
+    }
+    if (status != 0xF0)
+        setLast(tr("In: %1").arg(QString::fromLatin1(QByteArray(reinterpret_cast<const char*>(m.data()),
+                                                                  qsizetype(m.size())).toHex(' ').toUpper())));
+}
+
+// SysEx che il servizio non gestisce: si annotano tutti nel log (servono a capire che cosa trasmette
+// lo strumento premendo i suoi tasti) e si riconosce il cambio di modo
+void MidiController::other_sysex(s90es::ByteView m) {
+    // Impostazioni dello strumento (area System): Bulk Dump 00 mid 00, chiesto da InstrumentSettings
+    if (auto d = s90es::parse_bulk_dump(m); d && d->addr.hi == 0x00 && d->addr.lo == 0x00) {
+        emit systemBlock(d->addr.mid, QByteArray(reinterpret_cast<const char*>(d->data.data()), qsizetype(d->data.size())));
+        return;
+    }
+    // Risposta al Parameter Request dell'Arp Switch (arriva ogni 1,5 s: non va nel log)
+    if (const auto a = arpAddress(); a && m.size() == 10 && m[1] == 0x43 && (m[2] & 0xF0) == 0x10 && m[3] == 0x7F && m[4] == 0x01 &&
+        m[5] == a->hi && m[6] == a->mid && m[7] == a->lo) {
+        setArpState(m[8] != 0);
+        return;
+    }
+    const QString hex = QString::fromLatin1(QByteArray(reinterpret_cast<const char*>(m.data()), qsizetype(std::min<std::size_t>(m.size(), 64))).toHex(' ').toUpper());
+    AppLog::event(AppLog::Level::Info, QStringLiteral("midi"), QStringLiteral("sysex.unsolicited"),
+                  {{QStringLiteral("bytes"), hex}, {QStringLiteral("size"), qint64(m.size())}});
+    // Control slider mossi sullo strumento (ARP FX, EQ, VOLUME, Tempo): Parameter Change di uno o due byte
+    if (m.size() >= 10 && m.size() <= 11 && m[1] == 0x43 && (m[2] & 0xF0) == 0x10 && m[3] == 0x7F && m[4] == 0x01) {
+        const s90es::Address a{m[5], m[6], m[7]};
+        incomingSlider(-1, &a, m.size() == 11 ? (m[8] << 7) | m[9] : m[8]);
+    }
+    // F0 43 1n 7F 01 0A 00 01 vv F7: Mode Change (Data List, System)
+    if (m.size() >= 10 && m[1] == 0x43 && (m[2] & 0xF0) == 0x10 && m[3] == 0x7F && m[4] == 0x01 && m[5] == 0x0A && m[6] == 0x00 && m[7] == 0x01) {
+        const int v = m[8];
+        const QString mode = v == 0 ? QStringLiteral("VOICE") : v == 1 ? QStringLiteral("PERFORM") : v == 3 ? QStringLiteral("MULTI/SEQPLAY") : v == 4 ? QStringLiteral("MASTER") : QString();
+        if (!mode.isEmpty()) {
+            setLast(tr("In: Mode Change %1").arg(mode));
+            timed("modeEvent", [&] { emit modeEvent(mode); });
+        }
+    }
+}
+
+void MidiController::sendShort(std::initializer_list<int> bytes, const QString& text) {
+    s90es::Bytes b;
+    for (int x : bytes) b.push_back(std::uint8_t(x));
+    if (service_.send_short(b).empty()) { setLast(text); trackActivity(b.data(), b.size()); }
+}
+
+void MidiController::trackActivity(const std::uint8_t* m, std::size_t n) {
+    if (n < 3) return;
+    const int st = m[0] & 0xF0, ch = m[0] & 0x0F;
+    if (m[0] >= 0xF0) return;
+    if (st == 0x90 && m[2] > 0) { ++held_[ch]; lastOn_[ch] = clock_.elapsed(); }
+    else if (st == 0x80 || (st == 0x90 && m[2] == 0)) held_[ch] = std::max(0, held_[ch] - 1);
+    else if (st == 0xB0 && (m[1] == 120 || m[1] == 123)) held_[ch] = 0;   // All Sound Off, All Notes Off
+    else return;
+    updateActivity(clock_.elapsed());
+}
+
+void MidiController::updateActivity(qint64 now) {
+    int mask = 0;
+    for (int c = 0; c < 16; ++c) {
+        // Note tenute da più di un minuto senza altre note: un Note Off perso, il LED non resta acceso
+        if (held_[c] > 0 && now - lastOn_[c] > 60000) held_[c] = 0;
+        if (held_[c] > 0 || (lastOn_[c] && now - lastOn_[c] < 150)) mask |= 1 << c;
+    }
+    if (mask != activeMask_) { activeMask_ = mask; emit activityChanged(); }
+}
+
+void MidiController::setLast(const QString& t) {
+    lastMidi_ = t;
+    emit lastMidiChanged();
+}
+
+void MidiController::noteOn(int note, int velocity) {
+    emit noteEvent(note, true, QStringLiteral("mouse"));
+    sendShort({0x90 | (channel_ - 1), note & 0x7F, std::clamp(velocity, 1, 127)},
+              tr("Note On %1 · velocity %2 · Ch %3").arg(note).arg(velocity).arg(channel_));
+}
+
+void MidiController::noteOff(int note) {
+    emit noteEvent(note, false, QStringLiteral("mouse"));
+    sendShort({0x80 | (channel_ - 1), note & 0x7F, 64}, tr("Note Off %1 · Ch %2").arg(note).arg(channel_));
+}
+
+void MidiController::pitchBend(int value) {
+    int v = std::clamp(value, -8192, 8191) + 8192;
+    sendShort({0xE0 | (channel_ - 1), v & 0x7F, v >> 7}, tr("Pitch Bend %1").arg(value));
+}
+
+void MidiController::modulation(int value) {
+    sendShort({0xB0 | (channel_ - 1), 1, std::clamp(value, 0, 127)}, tr("Modulation %1").arg(value));
+}
+
+void MidiController::selectProgram(int bank, int number, const QString& source) {
+    int ch = 0xB0 | (channel_ - 1);
+    sendShort({ch, 0, presets_->msb(bank)}, {});
+    sendShort({ch, 32, presets_->lsb(bank)}, {});
+    sendShort({0xC0 | (channel_ - 1), number & 0x7F},
+              tr("Bank Select %1/%2 · Program Change %3 (%4)")
+                  .arg(presets_->msb(bank))
+                  .arg(presets_->lsb(bank))
+                  .arg(number)
+                  .arg(presets_->name(bank, number)));
+    emit programEvent(bank, number, source);
+    syncDue_ = clock_.elapsed() + 700;  // la nuova patch: slider, ARPEGGIO e copia dello strumento
+}
+
+// Programma di PERFORM, MULTI o MASTER (lo strumento deve già essere nel modo).
+// PERFORM: Bank Select 63/64 + Program Change (verificato il 4/12/2026). MULTI: 63/65 + Program Change
+// sul canale di ricezione di base (Owner's Manual, «Selecting Multis from a computer»): un Program Change
+// senza banco cambia solo la voce della parte 1. MASTER: Parameter Change 0A 00 00 = Master Number
+// Select (Data List); il Program Change non lo cambia (prove del 4/12/2026).
+void MidiController::selectModeProgram(const QString& mode, int number, const QString& label) {
+    const int ch = 0xB0 | (channel_ - 1);
+    if (mode == QStringLiteral("MASTER")) {
+        s90es::Bytes d{std::uint8_t(number & 0x7F)};
+        if (service_.parameter_change({0x0A, 0x00, 0x00}, d).empty())
+            setLast(tr("Master Number Select %1 (%2)").arg(number).arg(label));
+        syncDue_ = clock_.elapsed() + 700;
+        syncPrefer_ = 3;
+        return;
+    }
+    const int lsb = mode == QStringLiteral("MULTI/SEQPLAY") ? 65 : 64;
+    syncPrefer_ = lsb == 65 ? 2 : 1;
+    sendShort({ch, 0, 63}, {});
+    sendShort({ch, 32, lsb}, {});
+    sendShort({0xC0 | (channel_ - 1), number & 0x7F}, tr("Bank Select 63/%1 · Program Change %2 (%3)").arg(lsb).arg(number).arg(label));
+    syncDue_ = clock_.elapsed() + 700;
+}
+
+void MidiController::programChange(int number, const QString& label) {
+    sendShort({0xC0 | (channel_ - 1), number & 0x7F}, tr("Program Change %1 (%2)").arg(number).arg(label));
+}
+
+void MidiController::allNotesOff() {
+    if (service_.online()) {
+        s90es::Bytes b{std::uint8_t(0xB0 | (channel_ - 1)), 123, 0};
+        service_.send_short(b);
+    }
+}
+
+void MidiController::controlChange(int cc, int value) {
+    sendShort({0xB0 | (channel_ - 1), cc & 0x7F, std::clamp(value, 0, 127)}, tr("Control Change %1 = %2").arg(cc).arg(value));
+}
+
+void MidiController::modeChange(const QString& mode) {
+    int v = mode == QStringLiteral("VOICE") ? 0 : mode == QStringLiteral("PERFORM") ? 1
+          : mode == QStringLiteral("MULTI/SEQPLAY") ? 3 : mode == QStringLiteral("MASTER") ? 4 : -1;
+    if (v < 0) return;
+    s90es::Bytes d{std::uint8_t(v)};
+    if (service_.parameter_change({0x0A, 0x00, 0x01}, d).empty()) setLast(tr("Mode Change %1 (0A 00 01 = %2)").arg(mode).arg(v));
+    syncDue_ = clock_.elapsed() + 500;  // si rilegge che cosa è scelto: slider, ARPEGGIO e nomi seguono il nuovo modo
+    // La rilettura prova per primo l'edit buffer di questo modo (vedi Service::read_current)
+    syncPrefer_ = v == 1 ? 1 : v == 3 ? 2 : v == 4 ? 3 : 0;
+}
+
+QString MidiController::sendEditBuffer(const s90es::Patch& p, const QString& what, std::function<void()> then) {
+    const auto trace = AppLog::begin(QStringLiteral("midi"), QStringLiteral("send_edit_buffer"),
+                                     {{QStringLiteral("patch_kind"), int(p.kind())}});
+    auto e = service_.send_edit_buffer(p, [this, what, trace, then](const s90es::Message& err) {
+        AppLog::end(trace, QStringLiteral("midi"), QStringLiteral("send_edit_buffer"), err.empty(),
+                    QString::fromStdString(err.key));
+        if (err.empty()) setLast(tr("Sent to the edit buffer: %1").arg(what));
+        emit transferFinished(what, coreText(err));
+        if (err.empty() && then) then();
+    }, clock_.elapsed());
+    if (!e.empty()) AppLog::end(trace, QStringLiteral("midi"), QStringLiteral("send_edit_buffer"), false,
+                                QString::fromStdString(e.key));
+    return coreText(e);
+}
+
+QString MidiController::storePatch(const s90es::Patch& p, std::uint8_t bank, std::uint8_t number, bool force,
+                                   const QString& what) {
+    const auto trace = AppLog::begin(QStringLiteral("midi"), QStringLiteral("store_patch"),
+                                     {{QStringLiteral("patch_kind"), int(p.kind())},
+                                      {QStringLiteral("bank_code"), int(bank)},
+                                      {QStringLiteral("position"), int(number)},
+                                      {QStringLiteral("forced"), force}});
+    auto e = service_.store(p, bank, number, force, [this, what, trace, p, bank, number](const s90es::Message& err) {
+        AppLog::end(trace, QStringLiteral("midi"), QStringLiteral("store_patch"), err.empty(),
+                    QString::fromStdString(err.key));
+        if (err.empty()) setLast(tr("Written and verified: %1").arg(what));
+        if (err.empty()) timed("memoryKnown", [&] { emit memoryKnown(bank, number, p); });
+        emit transferFinished(what, coreText(err));
+    }, clock_.elapsed());
+    if (!e.empty()) AppLog::end(trace, QStringLiteral("midi"), QStringLiteral("store_patch"), false,
+                                QString::fromStdString(e.key));
+    return coreText(e);
+}
+
+// ---- Porte ausiliarie (MIDI-10) ----
+
+void MidiController::setAux(const QString& in, const QString& out, bool thru, bool toInstrument) {
+    QStringList errs;
+    if (in != auxIn_ || !aux_.inOpen() != in.isEmpty())
+        if (auto e = aux_.openIn(in.toStdString()); !e.empty()) errs << coreText(e);
+    if (out != auxOut_ || !aux_.outOpen() != out.isEmpty())
+        if (auto e = aux_.openOut(out.toStdString()); !e.empty()) errs << coreText(e);
+    auxIn_ = in;
+    auxOut_ = out;
+    auxThru_ = thru;
+    auxToInstrument_ = toInstrument;
+    auxError_ = errs.join(QStringLiteral(" · "));
+    QSettings st;
+    st.beginGroup(QStringLiteral("midi"));
+    st.setValue(QStringLiteral("auxIn"), in);
+    st.setValue(QStringLiteral("auxOut"), out);
+    st.setValue(QStringLiteral("auxThru"), thru);
+    st.setValue(QStringLiteral("auxToInstrument"), toInstrument);
+    st.endGroup();
+    AppLog::event(errs.isEmpty() ? AppLog::Level::Info : AppLog::Level::Warning, QStringLiteral("midi"), QStringLiteral("aux.configured"),
+                  {{QStringLiteral("aux_in"), in}, {QStringLiteral("aux_out"), out}, {QStringLiteral("thru"), thru},
+                   {QStringLiteral("to_instrument"), toInstrument}, {QStringLiteral("error"), auxError_}});
+    emit auxChanged();
+}
+
+void MidiController::pollAux() {
+    if (!aux_.inOpen()) return;
+    for (auto& m : aux_.receive()) {
+        if (m.empty()) continue;
+        const s90es::ByteView v(m.data(), m.size());
+        monitor_.add(QStringLiteral("aux-in"), v);
+        // Inoltro (MIDI Thru): tutto, SysEx compresi, all'uscita ausiliaria
+        if (auxThru_ && aux_.outOpen() && aux_.send(v).empty()) monitor_.add(QStringLiteral("aux-out"), v);
+        const int status = m[0] & 0xF0;
+        if (m[0] >= 0xF0) continue;  // allo strumento mai SysEx né messaggi di sistema dalla tastiera esterna
+        if (status == 0x90 && m.size() >= 3) emit noteEvent(m[1], m[2] > 0, QStringLiteral("aux"));
+        if (status == 0x80 && m.size() >= 3) emit noteEvent(m[1], false, QStringLiteral("aux"));
+        // Allo strumento sul suo canale di ricezione, come se si suonasse la sua tastiera
+        if (auxToInstrument_ && service_.online()) {
+            s90es::Bytes b = m;
+            b[0] = std::uint8_t(status | (channel_ - 1));
+            if (service_.send_short(b).empty()) trackActivity(b.data(), b.size());
+        }
+    }
+}
+
+// ---- Allineamento allo strumento ----
+
+namespace {
+QString modeOf(s90es::PatchKind k) {
+    switch (k) {
+        case s90es::PatchKind::Performance: return QStringLiteral("PERFORM");
+        case s90es::PatchKind::Multi: return QStringLiteral("MULTI/SEQPLAY");
+        case s90es::PatchKind::Master: return QStringLiteral("MASTER");
+        default: return QStringLiteral("VOICE");
+    }
+}
+// Banco della memoria dello strumento (Bulk Header) dai valori di Bank Select di un banco del pannello
+int memoryFor(int msb, int lsb) {
+    if (msb == 63 && lsb >= 0 && lsb <= 3) return lsb;  // PRE1-4
+    if (msb == 0 && lsb == 0) return 0x06;              // GM
+    if (msb == 63 && (lsb == 8 || lsb == 9)) return lsb; // USER1-2
+    if (msb == 63 && lsb == 32) return 0x20;            // DR PRE
+    if (msb == 127 && lsb == 0) return 0x21;            // DR GM
+    if (msb == 63 && lsb == 40) return 0x28;            // DR USER
+    return -1;
+}
+QString bare(const QString& n) {  // "Ap:Natural S" -> "Natural S"
+    const int c = n.indexOf(QLatin1Char(':'));
+    return (c >= 0 && c <= 3 ? n.mid(c + 1) : n).trimmed();
+}
+}  // namespace
+
+void MidiController::syncWithInstrument() {
+    syncPending_ = false;
+    const auto trace = AppLog::begin(QStringLiteral("midi"), QStringLiteral("sync_with_instrument"), {});
+    std::optional<s90es::PatchKind> prefer;
+    if (syncPrefer_ == 1) prefer = s90es::PatchKind::Performance;
+    else if (syncPrefer_ == 2) prefer = s90es::PatchKind::Multi;
+    else if (syncPrefer_ == 3) prefer = s90es::PatchKind::Master;
+    auto e = service_.read_current([this, trace](std::optional<s90es::Patch> p, const s90es::Message& err) {
+        AppLog::end(trace, QStringLiteral("midi"), QStringLiteral("sync_with_instrument"), bool(p), QString::fromStdString(err.key));
+        if (!p) {
+            setLast(tr("Could not tell what is chosen on the instrument: %1").arg(coreText(err)));
+            // Solo se non c'è già un'altra rilettura in arrivo (per esempio dopo un cambio di modo fatto
+            // mentre questa era in corso): l'errore di una lettura vecchia non deve coprire quella nuova
+            if (!syncPending_ && syncDue_ == 0) emit syncFailed(coreText(err));
+            return;
+        }
+        current_ = std::move(p);
+        if (const auto a = arpAddress())
+            if (const auto* sw = s90es::params::find(current_->kind() == s90es::PatchKind::NormalVoice ? "407016" : current_->kind() == s90es::PatchKind::DrumKit ? "467016"
+                                                     : current_->kind() == s90es::PatchKind::Performance ? "300016" : "360016"))
+                setArpState(s90es::params::get(*current_, *sw, 0) != 0);
+        timed("currentPatchRead", [&] { emit currentPatchRead(); });
+        locateCurrent();
+    }, clock_.elapsed(), prefer);
+    if (e.empty()) syncPrefer_ = 0;  // vale per una lettura: poi il modo può cambiare dallo strumento
+    if (!e.empty()) syncPending_ = e.key == "midi.busy";  // riprova appena il servizio è libero
+}
+
+void MidiController::locateCurrent() {
+    const auto& p = *current_;
+    const QString name = QString::fromStdString(p.name()).trimmed();
+    QList<Candidate> cands;
+    if (p.kind() == s90es::PatchKind::NormalVoice || p.kind() == s90es::PatchKind::DrumKit) {
+        const bool drum = p.kind() == s90es::PatchKind::DrumKit;
+        for (int b = 0; b < presets_->banks().size(); ++b) {
+            if (presets_->isDrum(b) != drum) continue;
+            const int mem = memoryFor(presets_->msb(b), presets_->lsb(b));
+            if (mem < 0) continue;
+            for (int n = 0; n < presets_->size(b); ++n)
+                if (bare(presets_->name(b, n)).compare(name, Qt::CaseInsensitive) == 0) cands << Candidate{std::uint8_t(mem), n, b};
+        }
+    } else if (slotFinder_) {
+        const int code = p.kind() == s90es::PatchKind::Performance ? 0x40 : p.kind() == s90es::PatchKind::Multi ? 0x41 : 0x7F;
+        const auto* info = s90es::library::bank_info(std::uint8_t(code));
+        for (int n : slotFinder_(code, name))
+            if (info) cands << Candidate{info->memory, n, -1};
+    }
+    // I candidati si rileggono sempre dalla memoria: si conferma la posizione (con più candidati, per
+    // esempio una copia in USER, si sceglie quella uguale) e la copia dello strumento si aggiorna
+    // con ciò che c'è davvero, anche se sullo strumento qualcosa è cambiato.
+    if (cands.isEmpty()) { announceCurrent(-1, -1); return; }
+    while (cands.size() > 6) cands.removeLast();
+    verifyNext(cands);
+}
+
+void MidiController::verifyNext(QList<Candidate> left) {
+    if (left.isEmpty() || !current_) { announceCurrent(-1, -1); return; }
+    const Candidate c = left.takeFirst();
+    auto e = service_.request_patch(current_->kind(), c.memory, std::uint8_t(c.number), [this, c, left](std::optional<s90es::Patch> m, const s90es::Message&) {
+        if (m) timed("memoryKnown", [&] { emit memoryKnown(c.memory, c.number, *m); });
+        if (m && current_ && m->data() == current_->data()) announceCurrent(c.panelBank, c.number);
+        else if (!left.isEmpty()) verifyNext(left);
+        // Nessuna memoria uguale: l'edit buffer è modificato (o la copia era vecchia). Con un solo
+        // candidato con lo stesso nome si tiene quella posizione, come fa lo strumento dopo un'Edit.
+        else if (m && current_ && m->name() == current_->name()) announceCurrent(c.panelBank, c.number);
+        else announceCurrent(-1, -1);
+    }, clock_.elapsed());
+    if (!e.empty()) announceCurrent(-1, -1);
+}
+
+void MidiController::announceCurrent(int panelBank, int number) {
+    if (!current_) return;
+    const QString mode = modeOf(current_->kind());
+    const QString name = QString::fromStdString(current_->name()).trimmed();
+    AppLog::event(AppLog::Level::Info, QStringLiteral("midi"), QStringLiteral("instrument.current"),
+                  {{QStringLiteral("mode"), mode}, {QStringLiteral("bank"), panelBank}, {QStringLiteral("number"), number}});
+    setLast(number >= 0 ? tr("On the instrument: %1, %2 (%3)").arg(mode).arg(number + 1, 3, 10, QLatin1Char('0')).arg(name)
+                        : tr("On the instrument: %1, %2").arg(mode, name));
+    timed("instrumentCurrent", [&] { emit instrumentCurrent(mode, panelBank, number, name); });
+}
+
+void MidiController::scheduleMemoryRead(s90es::PatchKind k, int memory, int number) {
+    // Dopo la rilettura dell'edit buffer degli editor (400 ms) e solo per l'ultima scelta: chi scorre i
+    // programmi con il dial non fa partire una lettura per ogni passo
+    pendingRead_ = PendingRead{k, memory, number, clock_.elapsed() + 1500};
+}
+
+void MidiController::pollMaster(qint64 now) {
+    if (!current_ || current_->kind() != s90es::PatchKind::Master || !follow_ || !service_.online() || service_.busy()) return;
+    if (syncPending_ || syncDue_ || pendingRead_ || now < nextMasterPoll_) return;
+    nextMasterPoll_ = now + 1500;
+    service_.read_current([this](std::optional<s90es::Patch> p, const s90es::Message&) {
+        if (!p || !current_) return;
+        if (p->kind() == current_->kind() && p->data() == current_->data()) return;  // niente di nuovo
+        // Stesso master con qualche valore diverso: lo si sta modificando (editor o pannello), non è un cambio
+        if (p->kind() == current_->kind() && p->name() == current_->name()) { current_ = std::move(p); return; }
+        AppLog::event(AppLog::Level::Info, QStringLiteral("midi"), QStringLiteral("instrument.changed"),
+                      {{QStringLiteral("patch_kind"), int(p->kind())}});
+        current_ = std::move(p);
+        timed("currentPatchRead", [&] { emit currentPatchRead(); });
+        locateCurrent();
+    }, now);
+}
+
+std::optional<s90es::Address> MidiController::arpAddress() const {
+    if (!current_) return std::nullopt;
+    switch (current_->kind()) {
+        case s90es::PatchKind::NormalVoice: return s90es::Address{0x40, 0x70, 0x16};
+        case s90es::PatchKind::DrumKit: return s90es::Address{0x46, 0x70, 0x16};
+        case s90es::PatchKind::Performance: return s90es::Address{0x30, 0x00, 0x16};
+        case s90es::PatchKind::Multi: return s90es::Address{0x36, 0x00, 0x16};
+        default: return std::nullopt;  // MASTER: l'arpeggio è quello della voce o performance richiamata
+    }
+}
+
+void MidiController::setArpState(bool on) {
+    if (on == arpeggio_) return;
+    arpeggio_ = on;
+    emit arpeggioChanged();
+}
+
+QString MidiController::setArpeggio(bool on) {
+    const auto a = arpAddress();
+    if (!a) return current_ ? tr("In MASTER mode the arpeggio belongs to the voice or performance the master recalls") : tr("The instrument has not been read yet");
+    const s90es::Bytes d{std::uint8_t(on ? 1 : 0)};
+    if (auto e = service_.parameter_change(*a, d); !e.empty()) return coreText(e);
+    setArpState(on);
+    nextArpPoll_ = clock_.elapsed() + 1500;
+    setLast(tr("ARPEGGIO %1").arg(on ? QStringLiteral("on") : QStringLiteral("off")));
+    return {};
+}
+
+// ---- Control slider ----
+
+namespace {
+const QStringList kGroups = {QStringLiteral("PAN/SEND"), QStringLiteral("TONE"), QStringLiteral("ASSIGN"), QStringLiteral("ARP FX"),
+                             QStringLiteral("MEF"), QStringLiteral("EQ"), QStringLiteral("VOLUME")};
+}
+
+MidiController::SliderTarget MidiController::sliderTarget(const QString& g, int i) const {
+    SliderTarget t;
+    if (i < 0 || i > 3) return t;
+    // Control Change: uguali in ogni modo (PAN/SEND 1-3, TONE, ASSIGN)
+    static const QHash<QString, QList<int>> cc = {{QStringLiteral("PAN/SEND"), {10, 91, 93, -1}}, {QStringLiteral("TONE"), {74, 71, 73, 72}},
+                                                  {QStringLiteral("ASSIGN"), {16, 17, 18, 19}}};
+    if (cc.contains(g) && cc[g][i] >= 0) { t.cc = cc[g][i]; return t; }
+    if (!current_) return t;
+    const auto k = current_->kind();
+    // Common dei modi: voce 40 70, kit 46 70, performance 30 00, multi 36 00 (stessi indirizzi bassi)
+    const QString base = k == s90es::PatchKind::NormalVoice ? QStringLiteral("4070") : k == s90es::PatchKind::DrumKit ? QStringLiteral("4670")
+                       : k == s90es::PatchKind::Performance ? QStringLiteral("3000") : k == s90es::PatchKind::Multi ? QStringLiteral("3600") : QString();
+    if (base.isEmpty()) return t;
+    QString id;
+    if (g == QLatin1String("PAN/SEND") && i == 3) id = base + QStringLiteral("28");  // Tempo
+    else if (g == QLatin1String("ARP FX")) id = base + QStringList{QStringLiteral("26"), QStringLiteral("24"), QStringLiteral("22"), QStringLiteral("18")}[i];
+    else if (g == QLatin1String("EQ") && (k == s90es::PatchKind::Performance || k == s90es::PatchKind::Multi))
+        id = base + QStringList{QStringLiteral("41"), QStringLiteral("42"), QStringLiteral("43"), QStringLiteral("44")}[i];
+    else if (g == QLatin1String("VOLUME")) {
+        // Volume delle parti 1-4 (performance, multi) o livello degli Element 1-4 (voce)
+        id = k == s90es::PatchKind::Performance ? QStringLiteral("31xx0D") : k == s90es::PatchKind::Multi ? QStringLiteral("37xx0D")
+           : k == s90es::PatchKind::NormalVoice ? QStringLiteral("41xx20") : QString();
+        t.instance = i;
+    }
+    if (!id.isEmpty()) t.param = s90es::params::find(id.toStdString());
+    return t;
+}
+
+int MidiController::toSlider(const s90es::params::Param& p, int raw) {
+    const int mn = s90es::params::minimum(p), mx = s90es::params::maximum(p);
+    if (mn == 0 && mx == 127) return raw;
+    return mx > mn ? std::clamp(int(std::lround(double(raw - mn) * 127.0 / (mx - mn))), 0, 127) : 0;
+}
+
+int MidiController::fromSlider(const s90es::params::Param& p, int v) {
+    const int mn = s90es::params::minimum(p), mx = s90es::params::maximum(p);
+    if (mn == 0 && mx == 127) return v;
+    return mn + int(std::lround(double(v) * (mx - mn) / 127.0));
+}
+
+QVariantList MidiController::sliderMap(const QString& group) const {
+    QVariantList l;
+    for (int i = 0; i < 4; ++i) {
+        const auto t = sliderTarget(group, i);
+        if (t.cc >= 0) l << QVariantMap{{QStringLiteral("cc"), t.cc}};
+        else if (t.param) l << QVariantMap{{QStringLiteral("id"), QString::fromLatin1(t.param->id)}, {QStringLiteral("label"), QString::fromUtf8(t.param->name)}};
+        else l << QVariantMap{};
+    }
+    return l;
+}
+
+int MidiController::sliderValue(const QString& group, int index) const {
+    const auto t = sliderTarget(group, index);
+    if (!t.param || !current_ || !s90es::params::offset(*t.param, t.instance)) return -1;
+    return toSlider(*t.param, s90es::params::get(*current_, *t.param, t.instance));
+}
+
+void MidiController::moveSlider(const QString& group, int index, int value) {
+    const auto t = sliderTarget(group, index);
+    if (t.cc >= 0) { controlChange(t.cc, value); return; }
+    if (!t.param || !current_) return;
+    const int raw = fromSlider(*t.param, value);
+    if (s90es::params::offset(*t.param, t.instance)) s90es::params::set(*current_, *t.param, t.instance, raw);
+    if (service_.parameter_change(s90es::params::address(*t.param, t.instance), s90es::params::encode(*t.param, raw)).empty())
+        setLast(tr("%1 %2 = %3").arg(group).arg(index + 1).arg(QString::fromStdString(s90es::params::display(*t.param, raw))));
+}
+
+void MidiController::incomingSlider(int cc, const s90es::Address* addr, int raw) {
+    for (const auto& g : kGroups)
+        for (int i = 0; i < 4; ++i) {
+            const auto t = sliderTarget(g, i);
+            if (cc >= 0 && t.cc == cc) { emit sliderEvent(g, i, raw); continue; }
+            if (addr && t.param && s90es::params::address(*t.param, t.instance) == *addr) {
+                if (current_ && s90es::params::offset(*t.param, t.instance)) s90es::params::set(*current_, *t.param, t.instance, raw);
+                emit sliderEvent(g, i, toSlider(*t.param, raw));
+            }
+        }
+}

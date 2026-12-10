@@ -1,0 +1,101 @@
+# Verifica a ogni push su main e a ogni pull request, su Windows e Linux:
+# nucleo e test, applicazione completa con Qt, prova di avvio senza finestra.
+# macOS ha poche macchine lente: gira a parte (macos.yml), una volta al giorno o a mano.
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["manuale/**", "**.md", "mkdocs*.yml"]
+  pull_request:
+    paths-ignore: ["manuale/**", "**.md", "mkdocs*.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  QT_VERSION: "6.8.3"
+
+jobs:
+  nucleo:
+    name: Core and tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: MSVC
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+      - uses: seanmiddleditch/gha-setup-ninja@v5
+      - run: cmake --preset nucleo-solo
+      - run: cmake --build --preset nucleo-solo
+      - run: ctest --preset nucleo-solo
+
+  app:
+    name: App (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux
+            os: ubuntu-22.04
+          - name: Windows
+            # Visual Studio 2022: il compilatore di VS 2026 (immagine windows-2025) non compila
+            # system_error2.hpp di libremidi 5.4.3 (error C2065 in default_error_constructors)
+            os: windows-2022
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: MSVC
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+      - uses: seanmiddleditch/gha-setup-ninja@v5
+      - name: Linux packages
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libgl1-mesa-dev libxkbcommon-dev libxkbcommon-x11-0 libxcb-cursor0
+      - name: Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          cache: true
+      - name: Configure
+        run: cmake --preset ninja-release
+        env:
+          QTDIR: ${{ env.QT_ROOT_DIR }}
+      - name: Build
+        run: cmake --build --preset ninja-release
+      - name: Tests
+        run: ctest --preset ninja-release
+        env:
+          QT_QPA_PLATFORM: offscreen
+      - name: Start-up smoke test
+        shell: bash
+        run: |
+          exe="build/ninja-release/app/S90ES Architect"
+          [ "$RUNNER_OS" = Windows ] && exe="$exe.exe"
+          tools/ci/smoke.sh "$exe" smoke
+      - name: Screenshots of the smoke test
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-${{ matrix.name }}
+          path: smoke
+          retention-days: 7
+
+  translations:
+    name: Translations complete
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: No untranslated Italian strings
+        run: |
+          if grep -q 'type="unfinished"' app/i18n/s90es_it.ts; then
+            grep -B2 'type="unfinished"' app/i18n/s90es_it.ts | head -40
+            echo "::error::Untranslated strings: add them to app/i18n/it.py and run tools/i18n_fill.py"
+            exit 1
+          fi

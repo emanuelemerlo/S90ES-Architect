@@ -1,0 +1,9 @@
+- **Pannello dello strumento** sullo schermo: tasti, LED, display e tastiera, allineati allo strumento in tempo reale; griglia dei suoni per categoria.
+- **Editor** di voci, drum kit, performance, multi e master: tutti i parametri, con spiegazioni, modifica di più element o tasti insieme, confronto A/B, annulla e ripeti, invio dal vivo.
+- **Mixer** delle parti per performance e multi, con scelta della voce di ogni parte e spia di attività.
+- **Librarian**: più librerie aperte, banchi completi, copia, scambio, ordine, duplicati, dipendenze tra patch, ricezione e trasmissione con verifica.
+- **File**: librerie `.s90es` e `.all` di ES Tools; file dello strumento `.S7A`, `.S7V`, `.S7E` da caricare con una penna USB; voci da Motif ES, MO e Motif Rack ES adattate all'S90 ES.
+- **Catalogo Suoni**: tutti i tuoi suoni in un archivio unico, con ricerca, filtri, ascolto, raccolte e documenti delle librerie.
+- **MIDI Player** con scaletta, testi e impostazione dei suoni del brano.
+- **Impostazioni dello strumento** (UTILITY) dal computer, con annulla e ripeti.
+- Copie di recupero, salvataggio sicuro, registro diagnostico, manuale in linea (F1).

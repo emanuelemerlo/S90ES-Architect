@@ -1,0 +1,133 @@
+#include "s90es/convert.hpp"
+
+#include "s90es/params.hpp"
+
+#include <cstring>
+#include <string_view>
+#include <vector>
+
+namespace s90es {
+
+Patch motif_es_voice_to_s90es(ByteView v, ConversionReport* report) {
+    if (v.size() != kVoiceMotifES) throw FormatError(msg("convert.motif_es_size"));
+    Bytes out(v.begin(), v.begin() + kVoiceCommon);
+    out.reserve(data_size(PatchKind::NormalVoice));
+    for (int i = 0; i < 4; ++i) {
+        auto src = v.subspan(kVoiceCommon + std::size_t(i) * kElementMotifES, kElementMotifES);
+        Bytes e(src.begin(), src.end());
+        if (e[1] == 0x01) {  // waveform utente (campione): l'S90 ES non ha memoria campioni
+            e[0] = 0x00;     // Element spento
+            e[1] = 0x00;     // banco waveform preset
+            e[4] = 0x01;     // waveform 1, come nelle librerie convertite da Yamaha
+            if (report) report->disabled_elements.push_back(i + 1);
+        }
+        out.insert(out.end(), e.begin(), e.begin() + 29);
+        out.push_back(0x00);  // Half Damper Switch, 41 ee 1D
+        out.insert(out.end(), e.begin() + 29, e.begin() + 59);
+        out.push_back(0x7F);  // AEG Sustain Time, 41 ee 3E
+        out.insert(out.end(), e.begin() + 59, e.end());
+    }
+    return Patch(PatchKind::NormalVoice, std::move(out));
+}
+
+Bytes rack_es_voice_to_motif_es(ByteView v) {
+    if (v.size() != kVoiceRackES) throw FormatError(msg("convert.rack_es_size"));
+    Bytes out(v.begin(), v.begin() + kVoiceCommon);
+    out.insert(out.end(), v.begin() + kVoiceCommon + 4, v.end());
+    return out;
+}
+
+namespace {
+
+// Byte della voce che appartengono a un parametro documentato (non riservato): gli altri non
+// fanno parte del suono. Si calcola una volta.
+const std::vector<bool>& documented_bytes() {
+    static const std::vector<bool> mask = [] {
+        std::vector<bool> m(data_size(PatchKind::NormalVoice), false);
+        for (const auto& prm : params::all()) {
+            if (params::patch_kind(prm.area) != PatchKind::NormalVoice || prm.control == params::Control::Reserved) continue;
+        // Element Group Number (41 xx 02): solo nella Data List, ES Tools non lo usa; non cambia il suono
+        if (std::string_view(prm.id) == "41xx02") continue;
+            auto inst = params::instances(prm.area);
+            if (inst.empty()) inst.push_back(0);
+            for (int i : inst)
+                if (auto o = params::offset(prm, i))
+                    for (int b = 0; b < prm.size && *o + std::size_t(b) < m.size(); ++b) m[*o + std::size_t(b)] = true;
+        }
+        return m;
+    }();
+    return mask;
+}
+
+}  // namespace
+
+// Impronta del suono (ARC-42), versione 4: contano solo i parametri che si sentono.
+// Fuori: nome, categoria, funzione delle manopole, Element spenti, byte non documentati o
+// riservati (che editor e versioni di firmware scrivono in modi diversi), parametri degli effetti
+// che il tipo scelto non usa (restano i valori del tipo precedente).
+Bytes sound_key(const Patch& p) {
+    if (p.kind() != PatchKind::NormalVoice) return p.data();
+    Bytes v = p.data();
+    const auto& mask = documented_bytes();
+    // Parametri degli effetti inutilizzati: si guardano sul suono originale, prima di azzerare
+    for (const auto& prm : params::all()) {
+        if (params::patch_kind(prm.area) != PatchKind::NormalVoice) continue;
+        const auto slot = params::effect_slot(prm);
+        if (!slot) continue;
+        const int code = params::get(p, *slot->type, 0);
+        if (params::effect_param(code, slot->index, slot->insertion)) continue;
+        if (auto o = params::offset(prm, 0))
+            for (int b = 0; b < prm.size && *o + std::size_t(b) < v.size(); ++b) v[*o + std::size_t(b)] = 0;
+    }
+    // Byte dell'EQ degli Element che il tipo scelto non usa: lo strumento li azzera (versione 4 dell'impronta)
+    for (const auto& prm : params::all()) {
+        if (prm.area != params::Area::VoiceElement || std::string_view(prm.id).substr(0, 4) != "44xx") continue;
+        for (int e = 0; e < 4; ++e)
+            if (!params::relevant(p, prm, e))
+                if (auto o = params::offset(prm, e))
+                    for (int b = 0; b < prm.size && *o + std::size_t(b) < v.size(); ++b) v[*o + std::size_t(b)] = 0;
+    }
+    for (std::size_t i = 0; i < v.size() && i < mask.size(); ++i)
+        if (!mask[i]) v[i] = 0;
+    std::memset(v.data(), 0, 10);       // nome, 40 70 00-09
+    v[12] = v[13] = 0;                  // categoria principale e secondaria, 40 70 0C-0D
+    v[52] = 0;                          // funzione delle manopole CS, 40 70 34
+    for (int i = 0; i < 4; ++i) {
+        std::size_t o = kVoiceCommon + std::size_t(i) * kElementS90ES;
+        if (p.data()[o] == 0) std::memset(v.data() + o, 0, kElementS90ES);  // Element spento
+    }
+    return v;
+}
+
+std::uint64_t sound_hash(const Patch& p) {
+    std::uint64_t h = 14695981039346656037ULL;  // FNV-1a 64 bit
+    for (auto b : sound_key(p)) {
+        h ^= b;
+        h *= 1099511628211ULL;
+    }
+    return h;
+}
+
+namespace {
+constexpr std::size_t kRackNames = 0x80, kRackNameStride = 14, kRackVoices = 0x2000;
+}
+
+bool RackEsFile::looks_like(ByteView b) {
+    return b.size() > kRackVoices + 256 * kVoiceRackES && std::memcmp(b.data(), "A0793 VCE", 9) == 0;
+}
+
+RackEsFile RackEsFile::parse(ByteView b) {
+    if (!looks_like(b)) throw FormatError(msg("convert.not_rack_es"));
+    RackEsFile f;
+    for (std::size_t i = 0; i < 256; ++i) {
+        auto n = b.subspan(kRackNames + i * kRackNameStride, 10);
+        std::string s(n.begin(), n.end());
+        while (!s.empty() && (s.back() == ' ' || s.back() == '\0')) s.pop_back();
+        f.voice_names.push_back(s);
+        auto v = b.subspan(kRackVoices + i * kVoiceRackES, kVoiceRackES);
+        f.voices.emplace_back(v.begin(), v.end());
+    }
+    return f;
+}
+
+}  // namespace s90es
