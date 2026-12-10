@@ -144,7 +144,7 @@ flowchart LR
 In **Save as…** choose the instrument's format:
 
 - **`.S7V`** (or `.S7E`): the library's voices. Empty positions get an initial voice (*Init Voice*, *Init Kit*).
-- **`.S7A`**: the whole library. An All file also holds the instrument's settings, user arpeggios and chain, which a library does not have: the app takes them **unchanged** from an All file saved by your S90 ES (for example the backup made with FILE › SAVE, type All). If the library was opened from an `.S7A`, it uses that one; otherwise it asks you for it.
+- **`.S7A`**: the whole library. An All file also holds the instrument's settings, user arpeggios and chain, which a library does not have: the app takes them **unchanged** from an All file saved by your S90 ES (for example the backup made with FILE › SAVE, type All). If the library was opened from an `.S7A`, it uses that one; otherwise it asks you for it. Next to the `.S7A` the app creates an empty `.S8A` file with the same name, as the instrument does: copy both onto the stick.
 
 !!! warning "Before loading"
     Loading replaces the instrument's user memory (with All also the settings, unless you tick *without System*). First save it on the stick with **FILE › SAVE**, type **All**. The files the app writes rebuild identical to Yamaha's originals, but loading them on the instrument is still to be tested.

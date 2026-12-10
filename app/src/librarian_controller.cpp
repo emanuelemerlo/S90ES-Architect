@@ -510,6 +510,14 @@ QString LibrarianController::writeLibrary(const std::filesystem::path& p, const 
         bytes = lb::voice_file_from_library(lib(), ext == QLatin1String("s7e"), init);
     }
     ct::write_atomic(p, s90es::ByteView(bytes.data(), bytes.size()), true);
+    if (ext == QLatin1String("s7a")) {
+        // Accanto a ogni .S7A lo strumento salva un .S8A vuoto con lo stesso nome: lo si crea anche qui,
+        // perché la cartella sia come quella scritta dallo strumento. Uno già presente non si tocca.
+        QString suffix = fi.suffix();
+        suffix[1] = QLatin1Char('8');
+        QFile companion(fi.dir().filePath(fi.completeBaseName() + QLatin1Char('.') + suffix));
+        if (!companion.exists() && companion.open(QIODevice::WriteOnly)) companion.close();
+    }
     lib().set_path(p);
     lib().mark_unmodified();
     return {};
