@@ -610,7 +610,7 @@ Item {
                             var cols = [], h = []
                             for (var c = 0; c < count; c++) { cols.push([]); h.push(0) }
                             for (var i = 0; i < g.length; i++) {
-                                var est = 34 + (g[i].envelope ? 140 : 0) + (curveKind(g[i]) !== "" ? 128 : 0)
+                                var est = 34 + (g[i].envelope ? 140 : 0) + (curveKind(g[i]) !== "" ? 128 : 0) + (g[i].graph ? 120 : 0)
                                 for (var k = 0; k < g[i].params.length; k++) est += (g[i].params[k].control === "patch" ? 54 : 28) + 4
                                 var best = 0
                                 for (var j = 1; j < count; j++) if (h[j] < h[best] - 1) best = j
@@ -663,6 +663,14 @@ Item {
                                                 editor: page.editor
                                                 mode: kindOf || "filter"
                                                 params: visible ? page.currentAll(card.modelData.params) : []
+                                                instance: page.element
+                                            }
+                                            // LFO: andamento nel tempo, forma, inviluppo, passi dell'onda utente
+                                            LfoGraph {
+                                                visible: (card.modelData.graph || "") !== ""
+                                                width: col.width; height: visible ? implicitHeight : 0
+                                                editor: page.editor
+                                                mode: card.modelData.graph || "lfo-common"
                                                 instance: page.element
                                             }
                                             Repeater {
@@ -812,9 +820,12 @@ Item {
             anchors.fill: parent; spacing: 6
             Text {
                 Layout.preferredWidth: 130
-                text: row.param.name; color: Theme.textSoft; font.pixelSize: 12; elide: Text.ElideRight
+                // Nome comprensibile (OptionHelp), con il nome dello strumento nel suggerimento
+                readonly property string friendly: { editor.revision; return page.labelOf(row.param) }
+                text: friendly; color: Theme.textSoft; font.pixelSize: 12; elide: Text.ElideRight
                 ToolTip.visible: nameMa.containsMouse; ToolTip.delay: 400
-                ToolTip.text: (appSettings.showAddresses ? row.param.datalist + " · " + row.param.address + "\n" : "")
+                ToolTip.text: (friendly !== row.param.name ? qsTr("On the instrument: %1").arg(row.param.name) + "\n" : "")
+                              + (appSettings.showAddresses ? row.param.datalist + " · " + row.param.address + "\n" : "")
                               + qsTr("Click to select; the description is in the strip at the bottom.")
                               + (row.param.status === "verify" ? "\n" + qsTr("Sources disagree: to be checked") : row.param.status === "single" ? "\n" + qsTr("Single source") : "")
                 MouseArea { id: nameMa; anchors.fill: parent; hoverEnabled: true }
@@ -918,14 +929,31 @@ Item {
                 contentItem: Text { leftPadding: 8; text: cb.currentIndex >= 0 ? cb.displayText : (row.p.text !== "" ? row.p.text : "—"); color: Theme.text; font.pixelSize: 12; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
                 background: Rectangle { radius: 5; color: Theme.surface; border.color: Theme.borderStrong }
                 // Tendina con i colori dell'app (lo stile di base la fa nera)
+                // Spiegazioni delle voci (OptionHelp): seconda riga e disegnino nella tendina, suggerimento sul controllo
+                readonly property string helpKey: optionHelp.key(row.param.table, row.param.name)
+                hoverEnabled: true
+                ToolTip.visible: hovered && !popup.visible && helpKey !== "" && (optionHelp.item(helpKey, cb.displayText).text || "") !== ""
+                ToolTip.delay: 600
+                ToolTip.text: helpKey !== "" ? (optionHelp.item(helpKey, cb.displayText).text || "") : ""
                 delegate: ItemDelegate {
+                    id: cbi
                     required property int index
                     required property var modelData
-                    width: cb.width; height: 28
+                    readonly property var inf: cb.helpKey !== "" ? optionHelp.item(cb.helpKey, modelData) : ({})
+                    width: Math.max(cb.width, cb.helpKey !== "" ? 340 : 0); height: (inf.text || "") !== "" ? 44 : 28
                     highlighted: cb.highlightedIndex === index
-                    contentItem: Text { text: modelData; color: index === cb.currentIndex ? Theme.accent : Theme.text; font.pixelSize: 12; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
+                    contentItem: RowLayout {
+                        spacing: 8
+                        OptionIcon { kind: cbi.inf.icon || "" }
+                        ColumnLayout {
+                            Layout.fillWidth: true; spacing: 0
+                            Text { Layout.fillWidth: true; text: cbi.modelData; color: cbi.index === cb.currentIndex ? Theme.accent : Theme.text; font.pixelSize: 12; elide: Text.ElideRight }
+                            Text { visible: text !== ""; Layout.fillWidth: true; text: cbi.inf.text || ""; color: Theme.textDim; font.pixelSize: 11; elide: Text.ElideRight }
+                        }
+                    }
                     background: Rectangle { color: parent.highlighted ? Theme.borderStrong : Theme.surface }
                 }
+                popup.width: Math.max(cb.width, helpKey !== "" ? 340 : 0)
                 popup.background: Rectangle { color: Theme.surface; border.color: Theme.borderStrong; radius: 6 }
                 WheelHandler { onWheel: function(w) { var i = Math.max(0, Math.min(cb.count - 1, cb.currentIndex + (w.angleDelta.y > 0 ? -1 : 1))); editor.setValue(row.param.id, row.inst, editor.tableValue(row.param.table, i)) } }
             }
@@ -949,7 +977,22 @@ Item {
                         width: (seg.parent.width - (seg.labels.length - 1) * 2) / seg.labels.length; height: 24
                         onClicked: editor.setValue(row.param.id, row.inst, seg.own ? index : editor.tableValue(row.param.table, index))
                         Accessible.role: Accessible.RadioButton; Accessible.name: row.param.name + " " + modelData
-                        contentItem: Text { text: sb.modelData; color: sb.index === seg.cur ? Theme.accentText : Theme.textSoft; font.pixelSize: 12; font.bold: sb.index === seg.cur; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
+                        // Spiegazione della voce (OptionHelp): disegnino accanto al nome e suggerimento
+                        readonly property var help: optionHelp.item(optionHelp.key(row.param.table, row.param.name), sb.modelData)
+                        ToolTip.visible: sb.hovered && (help.text || "") !== ""; ToolTip.delay: 400; ToolTip.text: help.text || ""
+                        contentItem: Row {
+                            spacing: 4
+                            OptionIcon {
+                                anchors.verticalCenter: parent.verticalCenter
+                                kind: sb.help.icon || ""; width: visible ? 26 : 0; height: 16
+                                ink: sb.index === seg.cur ? Theme.accentText : Theme.accent
+                            }
+                            Text {
+                                width: sb.width - (sb.help.icon ? 30 : 0) - 8
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: sb.modelData; color: sb.index === seg.cur ? Theme.accentText : Theme.textSoft; font.pixelSize: 12; font.bold: sb.index === seg.cur; horizontalAlignment: sb.help.icon ? Text.AlignLeft : Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
+                            }
+                        }
                         background: Rectangle { radius: 4; color: sb.index === seg.cur ? Theme.accent : (sb.hovered ? Theme.borderStrong : Theme.surface); border.color: sb.index === seg.cur ? Theme.accent : Theme.borderStrong }
                     }
                 }
@@ -979,7 +1022,7 @@ Item {
                 readonly property int cur: editor.tableIndex(row.param.table, row.p.value)
                 onClicked: {
                     listPicker.paramId = row.param.id; listPicker.table = row.param.table; listPicker.inst = row.inst
-                    listPicker.openWith(row.param.name, pb.labels, pb.cur)
+                    listPicker.openWith(row.param.name, pb.labels, pb.cur, optionHelp.key(row.param.table, row.param.name))
                 }
                 Accessible.name: row.param.name + ": " + (pb.labels[pb.cur] || "")
                 contentItem: RowLayout {
@@ -1038,12 +1081,21 @@ Item {
     }
 
     // Solo per le prove automatiche: apre la schermata di scelta su una tabella
-    function testPick(table, title) {
+    function testPick(table, title, cur) {
         listPicker.table = table
-        listPicker.openWith(title || table, editor.tableLabels(table), 0)
+        listPicker.openWith(title || table, editor.tableLabels(table), cur || 0, optionHelp.key(table, title || ""))
     }
 
     // Tipo di curva di un gruppo: filtro dell'Element o del tasto, EQ dell'Element, del tasto o della parte
+    // Nome del parametro come lo spiega OptionHelp («Vibrato (intonazione)» per «PitchMod»); %1, %2… sono
+    // i valori di altri parametri (la destinazione del box dell'LFO comune, sorgente e destinazione del Control Set)
+    function labelOf(q) {
+        var l = optionHelp.label(q.id)
+        if (!l.text) return q.name
+        var s = l.text, refs = l.refs || []
+        for (var i = 0; i < refs.length; i++) s = s.replace("%" + (i + 1), editor.paramInfo(refs[i], page.element, "").text || "?")
+        return s
+    }
     function curveKind(g) {
         var ps = g.params, hasCut = false, hasReso = false
         for (var i = 0; i < ps.length; i++) {
@@ -1135,7 +1187,32 @@ Item {
         property string paramId: ""
         property string table: ""
         property int inst: 0
+        editorRef: page.editor
+        // ▶ fa sentire la voce: si imposta dal vivo e si suona una nota (un accordo per gli arpeggi)
+        previewable: table !== "CATEGORIES" && table !== "CONTROLLERS" && table !== "FOOT_SWITCH"
+        previewHint: !midi.online ? qsTr("To listen, connect the instrument.") : !editor.live ? qsTr("To listen, turn on Live.") : ""
         onChosen: function(i) { editor.setValue(paramId, inst, editor.tableValue(table, i)) }
+        onPreviewRequested: function(i) {
+            editor.setValue(paramId, inst, editor.tableValue(table, i))
+            page.previewSound(table === "ARPType")
+        }
+        onReverted: function(i) { if (i >= 0) editor.setValue(paramId, inst, editor.tableValue(table, i)) }
+    }
+    // Ascolto della scelta: il tasto in modifica per i drum kit, altrimenti un Do centrale o, per gli
+    // arpeggi, un accordo tenuto con l'arpeggio acceso
+    property var previewNotes: []
+    function previewSound(arp) {
+        previewStop.stop(); previewStop.triggered()
+        var notes = editor.kind === "drum" ? [editor.firstNote + editor.instanceIndex] : arp ? [60, 64, 67] : [60]
+        if (arp) midi.setArpeggio(true)
+        for (var i = 0; i < notes.length; i++) midi.noteOn(notes[i], 100)
+        previewNotes = notes
+        previewStop.interval = arp ? 3000 : 1200
+        previewStop.start()
+    }
+    Timer {
+        id: previewStop
+        onTriggered: { for (var i = 0; i < page.previewNotes.length; i++) midi.noteOff(page.previewNotes[i]); page.previewNotes = [] }
     }
 
     // ---- Valore esatto e menu del parametro (linee guida UI §3, §8) ----

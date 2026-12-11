@@ -447,7 +447,7 @@ ApplicationWindow {
                 if (t[5] && t[5].indexOf("sel:") === 0) {
                     voiceEditor.selected = t[5].substring(4)
                     if (t[6]) console.log("TYPE", t[6], voiceEditor.setFromText(voiceEditor.selected, Number(t[4] || 0), t[6]), JSON.stringify(voiceEditor.paramInfo(voiceEditor.selected, Number(t[4] || 0), "it").text))
-                } else if (t[5]) voicePageL.item.testPick(t[5], t[6] || "")
+                } else if (t[5]) voicePageL.item.testPick(t[5], t[6] || "", Number(t[7] || 0))
             }
             if (t[0] === "drum") {
                 librarian.open("file://" + t[1]); librarian.bank = 0x28; drumEditor.editLibrarySlot(Number(t[2] || 0))

@@ -1,0 +1,1697 @@
+{
+  "_comment": "Spiegazioni delle voci delle liste dell'editor (italiano e inglese). Fonti: Owner's Manual e Data List dell'S90 ES (testi riscritti, non copiati). Chiave: nome della tabella o del parametro. groups = categorie (sigla -> nome e descrizione); items = voci (etichetta -> testo e disegno).",
+  "LFO Wave": {
+    "intro": {
+      "it": "La forma con cui l'LFO fa oscillare intonazione, filtro o volume.",
+      "en": "The shape the LFO uses to move pitch, filter or volume."
+    },
+    "items": {
+      "tri": {
+        "it": "Triangolo: sale e scende in modo regolare. Il vibrato classico.",
+        "en": "Triangle: rises and falls evenly. The classic vibrato.",
+        "icon": "lfo:tri"
+      },
+      "tri+": {
+        "it": "Triangolo con i vertici più marcati.",
+        "en": "Triangle with sharper peaks.",
+        "icon": "lfo:tri+"
+      },
+      "sawup": {
+        "it": "Dente di sega in salita: sale piano e ricade di colpo.",
+        "en": "Rising sawtooth: climbs slowly, drops at once.",
+        "icon": "lfo:sawup"
+      },
+      "sawdown": {
+        "it": "Dente di sega in discesa: sale di colpo e scende piano.",
+        "en": "Falling sawtooth: jumps up, falls slowly.",
+        "icon": "lfo:sawdown"
+      },
+      "squ1/4": {
+        "it": "Onda quadra, acceso per 1/4 del ciclo.",
+        "en": "Square wave, high for 1/4 of the cycle.",
+        "icon": "lfo:squ:0.25"
+      },
+      "squ1/3": {
+        "it": "Onda quadra, acceso per 1/3 del ciclo.",
+        "en": "Square wave, high for 1/3 of the cycle.",
+        "icon": "lfo:squ:0.333"
+      },
+      "squ": {
+        "it": "Onda quadra: salta tra due valori, per un trillo o un tremolo netto.",
+        "en": "Square wave: jumps between two values, for a trill or a sharp tremolo.",
+        "icon": "lfo:squ:0.5"
+      },
+      "squ2/3": {
+        "it": "Onda quadra, acceso per 2/3 del ciclo.",
+        "en": "Square wave, high for 2/3 of the cycle.",
+        "icon": "lfo:squ:0.667"
+      },
+      "squ3/4": {
+        "it": "Onda quadra, acceso per 3/4 del ciclo.",
+        "en": "Square wave, high for 3/4 of the cycle.",
+        "icon": "lfo:squ:0.75"
+      },
+      "trpzd": {
+        "it": "Trapezio: tra il triangolo e la quadra, con salite e pause.",
+        "en": "Trapezoid: between triangle and square, with ramps and flat tops.",
+        "icon": "lfo:trpzd"
+      },
+      "S/H 1": {
+        "it": "Sample & hold: un valore casuale a ogni passo, a gradini.",
+        "en": "Sample & hold: a random value at every step, in steps.",
+        "icon": "lfo:sh"
+      },
+      "S/H 2": {
+        "it": "Sample & hold, seconda variante dei valori casuali.",
+        "en": "Sample & hold, second variant of the random values.",
+        "icon": "lfo:sh2"
+      },
+      "user": {
+        "it": "La forma disegnata da te nei 16 passi dell'onda utente.",
+        "en": "The shape you draw in the 16 steps of the user wave.",
+        "icon": "lfo:user"
+      },
+      "saw": {
+        "it": "Dente di sega: sale piano e ricade di colpo.",
+        "en": "Sawtooth: climbs slowly, drops at once.",
+        "icon": "lfo:sawup"
+      }
+    }
+  },
+  "FILTERS": {
+    "intro": {
+      "it": "Il tipo di filtro dell'Element. Il passa-basso toglie gli acuti, il passa-alto i bassi, il passa-banda tiene una fascia, l'elimina-banda la toglie.",
+      "en": "The Element's filter type. Low-pass removes highs, high-pass removes lows, band-pass keeps a band, band-eliminate removes one."
+    },
+    "groups": {
+      "LP": {
+        "it": "Passa-basso",
+        "en": "Low-pass"
+      },
+      "HP": {
+        "it": "Passa-alto",
+        "en": "High-pass"
+      },
+      "BP": {
+        "it": "Passa-banda",
+        "en": "Band-pass"
+      },
+      "BE": {
+        "it": "Elimina-banda",
+        "en": "Band-eliminate"
+      },
+      "Dual": {
+        "it": "Doppi",
+        "en": "Dual"
+      },
+      "thru": {
+        "it": "Nessun filtro",
+        "en": "No filter"
+      }
+    },
+    "items": {
+      "LPF24D": {
+        "group": "LP",
+        "it": "Passa-basso 24 dB/ott, digitale: risonanza molto marcata.",
+        "en": "Low-pass 24 dB/oct, digital: very pronounced resonance.",
+        "icon": "filter:lp:24:1"
+      },
+      "LPF24A": {
+        "group": "LP",
+        "it": "Passa-basso 24 dB/ott con il carattere di un filtro analogico a 4 poli.",
+        "en": "Low-pass 24 dB/oct with the character of a 4-pole analog filter.",
+        "icon": "filter:lp:24:0.7"
+      },
+      "LPF18": {
+        "group": "LP",
+        "it": "Passa-basso 18 dB/ott (3 poli).",
+        "en": "Low-pass 18 dB/oct (3-pole).",
+        "icon": "filter:lp:18:0.6"
+      },
+      "LPF18s": {
+        "group": "LP",
+        "it": "Passa-basso 18 dB/ott con una pendenza più morbida di LPF18.",
+        "en": "Low-pass 18 dB/oct with a smoother slope than LPF18.",
+        "icon": "filter:lp:14:0.5"
+      },
+      "LPF12": {
+        "group": "LP",
+        "it": "Passa-basso 12 dB/ott; pensato per l'uso insieme al passa-alto.",
+        "en": "Low-pass 12 dB/oct; meant to be used together with the high-pass.",
+        "icon": "filter:lp:12:0.5"
+      },
+      "LPF6": {
+        "group": "LP",
+        "it": "Passa-basso 6 dB/ott, senza risonanza; da usare con il passa-alto.",
+        "en": "Low-pass 6 dB/oct, no resonance; to use with the high-pass.",
+        "icon": "filter:lp:6:0"
+      },
+      "HPF24D": {
+        "group": "HP",
+        "it": "Passa-alto 24 dB/ott, digitale, con risonanza marcata.",
+        "en": "High-pass 24 dB/oct, digital, with pronounced resonance.",
+        "icon": "filter:hp:24:0.8"
+      },
+      "HPF12": {
+        "group": "HP",
+        "it": "Passa-alto 12 dB/ott.",
+        "en": "High-pass 12 dB/oct.",
+        "icon": "filter:hp:12:0.5"
+      },
+      "BPF12D": {
+        "group": "BP",
+        "it": "Passa-banda 12 dB/ott, digitale.",
+        "en": "Band-pass 12 dB/oct, digital.",
+        "icon": "filter:bp:12:0.6"
+      },
+      "BPFw": {
+        "group": "BP",
+        "it": "Passa-banda largo: un passa-alto e un passa-basso insieme, per bande più ampie.",
+        "en": "Wide band-pass: a high-pass and a low-pass together, for wider bands.",
+        "icon": "filter:bpw"
+      },
+      "BPF6": {
+        "group": "BP",
+        "it": "Passa-banda 6 dB/ott, più morbido.",
+        "en": "Band-pass 6 dB/oct, gentler.",
+        "icon": "filter:bp:6:0.3"
+      },
+      "BEF12": {
+        "group": "BE",
+        "it": "Elimina-banda 12 dB/ott: toglie una fascia di frequenze.",
+        "en": "Band-eliminate 12 dB/oct: removes a band of frequencies.",
+        "icon": "filter:be:12"
+      },
+      "BEF6": {
+        "group": "BE",
+        "it": "Elimina-banda 6 dB/ott, più morbido.",
+        "en": "Band-eliminate 6 dB/oct, gentler.",
+        "icon": "filter:be:6"
+      },
+      "Dual LPF": {
+        "group": "Dual",
+        "it": "Due passa-basso 12 dB/ott in parallelo, con due punte di risonanza; la distanza si regola.",
+        "en": "Two 12 dB/oct low-pass filters in parallel, two resonance peaks; the distance is adjustable.",
+        "icon": "filter:dlp"
+      },
+      "Dual HPF": {
+        "group": "Dual",
+        "it": "Due passa-alto 12 dB/ott in parallelo.",
+        "en": "Two 12 dB/oct high-pass filters in parallel.",
+        "icon": "filter:dhp"
+      },
+      "Dual BPF": {
+        "group": "Dual",
+        "it": "Due passa-banda 6 dB/ott in parallelo: due bande, come le formanti della voce.",
+        "en": "Two 6 dB/oct band-pass filters in parallel: two bands, like vocal formants.",
+        "icon": "filter:dbp"
+      },
+      "Dual BEF": {
+        "group": "Dual",
+        "it": "Due elimina-banda 6 dB/ott in serie.",
+        "en": "Two 6 dB/oct band-eliminate filters in series.",
+        "icon": "filter:dbe"
+      },
+      "LPF12+BPF6": {
+        "group": "Dual",
+        "it": "Un passa-basso 12 dB/ott e un passa-banda 6 dB/ott insieme.",
+        "en": "A 12 dB/oct low-pass and a 6 dB/oct band-pass together.",
+        "icon": "filter:lpbp"
+      },
+      "thru": {
+        "group": "thru",
+        "it": "Nessun filtro: il suono passa intero.",
+        "en": "No filter: the whole sound passes.",
+        "icon": "filter:thru"
+      }
+    }
+  },
+  "Microtuning": {
+    "intro": {
+      "it": "Il sistema di accordatura della voce. Per molti conta anche la tonica (M.tuning Root): impostala sulla tonalità del brano.",
+      "en": "The voice's tuning system. For many of them the root (M.tuning Root) also matters: set it to the key of the piece."
+    },
+    "items": {
+      "Equal": {
+        "it": "Temperamento equabile: ogni semitono è 1/12 di ottava. L'accordatura normale delle tastiere; si suona in ogni tonalità.",
+        "en": "Equal temperament: every semitone is 1/12 of an octave. The normal keyboard tuning; plays in every key."
+      },
+      "PureMajor": {
+        "it": "Intonazione naturale maggiore: terze e quinte pure nella tonalità scelta (Root), le altre stonate.",
+        "en": "Pure major: pure thirds and fifths in the chosen key (Root), the others out of tune."
+      },
+      "PureMinor": {
+        "it": "Come la naturale maggiore, per la scala minore.",
+        "en": "Like pure major, for the minor scale."
+      },
+      "Werckmeist": {
+        "it": "Werckmeister: temperamento dell'epoca di Bach, si suona in ogni tonalità e ognuna ha il suo carattere.",
+        "en": "Werckmeister: a temperament from Bach's time; plays in every key, each with its own character."
+      },
+      "Kirnberger": {
+        "it": "Kirnberger: temperamento del Settecento che permette di suonare in ogni tonalità.",
+        "en": "Kirnberger: an 18th-century temperament that allows every key."
+      },
+      "Vallot&Yng": {
+        "it": "Vallotti e Young: ritocco dell'accordatura pitagorica (metà Settecento).",
+        "en": "Vallotti & Young: an adjustment of Pythagorean tuning (mid 1700s)."
+      },
+      "1/4 Shift": {
+        "it": "Equabile alzato di 50 cent (un quarto di tono).",
+        "en": "Equal temperament raised by 50 cents (a quarter tone)."
+      },
+      "1/4 Tone": {
+        "it": "24 note per ottava: l'ottava è a 24 tasti di distanza.",
+        "en": "24 notes per octave: octaves are 24 keys apart."
+      },
+      "1/8 Tone": {
+        "it": "48 note per ottava: l'ottava è a 48 tasti di distanza.",
+        "en": "48 notes per octave: octaves are 48 keys apart."
+      },
+      "Indian": {
+        "it": "Per la musica indiana (solo tasti bianchi).",
+        "en": "For Indian music (white keys only)."
+      },
+      "Arabic 1": {
+        "it": "Per la musica araba.",
+        "en": "For Arabic music."
+      },
+      "Arabic 2": {
+        "it": "Per la musica araba, seconda variante.",
+        "en": "For Arabic music, second variant."
+      },
+      "Arabic 3": {
+        "it": "Per la musica araba, terza variante.",
+        "en": "For Arabic music, third variant."
+      }
+    }
+  },
+  "Velocity Curve": {
+    "intro": {
+      "it": "Come la forza con cui suoni diventa volume.",
+      "en": "How the strength you play with becomes volume."
+    },
+    "items": {
+      "norm": {
+        "it": "Normale: proporzionale alla forza.",
+        "en": "Normal: proportional to strength.",
+        "icon": "curve:norm"
+      },
+      "soft": {
+        "it": "Morbida: si ottiene volume anche suonando piano.",
+        "en": "Soft: you get volume even when playing softly.",
+        "icon": "curve:soft"
+      },
+      "hard": {
+        "it": "Dura: serve più forza per suonare forte.",
+        "en": "Hard: it takes more strength to play loud.",
+        "icon": "curve:hard"
+      },
+      "wide": {
+        "it": "Larga: piano più piano e forte più forte, più dinamica.",
+        "en": "Wide: soft gets softer and loud louder, more dynamics.",
+        "icon": "curve:wide"
+      },
+      "fixed": {
+        "it": "Fissa: sempre la stessa velocity, quella impostata in Fixed Velocity.",
+        "en": "Fixed: always the same velocity, the one set in Fixed Velocity.",
+        "icon": "curve:fixed"
+      }
+    }
+  },
+  "Key Mode": {
+    "intro": {
+      "it": "Come l'arpeggio usa le note che tieni premute.",
+      "en": "How the arpeggio uses the notes you hold."
+    },
+    "items": {
+      "sort": {
+        "it": "Le note suonano nell'ordine della tastiera, dal basso all'alto, comunque tu le prema.",
+        "en": "Notes play in keyboard order, low to high, however you press them."
+      },
+      "thru": {
+        "it": "Le note suonano nell'ordine in cui le premi.",
+        "en": "Notes play in the order you press them."
+      },
+      "direct": {
+        "it": "Senza sequenza: suonano le note come le premi, l'arpeggio aggiunge solo i controlli (per i tipi Cntr).",
+        "en": "No sequence: notes play as you press them, the arpeggio only adds controls (for Cntr types)."
+      },
+      "sort+direct": {
+        "it": "Come sort, e in più la nota che premi suona subito.",
+        "en": "Like sort, and the note you press also sounds at once."
+      },
+      "thru+direct": {
+        "it": "Come thru, e in più la nota che premi suona subito.",
+        "en": "Like thru, and the note you press also sounds at once."
+      }
+    }
+  },
+  "EQ Type": {
+    "intro": {
+      "it": "L'equalizzatore dell'Element (o del tasto).",
+      "en": "The Element's (or key's) equalizer."
+    },
+    "items": {
+      "EQ L/H": {
+        "it": "Due bande, bassi e acuti (shelving).",
+        "en": "Two bands, lows and highs (shelving).",
+        "icon": "eq:lh"
+      },
+      "P.EQ": {
+        "it": "Parametrico: una banda con frequenza, guadagno e larghezza (Q).",
+        "en": "Parametric: one band with frequency, gain and width (Q).",
+        "icon": "eq:peq"
+      },
+      "Boost6": {
+        "it": "Alza tutto il livello di 6 dB.",
+        "en": "Raises the whole level by 6 dB.",
+        "icon": "eq:boost:6"
+      },
+      "Boost12": {
+        "it": "Alza tutto il livello di 12 dB.",
+        "en": "Raises the whole level by 12 dB.",
+        "icon": "eq:boost:12"
+      },
+      "Boost18": {
+        "it": "Alza tutto il livello di 18 dB.",
+        "en": "Raises the whole level by 18 dB.",
+        "icon": "eq:boost:18"
+      },
+      "thru": {
+        "it": "Nessun equalizzatore.",
+        "en": "No equalizer.",
+        "icon": "eq:thru"
+      }
+    }
+  },
+  "Time Dest": {
+    "intro": {
+      "it": "Quali tempi dell'inviluppo cambiano con la velocity o la posizione sulla tastiera.",
+      "en": "Which envelope times change with velocity or keyboard position."
+    },
+    "items": {
+      "Atk": {
+        "it": "Solo l'attacco.",
+        "en": "Attack only."
+      },
+      "Atk+Dcy": {
+        "it": "Attacco e decadimenti.",
+        "en": "Attack and decays."
+      },
+      "Dcy": {
+        "it": "Solo i decadimenti.",
+        "en": "Decays only."
+      },
+      "Atc+Rls": {
+        "it": "Attacco e rilascio.",
+        "en": "Attack and release."
+      },
+      "All": {
+        "it": "Tutti i tempi.",
+        "en": "All times."
+      }
+    }
+  },
+  "Destination": {
+    "intro": {
+      "it": "Che cosa fa oscillare l'LFO comune.",
+      "en": "What the common LFO moves."
+    },
+    "items": {
+      "Amp": {
+        "it": "Volume: tremolo.",
+        "en": "Volume: tremolo."
+      },
+      "Pitch": {
+        "it": "Intonazione: vibrato.",
+        "en": "Pitch: vibrato."
+      },
+      "Cutoff": {
+        "it": "Frequenza del filtro: effetto wah.",
+        "en": "Filter cutoff: wah effect."
+      },
+      "Reso": {
+        "it": "Risonanza del filtro.",
+        "en": "Filter resonance."
+      },
+      "Pan": {
+        "it": "Posizione stereo: il suono va da un lato all'altro.",
+        "en": "Stereo position: the sound moves side to side."
+      },
+      "Elem LFO Speed": {
+        "it": "Velocità dell'LFO degli Element.",
+        "en": "Speed of the Elements' LFO."
+      }
+    }
+  },
+  "CTRL_SRC": {
+    "intro": {
+      "it": "Il controllo fisico che comanda il parametro scelto in Destination.",
+      "en": "The physical control that drives the parameter chosen in Destination."
+    },
+    "items": {
+      "PB": {
+        "it": "Rotella del pitch bend.",
+        "en": "Pitch bend wheel."
+      },
+      "MW": {
+        "it": "Rotella della modulazione.",
+        "en": "Modulation wheel."
+      },
+      "AT": {
+        "it": "Aftertouch: la pressione sui tasti già abbassati.",
+        "en": "Aftertouch: pressure on keys already held down."
+      },
+      "FC": {
+        "it": "Pedale d'espressione (Foot Controller).",
+        "en": "Expression pedal (Foot Controller)."
+      },
+      "FS": {
+        "it": "Interruttore a pedale (Footswitch).",
+        "en": "Footswitch."
+      },
+      "RB": {
+        "it": "Ribbon controller.",
+        "en": "Ribbon controller."
+      },
+      "BC": {
+        "it": "Breath controller (fiato).",
+        "en": "Breath controller."
+      },
+      "AS1": {
+        "it": "Slider ASSIGN 1 del pannello.",
+        "en": "ASSIGN 1 slider on the panel."
+      },
+      "AS2": {
+        "it": "Slider ASSIGN 2 del pannello.",
+        "en": "ASSIGN 2 slider on the panel."
+      },
+      "FC2": {
+        "it": "Secondo pedale d'espressione.",
+        "en": "Second expression pedal."
+      }
+    }
+  },
+  "CS Function": {
+    "intro": {
+      "it": "Che cosa comandano i quattro Control slider quando si sceglie questo programma.",
+      "en": "What the four Control sliders drive when this program is chosen."
+    },
+    "items": {
+      "Pan&Send": {
+        "it": "Pan, mandate a riverbero e chorus, tempo.",
+        "en": "Pan, reverb and chorus sends, tempo."
+      },
+      "Tone": {
+        "it": "Brillantezza e risonanza del filtro, attacco e rilascio.",
+        "en": "Filter brightness and resonance, attack and release."
+      },
+      "Assign": {
+        "it": "Le funzioni assegnate ad ASSIGN A, B, 1 e 2.",
+        "en": "The functions assigned to ASSIGN A, B, 1 and 2."
+      },
+      "MEQ Offset": {
+        "it": "Le bande del Master EQ.",
+        "en": "The Master EQ bands."
+      },
+      "MasterEffect": {
+        "it": "I parametri del Master Effect.",
+        "en": "The Master Effect parameters."
+      },
+      "ARP FX": {
+        "it": "Gate, velocity, swing e unità dell'arpeggio.",
+        "en": "Arpeggio gate, velocity, swing and unit."
+      },
+      "Volume": {
+        "it": "Il volume delle parti.",
+        "en": "The parts' volume."
+      },
+      "Zone": {
+        "it": "Il volume delle zone del master.",
+        "en": "The master zones' volume."
+      }
+    }
+  },
+  "Quantize Value": {
+    "intro": {
+      "it": "Su quale griglia ritmica si allineano le note dell'arpeggio.",
+      "en": "The rhythmic grid the arpeggio notes are aligned to."
+    },
+    "items": {
+      "32nd": {
+        "it": "Trentaduesimi.",
+        "en": "32nd notes.",
+        "icon": "note:32"
+      },
+      "32th": {
+        "it": "Trentaduesimi.",
+        "en": "32nd notes.",
+        "icon": "note:32"
+      },
+      "16th triplet": {
+        "it": "Terzine di sedicesimi.",
+        "en": "16th-note triplets.",
+        "icon": "note:16:3"
+      },
+      "16th": {
+        "it": "Sedicesimi.",
+        "en": "16th notes.",
+        "icon": "note:16"
+      },
+      "8th triplet": {
+        "it": "Terzine di ottavi.",
+        "en": "8th-note triplets.",
+        "icon": "note:8:3"
+      },
+      "8th": {
+        "it": "Ottavi.",
+        "en": "8th notes.",
+        "icon": "note:8"
+      },
+      "4th triplet": {
+        "it": "Terzine di quarti.",
+        "en": "Quarter-note triplets.",
+        "icon": "note:4:3"
+      },
+      "4th": {
+        "it": "Quarti.",
+        "en": "Quarter notes.",
+        "icon": "note:4"
+      }
+    }
+  },
+  "ARPType": {
+    "intro": {
+      "it": "Il tipo di arpeggio. Sotto ogni nome: tempo musicale, misure, tempo originale e i suoni per cui è pensato (dalla Data List).",
+      "en": "The arpeggio type. Under each name: time signature, bars, original tempo and the sounds it is meant for (from the Data List)."
+    },
+    "groups": {
+      "Seq": {
+        "it": "Sequenza synth",
+        "en": "Synth sequence",
+        "dit": "Frasi arpeggiate per suoni di synth.",
+        "den": "Arpeggio phrases for synth sounds."
+      },
+      "ChSq": {
+        "it": "Sequenza di accordi",
+        "en": "Synth chord sequence",
+        "dit": "Frasi ritmiche di accordi per synth.",
+        "den": "Rhythmic chord phrases for synth sounds."
+      },
+      "HySq": {
+        "it": "Sequenza ibrida",
+        "en": "Synth hybrid sequence",
+        "dit": "Bassi con i tasti gravi, accordi o melodie con i medi e acuti: per i suoni divisi. I tipi HybVel cambiano frase con la forza.",
+        "den": "Bass with the low keys, chords or melodies with the mid and high keys: for split sounds. HybVel types change phrase with velocity."
+      },
+      "ApKb": {
+        "it": "Pianoforte e tastiere",
+        "en": "Piano & keyboard",
+        "dit": "Per pianoforte, piano elettrico, clavinet.",
+        "den": "For piano, electric piano, clavinet."
+      },
+      "Orgn": {
+        "it": "Organo",
+        "en": "Organ",
+        "dit": "Per i suoni d'organo.",
+        "den": "For organ sounds."
+      },
+      "GtPl": {
+        "it": "Chitarra e pizzicati",
+        "en": "Guitar & plucked",
+        "dit": "Per chitarra e arpa.",
+        "den": "For guitar and harp."
+      },
+      "GtKM": {
+        "it": "Chitarra Mega Voice",
+        "en": "Guitar Mega Voice",
+        "dit": "Per le chitarre Mega Voice.",
+        "den": "For Mega Voice guitars."
+      },
+      "Bass": {
+        "it": "Basso",
+        "en": "Bass",
+        "dit": "Per bassi e bassi synth.",
+        "den": "For bass and synth bass."
+      },
+      "BaKM": {
+        "it": "Basso Mega Voice",
+        "en": "Bass Mega Voice",
+        "dit": "Per i bassi Mega Voice.",
+        "den": "For Mega Voice basses."
+      },
+      "Strn": {
+        "it": "Archi",
+        "en": "Strings",
+        "dit": "Per archi e pizzicati.",
+        "den": "For strings and pizzicato."
+      },
+      "Bras": {
+        "it": "Ottoni",
+        "en": "Brass",
+        "dit": "Per gli ottoni.",
+        "den": "For brass."
+      },
+      "RdPp": {
+        "it": "Ance e canne",
+        "en": "Reed & pipe",
+        "dit": "Per sassofono e flauto.",
+        "den": "For saxophone and flute."
+      },
+      "Lead": {
+        "it": "Synth solista",
+        "en": "Synth lead",
+        "dit": "Per i synth solisti.",
+        "den": "For synth leads."
+      },
+      "PdMe": {
+        "it": "Pad ed effetti musicali",
+        "en": "Pad & musical FX",
+        "dit": "Per pad e suoni d'effetto.",
+        "den": "For pads and effect sounds."
+      },
+      "CPrc": {
+        "it": "Percussioni cromatiche",
+        "en": "Chromatic percussion",
+        "dit": "Per vibrafono, marimba, campane.",
+        "den": "For vibraphone, marimba, bells."
+      },
+      "DrPc": {
+        "it": "Batteria e percussioni",
+        "en": "Drum & percussion",
+        "dit": "Ritmi per i drum kit.",
+        "den": "Rhythms for drum kits."
+      },
+      "Comb": {
+        "it": "Combinazione",
+        "en": "Combination",
+        "dit": "Batteria, basso e accordi insieme: per le performance.",
+        "den": "Drums, bass and chords together: for performances."
+      },
+      "Cntr": {
+        "it": "Controlli",
+        "en": "Control",
+        "dit": "Soprattutto controller e pitch bend, spesso senza note: imposta Key Mode su direct.",
+        "den": "Mostly controllers and pitch bend, often without notes: set Key Mode to direct."
+      },
+      "User": {
+        "it": "Utente",
+        "en": "User",
+        "dit": "Gli arpeggi creati da te.",
+        "den": "Your own arpeggios."
+      }
+    }
+  },
+  "WaveList": {
+    "intro": {
+      "it": "La forma d'onda (il campione) dell'Element. Le sigle del nome sono decifrate dove è possibile; non sono documentate da Yamaha.",
+      "en": "The Element's waveform (sample). The abbreviations in the name are decoded where possible; Yamaha does not document them."
+    },
+    "groups": {
+      "--": {
+        "it": "Prova",
+        "en": "Test"
+      },
+      "Ap": {
+        "it": "Pianoforte acustico",
+        "en": "Acoustic piano"
+      },
+      "Ep": {
+        "it": "Piano elettrico",
+        "en": "Electric piano"
+      },
+      "Kb": {
+        "it": "Altre tastiere",
+        "en": "Other keyboards"
+      },
+      "Cp": {
+        "it": "Percussioni cromatiche",
+        "en": "Chromatic percussion"
+      },
+      "Or": {
+        "it": "Organo",
+        "en": "Organ"
+      },
+      "Gt": {
+        "it": "Chitarra",
+        "en": "Guitar"
+      },
+      "Ba": {
+        "it": "Basso",
+        "en": "Bass"
+      },
+      "St": {
+        "it": "Archi",
+        "en": "Strings"
+      },
+      "Br": {
+        "it": "Ottoni",
+        "en": "Brass"
+      },
+      "Rd": {
+        "it": "Ance",
+        "en": "Reeds"
+      },
+      "Pi": {
+        "it": "Canne e flauti",
+        "en": "Pipes and flutes"
+      },
+      "Pc": {
+        "it": "Percussioni",
+        "en": "Percussion"
+      },
+      "Vo": {
+        "it": "Voci e cori",
+        "en": "Voices and choirs"
+      },
+      "Wv": {
+        "it": "Onde synth",
+        "en": "Synth waves"
+      },
+      "Me": {
+        "it": "Effetti musicali",
+        "en": "Musical effects"
+      },
+      "Se": {
+        "it": "Effetti sonori",
+        "en": "Sound effects"
+      },
+      "SFX": {
+        "it": "Effetti sonori",
+        "en": "Sound effects"
+      },
+      "Percussion": {
+        "it": "Percussioni",
+        "en": "Percussion"
+      },
+      "Bass Drums": {
+        "it": "Casse",
+        "en": "Bass drums"
+      },
+      "Snare Drums": {
+        "it": "Rullanti",
+        "en": "Snare drums"
+      },
+      "Hi-Hats": {
+        "it": "Charleston",
+        "en": "Hi-hats"
+      },
+      "Toms": {
+        "it": "Tom",
+        "en": "Toms"
+      },
+      "Cymbals": {
+        "it": "Piatti",
+        "en": "Cymbals"
+      }
+    }
+  },
+  "CATEGORIES": {
+    "intro": {
+      "it": "La categoria del suono, come sui pulsanti di CATEGORY SEARCH.",
+      "en": "The sound's category, as on the CATEGORY SEARCH buttons."
+    },
+    "items": {
+      "--": {
+        "it": "Nessuna categoria",
+        "en": "No category"
+      },
+      "Ap": {
+        "it": "Pianoforte acustico",
+        "en": "Acoustic piano"
+      },
+      "Kb": {
+        "it": "Tastiere",
+        "en": "Keyboard"
+      },
+      "Or": {
+        "it": "Organo",
+        "en": "Organ"
+      },
+      "Gt": {
+        "it": "Chitarra e pizzicati",
+        "en": "Guitar / plucked"
+      },
+      "Ba": {
+        "it": "Basso",
+        "en": "Bass"
+      },
+      "St": {
+        "it": "Archi",
+        "en": "Strings"
+      },
+      "Br": {
+        "it": "Ottoni",
+        "en": "Brass"
+      },
+      "Rp": {
+        "it": "Legni",
+        "en": "Reed / pipe"
+      },
+      "Ld": {
+        "it": "Synth solista",
+        "en": "Synth lead"
+      },
+      "Pd": {
+        "it": "Pad e cori",
+        "en": "Synth pad / choir"
+      },
+      "Sc": {
+        "it": "Synth comp",
+        "en": "Synth comp"
+      },
+      "Cp": {
+        "it": "Percussioni cromatiche",
+        "en": "Chromatic percussion"
+      },
+      "Dr": {
+        "it": "Batteria e percussioni",
+        "en": "Drum / percussion"
+      },
+      "Se": {
+        "it": "Effetti sonori",
+        "en": "Sound effects"
+      },
+      "Me": {
+        "it": "Effetti musicali",
+        "en": "Musical effects"
+      },
+      "Co": {
+        "it": "Combinazione",
+        "en": "Combination"
+      }
+    }
+  },
+  "OUTPUT": {
+    "intro": {
+      "it": "Dove esce il suono: le uscite principali L&R oppure le uscite assegnabili (con una scheda mLAN o di espansione delle uscite).",
+      "en": "Where the sound goes out: the main L&R outputs or the assignable outputs (with an mLAN or output expansion board)."
+    }
+  },
+  "TABLE_14": {
+    "intro": {
+      "it": "Un valore ritmico, a tempo con l'arpeggio o il sequencer.",
+      "en": "A rhythmic value, in time with the arpeggio or sequencer."
+    }
+  },
+  "AB_DEST": {
+    "intro": {
+      "it": "La funzione comandata dalle manopole ASSIGN A e B.",
+      "en": "The function driven by the ASSIGN A and B knobs."
+    },
+    "items": {
+      "off": {
+        "it": "Nessuna funzione.",
+        "en": "No function."
+      },
+      "MEQ Low Gain": {
+        "it": "Master EQ, banda bassi: guadagno.",
+        "en": "Master EQ, low band: gain."
+      },
+      "MEQ Low Freq": {
+        "it": "Master EQ, banda bassi: frequenza.",
+        "en": "Master EQ, low band: frequency."
+      },
+      "MEQ Low Q": {
+        "it": "Master EQ, banda bassi: larghezza (Q).",
+        "en": "Master EQ, low band: width (Q)."
+      },
+      "MEQ Low Mid Gain": {
+        "it": "Master EQ, banda medio-bassi: guadagno.",
+        "en": "Master EQ, low mid band: gain."
+      },
+      "MEQ Low Mid Freq": {
+        "it": "Master EQ, banda medio-bassi: frequenza.",
+        "en": "Master EQ, low mid band: frequency."
+      },
+      "MEQ Low Mid Q": {
+        "it": "Master EQ, banda medio-bassi: larghezza (Q).",
+        "en": "Master EQ, low mid band: width (Q)."
+      },
+      "MEQ Mid Gain": {
+        "it": "Master EQ, banda medi: guadagno.",
+        "en": "Master EQ, mid band: gain."
+      },
+      "MEQ Mid Freq": {
+        "it": "Master EQ, banda medi: frequenza.",
+        "en": "Master EQ, mid band: frequency."
+      },
+      "MEQ Mid Q": {
+        "it": "Master EQ, banda medi: larghezza (Q).",
+        "en": "Master EQ, mid band: width (Q)."
+      },
+      "MEQ High Mid Gain": {
+        "it": "Master EQ, banda medio-alti: guadagno.",
+        "en": "Master EQ, high mid band: gain."
+      },
+      "MEQ High Mid Freq": {
+        "it": "Master EQ, banda medio-alti: frequenza.",
+        "en": "Master EQ, high mid band: frequency."
+      },
+      "MEQ High Mid Q": {
+        "it": "Master EQ, banda medio-alti: larghezza (Q).",
+        "en": "Master EQ, high mid band: width (Q)."
+      },
+      "MEQ High Gain": {
+        "it": "Master EQ, banda acuti: guadagno.",
+        "en": "Master EQ, high band: gain."
+      },
+      "MEQ High Freq": {
+        "it": "Master EQ, banda acuti: frequenza.",
+        "en": "Master EQ, high band: frequency."
+      },
+      "MEQ High Q": {
+        "it": "Master EQ, banda acuti: larghezza (Q).",
+        "en": "Master EQ, high band: width (Q)."
+      },
+      "Reverb Return": {
+        "it": "Livello di ritorno del riverbero.",
+        "en": "Reverb return level."
+      },
+      "Reverb Pan": {
+        "it": "Posizione stereo del riverbero.",
+        "en": "Reverb stereo position."
+      },
+      "Chorus Return": {
+        "it": "Livello di ritorno del chorus.",
+        "en": "Chorus return level."
+      },
+      "Chorus Pan": {
+        "it": "Posizione stereo del chorus.",
+        "en": "Chorus stereo position."
+      },
+      "Send Chorus To Reverb": {
+        "it": "Quanto chorus va al riverbero.",
+        "en": "How much chorus goes to the reverb."
+      },
+      "Arp Unit Multiply": {
+        "it": "Arpeggio: moltiplica la durata del passo (più lento o più veloce).",
+        "en": "Arpeggio: multiplies the step length (slower or faster)."
+      },
+      "Arp Velocity Rate": {
+        "it": "Arpeggio: forza delle note.",
+        "en": "Arpeggio: note velocity."
+      },
+      "Arp Gate Time Rate": {
+        "it": "Arpeggio: durata delle note (staccato o legato).",
+        "en": "Arpeggio: note length (staccato or legato)."
+      },
+      "Arp Quant Value": {
+        "it": "Arpeggio: griglia di quantizzazione.",
+        "en": "Arpeggio: quantize grid."
+      },
+      "Arp Quant Strength": {
+        "it": "Arpeggio: quanto le note si allineano alla griglia.",
+        "en": "Arpeggio: how much notes snap to the grid."
+      },
+      "Arp Swing": {
+        "it": "Arpeggio: swing.",
+        "en": "Arpeggio: swing."
+      },
+      "Arp/Seq Tempo": {
+        "it": "Tempo dell'arpeggio e del sequencer.",
+        "en": "Arpeggio and sequencer tempo."
+      },
+      "AEG Attack Time": {
+        "it": "Inviluppo del volume: attacco.",
+        "en": "Amplitude envelope: attack."
+      },
+      "AEG Decay Time": {
+        "it": "Inviluppo del volume: decadimento.",
+        "en": "Amplitude envelope: decay."
+      },
+      "AEG Sustain Level": {
+        "it": "Inviluppo del volume: livello di sostegno.",
+        "en": "Amplitude envelope: sustain level."
+      },
+      "AEG Release Time": {
+        "it": "Inviluppo del volume: rilascio.",
+        "en": "Amplitude envelope: release."
+      },
+      "FEG Attack Time": {
+        "it": "Inviluppo del filtro: attacco.",
+        "en": "Filter envelope: attack."
+      },
+      "FEG Decay Time": {
+        "it": "Inviluppo del filtro: decadimento.",
+        "en": "Filter envelope: decay."
+      },
+      "FEG Release Time": {
+        "it": "Inviluppo del filtro: rilascio.",
+        "en": "Filter envelope: release."
+      },
+      "FEG Depth": {
+        "it": "Profondità dell'inviluppo del filtro.",
+        "en": "Filter envelope depth."
+      },
+      "Cutoff Freq": {
+        "it": "Frequenza di taglio del filtro.",
+        "en": "Filter cutoff."
+      },
+      "Resonance": {
+        "it": "Risonanza del filtro.",
+        "en": "Filter resonance."
+      }
+    }
+  },
+  "CTRL_DEST": {
+    "intro": {
+      "it": "Il parametro che il controllo scelto in Source fa cambiare.",
+      "en": "The parameter that the control chosen in Source changes."
+    },
+    "items": {
+      "off": {
+        "it": "Nessuna funzione.",
+        "en": "No function."
+      },
+      "Volume": {
+        "it": "Volume della voce.",
+        "en": "Voice volume."
+      },
+      "Reverb Send": {
+        "it": "Quanto suono va al riverbero.",
+        "en": "How much sound goes to the reverb."
+      },
+      "Chorus Send": {
+        "it": "Quanto suono va al chorus.",
+        "en": "How much sound goes to the chorus."
+      },
+      "Cmn LFO Speed": {
+        "it": "Velocità dell'LFO comune.",
+        "en": "Common LFO speed."
+      },
+      "Cmn LFO Depth1": {
+        "it": "Profondità 1 dell'LFO comune.",
+        "en": "Common LFO depth 1."
+      },
+      "Cmn LFO Depth2": {
+        "it": "Profondità 2 dell'LFO comune.",
+        "en": "Common LFO depth 2."
+      },
+      "Cmn LFO Depth3": {
+        "it": "Profondità 3 dell'LFO comune.",
+        "en": "Common LFO depth 3."
+      },
+      "Porta Time": {
+        "it": "Tempo del portamento (scivolata tra le note).",
+        "en": "Portamento time (glide between notes)."
+      },
+      "elm Level": {
+        "it": "Livello dell'Element.",
+        "en": "Element level."
+      },
+      "elm Pan": {
+        "it": "Posizione stereo dell'Element.",
+        "en": "Element stereo position."
+      },
+      "elm KeyOnDelay": {
+        "it": "Ritardo con cui l'Element parte dopo il tasto.",
+        "en": "Delay before the Element starts after the key."
+      },
+      "elm LFO Speed": {
+        "it": "Velocità dell'LFO dell'Element.",
+        "en": "Element LFO speed."
+      },
+      "elm LFO PMod": {
+        "it": "LFO sull'intonazione dell'Element: vibrato.",
+        "en": "Element LFO on pitch: vibrato."
+      },
+      "elm LFO AMod": {
+        "it": "LFO sul volume dell'Element: tremolo.",
+        "en": "Element LFO on volume: tremolo."
+      },
+      "elm LFO FMod": {
+        "it": "LFO sul filtro dell'Element: wah.",
+        "en": "Element LFO on filter: wah."
+      },
+      "elm Pitch Coarse": {
+        "it": "Intonazione dell'Element a semitoni.",
+        "en": "Element pitch in semitones."
+      },
+      "elm Pitch Fine": {
+        "it": "Intonazione fine dell'Element.",
+        "en": "Element fine pitch."
+      },
+      "elm PEG Depth": {
+        "it": "Quanto l'inviluppo dell'intonazione cambia la nota.",
+        "en": "How much the pitch envelope changes the note."
+      },
+      "elm PEG Hold Time": {
+        "it": "Inviluppo dell'intonazione: tempo di tenuta iniziale.",
+        "en": "Pitch envelope: initial hold time."
+      },
+      "elm PEG Atk Time": {
+        "it": "Inviluppo dell'intonazione: attacco.",
+        "en": "Pitch envelope: attack."
+      },
+      "elm PEG Dcy1 Time": {
+        "it": "Inviluppo dell'intonazione: decadimento 1.",
+        "en": "Pitch envelope: decay 1."
+      },
+      "elm PEG Dcy2 Time": {
+        "it": "Inviluppo dell'intonazione: decadimento 2.",
+        "en": "Pitch envelope: decay 2."
+      },
+      "elm PEG Rel Time": {
+        "it": "Inviluppo dell'intonazione: rilascio.",
+        "en": "Pitch envelope: release."
+      },
+      "elm AEG Atk Time": {
+        "it": "Inviluppo del volume: attacco.",
+        "en": "Amplitude envelope: attack."
+      },
+      "elm AEG Dcy1 Time": {
+        "it": "Inviluppo del volume: decadimento 1.",
+        "en": "Amplitude envelope: decay 1."
+      },
+      "elm AEG Dcy2 Time": {
+        "it": "Inviluppo del volume: decadimento 2.",
+        "en": "Amplitude envelope: decay 2."
+      },
+      "elm AEG Rel Time": {
+        "it": "Inviluppo del volume: rilascio.",
+        "en": "Amplitude envelope: release."
+      },
+      "elm FEG Depth": {
+        "it": "Quanto l'inviluppo del filtro apre e chiude il filtro.",
+        "en": "How much the filter envelope opens and closes the filter."
+      },
+      "elm FEG Hold Time": {
+        "it": "Inviluppo del filtro: tempo di tenuta iniziale.",
+        "en": "Filter envelope: initial hold time."
+      },
+      "elm FEG Atk Time": {
+        "it": "Inviluppo del filtro: attacco.",
+        "en": "Filter envelope: attack."
+      },
+      "elm FEG Dcy1 Time": {
+        "it": "Inviluppo del filtro: decadimento 1.",
+        "en": "Filter envelope: decay 1."
+      },
+      "elm FEG Dcy2 Time": {
+        "it": "Inviluppo del filtro: decadimento 2.",
+        "en": "Filter envelope: decay 2."
+      },
+      "elm FEG Rel Time": {
+        "it": "Inviluppo del filtro: rilascio.",
+        "en": "Filter envelope: release."
+      },
+      "elm Filter Cutoff": {
+        "it": "Frequenza di taglio del filtro: più chiaro o più scuro.",
+        "en": "Filter cutoff: brighter or darker."
+      },
+      "elm Filter Reso": {
+        "it": "Risonanza del filtro.",
+        "en": "Filter resonance."
+      },
+      "elm HPF Cutoff": {
+        "it": "Taglio del passa-alto dell'Element.",
+        "en": "Element high-pass cutoff."
+      }
+    }
+  },
+  "CONTROLLERS": {
+    "intro": {
+      "it": "Il numero di Control Change che il controllo trasmette e riceve. Il nome è quello dello standard MIDI.",
+      "en": "The Control Change number the control sends and receives. The name is the MIDI standard one."
+    }
+  },
+  "FOOT_SWITCH": {
+    "intro": {
+      "it": "La funzione dell'interruttore a pedale: un Control Change oppure un comando dello strumento.",
+      "en": "The footswitch function: a Control Change or an instrument command."
+    },
+    "items": {
+      "off": {
+        "it": "Nessuna funzione.",
+        "en": "No function."
+      },
+      "64 Sustain": {
+        "it": "Pedale di risonanza (sustain).",
+        "en": "Sustain pedal."
+      },
+      "66 Sostenuto": {
+        "it": "Sostenuto: tiene solo le note già premute.",
+        "en": "Sostenuto: holds only the notes already pressed."
+      },
+      "67 SoftPedal": {
+        "it": "Pedale del piano (una corda).",
+        "en": "Soft pedal."
+      },
+      "65 PortaSW": {
+        "it": "Accende e spegne il portamento.",
+        "en": "Turns portamento on and off."
+      },
+      "Arp Sw": {
+        "it": "Accende e spegne l'arpeggio.",
+        "en": "Turns the arpeggio on and off."
+      },
+      "Arp Hold": {
+        "it": "Tiene l'arpeggio anche dopo aver lasciato i tasti.",
+        "en": "Keeps the arpeggio going after you release the keys."
+      },
+      "Play/Stop": {
+        "it": "Avvia e ferma la riproduzione (Sequence Play).",
+        "en": "Starts and stops playback (Sequence Play)."
+      },
+      "PC Inc": {
+        "it": "Programma successivo.",
+        "en": "Next program."
+      },
+      "PC Dec": {
+        "it": "Programma precedente.",
+        "en": "Previous program."
+      },
+      "OctaveRst": {
+        "it": "Riporta l'ottava della tastiera a zero.",
+        "en": "Resets the keyboard octave."
+      }
+    }
+  },
+  "REVERB_TYPES": {
+    "intro": {
+      "it": "Il tipo di riverbero: lo spazio in cui il suono si trova.",
+      "en": "The reverb type: the space the sound is in."
+    }
+  },
+  "CHORUS_TYPES": {
+    "intro": {
+      "it": "Il tipo dell'effetto Chorus: chorus, flanger, phaser, delay e altri effetti di modulazione o di spazio.",
+      "en": "The type of the Chorus effect: chorus, flanger, phaser, delay and other modulation or space effects."
+    }
+  },
+  "INSFX_TYPES": {
+    "intro": {
+      "it": "Il tipo dell'effetto di insert, applicato solo a questo suono.",
+      "en": "The insertion effect type, applied to this sound only."
+    }
+  },
+  "_effects": {
+    "Thru": {
+      "it": "Nessun effetto",
+      "en": "No effect",
+      "dit": "Il suono passa senza effetto.",
+      "den": "The sound passes with no effect."
+    },
+    "Off": {
+      "it": "Spento",
+      "en": "Off",
+      "dit": "Nessun effetto.",
+      "den": "No effect."
+    },
+    "Reverb": {
+      "it": "Riverbero",
+      "en": "Reverb",
+      "dit": "Simula lo spazio: sala, stanza, palco, piastra.",
+      "den": "Simulates a space: hall, room, stage, plate."
+    },
+    "Delay": {
+      "it": "Delay",
+      "en": "Delay",
+      "dit": "Ripetizioni del suono, a tempo o in millisecondi.",
+      "den": "Repeats of the sound, in time or in milliseconds."
+    },
+    "Early Reflection": {
+      "it": "Prime riflessioni",
+      "en": "Early reflections",
+      "dit": "Solo le prime riflessioni di uno spazio, senza la coda del riverbero.",
+      "den": "Only the first reflections of a space, without the reverb tail."
+    },
+    "Karaoke": {
+      "it": "Karaoke",
+      "en": "Karaoke",
+      "dit": "Eco per la voce, come negli impianti karaoke.",
+      "den": "Echo for vocals, as in karaoke systems."
+    },
+    "Chorus": {
+      "it": "Chorus",
+      "en": "Chorus",
+      "dit": "Raddoppia il suono con leggere variazioni: più ampio e mosso.",
+      "den": "Doubles the sound with slight variations: wider and moving."
+    },
+    "Flanger": {
+      "it": "Flanger",
+      "en": "Flanger",
+      "dit": "Effetto a pettine che sale e scende, il suono «a getto».",
+      "den": "A comb effect sweeping up and down, the 'jet' sound."
+    },
+    "Phaser": {
+      "it": "Phaser",
+      "en": "Phaser",
+      "dit": "Spostamento di fase ciclico: un'onda morbida nel suono.",
+      "den": "Cyclic phase shift: a soft sweep in the sound."
+    },
+    "Modulation": {
+      "it": "Modulazione",
+      "en": "Modulation",
+      "dit": "Tremolo, auto pan, altoparlante rotante e simili.",
+      "den": "Tremolo, auto pan, rotary speaker and similar."
+    },
+    "Distortion": {
+      "it": "Distorsione",
+      "en": "Distortion",
+      "dit": "Distorsione, overdrive e simulatori d'amplificatore.",
+      "den": "Distortion, overdrive and amp simulators."
+    },
+    "Dynamic": {
+      "it": "Dinamica",
+      "en": "Dynamics",
+      "dit": "Compressori e noise gate.",
+      "den": "Compressors and noise gates."
+    },
+    "Pitch Change": {
+      "it": "Intonazione",
+      "en": "Pitch change",
+      "dit": "Aggiunge copie del suono a un'altra altezza.",
+      "den": "Adds copies of the sound at another pitch."
+    },
+    "Wah": {
+      "it": "Wah",
+      "en": "Wah",
+      "dit": "Filtro che si apre e chiude: automatico o con la forza del tocco.",
+      "den": "A filter opening and closing: automatic or by touch."
+    },
+    "Lo-Fi": {
+      "it": "Lo-Fi",
+      "en": "Lo-Fi",
+      "dit": "Peggiora apposta il suono: meno bit, rumore, giradischi.",
+      "den": "Degrades the sound on purpose: fewer bits, noise, turntable."
+    },
+    "Tech": {
+      "it": "Effetti tecnici",
+      "en": "Tech",
+      "dit": "Effetti da DJ ed elettronica: scratch, slice, isolator.",
+      "den": "DJ and electronic effects: scratch, slice, isolator."
+    },
+    "Misc": {
+      "it": "Altri",
+      "en": "Misc",
+      "dit": "Equalizzatori, enhancer, ring modulator, filtro dinamico e altro.",
+      "den": "Equalizers, enhancer, ring modulator, dynamic filter and more."
+    }
+  },
+  "Key On Reset": {
+    "intro": {
+      "it": "Quando l'LFO comune riparte dall'inizio.",
+      "en": "When the common LFO restarts from the beginning."
+    },
+    "items": {
+      "off": {
+        "it": "Non riparte mai: gira libero, ogni nota lo trova in un punto diverso.",
+        "en": "Never restarts: runs freely, each note finds it at a different point."
+      },
+      "each-on": {
+        "it": "Riparte a ogni tasto premuto.",
+        "en": "Restarts with every key pressed."
+      },
+      "1st-on": {
+        "it": "Riparte solo con il primo tasto, quando non ne sono premuti altri.",
+        "en": "Restarts only with the first key, when no other key is held."
+      }
+    }
+  },
+  "Slope": {
+    "intro": {
+      "it": "Come si passa da un passo al successivo dell'onda utente.",
+      "en": "How the user wave moves from one step to the next."
+    },
+    "items": {
+      "Off": {
+        "it": "A scalini: salta da un passo all'altro.",
+        "en": "Stepped: jumps from one step to the next."
+      },
+      "Up": {
+        "it": "Ogni passo sale.",
+        "en": "Each step rises."
+      },
+      "Down": {
+        "it": "Ogni passo scende.",
+        "en": "Each step falls."
+      },
+      "Up&Down": {
+        "it": "Ogni passo sale e scende.",
+        "en": "Each step rises and falls."
+      }
+    }
+  },
+  "_labels": {
+    "44xx40": {
+      "it": "Forma",
+      "en": "Wave shape"
+    },
+    "44xx43": {
+      "it": "Velocità",
+      "en": "Speed"
+    },
+    "44xx41": {
+      "it": "Riparte a ogni tasto",
+      "en": "Restart on each key"
+    },
+    "44xx42": {
+      "it": "Ritardo",
+      "en": "Delay"
+    },
+    "44xx47": {
+      "it": "Entrata graduale",
+      "en": "Fade in"
+    },
+    "44xx45": {
+      "it": "Vibrato (intonaz.)",
+      "en": "Vibrato (pitch)"
+    },
+    "44xx46": {
+      "it": "Wah (filtro)",
+      "en": "Wah (filter)"
+    },
+    "44xx44": {
+      "it": "Tremolo (volume)",
+      "en": "Tremolo (volume)"
+    },
+    "41xx1A.0": {
+      "it": "Box 1: %1",
+      "en": "Box 1: %1",
+      "refs": [
+        "40060A"
+      ]
+    },
+    "44xx51": {
+      "it": "Box 1: quantità",
+      "en": "Box 1: amount"
+    },
+    "41xx1A.1": {
+      "it": "Box 2: %1",
+      "en": "Box 2: %1",
+      "refs": [
+        "40060D"
+      ]
+    },
+    "44xx52": {
+      "it": "Box 2: quantità",
+      "en": "Box 2: amount"
+    },
+    "41xx1A.2": {
+      "it": "Box 3: %1",
+      "en": "Box 3: %1",
+      "refs": [
+        "400610"
+      ]
+    },
+    "44xx53": {
+      "it": "Box 3: quantità",
+      "en": "Box 3: amount"
+    },
+    "44xx50": {
+      "it": "Sfasamento",
+      "en": "Phase offset"
+    },
+    "41xx18.0": {
+      "it": "Set 1: %1 → %2",
+      "en": "Set 1: %1 → %2",
+      "refs": [
+        "400500",
+        "400501"
+      ]
+    },
+    "41xx18.1": {
+      "it": "Set 2: %1 → %2",
+      "en": "Set 2: %1 → %2",
+      "refs": [
+        "400505",
+        "400506"
+      ]
+    },
+    "41xx18.2": {
+      "it": "Set 3: %1 → %2",
+      "en": "Set 3: %1 → %2",
+      "refs": [
+        "40050A",
+        "40050B"
+      ]
+    },
+    "41xx18.3": {
+      "it": "Set 4: %1 → %2",
+      "en": "Set 4: %1 → %2",
+      "refs": [
+        "40050F",
+        "400510"
+      ]
+    },
+    "41xx18.4": {
+      "it": "Set 5: %1 → %2",
+      "en": "Set 5: %1 → %2",
+      "refs": [
+        "400514",
+        "400515"
+      ]
+    },
+    "41xx18.5": {
+      "it": "Set 6: %1 → %2",
+      "en": "Set 6: %1 → %2",
+      "refs": [
+        "400519",
+        "40051A"
+      ]
+    },
+    "400601": {
+      "it": "Forma",
+      "en": "Wave shape"
+    },
+    "400604": {
+      "it": "Segue il tempo",
+      "en": "Tempo sync"
+    },
+    "400602": {
+      "it": "Velocità",
+      "en": "Speed"
+    },
+    "400603": {
+      "it": "Velocità a tempo",
+      "en": "Synced speed"
+    },
+    "400625": {
+      "it": "Velocità casuale",
+      "en": "Random speed"
+    },
+    "400609": {
+      "it": "Riparte con i tasti",
+      "en": "Restart with keys"
+    },
+    "400600": {
+      "it": "Fase di partenza",
+      "en": "Start phase"
+    },
+    "400605": {
+      "it": "Ritardo",
+      "en": "Delay"
+    },
+    "400606": {
+      "it": "Entrata",
+      "en": "Fade in"
+    },
+    "400607": {
+      "it": "Tenuta",
+      "en": "Hold"
+    },
+    "400608": {
+      "it": "Uscita",
+      "en": "Fade out"
+    },
+    "40060A": {
+      "it": "Box 1: destinazione",
+      "en": "Box 1: destination"
+    },
+    "40060B": {
+      "it": "Box 1: quantità",
+      "en": "Box 1: amount"
+    },
+    "40060D": {
+      "it": "Box 2: destinazione",
+      "en": "Box 2: destination"
+    },
+    "40060E": {
+      "it": "Box 2: quantità",
+      "en": "Box 2: amount"
+    },
+    "400610": {
+      "it": "Box 3: destinazione",
+      "en": "Box 3: destination"
+    },
+    "400611": {
+      "it": "Box 3: quantità",
+      "en": "Box 3: amount"
+    },
+    "400613": {
+      "it": "Passi",
+      "en": "Steps"
+    },
+    "400614": {
+      "it": "Raccordo",
+      "en": "Slope"
+    },
+    "400615": {
+      "it": "Passo 1",
+      "en": "Step 1"
+    },
+    "400616": {
+      "it": "Passo 2",
+      "en": "Step 2"
+    },
+    "400617": {
+      "it": "Passo 3",
+      "en": "Step 3"
+    },
+    "400618": {
+      "it": "Passo 4",
+      "en": "Step 4"
+    },
+    "400619": {
+      "it": "Passo 5",
+      "en": "Step 5"
+    },
+    "40061A": {
+      "it": "Passo 6",
+      "en": "Step 6"
+    },
+    "40061B": {
+      "it": "Passo 7",
+      "en": "Step 7"
+    },
+    "40061C": {
+      "it": "Passo 8",
+      "en": "Step 8"
+    },
+    "40061D": {
+      "it": "Passo 9",
+      "en": "Step 9"
+    },
+    "40061E": {
+      "it": "Passo 10",
+      "en": "Step 10"
+    },
+    "40061F": {
+      "it": "Passo 11",
+      "en": "Step 11"
+    },
+    "400620": {
+      "it": "Passo 12",
+      "en": "Step 12"
+    },
+    "400621": {
+      "it": "Passo 13",
+      "en": "Step 13"
+    },
+    "400622": {
+      "it": "Passo 14",
+      "en": "Step 14"
+    },
+    "400623": {
+      "it": "Passo 15",
+      "en": "Step 15"
+    },
+    "400624": {
+      "it": "Passo 16",
+      "en": "Step 16"
+    }
+  }
+}

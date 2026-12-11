@@ -67,6 +67,16 @@ Inviluppi, filtri ed EQ hanno un **grafico** con i punti da trascinare. Per gli 
 
 Un **«?»** accanto a un parametro vuol dire che lo descrive una sola fonte o le fonti non concordano: il valore è giusto, la descrizione è da verificare sullo strumento.
 
+### Scegliere da un elenco
+
+Onde, tipi d'arpeggio, effetti, filtri, forme dell'LFO, accordature e le altre liste si aprono in una **griglia** con, sotto ogni nome, una riga che lo spiega: per un arpeggio il tempo, le misure e il tipo di suono per cui è pensato (dal Data List); per un effetto il nome completo; per un'onda quello che si ricava dalla sigla (stereo, mono, livello di tocco, variante), segnato *da verificare*. Filtri, LFO, curve di velocity ed EQ hanno anche una piccola **figura**. In cima c'è a che cosa serve il parametro, in basso la spiegazione dell'elemento sotto il puntatore; la ricerca trova anche le parole delle descrizioni.
+
+Nelle destinazioni dei controller (ASSIGN, Control Set) i parametri d'effetto mostrano il **nome vero** per il tipo d'effetto scelto ora («Reverb P1 · Reverb Time») o *non usato*.
+
+Con lo strumento collegato e **Dal vivo** acceso, **▶** fa sentire una scelta senza chiudere: una nota, il tasto della batteria o, per l'arpeggio, un accordo con l'arpeggio acceso. Chiudendo senza scegliere si torna al valore di prima.
+
+La pagina **LFO** ha un **disegno** in testa a ogni riquadro: per l'LFO dell'Element l'andamento dal tasto premuto (ritardo, entrata graduale, forma, velocità); per l'LFO comune la forma, l'inviluppo (ritardo, entrata, tenuta, uscita) e i passi dell'**onda utente**, da trascinare. Il disegno è indicativo: le proporzioni seguono i valori, non i secondi. Se l'LFO non muove niente (vibrato, wah e tremolo a zero, o nessuna quantità nelle destinazioni) il disegno lo dice. I nomi dei parametri sono in chiaro («Vibrato», «Riparte a ogni tasto»); il nome dello strumento è nel suggerimento.
+
 ## Ascoltare e confrontare
 
 | Comando | Che cosa fa |

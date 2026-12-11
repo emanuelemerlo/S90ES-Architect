@@ -1,3 +1,4 @@
+#include <optional>
 #include "patch_editor_controller.hpp"
 
 #include "category_names.hpp"
@@ -371,12 +372,52 @@ static QString widgetFor(const QString& control, const QString& table, int min, 
     return QStringLiteral("slider");
 }
 
+// LFO: riquadri per funzione e non per indirizzo (le sezioni di ES Tools erano «Phases», «Box 1»…):
+// forma e velocità, inviluppo dell'LFO, destinazioni, onda utente; nella pagina dell'Element, l'LFO
+// dell'Element e, a parte, come l'Element risponde all'LFO comune. rank: ordine nel riquadro.
+// graph: il disegno che va in testa al riquadro.
+struct LfoPlace { QString group; int rank = 0; QString graph; };
+static std::optional<LfoPlace> lfoPlace(const QString& page, const pr::Param& p) {
+    const QString id = QString::fromLatin1(p.id), sec = QString::fromLatin1(p.section);
+    auto rankOf = [&](std::initializer_list<const char*> ids) {
+        int r = 1;
+        for (const char* x : ids) { if (id == QLatin1String(x)) return r; ++r; }
+        return 50;
+    };
+    if (page == QLatin1String("lfo")) {
+        if (sec.startsWith(QLatin1String("Voice:LFO:User")))
+            return LfoPlace{PatchEditorController::tr("User wave"), 0, QStringLiteral("lfo-user")};
+        if (sec.startsWith(QLatin1String("Voice:LFO:Box")))
+            return LfoPlace{PatchEditorController::tr("Destinations"), 0, {}};
+        if (id == QLatin1String("400605") || id == QLatin1String("400606") || id == QLatin1String("400607") || id == QLatin1String("400608"))
+            return LfoPlace{PatchEditorController::tr("LFO envelope"), rankOf({"400605", "400606", "400607", "400608"}), QStringLiteral("lfo-env")};
+        if (sec.startsWith(QLatin1String("Voice:LFO")))
+            return LfoPlace{PatchEditorController::tr("Wave and speed"),
+                            rankOf({"400601", "400604", "400602", "400603", "400625", "400609", "400600"}), QStringLiteral("lfo-common")};
+    }
+    if (page == QLatin1String("elfo")) {
+        if (sec == QLatin1String("Voice:Elem:LFO"))
+            return LfoPlace{PatchEditorController::tr("Element LFO"),
+                            rankOf({"44xx40", "44xx43", "44xx41", "44xx42", "44xx47", "44xx45", "44xx46", "44xx44"}), QStringLiteral("lfo-element")};
+        if (sec.startsWith(QLatin1String("Voice:LFO"))) {
+            int r = 100;
+            if (id.startsWith(QLatin1String("41xx1A."))) r = 10 * (id.mid(7).toInt() + 1);
+            else if (id == QLatin1String("44xx51") || id == QLatin1String("44xx52") || id == QLatin1String("44xx53")) r = 10 * (id.right(1).toInt()) + 1;
+            return LfoPlace{PatchEditorController::tr("Common LFO on this element"), r, {}};
+        }
+        if (sec == QLatin1String("Voice:Controllers"))
+            return LfoPlace{PatchEditorController::tr("Controller sets on this element"), 0, {}};
+    }
+    return std::nullopt;
+}
+
 QVariantList PatchEditorController::groups(const QString& page, int index) const {
     const int instance = instanceAt(index);
     if (!patch_) return {};
     const auto& v = comparing_ ? *reference_ : *patch_;
     std::vector<QString> order;
     std::map<QString, QVariantList> byGroup;
+    std::map<QString, QString> graphs;
     for (const auto& p : pr::all()) {
         auto [pd, group] = placeOf(def(kind_), p);
         if (!pd || page != QLatin1String(pd->key)) continue;
@@ -465,6 +506,12 @@ QVariantList PatchEditorController::groups(const QString& page, int index) const
             if (typeP && std::string_view(typeP->table) == "INSFX_TYPES")
                 group = typeP->mid == 0x04 ? QStringLiteral("Insertion B") : QStringLiteral("Insertion A");
         }
+        int rank = 0;
+        if (const auto lp = lfoPlace(page, p)) {
+            group = lp->group;
+            rank = lp->rank;
+            if (!lp->graph.isEmpty()) graphs[group] = lp->graph;
+        }
         if (!byGroup.count(group)) order.push_back(group);
         // Sottocategoria: pulsanti con i nomi della categoria scelta (A.PIANO, E.GRAND, OTHER)
         QStringList labels;
@@ -483,7 +530,7 @@ QVariantList PatchEditorController::groups(const QString& page, int index) const
                                       {"table", vtable}, {"min", vmin}, {"max", vmax}, {"offset", voffset},
                                       {"value", value}, {"text", text}, {"bank", bank}, {"number", number},
                                       {"memory", memory}, {"memSize", memSize}, {"programId", programId},
-                                      {"widget", widget},
+                                      {"widget", widget}, {"rank", rank},
                                       {"status", p.status == pr::Status::Agreed ? QString() : p.status == pr::Status::ToVerify ? QStringLiteral("verify") : QStringLiteral("single")},
                                       {"address", q([&] { auto a = pr::address(p, inst); char b[12]; std::snprintf(b, sizeof b, "%02X %02X %02X", a.hi, a.mid, a.lo); return std::string(b); }())}};
     }
@@ -494,6 +541,9 @@ QVariantList PatchEditorController::groups(const QString& page, int index) const
     QVariantList l;
     for (const auto& g : order) {
         auto params = byGroup[g];
+        std::stable_sort(params.begin(), params.end(), [](const QVariant& a, const QVariant& b) {
+            return a.toMap().value("rank").toInt() < b.toMap().value("rank").toInt();
+        });
         bool envelope = false;
         for (const auto& v2 : params) envelope = envelope || !v2.toMap().value("stage").toString().isEmpty();
         if (envelope)
@@ -528,7 +578,7 @@ QVariantList PatchEditorController::groups(const QString& page, int index) const
             }
             merged << a;
         }
-        l << QVariantMap{{"title", g}, {"params", merged}, {"envelope", envelope}};
+        l << QVariantMap{{"title", g}, {"params", merged}, {"envelope", envelope}, {"graph", graphs.count(g) ? graphs[g] : QString()}};
     }
     return l;
 }
@@ -945,6 +995,21 @@ QVariantList PatchEditorController::partSummary() const {
 
 QString PatchEditorController::parameterHelp(const QString& id, const QString& name, const QString& section, const QString& lang) {
     return helpFor(id, name, section, lang);
+}
+
+QString PatchEditorController::effectParamTitle(const QString& block, int n) const {
+    if (!patch_) return {};
+    const char* table = block == QLatin1String("Reverb") ? "REVERB_TYPES" : block == QLatin1String("Chorus") ? "CHORUS_TYPES"
+                      : block == QLatin1String("MEFF") ? "MASTER_FX_TYPES" : "INSFX_TYPES";
+    const auto& ed = def(kind_);
+    for (const auto& p : pr::all()) {
+        if (p.area != ed.common || std::string_view(p.table) != table) continue;
+        if (std::string_view(table) == "INSFX_TYPES" && QString::fromLatin1(p.name) != block) continue;
+        if (!pr::offset(p, 0)) continue;
+        const auto* ep = pr::effect_param(pr::get(*patch_, p, 0), n, std::string_view(table) == "INSFX_TYPES");
+        return ep ? QString::fromUtf8(ep->title) : QString();
+    }
+    return QStringLiteral("-");   // il blocco non è in questo editor (Master Effect in una voce…)
 }
 
 QVariantMap PatchEditorController::paramInfo(const QString& id, int index, const QString& lang) const {
