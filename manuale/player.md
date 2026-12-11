@@ -41,6 +41,8 @@ Al giro del loop il player non rimanda banco e programma se non sono cambiati, c
 - **Trasposizione**: ±24 semitoni. La batteria (canale 10) non si traspone.
 - **Invia il MIDI Clock**: il player manda anche il clock, con posizione, Start, Continue e Stop. Così l'**arpeggio** dello strumento segue il tempo del brano, se sullo strumento [UTILITY] → MIDI → **MIDI Sync** è impostato su **MIDI**.
 
+- **Suona su**: **S90 ES** oppure **Altra porta**, cioè l'uscita ausiliaria scelta in [Collegamento MIDI](collegamento.md) (un modulo GM, il sintetizzatore del computer). Sull'altra porta il player è un semplice player: note e controlli del file sì, SysEx e suoni dell'S90 ES no, e *I suoni del brano* sono spenti; un avviso lo ricorda. Funziona anche offline.
+
 ## I suoni del brano
 
 Ogni brano può impostare lo strumento prima di suonare. È l'equivalente del Multi di ogni passo della Chain dello strumento.

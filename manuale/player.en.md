@@ -41,6 +41,8 @@ When the loop goes round, the player does not send bank and program again if the
 - **Transpose**: ±24 semitones. The drums (channel 10) are not transposed.
 - **Send MIDI Clock**: the player sends the clock too, with position, Start, Continue and Stop. That way the instrument's **arpeggio** follows the song's tempo, if on the instrument [UTILITY] → MIDI → **MIDI Sync** is set to **MIDI**.
 
+- **Plays on**: **S90 ES** or **Other port**, that is the auxiliary output chosen in [MIDI connection](collegamento.md) (a GM module, the computer's synthesizer). On the other port the player is a simple player: the file's notes and controllers yes, SysEx and the S90 ES's sounds no, and *The song's sounds* are off; a note says so. It works offline too.
+
 ## The song's sounds
 
 Each song can set up the instrument before playing. It is the equivalent of the Multi of each step of the instrument's Chain.

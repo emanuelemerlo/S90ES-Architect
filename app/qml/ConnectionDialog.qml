@@ -135,8 +135,8 @@ Popup {
                 Layout.fillWidth: true
                 implicitHeight: st.implicitHeight + 18
                 radius: 8
-                color: midi.state === "online" ? "#1c2a22" : (midi.state === "unstable" || midi.state === "checking") ? "#2a271f" : "#22262b"
-                border.color: midi.state === "online" ? "#2f5a40" : (midi.state === "unstable" || midi.state === "checking") ? "#5a4e30" : Theme.border
+                color: midi.state === "online" ? Theme.okBg : (midi.state === "unstable" || midi.state === "checking") ? Theme.warnBg : Theme.surface2
+                border.color: midi.state === "online" ? Theme.okEdge : (midi.state === "unstable" || midi.state === "checking") ? Theme.warnEdge : Theme.border
                 Text { id: st; anchors.fill: parent; anchors.margins: 9; text: midi.stateText; color: Theme.text; wrapMode: Text.WordWrap }
             }
 

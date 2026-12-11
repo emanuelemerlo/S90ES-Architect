@@ -76,7 +76,7 @@ Popup {
                         }
                         Rectangle {
                             implicitWidth: 34; implicitHeight: 24; radius: 4
-                            color: cell.modelData.shown ? "#203543" : Theme.surface2
+                            color: cell.modelData.shown ? Theme.selected : Theme.surface2
                             Text { anchors.centerIn: parent; text: cell.modelData.code; color: cell.modelData.shown ? Theme.accent : Theme.textDim; font.bold: true; font.family: Theme.mono }
                         }
                         Text { Layout.fillWidth: true; text: cell.modelData.name; color: cell.modelData.shown ? Theme.text : Theme.textSoft; elide: Text.ElideRight }
@@ -108,7 +108,7 @@ Popup {
                                 onClicked: catalog.setSubShown(cell.modelData.main, chip.modelData.sub, !on)
                                 Accessible.role: Accessible.CheckBox; Accessible.name: cell.modelData.name + " " + chip.modelData.name; Accessible.checked: on
                                 contentItem: Text { id: ct; text: chip.modelData.name + "  " + chip.modelData.count; color: chip.on ? Theme.text : Theme.textDim; font.pixelSize: 12; font.italic: chip.modelData.sub === 0; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-                                background: Rectangle { radius: 12; color: chip.on ? "#203543" : "transparent"; border.color: chip.on ? Theme.accent : Theme.border }
+                                background: Rectangle { radius: 12; color: chip.on ? Theme.selected : "transparent"; border.color: chip.on ? Theme.accent : Theme.border }
                             }
                         }
                     }

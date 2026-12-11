@@ -82,7 +82,7 @@ Popup {
                     width: ListView.view.width; height: 34
                     onClicked: cs.category = modelData
                     Accessible.name: cs.names[index]
-                    background: Rectangle { radius: 6; color: cb.on ? "#203543" : (cb.hovered ? Theme.surface2 : "transparent"); border.color: cb.on ? Theme.accent : "transparent" }
+                    background: Rectangle { radius: 6; color: cb.on ? Theme.selected : (cb.hovered ? Theme.surface2 : "transparent"); border.color: cb.on ? Theme.accent : "transparent" }
                     contentItem: RowLayout {
                         spacing: 8
                         Text { text: cb.modelData; color: cb.on ? Theme.accent : Theme.textSoft; font.bold: true; font.family: Theme.mono; leftPadding: 8 }

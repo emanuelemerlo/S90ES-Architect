@@ -647,23 +647,23 @@ Item {
             spacing: 0
             Item {
                 width: parent.width; height: 0.8 * lcd.cq
-                Rectangle { color: Theme.lcdText; width: et.implicitWidth + 0.4 * lcd.cq; height: parent.height
-                    Text { id: et; anchors.centerIn: parent; text: (root.ef.tag || "") + (root.editor && root.editor.comparing ? " COMPARE" : ""); color: Theme.lcd; font.family: "VT323"; font.pixelSize: 0.8 * lcd.cq } }
-                Text { x: et.implicitWidth + 0.9 * lcd.cq; text: (root.ef.level || "") + (root.ef.instance ? " " + root.ef.instance : "") + "  " + (root.ef.pageTitle || ""); color: Theme.lcdText; font.family: "VT323"; font.pixelSize: 0.8 * lcd.cq }
-                Text { anchors.right: parent.right; text: root.editor && root.editor.modified ? "E" : ""; color: Theme.lcdText; font.family: "VT323"; font.pixelSize: 0.8 * lcd.cq }
+                Rectangle { color: Theme.panelLcdText; width: et.implicitWidth + 0.4 * lcd.cq; height: parent.height
+                    Text { id: et; anchors.centerIn: parent; text: (root.ef.tag || "") + (root.editor && root.editor.comparing ? " COMPARE" : ""); color: Theme.panelLcd; font.family: "VT323"; font.pixelSize: 0.8 * lcd.cq } }
+                Text { x: et.implicitWidth + 0.9 * lcd.cq; text: (root.ef.level || "") + (root.ef.instance ? " " + root.ef.instance : "") + "  " + (root.ef.pageTitle || ""); color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 0.8 * lcd.cq }
+                Text { anchors.right: parent.right; text: root.editor && root.editor.modified ? "E" : ""; color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 0.8 * lcd.cq }
             }
             Text {
                 width: parent.width; elide: Text.ElideRight
                 text: root.editor && root.editor.hasVoice ? root.editor.name + (root.ef.group ? "  ·  " + root.ef.group : "") : qsTr("nothing open: EDIT reads the instrument")
-                color: Theme.lcdText; font.family: "VT323"; font.pixelSize: 0.9 * lcd.cq
+                color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 0.9 * lcd.cq
             }
             Item {
                 width: parent.width; height: 1.7 * lcd.cq
                 Text { anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; width: parent.width * 0.66; elide: Text.ElideRight
                     fontSizeMode: Text.HorizontalFit; minimumPixelSize: 0.8 * lcd.cq
-                    text: root.ef.param || qsTr("◀ ▶ choose a parameter"); color: Theme.lcdText; font.family: "VT323"; font.pixelSize: 1.45 * lcd.cq }
+                    text: root.ef.param || qsTr("◀ ▶ choose a parameter"); color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 1.45 * lcd.cq }
                 Text { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                    text: root.ef.value !== undefined ? root.ef.value : ""; color: Theme.lcdText; font.family: "VT323"; font.pixelSize: 1.55 * lcd.cq }
+                    text: root.ef.value !== undefined ? root.ef.value : ""; color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 1.55 * lcd.cq }
             }
             Row {
                 width: parent.width
@@ -673,9 +673,9 @@ Item {
                         required property int index
                         width: parent.width / 6; horizontalAlignment: Text.AlignHCenter
                         readonly property string t: (root.ef.pages || [])[index] || ""
-                        text: t; color: t === root.ef.pageTitle ? Theme.lcd : Theme.lcdText
+                        text: t; color: t === root.ef.pageTitle ? Theme.panelLcd : Theme.panelLcdText
                         font.family: "VT323"; font.pixelSize: 0.68 * lcd.cq
-                        Rectangle { z: -1; anchors.fill: parent; color: Theme.lcdText; visible: parent.t !== "" && parent.t === root.ef.pageTitle }
+                        Rectangle { z: -1; anchors.fill: parent; color: Theme.panelLcdText; visible: parent.t !== "" && parent.t === root.ef.pageTitle }
                     }
                 }
             }
@@ -686,10 +686,10 @@ Item {
             spacing: 0
             Item {
                 width: parent.width; height: 0.8 * lcd.cq
-                Rectangle { color: Theme.lcdText; width: mt.implicitWidth + 0.4 * lcd.cq; height: parent.height
-                    Text { id: mt; anchors.centerIn: parent; text: presets.isDrum(root.bank) ? "DRUM" : root.mode.replace("PERFORM", "PERFORM").replace("MULTI/SEQPLAY", "MULTI"); color: Theme.lcd; font.family: "VT323"; font.pixelSize: 0.8 * lcd.cq } }
+                Rectangle { color: Theme.panelLcdText; width: mt.implicitWidth + 0.4 * lcd.cq; height: parent.height
+                    Text { id: mt; anchors.centerIn: parent; text: presets.isDrum(root.bank) ? "DRUM" : root.mode.replace("PERFORM", "PERFORM").replace("MULTI/SEQPLAY", "MULTI"); color: Theme.panelLcd; font.family: "VT323"; font.pixelSize: 0.8 * lcd.cq } }
                 // In MASTER, come sullo strumento: che cosa richiama il master (Voice o Performance e posizione)
-                Text { anchors.right: parent.right; text: root.mode === "MASTER" && root.masterRecallText !== "" ? root.masterRecallText : "TCH=" + midi.channel; color: Theme.lcdText; font.family: "VT323"; font.pixelSize: 0.8 * lcd.cq }
+                Text { anchors.right: parent.right; text: root.mode === "MASTER" && root.masterRecallText !== "" ? root.masterRecallText : "TCH=" + midi.channel; color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 0.8 * lcd.cq }
             }
             Text {
                 // VOICE: banco e posizione; PERFORM e MULTI: USER e posizione; MASTER: solo la posizione (come sullo strumento)
@@ -700,15 +700,15 @@ Item {
                       : root.mode === "MULTI/SEQPLAY" ? "USER:" + String(root.program + 1).padStart(2, "0") + grpCode
                       : (presets.banks[root.bank] || "") + ":" + String(root.program + 1).padStart(3, "0")
                         + (presets.size(root.bank) >= 128 ? grpCode : "")
-                color: Theme.lcdText; font.family: "VT323"; font.pixelSize: 0.9 * lcd.cq
+                color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 0.9 * lcd.cq
             }
             // Il nome sta sempre nel display: i testi lunghi («Lettura dallo strumento…») si rimpiccioliscono
-            Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: root.displayName(); color: Theme.lcdText; font.family: "VT323"; font.pixelSize: 1.55 * lcd.cq
+            Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: root.displayName(); color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 1.55 * lcd.cq
                    fontSizeMode: Text.HorizontalFit; minimumPixelSize: 0.8 * lcd.cq; elide: Text.ElideRight }
             Text {
                 width: parent.width; horizontalAlignment: Text.AlignHCenter
                 text: midi.online ? "ARP1  ARP2  ARP3  ARP4  ARP5" : qsTr("offline: not sent")
-                color: Theme.lcdText; font.family: "VT323"; font.pixelSize: 0.68 * lcd.cq
+                color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 0.68 * lcd.cq
             }
         }
     }

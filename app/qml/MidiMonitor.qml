@@ -68,7 +68,7 @@ Popup {
         }
         Rectangle {
             Layout.fillWidth: true; Layout.fillHeight: true
-            radius: 8; color: "#101317"; border.color: Theme.border
+            radius: 8; color: Theme.graphBg; border.color: Theme.border
             ListView {
                 id: list
                 anchors.fill: parent; anchors.margins: 4
@@ -85,7 +85,7 @@ Popup {
                     required property string text
                     required property string hex
                     width: list.width; height: 22
-                    color: mon.picked.indexOf(index) >= 0 ? "#203543" : index % 2 ? "#14181d" : "transparent"
+                    color: mon.picked.indexOf(index) >= 0 ? Theme.selected : index % 2 ? Theme.stripe : "transparent"
                     MouseArea {
                         anchors.fill: parent
                         onClicked: function(e) {
@@ -108,12 +108,12 @@ Popup {
                         Text {
                             Layout.preferredWidth: 78
                             text: row.dir === "out" ? "→ OUT" : row.dir === "in" ? "← IN" : row.dir === "aux-in" ? "← AUX" : "→ AUX"
-                            color: row.dir === "out" ? "#5ab0ff" : row.dir === "in" ? "#7fd88b" : "#c9b8ff"
+                            color: row.dir === "out" ? Theme.accent : row.dir === "in" ? Theme.solo : Theme.linked
                             font.family: Theme.mono; font.pixelSize: 12
                         }
                         Text {
                             Layout.preferredWidth: 330; elide: Text.ElideRight; text: row.text; font.pixelSize: 12
-                            color: row.kind === "sysex" ? "#ffb35a" : Theme.text
+                            color: row.kind === "sysex" ? Theme.playerTint : Theme.text
                         }
                         Text { Layout.fillWidth: true; elide: Text.ElideRight; text: row.hex; color: Theme.textSoft; font.family: Theme.mono; font.pixelSize: 12 }
                     }

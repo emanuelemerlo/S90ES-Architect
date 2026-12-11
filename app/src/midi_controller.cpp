@@ -284,10 +284,12 @@ void MidiController::tick() {
 }
 
 void MidiController::state_changed(State state, const s90es::Message& error) {
-    AppLog::event(error.empty() ? AppLog::Level::Info : AppLog::Level::Warning, QStringLiteral("midi"),
+    // «midi.connected» accompagna il collegamento riuscito: non è un avviso (si vedeva tra gli errori, EDC-59)
+    const bool problem = !error.empty() && error.key != "midi.connected";
+    AppLog::event(problem ? AppLog::Level::Warning : AppLog::Level::Info, QStringLiteral("midi"),
                   QStringLiteral("connection.state_changed"),
                   {{QStringLiteral("state_code"), int(state)},
-                   {QStringLiteral("has_error"), !error.empty()},
+                   {QStringLiteral("has_error"), problem},
                    {QStringLiteral("error_code"), QString::fromStdString(error.key)}});
     if (!connectionTrace_.id.isEmpty() && state != State::Checking) {
         AppLog::end(connectionTrace_, QStringLiteral("midi"), QStringLiteral("connect"), state == State::Online,
@@ -539,8 +541,10 @@ void MidiController::setAux(const QString& in, const QString& out, bool thru, bo
     QStringList errs;
     if (in != auxIn_ || !aux_.inOpen() != in.isEmpty())
         if (auto e = aux_.openIn(in.toStdString()); !e.empty()) errs << coreText(e);
-    if (out != auxOut_ || !aux_.outOpen() != out.isEmpty())
+    if (out != auxOut_ || !aux_.outOpen() != out.isEmpty()) {
+        std::lock_guard l(auxOutMutex_);  // il MIDI Player può scriverci dal suo thread (OFF-09)
         if (auto e = aux_.openOut(out.toStdString()); !e.empty()) errs << coreText(e);
+    }
     auxIn_ = in;
     auxOut_ = out;
     auxThru_ = thru;

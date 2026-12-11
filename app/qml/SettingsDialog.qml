@@ -134,6 +134,18 @@ Popup {
                 }
             }
 
+            // Tema (EDC-42, APP-06)
+            RowLayout {
+                Label2 { text: qsTr("Theme") }
+                Combo {
+                    Layout.preferredWidth: 220
+                    readonly property var values: ["system", "dark", "light", "contrast"]
+                    model: [qsTr("Like the system"), qsTr("Dark"), qsTr("Light"), qsTr("High contrast")]
+                    currentIndex: Math.max(0, values.indexOf(appSettings.theme))
+                    onActivated: function(i) { appSettings.theme = values[i] }
+                }
+            }
+            Hint { text: qsTr("The instrument panel keeps its look, like the S90 ES.") }
             RowLayout {
                 Label2 { text: qsTr("Touch") }
                 Check { text: qsTr("Large controls for fingers (tablet)"); checked: appSettings.touchMode; onToggled: appSettings.touchMode = checked }
@@ -195,6 +207,7 @@ Popup {
             RowLayout {
                 Layout.fillWidth: true
                 Text { text: appSettings.logFolder; color: Theme.textSoft; font.pixelSize: 12; elide: Text.ElideMiddle; Layout.fillWidth: true }
+                Btn { text: qsTr("Show the log…"); onClicked: { dlg.close(); logDlg.openProblems() } }
                 Btn { text: qsTr("Open folder"); onClicked: appSettings.openLogFolder() }
             }
             // LOG-07: per segnalare un problema

@@ -10,7 +10,7 @@ AbstractButton {
     rightPadding: 12
     implicitWidth: implicitContentWidth + leftPadding + rightPadding
     implicitHeight: 30
-    readonly property color dot: midi.state === "online" && midi.simulated ? "#c9a0ff"
+    readonly property color dot: midi.state === "online" && midi.simulated ? Theme.sim
                                : midi.state === "online" ? Theme.ok
                                : midi.state === "unstable" ? Theme.warn
                                : midi.state === "checking" ? Theme.warn : Theme.textDim
@@ -22,7 +22,7 @@ AbstractButton {
     ToolTip.visible: hovered
     ToolTip.text: midi.stateText + "\n" + qsTr("Click to set up the MIDI connection.")
     Accessible.name: label
-    background: Rectangle { radius: 15; color: root.hovered ? Theme.borderStrong : Theme.surface2; border.color: midi.simulated && midi.state === "online" ? "#c9a0ff" : Theme.border }
+    background: Rectangle { radius: 15; color: root.hovered ? Theme.borderStrong : Theme.surface2; border.color: midi.simulated && midi.state === "online" ? Theme.sim : Theme.border }
     contentItem: Item {
         implicitWidth: row.implicitWidth
         implicitHeight: row.implicitHeight

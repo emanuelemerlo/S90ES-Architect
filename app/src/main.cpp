@@ -3,6 +3,7 @@
 #include "app_settings.hpp"
 #include "update_controller.hpp"
 #include "option_help.hpp"
+#include "log_viewer.hpp"
 #include "catalog_controller.hpp"
 #include "librarian_controller.hpp"
 #include "s90es/library.hpp"
@@ -110,10 +111,12 @@ int main(int argc, char* argv[]) {
 
     UpdateController updater;   // aggiornamenti (specifica 13); prima del motore QML, che lo usa
     OptionHelp optionHelp(&settings);   // spiegazioni delle voci delle liste dell'editor
+    LogViewer logViewer;           // visualizzatore dei log (EDC-59)
     QQmlApplicationEngine engine;
     settings.attach(&engine);
     engine.rootContext()->setContextProperty(QStringLiteral("appSettings"), &settings);
     engine.rootContext()->setContextProperty(QStringLiteral("updater"), &updater);
+    engine.rootContext()->setContextProperty(QStringLiteral("logViewer"), &logViewer);
     engine.rootContext()->setContextProperty(QStringLiteral("optionHelp"), &optionHelp);
     engine.rootContext()->setContextProperty(QStringLiteral("catalog"), &catalog);
     engine.rootContext()->setContextProperty(QStringLiteral("librarian"), &librarian);

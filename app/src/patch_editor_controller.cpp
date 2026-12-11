@@ -1,4 +1,8 @@
 #include <optional>
+#include <functional>
+#include <memory>
+#include <QClipboard>
+#include <QGuiApplication>
 #include "patch_editor_controller.hpp"
 
 #include "category_names.hpp"
@@ -1019,7 +1023,16 @@ QVariantMap PatchEditorController::paramInfo(const QString& id, int index, const
     const int inst = p->per_instance ? instanceAt(index) : 0;
     const auto view = viewOf(*p, *patch_, inst);
     const int value = pr::get(*patch_, *p, inst);
-    QVariantMap m{{"id", id}, {"name", view.name}, {"datalist", QString::fromLatin1(p->datalist)},
+    // Parameter Change del valore attuale, come lo invia l'editor (EDC-21): da copiare negli appunti
+    QString sysex;
+    {
+        const auto stored = pr::stored(*patch_, *p, inst);
+        const auto msg = s90es::midi::make_parameter_change(std::uint8_t(std::max(0, midi_->deviceNumber() - 1)), pr::address(*p, inst),
+                                                              s90es::ByteView(stored.data(), stored.size()));
+        for (auto b : msg) sysex += QStringLiteral("%1 ").arg(int(b), 2, 16, QLatin1Char('0')).toUpper();
+        sysex = sysex.trimmed();
+    }
+    QVariantMap m{{"id", id}, {"sysex", sysex}, {"name", view.name}, {"datalist", QString::fromLatin1(p->datalist)},
                   {"section", QString::fromLatin1(p->section).replace(QLatin1Char(':'), QStringLiteral(" › "))},
                   {"address", q([&] { auto a = pr::address(*p, inst); char b[12]; std::snprintf(b, sizeof b, "%02X %02X %02X", a.hi, a.mid, a.lo); return std::string(b); }())},
                   {"value", value}, {"text", view.text(value)},
@@ -1041,6 +1054,14 @@ QVariantMap PatchEditorController::paramInfo(const QString& id, int index, const
     if ((view.offset < 0 || view.table == QLatin1String("PAN")) && center >= view.min && center <= view.max && view.min < center && center < view.max)
         m.insert(QStringLiteral("centerRaw"), center);
     return m;
+}
+
+void PatchEditorController::copyParamSysex(const QString& id, int index) {
+    const QString pid = id.isEmpty() ? selected_ : id;
+    const QString sx = paramInfo(pid, index, {}).value(QStringLiteral("sysex")).toString();
+    if (sx.isEmpty()) { emit message(tr("Choose a parameter first.")); return; }
+    if (auto* c = QGuiApplication::clipboard()) c->setText(sx);
+    emit message(tr("SysEx copied: %1").arg(sx));
 }
 
 bool PatchEditorController::setFromText(const QString& id, int index, const QString& text) {
@@ -1129,6 +1150,24 @@ void PatchEditorController::setName(const QString& n) {
 }
 
 void PatchEditorController::undo() {
+    if (undo_.empty() && previous_) {
+        // Torna alla patch aperta prima (Nuovo suono, preset, libreria…): con le sue modifiche
+        auto pv = std::move(*previous_);
+        previous_.reset();
+        restoring_ = true;
+        load(pv.patch, pv.source, false);
+        restoring_ = false;
+        original_ = pv.original;
+        reference_ = pv.reference;
+        libSlot_ = pv.libSlot;
+        libBank_ = pv.libBank;
+        isNew_ = pv.isNew;
+        undo_ = std::move(pv.undo);
+        if (live_ && midi_->online()) send();
+        emit message(tr("Back to %1.").arg(name()));
+        touched();
+        return;
+    }
     if (undo_.empty() || !patch_) return;
     redo_.push_back(patch_->data());
     patch_->data() = undo_.back();
@@ -1214,6 +1253,10 @@ void PatchEditorController::reset() {
 }
 
 void PatchEditorController::load(const s90es::Patch& p, const QString& source, bool confirmed) {
+    // La patch di prima resta a portata di un Undo (EDC-19), con le sue modifiche
+    if (patch_ && !restoring_)
+        previous_ = Previous{*patch_, original_ ? *original_ : *patch_, reference_ ? *reference_ : *patch_, source_,
+                             libSlot_, libBank_, isNew_, confirmed_, undo_};
     isNew_ = false;
     patch_ = p;
     original_ = p;
@@ -1361,6 +1404,7 @@ void PatchEditorController::closePatch() {
     slotA_.reset();
     slotB_.reset();
     undo_.clear();
+    previous_.reset();
     redo_.clear();
     libSlot_ = -1;
     source_.clear();
@@ -2016,6 +2060,46 @@ void PatchEditorController::pickAndRead(int bank, int number) {
     midi_->selectProgram(bank, number, QStringLiteral("editor"));
     libSlot_ = -1;
     QTimer::singleShot(450, this, [this] { if (midi_->online()) receive(); });
+}
+
+QString PatchEditorController::openPatch(int bank, int number) {
+    const bool program = kind_ == Kind::Voice || kind_ == Kind::Drum;
+    auto* pre = midi_->presets();
+    int code = -1;  // banco della libreria con la stessa posizione utente
+    if (program) {
+        if (bank >= 0 && pre->msb(bank) == 63 && (pre->lsb(bank) == 8 || pre->lsb(bank) == 9 || pre->lsb(bank) == 40)) code = pre->lsb(bank);
+    } else if (kind_ == Kind::Performance) code = 0x40;
+    else if (kind_ == Kind::Multi) code = 0x41;
+    if (midi_->online()) {
+        const QString mode = QString::fromLatin1(def(kind_).mode);
+        midi_->modeChange(mode);
+        QTimer::singleShot(250, this, [this, program, bank, number, mode] {
+            if (program) midi_->selectProgram(bank, number, QStringLiteral("editor"));
+            else midi_->selectModeProgram(mode, number, QStringLiteral("USER %1").arg(number + 1, 3, 10, QLatin1Char('0')));
+        });
+        libSlot_ = -1;
+        // La rilettura aspetta che lo strumento abbia cambiato modo e programma (e la sua rilettura automatica)
+        auto attempt = std::make_shared<std::function<void(int)>>();
+        *attempt = [this, attempt](int left) {
+            if (!midi_->online()) return;
+            if (midi_->transferBusy() && left > 0) { QTimer::singleShot(300, this, [attempt, left] { (*attempt)(left - 1); }); return; }
+            receive();
+        };
+        QTimer::singleShot(900, this, [attempt] { (*attempt)(8); });
+        return {};
+    }
+    if (code >= 0 && lib_) {
+        lib_->setBank(code);
+        if (lib_->slotPatch(number)) { editLibrarySlot(number); return {}; }
+    }
+    return program && code < 0 ? tr("A preset opens only with the instrument connected: it is read from the instrument.")
+                               : tr("Connect the instrument, or open in the Librarian the library with this position.");
+}
+
+void PatchEditorController::resumeOnInstrument() {
+    if (!patch_ || !midi_->online()) return;
+    midi_->modeChange(QString::fromLatin1(def(kind_).mode));
+    QTimer::singleShot(400, this, [this] { if (midi_->online()) send(); });
 }
 
 // ---- Rete di sicurezza alla riconnessione (MIDI-13) ----

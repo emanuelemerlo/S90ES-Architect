@@ -82,7 +82,7 @@ Popup {
             }
             Item { Layout.fillWidth: true }
             // Legenda: non solo colore
-            Rectangle { width: 14; height: 14; radius: 3; color: "#16302a"; border.color: Theme.ok }
+            Rectangle { width: 14; height: 14; radius: 3; color: Theme.okBg; border.color: Theme.ok }
             Text { text: qsTr("free"); color: Theme.textSoft; font.pixelSize: 12 }
             Rectangle { width: 14; height: 14; radius: 3; color: Theme.surface2; border.color: Theme.borderStrong }
             Text { text: qsTr("taken (name shown)"); color: Theme.textSoft; font.pixelSize: 12 }
@@ -107,7 +107,7 @@ Popup {
                 Accessible.name: picker.code3(index) + " " + (slot.empty ? qsTr("free") : slot.name)
                 background: Rectangle {
                     radius: 5
-                    color: cell.sel ? "#203543" : cell.slot.empty ? "#16302a" : Theme.surface2
+                    color: cell.sel ? Theme.selected : cell.slot.empty ? Theme.okBg : Theme.surface2
                     border.color: cell.sel ? Theme.accent : cell.slot.empty ? Theme.ok : Theme.borderStrong
                     border.width: cell.sel ? 2 : 1
                 }

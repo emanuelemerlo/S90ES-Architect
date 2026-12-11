@@ -164,7 +164,7 @@ Popup {
                         Text { id: ct; anchors.horizontalCenter: parent.horizontalCenter; text: cb.longName; color: cb.on ? Theme.text : Theme.textSoft; font.pixelSize: 12; font.bold: cb.on }
                         Text { id: cs; visible: cb.hasLong; anchors.horizontalCenter: parent.horizontalCenter; text: cb.modelData; color: Theme.textDim; font.pixelSize: 10; font.family: Theme.mono }
                     }
-                    background: Rectangle { radius: 5; color: cb.on ? "#203543" : Theme.surface2; border.color: cb.on ? Theme.accent : Theme.borderStrong }
+                    background: Rectangle { radius: 5; color: cb.on ? Theme.selected : Theme.surface2; border.color: cb.on ? Theme.accent : Theme.borderStrong }
                 }
             }
         }
@@ -188,7 +188,7 @@ Popup {
                 Rectangle {
                     anchors.fill: parent; anchors.margins: 2
                     radius: 5
-                    color: cell.cur ? "#203543" : ma.containsMouse ? Theme.borderStrong : Theme.surface2
+                    color: cell.cur ? Theme.selected : ma.containsMouse ? Theme.borderStrong : Theme.surface2
                     border.color: cell.modelData === picker.previewed ? Theme.warn : cell.cur ? Theme.accent : Theme.border
                     MouseArea {
                         id: ma; anchors.fill: parent; hoverEnabled: true

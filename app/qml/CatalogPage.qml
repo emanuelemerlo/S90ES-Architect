@@ -93,7 +93,7 @@ Item {
                     delegate: Rectangle {
                         required property var modelData
                         width: pkgList.width; height: 44; radius: 6
-                        color: catalog.packageFilter === modelData.id && catalog.collectionFilter < 0 ? "#203543" : (pma.containsMouse ? Theme.surface2 : "transparent")
+                        color: catalog.packageFilter === modelData.id && catalog.collectionFilter < 0 ? Theme.selected : (pma.containsMouse ? Theme.surface2 : "transparent")
                         MouseArea { id: pma; anchors.fill: parent; hoverEnabled: true; onClicked: { catalog.collectionFilter = -1; catalog.packageFilter = modelData.id } }
                         Column {
                             anchors.verticalCenter: parent.verticalCenter; x: 8; width: parent.width - 44
@@ -139,7 +139,7 @@ Item {
                         required property int index
                         readonly property bool dropHere: page.dragging && page.dropColl === index
                         width: collList.width; height: 40; radius: 6
-                        color: dropHere ? "#2a4a3a" : catalog.collectionFilter === index ? "#203543" : (cma.containsMouse ? Theme.surface2 : "transparent")
+                        color: dropHere ? Theme.okBg : catalog.collectionFilter === index ? Theme.selected : (cma.containsMouse ? Theme.surface2 : "transparent")
                         border.color: dropHere ? Theme.accent : "transparent"
                         MouseArea { id: cma; anchors.fill: parent; hoverEnabled: true
                                     onClicked: { catalog.packageFilter = 0; catalog.collectionFilter = cd.index }
@@ -346,7 +346,7 @@ Item {
                         required property int totalCopies
                         readonly property bool head: depth === 0 && versions > 1
                         width: list.width; height: 28
-                        color: index === page.current || page.selected.indexOf(index) >= 0 ? "#203543" : depth === 1 ? "#171b20" : (index % 2 ? "#1a1d21" : "transparent")
+                        color: index === page.current || page.selected.indexOf(index) >= 0 ? Theme.selected : depth === 1 ? Theme.stripe : (index % 2 ? Theme.stripe : "transparent")
                         // indicatore di inserimento nella raccolta (riordino con il trascinamento)
                         Rectangle { z: 5; width: parent.width; height: 2; y: -1; color: Theme.accent
                                     visible: page.dragging && page.dropColl < 0 && page.dropRow === row.index }
@@ -398,7 +398,7 @@ Item {
                                 Rectangle {
                                     visible: row.head
                                     anchors.left: nm.right; anchors.leftMargin: 8; anchors.verticalCenter: parent.verticalCenter
-                                    width: vt.implicitWidth + 12; height: 18; radius: 9; color: "#2a2410"; border.color: Theme.warn
+                                    width: vt.implicitWidth + 12; height: 18; radius: 9; color: Theme.warnBg; border.color: Theme.warn
                                     Text { id: vt; anchors.centerIn: parent; text: qsTr("%1 versions").arg(row.versions); color: Theme.warn; font.pixelSize: 12 }
                                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: catalog.toggleVersions(row.index) }
                                     ToolTip.visible: vma.containsMouse; ToolTip.text: qsTr("Sounds with this name but different parameters. This row stands for the whole group; open it to see each version: the first is the reference version (native, with most copies), the others say how they differ from it.")

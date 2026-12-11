@@ -22,6 +22,8 @@
 #include <QUrl>
 
 #include <QCoreApplication>
+#include <QStyleHints>
+#include <QPalette>
 #include <QLocale>
 #include <QQmlEngine>
 #include <QSettings>
@@ -56,6 +58,33 @@ AppSettings::AppSettings(QObject* parent) : QObject(parent) {
     logDays_ = qBound(0, st.value(QStringLiteral("log/days"), 14).toInt(), 365);
     logMidi_ = st.value(QStringLiteral("log/midi"), true).toBool();
     favorites_ = st.value(QStringLiteral("sounds/favorites")).toStringList();
+    theme_ = st.value(QStringLiteral("ui/theme"), QStringLiteral("dark")).toString();
+    if (qEnvironmentVariableIsSet("S90ES_THEME")) theme_ = qEnvironmentVariable("S90ES_THEME");   // prove e schermate
+    if (!QStringList{QStringLiteral("system"), QStringLiteral("dark"), QStringLiteral("light"), QStringLiteral("contrast")}.contains(theme_))
+        theme_ = QStringLiteral("dark");
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+    // «Come il sistema»: segue il passaggio tra chiaro e scuro anche ad app aperta
+    connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, this, [this] {
+        if (theme_ == QLatin1String("system")) emit themeChanged();
+    });
+#endif
+}
+
+void AppSettings::setTheme(const QString& t) {
+    if (t == theme_) return;
+    theme_ = t;
+    QSettings().setValue(QStringLiteral("ui/theme"), t);
+    emit themeChanged();
+}
+
+QString AppSettings::effectiveTheme() const {
+    if (theme_ != QLatin1String("system")) return theme_;
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+    if (QGuiApplication::styleHints()->colorScheme() == Qt::ColorScheme::Light) return QStringLiteral("light");
+    if (QGuiApplication::styleHints()->colorScheme() == Qt::ColorScheme::Dark) return QStringLiteral("dark");
+#endif
+    // Qt più vecchio o schema sconosciuto: dalla tavolozza del sistema
+    return QGuiApplication::palette().color(QPalette::Window).lightness() > 128 ? QStringLiteral("light") : QStringLiteral("dark");
 }
 
 void AppSettings::setUiScale(const QString& v) {
@@ -269,4 +298,8 @@ QString AppSettings::releaseNotes() const {
     QString t = QString::fromUtf8(f.readAll());
     if (t.startsWith(QLatin1String("# "))) t = t.section(QLatin1Char('\n'), 1);
     return t;
+}
+
+void AppSettings::copyText(const QString& text) const {
+    if (auto* c = QGuiApplication::clipboard()) c->setText(text);
 }

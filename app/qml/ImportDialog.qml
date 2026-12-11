@@ -131,7 +131,7 @@ Popup {
                                 Check { checked: modelData.include; onToggled: catalog.setFileIncluded(modelData.index, checked) }
                                 Rectangle {
                                     width: 70; height: 18; radius: 9
-                                    color: modelData.compat === "native" ? "#1c2a22" : modelData.compat === "adaptable" ? "#2a271f" : "#22262b"
+                                    color: modelData.compat === "native" ? Theme.okBg : modelData.compat === "adaptable" ? Theme.warnBg : Theme.surface2
                                     Text {
                                         anchors.centerIn: parent; font.pixelSize: 11
                                         color: modelData.compat === "native" ? Theme.ok : modelData.compat === "adaptable" ? Theme.warn : Theme.textDim

@@ -98,9 +98,9 @@ Popup {
         Text { text: parent.text; color: Theme.textSoft; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
     }
 
-    readonly property color freeFill: "#173325"
-    readonly property color freeEdge: "#3f8f5f"
-    readonly property color overFill: "#ff8f2a"
+    readonly property color freeFill: Theme.okBg
+    readonly property color freeEdge: Theme.okEdge
+    readonly property color overFill: Theme.unsaved
 
     ColumnLayout {
         anchors.fill: parent; spacing: 10

@@ -33,7 +33,7 @@ Item {
         onPressedChanged: if (!pressed) value = target
         onMoved: list.editor.setValue(pid, key, Math.round(value))
         readonly property real zero: bipolar ? 0.5 : 0
-        background: Rectangle { x: ms.leftPadding; y: ms.topPadding + ms.availableHeight / 2 - 2; width: ms.availableWidth; height: 4; radius: 2; color: "#0d0f12"
+        background: Rectangle { x: ms.leftPadding; y: ms.topPadding + ms.availableHeight / 2 - 2; width: ms.availableWidth; height: 4; radius: 2; color: Theme.track
             Rectangle { x: Math.min(ms.zero, ms.visualPosition) * parent.width; width: Math.abs(ms.visualPosition - ms.zero) * parent.width; height: 4; radius: 2; color: Theme.accent } }
         handle: Rectangle { x: ms.leftPadding + ms.visualPosition * (ms.availableWidth - width); y: ms.topPadding + ms.availableHeight / 2 - 5; width: 10; height: 10; radius: 5; color: ms.pressed ? Theme.text : Theme.textSoft }
     }
@@ -69,7 +69,7 @@ Item {
                 readonly property bool sel: list.editor.instanceIndex === modelData.index
                 readonly property bool linked: list.editor.linked.indexOf(modelData.index) >= 0
                 width: lv.width; height: appSettings.touchMode ? 36 : 26
-                color: sel ? "#203543" : linked ? "#2a2440" : (index % 2 ? "#1a1d21" : "transparent")
+                color: sel ? Theme.selected : linked ? Theme.linkedBg : (index % 2 ? Theme.stripe : "transparent")
                 opacity: modelData.on ? 1 : 0.55
                 MouseArea {
                     anchors.fill: parent

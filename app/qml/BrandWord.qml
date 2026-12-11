@@ -8,6 +8,7 @@ Item {
     id: bw
     property real u: 1                     // scala: 1 = misura della schermata di avvio
     property bool stacked: true
+    property bool onLight: false            // su fondo chiaro (tema chiaro): tratto scuro e oro più carico
     property real revealT: 1               // 0..1: la firma compare da sinistra
     property real archT: 1                 // 0..1: ARCHITECT compare e si stringe
     property real swashProgress: 1         // 0..1: l'onda sotto il nome
@@ -37,9 +38,9 @@ Item {
             id: s90
             text: "S90ES"
             font.family: "Mr Dafoe"; font.pixelSize: bw.scriptPx
-            color: "#FFFFFF"
+            color: bw.onLight ? "#14171b" : "#FFFFFF"
             leftPadding: bw.padL; rightPadding: bw.padR
-            style: Text.Raised; styleColor: "#3A4A10"
+            style: bw.onLight ? Text.Normal : Text.Raised; styleColor: "#3A4A10"
         }
     }
     Text {
@@ -48,12 +49,12 @@ Item {
         font.family: "Montserrat"; font.weight: Font.DemiBold; font.pixelSize: bw.archPx
         // nell'animazione parte più larga e si stringe fino alla misura della firma
         font.letterSpacing: bw.archSpacing + (bw.stacked ? 0.35 * bw.archPx * (1 - bw.archT) : 0)
-        color: "#E9C46A"
+        color: bw.onLight ? "#8a5a00" : "#E9C46A"
         opacity: bw.archT
         x: bw.stacked ? reveal.x + bw.padL + 0.02 * bw.scriptPx : reveal.x + s90.implicitWidth - bw.padR + 8 * bw.u
         // in colonna: subito sotto le lettere, dentro l'interlinea del carattere della firma
         y: bw.stacked ? s90.implicitHeight * 0.74 : s90.y + s90.baselineOffset - arch.baselineOffset
-        style: Text.Raised; styleColor: "#3A2A08"
+        style: bw.onLight ? Text.Normal : Text.Raised; styleColor: "#3A2A08"
     }
     // L'onda che esce dall'anello, ora sotto il nome intero
     Canvas {

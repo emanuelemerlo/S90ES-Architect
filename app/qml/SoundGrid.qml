@@ -112,7 +112,7 @@ Popup {
                     onClicked: { grid.favoritesOnly = false; grid.allBanks = false; grid.bank = index }
                     Accessible.role: Accessible.PageTab; Accessible.name: modelData
                     contentItem: Text { id: bt; text: bb.modelData; color: bb.on ? Theme.text : Theme.textSoft; font.pixelSize: 12; font.bold: bb.on; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-                    background: Rectangle { radius: 6; color: bb.on ? "#203543" : Theme.surface2; border.color: bb.on ? Theme.accent : Theme.borderStrong }
+                    background: Rectangle { radius: 6; color: bb.on ? Theme.selected : Theme.surface2; border.color: bb.on ? Theme.accent : Theme.borderStrong }
                 }
             }
             Item { Layout.fillWidth: true }
@@ -129,8 +129,8 @@ Popup {
                 implicitHeight: 32; implicitWidth: ft.implicitWidth + 20
                 onClicked: grid.favoritesOnly = !grid.favoritesOnly
                 Accessible.name: qsTr("Favourites only")
-                contentItem: Text { id: ft; text: "★ " + qsTr("Favourites only") + " (" + grid.favoriteList.length + ")"; color: grid.favoritesOnly ? "#f3d64a" : Theme.textSoft; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-                background: Rectangle { radius: 6; color: grid.favoritesOnly ? "#3a3420" : Theme.surface2; border.color: grid.favoritesOnly ? "#f3d64a" : Theme.borderStrong }
+                contentItem: Text { id: ft; text: "★ " + qsTr("Favourites only") + " (" + grid.favoriteList.length + ")"; color: grid.favoritesOnly ? Theme.fav : Theme.textSoft; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                background: Rectangle { radius: 6; color: grid.favoritesOnly ? Theme.warnBg : Theme.surface2; border.color: grid.favoritesOnly ? Theme.fav : Theme.borderStrong }
             }
             AbstractButton {
                 id: cl
@@ -155,7 +155,7 @@ Popup {
                 Accessible.role: Accessible.RadioButton; Accessible.name: tip !== "" ? tip : label; Accessible.checked: on
                 ToolTip.visible: hovered && tip !== ""; ToolTip.text: tip; ToolTip.delay: 400
                 contentItem: Text { id: ct; text: chip.label; color: chip.on ? Theme.text : Theme.textSoft; font.pixelSize: 12; font.bold: chip.on; font.family: Theme.mono; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-                background: Rectangle { radius: 6; color: chip.on ? "#203543" : chip.hovered ? Theme.borderStrong : Theme.surface2; border.color: chip.on ? Theme.accent : Theme.border }
+                background: Rectangle { radius: 6; color: chip.on ? Theme.selected : chip.hovered ? Theme.borderStrong : Theme.surface2; border.color: chip.on ? Theme.accent : Theme.border }
             }
             Chip { label: qsTr("All"); on: grid.category === ""; onClicked: grid.category = "" }
             Repeater {
@@ -294,7 +294,7 @@ Popup {
         readonly property bool fav: { appSettings.favorites; return appSettings.isFavorite(grid.key(b, n)) }
         readonly property bool dim: !inList && !grid.matches(name)
         radius: 5
-        color: current ? "#203543" : ma.containsMouse ? Theme.borderStrong : Theme.surface2
+        color: current ? Theme.selected : ma.containsMouse ? Theme.borderStrong : Theme.surface2
         border.color: current ? Theme.accent : Theme.border
         opacity: dim ? 0.3 : 1
         Accessible.role: Accessible.Button
@@ -324,7 +324,7 @@ Popup {
             Text {
                 anchors.centerIn: parent
                 text: cell.fav ? "★" : "☆"
-                color: cell.fav ? "#f3d64a" : (ma.containsMouse || starMa.containsMouse ? Theme.textSoft : "#7d8792")
+                color: cell.fav ? Theme.fav : (ma.containsMouse || starMa.containsMouse ? Theme.textSoft : Theme.textDim)
                 font.pixelSize: 15
             }
             MouseArea {

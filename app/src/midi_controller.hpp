@@ -1,6 +1,8 @@
 // Collegamento tra il servizio MIDI del nucleo e l'interfaccia QML (specifiche 01, 09 e 11).
 #pragma once
 
+#include <mutex>
+
 #include <atomic>
 
 #include <functional>
@@ -115,6 +117,12 @@ public:
     // MIDI Player (spec 10): invio dal thread di riproduzione; durante il play le letture periodiche
     // dello strumento si sospendono (MPL-15)
     bool sendFromPlayer(s90es::ByteView m) { return transport_.sendFromPlayer(m); }
+    // Dal thread del MIDI Player verso l'uscita ausiliaria (OFF-09); false se non è aperta
+    bool sendAuxFromPlayer(s90es::ByteView m) {
+        std::lock_guard l(auxOutMutex_);
+        return aux_.outOpen() && aux_.send(m).empty();
+    }
+    bool auxOutOpen() const { return aux_.outOpen(); }
     void setPlayback(bool on) {
         playback_ = on;
         service_.set_playback(on);
@@ -209,6 +217,7 @@ private:
     QString lastMidi_;
     MidiMonitor monitor_;
     LibremidiAux aux_;
+    std::mutex auxOutMutex_;
     QString auxIn_, auxOut_, auxError_;
     bool auxThru_ = true, auxToInstrument_ = true;
     void pollAux();

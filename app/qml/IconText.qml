@@ -9,7 +9,7 @@ Item {
     property string icon: ""              // nome del file in resources/icons, senza .svg
     property bool checked: false
     property int fontSize: 14
-    property color color: "white"
+    property color color: Theme.text
     property bool bold: checked
     property bool allowStack: true
     property bool dark: false              // tratto scuro, per i pulsanti principali su fondo chiaro
@@ -25,7 +25,7 @@ Item {
     Image {
         id: ic
         visible: tl.showIcon
-        source: tl.showIcon ? "qrc:/qt/qml/S90ES/resources/icons/" + (tl.dark ? "scuro/" : "") + tl.icon + ".svg" : ""
+        source: tl.showIcon ? "qrc:/qt/qml/S90ES/resources/icons/" + (tl.dark !== Theme.darkIcons ? "scuro/" : "") + tl.icon + ".svg" : ""
         width: tl.iconSize; height: tl.iconSize
         sourceSize.width: tl.iconSize * 2; sourceSize.height: tl.iconSize * 2   // nitide anche ad alta densità
         smooth: true
