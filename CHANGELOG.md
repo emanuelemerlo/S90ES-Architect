@@ -2,8 +2,15 @@
 
 All notable changes to S90ES Architect. Versions follow [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 1.0.0-beta.2 — 11 December 2026
 
+- Themes: dark, light, high contrast or like the system (Settings › Theme); the instrument panel keeps its look.
+- Log viewer (⚙ › Log…): warnings and errors of all the days kept, at once; a whole day with search and MIDI traffic; copy rows.
+- Editors: find a parameter by name, with its path on the instrument (also in the bottom strip); Tap tempo for the arpeggio (button or space bar); copy a parameter's SysEx (⋯ menu, Ctrl+Shift+C).
+- New sound menu: from scratch, from a voice of the instrument, from the Librarian, from the Sound catalogue; one Undo brings back the previous sound.
+- Performance, Multi and Master: Edit opens the part's voice (or the recalled program) in its editor, and a bar brings you back.
+- MIDI Player: plays on the S90 ES or on the auxiliary output (GM module, computer synthesizer) as a simple player.
+- Fixed: a successful connection was logged as a warning; a binding loop warning in the editor.
 - Windows: installer (`-setup.exe`) besides the portable `.zip`.
 - Updates: the app checks GitHub once a day (final versions or also betas), shows the release notes and, with the Windows installer or the Linux AppImage, downloads, verifies (SHA-256) and installs the new version. ⚙ › Check for updates….
 - Editor lists explained: each wave, arpeggio type, effect, filter, LFO shape, tuning, curve, destination and note value has a description (arpeggios with time signature, bars and sound type from the Data List; effect parameters in destinations with their real name), small pictures for filters/LFO/curves/EQ, and ▶ to listen without closing.

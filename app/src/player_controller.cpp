@@ -42,6 +42,7 @@ PlayerController::PlayerController(MidiController* midi, QObject* parent) : QObj
     setupOnOpen_ = st.value(QStringLiteral("player/setupOnOpen"), true).toBool();
     autoNext_ = st.value(QStringLiteral("player/autoNext"), true).toBool();
     clockOut_ = st.value(QStringLiteral("player/clock"), false).toBool();
+    outputAux_ = st.value(QStringLiteral("player/outputAux"), false).toBool();
     chainPath_ = st.value(QStringLiteral("player/chainPath")).toString();
     loadChainAuto();
     thread_ = std::thread([this] { run(); });
@@ -125,6 +126,13 @@ bool PlayerController::send(const std::vector<Player::Out>& out) {
 }
 
 bool PlayerController::sendMessage(ByteView message) {
+    // Altra porta (OFF-09): semplice player, niente SysEx (dati dell'S90 ES o del file); clock e
+    // messaggi di canale passano. Porta non scelta o chiusa: si va avanti senza suono.
+    if (outputAux_) {
+        if (message.empty() || (message[0] >= 0xF0 && message[0] < 0xF8 && message[0] != 0xF2)) return true;
+        midi_->sendAuxFromPlayer(message);
+        return true;
+    }
     if (midi_->sendFromPlayer(message)) return true;
     // Strumento non collegato: la riproduzione va avanti senza suono, come annunciato da play()
     // (tastiere, testi e posizione restano utili); si ferma solo se l'uscita cade mentre è in linea
@@ -358,7 +366,9 @@ void PlayerController::play() {
         return;
     }
     playWait_ = 0;
-    if (!midi_->online()) say(tr("The instrument is not connected: playback runs, but nothing is heard."));
+    if (outputAux_) {
+        if (!midi_->auxOutOpen()) say(tr("No other output is chosen (MIDI connection › auxiliary output): playback runs, but nothing is heard."));
+    } else if (!midi_->online()) say(tr("The instrument is not connected: playback runs, but nothing is heard."));
     {
         std::lock_guard l(m_);
         if (run_ == Run::Playing) return;
@@ -654,6 +664,21 @@ void PlayerController::setClockOut(bool on) {
 }
 
 // Song Position Pointer in sedicesimi (6 impulsi di clock), poi Start, Continue o Stop
+void PlayerController::setOutputAux(bool on) {
+    if (on == outputAux_) return;
+    // Cambiando uscita, le note in corso si spengono dove stavano suonando
+    {
+        std::lock_guard l(m_);
+        if (player_ && run_ == Run::Playing) send(player_->silence());
+        outputAux_ = on;
+        if (player_) player_->forget();
+        if (player_ && run_ == Run::Playing) send(player_->seek(tickNow()));
+    }
+    QSettings().setValue(QStringLiteral("player/outputAux"), on);
+    AppLog::event(AppLog::Level::Info, QStringLiteral("player"), QStringLiteral("output"), {{QStringLiteral("aux"), on}});
+    emit settingsChanged();
+}
+
 void PlayerController::sendClock(std::uint8_t status, std::uint32_t tick) {
     if (status != 0xFC && song_) {
         const std::uint32_t six = std::max(1, song_->division / 4);
@@ -701,7 +726,7 @@ void PlayerController::storeEntry() {
 }
 
 QString PlayerController::applySetup() {
-    if (setupKind_ == QStringLiteral("none")) return {};
+    if (setupKind_ == QStringLiteral("none") || outputAux_) return {};
     if (!midi_->online()) {
         const QString m = tr("The instrument is not connected: the song's sounds were not set.");
         say(m);

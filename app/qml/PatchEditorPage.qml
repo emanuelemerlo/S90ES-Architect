@@ -12,7 +12,10 @@ Item {
     readonly property string pageKey: editor.page
     // Mixer delle parti (Performance, Multi): vista d'insieme al posto delle pagine (bug 5)
     signal chooseVoiceRequested()
-    signal choosePartVoiceRequested(string id, int index, int bank, int number)   // voce di una parte o zona dalla griglia dei suoni
+    signal choosePartVoiceRequested(string id, int index, int bank, int number)
+    // PRF-12, MIX-14, MST-02: aprire nel suo editor la patch di una parte o zona; kind: voice, drum, performance, multi
+    signal openPatchRequested(string kind, int bank, int number, string label)
+    signal catalogRequested()   // EDC-19: «Nuovo suono › Dal Catalogo suoni»   // voce di una parte o zona dalla griglia dei suoni
     property bool mixer: false
     readonly property bool hasMixer: editor.kind === "multi" || editor.kind === "performance"
     readonly property bool elementPage: editor.instancePage
@@ -144,7 +147,7 @@ Item {
         ToolTip.visible: hovered && tip !== ""; ToolTip.text: tip; ToolTip.delay: 500
         property string iconName: ""
         contentItem: IconText { text: b.text; icon: b.iconName; allowStack: false; dark: b.primary; iconOpacity: 1; color: b.primary ? Theme.accentText : Theme.text; bold: b.primary || b.checked; fontSize: 13; opacity: b.enabled ? 1 : 0.4 }
-        background: Rectangle { radius: 6; color: b.primary ? Theme.accent : (b.checked ? "#203543" : (b.down ? Theme.borderStrong : Theme.surface2)); border.color: b.checked ? Theme.accent : (b.primary ? Theme.accent : Theme.borderStrong); opacity: b.enabled ? 1 : 0.6 }
+        background: Rectangle { radius: 6; color: b.primary ? Theme.accent : (b.checked ? Theme.selected : (b.down ? Theme.borderStrong : Theme.surface2)); border.color: b.checked ? Theme.accent : (b.primary ? Theme.accent : Theme.borderStrong); opacity: b.enabled ? 1 : 0.6 }
     }
 
     ColumnLayout {
@@ -197,7 +200,7 @@ Item {
                         tip: qsTr("Puts the instrument in VOICE mode on the chosen program and reads it into the editor")
                         onClicked: page.guardClose(function() { page.chooseVoiceRequested() })
                     }
-                    Btn { text: page.tNew; onClicked: page.guardClose(function() { editor.newVoice() }) }
+                    Btn { id: newBtn; text: page.tNew + " ▾"; onClicked: newMenu.popup(newBtn, 0, newBtn.height); tip: qsTr("From scratch, from a preset, from the library or from the Sound catalogue; Undo goes back to the previous one") }
                     // Chiudere il patch (bug 14): con modifiche si chiede prima
                     Btn {
                         text: qsTr("Close"); enabled: editor.hasVoice
@@ -313,6 +316,59 @@ Item {
                 ColumnLayout {
                     id: pagesCol
                     width: pagesFlick.width - (pagesFlick.contentHeight > pagesFlick.height ? 10 : 0); spacing: 10
+                    // Ricerca dei parametri (EDC-12)
+                    TextField {
+                        id: paramSearch
+                        Layout.fillWidth: true
+                        implicitHeight: appSettings.touchMode ? 40 : 30
+                        visible: editor.hasVoice
+                        placeholderText: qsTr("Find a parameter…")
+                        color: Theme.text; placeholderTextColor: Theme.textDim; selectByMouse: true
+                        background: Rectangle { radius: 6; color: Theme.surface; border.color: paramSearch.activeFocus ? Theme.accent : Theme.border }
+                        Accessible.name: qsTr("Find a parameter")
+                        property var results: []
+                        onTextChanged: { results = page.searchParams(text); if (text.trim().length >= 2) searchPop.open(); else searchPop.close() }
+                        Keys.onDownPressed: if (searchPop.opened) { searchList.forceActiveFocus(); searchList.currentIndex = 0 }
+                        Keys.onReturnPressed: if (results.length) page.goToParam(results[0])
+                        Keys.onEscapePressed: { text = ""; page.forceActiveFocus() }
+                        Popup {
+                            id: searchPop
+                            y: paramSearch.height + 2
+                            width: Math.max(paramSearch.width, 460)
+                            height: Math.max(44, Math.min(420, searchList.contentHeight + 12))
+                            padding: 6
+                            closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
+                            background: Rectangle { radius: 8; color: Theme.dialog; border.color: Theme.dialogBorder }
+                            contentItem: ListView {
+                                id: searchList
+                                clip: true
+                                model: paramSearch.results
+                                keyNavigationEnabled: true
+                                Keys.onReturnPressed: if (currentIndex >= 0) { searchPop.close(); page.goToParam(paramSearch.results[currentIndex]) }
+                                Keys.onEscapePressed: { searchPop.close(); paramSearch.forceActiveFocus() }
+                                delegate: AbstractButton {
+                                    id: sr
+                                    required property var modelData
+                                    required property int index
+                                    width: searchList.width
+                                    implicitHeight: srCol.implicitHeight + 8
+                                    onClicked: { searchPop.close(); page.goToParam(sr.modelData) }
+                                    background: Rectangle { radius: 5; color: sr.hovered || searchList.currentIndex === sr.index ? Theme.surface2 : "transparent" }
+                                    contentItem: Column {
+                                        id: srCol
+                                        leftPadding: 6; topPadding: 4
+                                        Text { text: sr.modelData.label + (sr.modelData.label !== sr.modelData.name ? "  <font color='" + Theme.textDim + "'>" + sr.modelData.name + "</font>" : ""); textFormat: Text.StyledText; color: Theme.text; font.pixelSize: 13 }
+                                        Text { text: sr.modelData.where; color: Theme.textSoft; font.pixelSize: 11 }
+                                        Text { text: sr.modelData.path; color: Theme.textDim; font.pixelSize: 10; font.family: Theme.mono }
+                                    }
+                                }
+                                Text {
+                                    anchors.centerIn: parent; visible: searchList.count === 0
+                                    text: qsTr("No parameter with this name"); color: Theme.textDim; font.pixelSize: 12
+                                }
+                            }
+                        }
+                    }
                     Rectangle {
                     Layout.fillWidth: true; implicitHeight: commonCol.implicitHeight + 16
                     radius: 8; color: Theme.surface; border.color: Theme.border
@@ -326,7 +382,7 @@ Item {
                         Layout.fillWidth: true; implicitHeight: 30
                         onClicked: page.mixer = true
                         contentItem: Text { text: page.drum ? qsTr("Key list") : qsTr("Mixer"); color: page.mixer ? Theme.text : Theme.textSoft; font.bold: page.mixer; leftPadding: 8; verticalAlignment: Text.AlignVCenter }
-                        background: Rectangle { radius: 6; color: page.mixer ? "#203543" : (mixBtn.hovered ? Theme.surface2 : "transparent") }
+                        background: Rectangle { radius: 6; color: page.mixer ? Theme.selected : (mixBtn.hovered ? Theme.surface2 : "transparent") }
                     }
                     Repeater {
                         model: editor.pages.filter(function(p) { return !p.element })
@@ -359,7 +415,7 @@ Item {
                                 ToolTip.text: page.tInstances + " " + editor.instanceLabels[index] + " — " + qsTr("Ctrl+click or Shift+click to edit several together.")
                                 Accessible.name: page.tInstances + " " + editor.instanceLabels[index] + (isLinked ? " · " + qsTr("edited together") : "")
                                 contentItem: Text { text: editor.instanceLabels[eb.index]; color: eb.on ? Theme.text : Theme.textDim; font.bold: page.element === eb.index; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-                                background: Rectangle { radius: 6; color: page.element === eb.index ? "#203543" : eb.isLinked ? "#2a2440" : Theme.surface2; border.color: page.element === eb.index ? Theme.accent : eb.isLinked ? "#a58bff" : Theme.borderStrong; border.width: eb.isLinked ? 2 : 1
+                                background: Rectangle { radius: 6; color: page.element === eb.index ? Theme.selected : eb.isLinked ? Theme.linkedBg : Theme.surface2; border.color: page.element === eb.index ? Theme.accent : eb.isLinked ? Theme.linked : Theme.borderStrong; border.width: eb.isLinked ? 2 : 1
                                     Rectangle { visible: editor.instanceSwitches.length > 0; width: 6; height: 6; radius: 3; anchors.top: parent.top; anchors.right: parent.right; anchors.margins: 3; color: eb.on ? Theme.ok : "#555" } }
                             }
                         }
@@ -412,7 +468,7 @@ Item {
                     Text {
                         visible: editor.linked.length > 1
                         Layout.fillWidth: true; wrapMode: Text.WordWrap; font.pixelSize: 12
-                        color: "#c9b8ff"
+                        color: Theme.linked
                         text: qsTr("Edited together: %1. Numbers change by the same amount, lists and switches take the same value.").arg(editor.linked.map(function(i) { return editor.instanceLabels[i] }).join(", "))
                     }
                     Btn {
@@ -468,7 +524,7 @@ Item {
                     visible: !page.mixer && editor.hasVoice && page.elementPage && !page.drum && editor.kind !== "voice"
                     anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 10
                     height: visible ? bannerCol.implicitHeight + 10 : 0
-                    radius: 6; color: "#16283a"; border.color: Theme.accent
+                    radius: 6; color: Theme.selectedSoft; border.color: Theme.accent
                     readonly property var part: {
                         editor.revision
                         var l = page.hasMixer ? editor.partSummary() : []
@@ -513,11 +569,11 @@ Item {
                         Text {
                             width: parent.width; elide: Text.ElideRight; textFormat: Text.StyledText; font.pixelSize: 12; color: Theme.textSoft
                             visible: !!legend.info.name
-                            text: "<b>" + (legend.info.name || "") + "</b>  <font color='" + Theme.textDim + "'>" + (legend.info.section || "") + "</font>"
+                            text: "<b>" + (legend.info.name || "") + "</b>  <font color='" + Theme.textDim + "'>" + (page.instrumentPath(page.pageKey, page.groupOf(editor.selected)) || legend.info.section || "") + "</font>"
                                   + "  ·  " + qsTr("value %1").arg(legend.info.text || "")
                                   + "  ·  " + qsTr("range %1 … %2").arg(legend.info.minText || "").arg(legend.info.maxText || "")
                                   + (legend.info.defaultText !== undefined ? "  ·  " + qsTr("default %1").arg(legend.info.defaultText) : "")
-                                  + (appSettings.showAddresses ? "  ·  <font color='" + Theme.warn + "'>" + (legend.info.address || "") + " · " + (legend.info.datalist || "") + "</font>" : "")
+                                  + (appSettings.showAddresses ? "  ·  <font color='" + Theme.warn + "'>" + (legend.info.address || "") + " · " + (legend.info.datalist || "") + (legend.info.sysex ? " · " + legend.info.sysex : "") + "</font>" : "")
                         }
                         Text {
                             width: parent.width; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight; font.pixelSize: 12; color: Theme.text
@@ -692,7 +748,7 @@ Item {
                     Row {
                         anchors.horizontalCenter: parent.horizontalCenter; spacing: 8
                         Btn { text: qsTr("Read from the instrument"); enabled: midi.online; onClicked: editor.receive() }
-                        Btn { text: page.tNew; onClicked: page.guardClose(function() { editor.newVoice() }) }
+                        Btn { id: newBtn2; text: page.tNew + " ▾"; onClicked: newMenu.popup(newBtn2, 0, newBtn2.height) }
                 // Chiudere il patch (bug 14): con modifiche si chiede prima
                 Btn {
                     text: qsTr("Close"); enabled: editor.hasVoice
@@ -731,7 +787,7 @@ Item {
                 height: black ? ks.height * 0.6 : ks.height
                 radius: 2
                 readonly property bool isLinked: editor.linked.indexOf(index) >= 0
-                color: sel ? Theme.accent : isLinked ? (black ? "#4b3d8a" : "#b9a8ff") : (black ? (on ? "#1c1c1e" : "#3a3a3c") : (on ? "#eeeeea" : "#8f8f8c"))
+                color: sel ? Theme.accent : isLinked ? (black ? "#4b3d8a" : Theme.linked) : (black ? (on ? "#1c1c1e" : "#3a3a3c") : (on ? "#eeeeea" : "#8f8f8c"))
                 border.color: black ? "#000" : "#9a9a96"
                 Rectangle { visible: k.sel; width: parent.width; height: 3; color: Theme.felt }
                 Text {
@@ -752,6 +808,50 @@ Item {
     }
 
     // Nomi chiari delle pagine; il nome dello strumento resta accanto (GENERAL, ARP, CTL SET…)
+    // Percorso sullo strumento (EDC-12): «VOICE ▸ EDIT ▸ ELEMENT 2 ▸ [F3] FILTER ▸ gruppo»
+    function instrumentPath(pageKey, group) {
+        var pg = null, same = [], i
+        for (i = 0; i < editor.pages.length; i++) if (editor.pages[i].key === pageKey) pg = editor.pages[i]
+        if (!pg) return ""
+        for (i = 0; i < editor.pages.length; i++) if (editor.pages[i].element === pg.element) same.push(editor.pages[i].key)
+        var n = same.indexOf(pageKey) + 1
+        var mode = ({ voice: "VOICE", drum: "VOICE", performance: "PERFORM", multi: "MULTI", master: "MASTER" })[editor.kind] || ""
+        var level = pg.element ? (page.tInstances + " " + (editor.instanceLabels[page.element] || "")) : qsTr("Common").toUpperCase()
+        var f = n >= 1 && n <= 6 && pg.title !== "OTHER" ? "[F" + n + "] " : ""
+        return mode + " ▸ EDIT ▸ " + level + " ▸ " + f + pg.title + (group ? " ▸ " + group : "")
+    }
+    function groupOf(id) {
+        for (var i = 0; i < page.groups.length; i++)
+            for (var k = 0; k < page.groups[i].params.length; k++) if (page.groups[i].params[k].id === id) return page.groups[i].title
+        return ""
+    }
+    // Ricerca dei parametri per nome (EDC-12): nome chiaro, nome dello strumento, pagina e gruppo
+    function searchParams(q) {
+        q = q.trim().toLowerCase()
+        if (q.length < 2) return []
+        var out = []
+        for (var i = 0; i < editor.pages.length && out.length < 40; i++) {
+            var pg = editor.pages[i], gs = editor.groups(pg.key, page.element)
+            for (var g = 0; g < gs.length; g++)
+                for (var k = 0; k < gs[g].params.length; k++) {
+                    var prm = gs[g].params[k], friendly = page.labelOf(prm)
+                    var hay = [friendly, prm.name, gs[g].title, pg.title, page.pageLabel(pg.key, pg.title)].join(" ").toLowerCase()
+                    if (hay.indexOf(q) < 0) continue
+                    out.push({ id: prm.id, page: pg.key, label: friendly, name: prm.name, path: page.instrumentPath(pg.key, gs[g].title),
+                               where: page.pageLabel(pg.key, pg.title) + " › " + gs[g].title })
+                    if (out.length >= 40) break
+                }
+        }
+        return out
+    }
+    function testFind(t) { paramSearch.text = t }
+    function goToParam(r) {
+        page.mixer = false
+        editor.page = r.page
+        editor.selected = r.id
+        paramSearch.text = ""
+        page.forceActiveFocus()
+    }
     function pageLabel(key, title) {
         var names = {
             general: qsTr("General page"), arp: qsTr("Arpeggio"), ctlset: qsTr("Controllers"), lfo: qsTr("Common LFO"),
@@ -791,7 +891,7 @@ Item {
         }
         ToolTip.visible: hovered && pb.label !== pb.title; ToolTip.delay: 600
         ToolTip.text: qsTr("%1 — on the instrument: %2").arg(pb.label).arg(pb.title)
-        background: Rectangle { radius: 6; color: pb.on ? "#203543" : (pb.hovered ? Theme.surface2 : "transparent") }
+        background: Rectangle { radius: 6; color: pb.on ? Theme.selected : (pb.hovered ? Theme.surface2 : "transparent") }
     }
 
     component ParamRow: Item {
@@ -804,7 +904,7 @@ Item {
         // Parametro scelto: è quello che mostrano il display e la manopola del pannello
         Rectangle {
             anchors.fill: parent; anchors.margins: -3
-            radius: 5; color: row.chosen ? "#18303d" : "transparent"; border.color: row.chosen ? Theme.accent : "transparent"
+            radius: 5; color: row.chosen ? Theme.selectedSoft : "transparent"; border.color: row.chosen ? Theme.accent : "transparent"
         }
         MouseArea {
             anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton
@@ -837,6 +937,18 @@ Item {
                 sourceComponent: ({ "switch": sw, "patch": patchPick, "segments": segments, "steps": steps,
                                     "picker": pickerButton, "combo": combo, "bipolar": bipolar, "range": range,
                                     "slider": slider })[row.param.widget] || slider
+            }
+            // Tap tempo (EDC-35): si battono i quarti; anche con la barra spaziatrice sul parametro scelto
+            AbstractButton {
+                id: tapBtn
+                visible: page.isTempo(row.param)
+                Layout.preferredWidth: appSettings.touchMode ? 56 : 40; Layout.fillHeight: true
+                onPressed: { editor.selected = row.param.id; page.tapTempo(row.param.id, row.inst) }
+                Accessible.name: qsTr("Tap tempo")
+                ToolTip.visible: hovered; ToolTip.delay: 500
+                ToolTip.text: qsTr("Tap the beats (at least two); with the parameter chosen the space bar works too")
+                contentItem: Text { text: "Tap"; color: tapBtn.pressed ? Theme.accentText : Theme.text; font.pixelSize: 11; font.bold: true; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                background: Rectangle { radius: 4; color: tapBtn.pressed ? Theme.accent : Theme.surface; border.color: Theme.borderStrong }
             }
             Text {
                 id: valueText
@@ -903,6 +1015,18 @@ Item {
                         Layout.fillWidth: true
                         text: { presets.revision; return row.p.memory ? row.p.text.replace(/^\S+ \d+\s+/, "") : row.p.bank >= 0 ? presets.name(row.p.bank, row.p.number) : row.p.text }
                         color: Theme.text; font.pixelSize: 12; elide: Text.ElideRight
+                    }
+                    // Aprire la voce (o la performance o il multi del master) nel suo editor, poi tornare qui
+                    Btn {
+                        implicitHeight: 26
+                        visible: row.p.memory ? true : row.p.bank >= 0
+                        text: qsTr("Edit")
+                        tip: qsTr("Opens it in its editor; a bar there brings you back here")
+                        onClicked: {
+                            var kind = row.p.memory ? (row.p.memory === "PERFORMANCE" ? "performance" : "multi") : (presets.isDrum(row.p.bank) ? "drum" : "voice")
+                            var label = page.instanceLabelText() + " · " + (row.p.memory ? row.p.text : presets.name(row.p.bank, row.p.number))
+                            page.openPatchRequested(kind, row.p.memory ? -1 : row.p.bank, row.p.number, label)
+                        }
                     }
                     // La stessa scelta dalla griglia dei suoni (categorie, ricerca, preferiti)
                     Btn {
@@ -1007,7 +1131,7 @@ Item {
                 from: 0; to: Math.max(1, count - 1); stepSize: 1; snapMode: Slider.SnapAlways
                 value: editor.tableIndex(row.param.table, row.p.value)
                 onMoved: editor.setValue(row.param.id, row.inst, editor.tableValue(row.param.table, Math.round(value)))
-                background: Rectangle { x: st.leftPadding; y: st.topPadding + st.availableHeight / 2 - 2; width: st.availableWidth; height: 4; radius: 2; color: "#0d0f12"
+                background: Rectangle { x: st.leftPadding; y: st.topPadding + st.availableHeight / 2 - 2; width: st.availableWidth; height: 4; radius: 2; color: Theme.track
                     Rectangle { width: st.visualPosition * parent.width; height: 4; radius: 2; color: Theme.accent } }
                 handle: Rectangle { x: st.leftPadding + st.visualPosition * (st.availableWidth - width); y: st.topPadding + st.availableHeight / 2 - 7; width: 14; height: 14; radius: 7; color: st.pressed ? Theme.text : Theme.textSoft }
             }
@@ -1043,7 +1167,7 @@ Item {
                 value: row.p.value
                 onMoved: editor.setValue(row.param.id, row.inst, Math.round(value))
                 readonly property real zero: row.param.table === "PAN" ? 0.5 : Math.max(0, Math.min(1, (-row.param.offset - row.param.min) / Math.max(1, row.param.max - row.param.min)))
-                background: Rectangle { x: bp.leftPadding; y: bp.topPadding + bp.availableHeight / 2 - 2; width: bp.availableWidth; height: 4; radius: 2; color: "#0d0f12"
+                background: Rectangle { x: bp.leftPadding; y: bp.topPadding + bp.availableHeight / 2 - 2; width: bp.availableWidth; height: 4; radius: 2; color: Theme.track
                     Rectangle { x: Math.min(bp.zero, bp.visualPosition) * parent.width; width: Math.abs(bp.visualPosition - bp.zero) * parent.width; height: 4; radius: 2; color: Theme.accent }
                     Rectangle { x: bp.zero * parent.width - 1; y: -3; width: 2; height: 10; color: Theme.textDim } }
                 handle: Rectangle { x: bp.leftPadding + bp.visualPosition * (bp.availableWidth - width); y: bp.topPadding + bp.availableHeight / 2 - 7; width: 14; height: 14; radius: 7; color: bp.pressed ? Theme.text : Theme.textSoft }
@@ -1059,7 +1183,7 @@ Item {
                 second.value: row.p.high.value
                 first.onMoved: editor.setValue(row.p.low.id, row.inst, Math.round(first.value))
                 second.onMoved: editor.setValue(row.p.high.id, row.inst, Math.round(second.value))
-                background: Rectangle { x: rs.leftPadding; y: rs.topPadding + rs.availableHeight / 2 - 2; width: rs.availableWidth; height: 4; radius: 2; color: "#0d0f12"
+                background: Rectangle { x: rs.leftPadding; y: rs.topPadding + rs.availableHeight / 2 - 2; width: rs.availableWidth; height: 4; radius: 2; color: Theme.track
                     Rectangle { x: rs.first.visualPosition * parent.width; width: (rs.second.visualPosition - rs.first.visualPosition) * parent.width; height: 4; radius: 2; color: Theme.accent } }
                 first.handle: Rectangle { x: rs.leftPadding + rs.first.visualPosition * (rs.availableWidth - width); y: rs.topPadding + rs.availableHeight / 2 - 7; width: 14; height: 14; radius: 7; color: rs.first.pressed ? Theme.text : Theme.textSoft }
                 second.handle: Rectangle { x: rs.leftPadding + rs.second.visualPosition * (rs.availableWidth - width); y: rs.topPadding + rs.availableHeight / 2 - 7; width: 14; height: 14; radius: 7; color: rs.second.pressed ? Theme.text : Theme.textSoft }
@@ -1073,7 +1197,7 @@ Item {
                 value: row.p.value
                 live: true
                 onMoved: editor.setValue(row.param.id, row.inst, Math.round(value))
-                background: Rectangle { x: sl.leftPadding; y: sl.topPadding + sl.availableHeight / 2 - 2; width: sl.availableWidth; height: 4; radius: 2; color: "#0d0f12"
+                background: Rectangle { x: sl.leftPadding; y: sl.topPadding + sl.availableHeight / 2 - 2; width: sl.availableWidth; height: 4; radius: 2; color: Theme.track
                     Rectangle { width: sl.visualPosition * parent.width; height: 4; radius: 2; color: Theme.accent } }
                 handle: Rectangle { x: sl.leftPadding + sl.visualPosition * (sl.availableWidth - width); y: sl.topPadding + sl.availableHeight / 2 - 7; width: 14; height: 14; radius: 7; color: sl.pressed ? Theme.text : Theme.textSoft }
             }
@@ -1095,6 +1219,19 @@ Item {
         var s = l.text, refs = l.refs || []
         for (var i = 0; i < refs.length; i++) s = s.replace("%" + (i + 1), editor.paramInfo(refs[i], page.element, "").text || "?")
         return s
+    }
+    // Tap tempo (EDC-35): media tra il primo e l'ultimo tocco; dopo 2 secondi senza tocchi si ricomincia
+    function isTempo(q) { return q && q.datalist === "ARP Tempo MSB" }
+    property var taps: []
+    function tapTempo(id, inst) {
+        var now = Date.now(), t = taps
+        if (t.length && now - t[t.length - 1] > 2000) t = []
+        t.push(now)
+        if (t.length > 8) t.shift()
+        taps = t
+        if (t.length < 2) return
+        var bpm = Math.round(60000 * (t.length - 1) / (t[t.length - 1] - t[0]))
+        editor.setFromText(id, inst, String(Math.max(1, Math.min(300, bpm))))
     }
     function curveKind(g) {
         var ps = g.params, hasCut = false, hasReso = false
@@ -1122,12 +1259,22 @@ Item {
         width: Math.max(280, Math.min(520, page.width - 40))
         title: qsTr("Reconnected: the instrument has something different")
         background: DialogFrame {}
-        header: Text { width: reconDlg.width; text: reconDlg.title; color: Theme.text; font.pixelSize: 16; font.bold: true; padding: 16; bottomPadding: 4; wrapMode: Text.WordWrap }
-        contentItem: Text {
-            wrapMode: Text.WordWrap; color: Theme.textSoft
-            text: (reconDlg.unsaved ? qsTr("While the connection was lost, the edit buffer of the instrument changed, and the application has changes that are not saved.")
-                                    : qsTr("While the connection was lost, the edit buffer of the instrument changed."))
-                  + " " + qsTr("Restore the application's version on the instrument, or keep the instrument's?")
+        header: Item {
+            implicitWidth: 200; implicitHeight: reconTitle.implicitHeight
+            Text { id: reconTitle; width: reconDlg.width; text: reconDlg.title; color: Theme.text; font.pixelSize: 16; font.bold: true; padding: 16; bottomPadding: 4; wrapMode: Text.WordWrap }
+        }
+        contentItem: Item {
+            implicitWidth: 200; implicitHeight: reconText.implicitHeight
+            Text {
+                id: reconText
+                // larghezza dal dialogo, non dal contenitore: Popup ridimensiona il contenuto e il testo a
+                // capo tornava a cambiare l'altezza del dialogo (ciclo su implicitHeight nel log)
+                width: Math.max(100, reconDlg.width - reconDlg.leftPadding - reconDlg.rightPadding)
+                wrapMode: Text.WordWrap; color: Theme.textSoft
+                text: (reconDlg.unsaved ? qsTr("While the connection was lost, the edit buffer of the instrument changed, and the application has changes that are not saved.")
+                                        : qsTr("While the connection was lost, the edit buffer of the instrument changed."))
+                      + " " + qsTr("Restore the application's version on the instrument, or keep the instrument's?")
+            }
         }
         footer: RowLayout {
             spacing: 8
@@ -1284,6 +1431,13 @@ Item {
             enabled: paramMenu.info.centerRaw !== paramMenu.info.value
             onTriggered: editor.setValue(page.menuRow.param.id, page.menuRow.inst, paramMenu.info.centerRaw)
         }
+        MenuSeparator {}
+        // EDC-21: il messaggio che l'editor invia per questo valore
+        MenuItem {
+            text: qsTr("Copy the SysEx (Parameter Change)")
+            enabled: (paramMenu.info.sysex || "") !== ""
+            onTriggered: editor.copyParamSysex(page.menuRow.param.id, page.menuRow.inst)
+        }
     }
 
     // Tastiera (linee guida §3.2): ↑↓ parametro precedente/successivo, ←→ uno step, Maiusc dieci,
@@ -1296,6 +1450,9 @@ Item {
         else if (e.key === Qt.Key_Down) { editor.moveSelection(1); e.accepted = true }
         else if (e.key === Qt.Key_Left) { editor.nudge(-big); e.accepted = true }
         else if (e.key === Qt.Key_Right) { editor.nudge(big); e.accepted = true }
+        else if (e.key === Qt.Key_Space && e.modifiers === Qt.NoModifier && isTempo(editor.paramInfo(editor.selected, page.element, ""))) { tapTempo(editor.selected, page.element); e.accepted = true }
+        // Ctrl+Maiusc+C: SysEx del parametro scelto negli appunti (EDC-21)
+        else if (e.key === Qt.Key_C && (e.modifiers & Qt.ControlModifier) && (e.modifiers & Qt.ShiftModifier)) { editor.copyParamSysex("", page.element); e.accepted = true }
     }
 
     // ---- A/B (bug 13) ----
@@ -1339,6 +1496,29 @@ Item {
             Item { implicitWidth: 6; implicitHeight: 50 }
         }
     }
+
+    // Nuovo suono (EDC-19): da zero, da un preset, dalla libreria, dal Catalogo; un Undo torna a quello di prima
+    Menu {
+        id: newMenu
+        MenuItem { text: qsTr("From scratch (Init)"); onTriggered: page.guardClose(function() { editor.newVoice() }) }
+        MenuItem {
+            visible: editor.kind === "voice" || editor.kind === "drum"; height: visible ? implicitHeight : 0
+            text: editor.kind === "drum" ? qsTr("From a kit of the instrument…") : qsTr("From a voice of the instrument…")
+            enabled: midi.online
+            onTriggered: page.guardClose(function() { page.chooseVoiceRequested() })
+        }
+        MenuItem {
+            text: qsTr("From the position chosen in the Librarian")
+            enabled: { librarian.bank; return librarian.current >= 0 && editor.libraryHasMine(librarian.current) }
+            onTriggered: page.guardClose(function() { editor.editLibrarySlot(librarian.current) })
+        }
+        MenuItem { text: qsTr("From the Sound catalogue…"); onTriggered: page.catalogRequested() }
+        MenuSeparator {}
+        MenuItem { text: qsTr("Undo goes back to the previous one"); enabled: false }
+    }
+
+    // Nome della parte o zona in modifica, per la barra di ritorno
+    function instanceLabelText() { var l = editor.instanceLabels; return l && page.element < l.length ? page.tInstance + " " + l[page.element] : "" }
 
     // ---- Chiudere e salvare (bug 14) ----
     property var afterClose: null

@@ -4,6 +4,7 @@ import QtQuick
 // equalizzatori e figure musicali. `kind` è la stringa "icon" delle spiegazioni, per esempio "lfo:squ:0.25".
 Canvas {
     id: c
+    Connections { target: Theme; function onNameChanged() { c.requestPaint() } }   // tema cambiato
     property string kind: ""
     property color ink: Theme.accent
     implicitWidth: 48; implicitHeight: 28

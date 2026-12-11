@@ -14,6 +14,16 @@ ApplicationWindow {
     visible: true
     title: "S90ES Architect"
     color: Theme.bg
+    // Tema (EDC-42): scuro, chiaro, alto contrasto o come il sistema; i controlli standard (menu,
+    // suggerimenti, tendine, barre di scorrimento) prendono i colori dalla tavolozza della finestra
+    Binding { target: Theme; property: "name"; value: appSettings.effectiveTheme }
+    palette {
+        window: Theme.bg; windowText: Theme.text; base: Theme.surface2; alternateBase: Theme.surface
+        text: Theme.text; button: Theme.surface2; buttonText: Theme.text; brightText: Theme.text
+        highlight: Theme.accent; highlightedText: Theme.accentText; link: Theme.accent; linkVisited: Theme.accent
+        toolTipBase: Theme.dialog; toolTipText: Theme.text; placeholderText: Theme.textDim
+        light: Theme.surface2; midlight: Theme.border; mid: Theme.borderStrong; dark: Theme.borderStrong; shadow: "#000000"
+    }
 
     header: Rectangle {
         height: 52
@@ -33,7 +43,7 @@ ApplicationWindow {
                     sourceSize.width: 96; sourceSize.height: 80; width: 38; height: 32
                     fillMode: Image.PreserveAspectFit; mipmap: true
                 }
-                BrandWord { anchors.verticalCenter: parent.verticalCenter; stacked: false; u: 0.78 }
+                BrandWord { anchors.verticalCenter: parent.verticalCenter; stacked: false; u: 0.78; onLight: Theme.light }
             }
             Repeater {
                 model: [qsTr("Keyboard"), "Editor", "Librarian", qsTr("Sound catalogue"), "MIDI Player"]
@@ -91,6 +101,8 @@ ApplicationWindow {
                     MenuSeparator { contentItem: Rectangle { implicitHeight: 1; color: Theme.border } }
                     MenuEntry { text: qsTr("Check for updates…"); onTriggered: updateDlg.showCheck() }
                     MenuEntry { text: qsTr("Report a problem…"); onTriggered: bugReport.open() }
+                    // EDC-59: con il numero di avvisi ed errori di oggi, se ce ne sono
+                    MenuEntry { text: win.problemsToday > 0 ? qsTr("Log (%n warning(s) today)…", "", win.problemsToday) : qsTr("Log…"); onTriggered: logDlg.openProblems() }
                     MenuEntry { text: qsTr("Project on GitHub"); onTriggered: Qt.openUrlExternally(appSettings.repositoryUrl) }
                     MenuEntry { text: qsTr("About S90ES Architect"); onTriggered: about.open() }
                 }
@@ -109,7 +121,7 @@ ApplicationWindow {
             visible: !midi.online
             implicitHeight: off.implicitHeight + 16
             radius: 8
-            color: "#22262b"; border.color: Theme.border
+            color: Theme.surface2; border.color: Theme.border
             RowLayout {
                 id: off
                 anchors.fill: parent; anchors.margins: 8; anchors.leftMargin: 12
@@ -179,7 +191,7 @@ ApplicationWindow {
                             onClicked: appSettings.magnifierZoom = modelData
                             Accessible.name: qsTr("Magnification %1×").arg(modelData)
                             contentItem: Text { text: String(zb.modelData).replace(".", ",") + "×"; color: zb.enabled ? Theme.text : Theme.textDim; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-                            background: Rectangle { radius: 5; color: appSettings.magnifierZoom === zb.modelData ? "#203543" : Theme.surface2; border.color: appSettings.magnifierZoom === zb.modelData ? Theme.accent : Theme.borderStrong }
+                            background: Rectangle { radius: 5; color: appSettings.magnifierZoom === zb.modelData ? Theme.selected : Theme.surface2; border.color: appSettings.magnifierZoom === zb.modelData ? Theme.accent : Theme.borderStrong }
                         }
                     }
                 }
@@ -207,7 +219,33 @@ ApplicationWindow {
                                 icon: ["voice", "drum", "performance", "master", "multi"][et.index]
                                 color: et.checked ? Theme.text : Theme.textSoft; fontSize: 13
                             }
-                            background: Rectangle { radius: 6; color: et.checked ? "#203543" : Theme.surface2; border.color: et.checked ? Theme.accent : Theme.borderStrong }
+                            background: Rectangle { radius: 6; color: et.checked ? Theme.selected : Theme.surface2; border.color: et.checked ? Theme.accent : Theme.borderStrong }
+                        }
+                    }
+                }
+                // Barra di ritorno (PRF-12, MIX-14, MST-02): si sta modificando la patch di una parte o zona
+                Rectangle {
+                    Layout.fillWidth: true
+                    visible: win.returnTo !== null && editorStack.currentIndex === win.returnTo.target
+                    implicitHeight: retRow.implicitHeight + 12
+                    radius: 6; color: Theme.surface2; border.color: Theme.accent
+                    RowLayout {
+                        id: retRow
+                        anchors.fill: parent; anchors.margins: 6; anchors.leftMargin: 12
+                        spacing: 10
+                        Text {
+                            Layout.fillWidth: true; elide: Text.ElideRight; color: Theme.text; font.pixelSize: 13
+                            text: !win.returnTo ? "" : win.returnTo.name !== ""
+                                  ? qsTr("You are editing what %1 «%2» uses (%3). Store it to keep it, then go back.").arg(win.returnTo.kindName).arg(win.returnTo.name).arg(win.returnTo.label)
+                                  : qsTr("You are editing what the %1 uses (%2). Store it to keep it, then go back.").arg(win.returnTo.kindName).arg(win.returnTo.label)
+                        }
+                        Button {
+                            id: retBtn
+                            text: win.returnTo ? qsTr("Back to %1").arg(win.returnTo.kindName) : ""
+                            onClicked: win.goBackFromPatch()
+                            implicitHeight: appSettings.touchMode ? 40 : 30
+                            contentItem: Text { text: retBtn.text; color: Theme.accentText; font.bold: true; leftPadding: 12; rightPadding: 12; verticalAlignment: Text.AlignVCenter }
+                            background: Rectangle { radius: 6; color: Theme.accent }
                         }
                     }
                 }
@@ -215,11 +253,11 @@ ApplicationWindow {
                     id: editorStack
                     Layout.fillWidth: true; Layout.fillHeight: true
                     // Pagine create quando servono (LazyPage); gli editor C++ esistono sempre
-                    LazyPage { id: voicePageL; sourceComponent: Component { PatchEditorPage { editor: voiceEditor; onChooseVoiceRequested: soundGrid.openForEditor(voiceEditor) } } }
-                    LazyPage { id: drumPageL; sourceComponent: Component { PatchEditorPage { editor: drumEditor; onChooseVoiceRequested: soundGrid.openForEditor(drumEditor) } } }
-                    LazyPage { id: perfPageL; sourceComponent: Component { PatchEditorPage { editor: perfEditor; onChoosePartVoiceRequested: function(id, i, b, n) { soundGrid.openForPart(perfEditor, id, i, b, n) } } } }
-                    LazyPage { id: masterPageL; sourceComponent: Component { PatchEditorPage { editor: masterEditor; onChoosePartVoiceRequested: function(id, i, b, n) { soundGrid.openForPart(masterEditor, id, i, b, n) } } } }
-                    LazyPage { id: multiPageL; sourceComponent: Component { PatchEditorPage { editor: multiEditor; onChoosePartVoiceRequested: function(id, i, b, n) { soundGrid.openForPart(multiEditor, id, i, b, n) } } } }
+                    LazyPage { id: voicePageL; sourceComponent: Component { PatchEditorPage { editor: voiceEditor; onCatalogRequested: win.chooseFromCatalog(); onChooseVoiceRequested: soundGrid.openForEditor(voiceEditor) } } }
+                    LazyPage { id: drumPageL; sourceComponent: Component { PatchEditorPage { editor: drumEditor; onCatalogRequested: win.chooseFromCatalog(); onChooseVoiceRequested: soundGrid.openForEditor(drumEditor) } } }
+                    LazyPage { id: perfPageL; sourceComponent: Component { PatchEditorPage { editor: perfEditor; onCatalogRequested: win.chooseFromCatalog(); onChoosePartVoiceRequested: function(id, i, b, n) { soundGrid.openForPart(perfEditor, id, i, b, n) }; onOpenPatchRequested: function(k, b, n, l) { win.openPatchFrom(perfEditor, k, b, n, l) } } } }
+                    LazyPage { id: masterPageL; sourceComponent: Component { PatchEditorPage { editor: masterEditor; onCatalogRequested: win.chooseFromCatalog(); onChoosePartVoiceRequested: function(id, i, b, n) { soundGrid.openForPart(masterEditor, id, i, b, n) }; onOpenPatchRequested: function(k, b, n, l) { win.openPatchFrom(masterEditor, k, b, n, l) } } } }
+                    LazyPage { id: multiPageL; sourceComponent: Component { PatchEditorPage { editor: multiEditor; onCatalogRequested: win.chooseFromCatalog(); onChoosePartVoiceRequested: function(id, i, b, n) { soundGrid.openForPart(multiEditor, id, i, b, n) }; onOpenPatchRequested: function(k, b, n, l) { win.openPatchFrom(multiEditor, k, b, n, l) } } } }
                 }
             }
             LazyPage { id: librarianPageL; sourceComponent: Component { LibrarianPage { } } }   // tabLibrarian
@@ -420,7 +458,7 @@ ApplicationWindow {
     }
     // Immagini della documentazione: S90ES_UI_TEST="librarian|<file .all>"
     Timer {
-        interval: 200; running: appSettings.uiTest.indexOf("librarian") === 0 || appSettings.uiTest.indexOf("editor") === 0 || appSettings.uiTest.indexOf("drum") === 0 || appSettings.uiTest.indexOf("perf") === 0 || appSettings.uiTest.indexOf("panel-edit") === 0 || appSettings.uiTest.indexOf("panel-mute") === 0 || appSettings.uiTest.indexOf("panel-act") === 0 || appSettings.uiTest.indexOf("instr") === 0 || appSettings.uiTest.indexOf("mirror") === 0 || appSettings.uiTest.indexOf("conn") === 0 || appSettings.uiTest.indexOf("lens") === 0 || appSettings.uiTest.indexOf("ab") === 0 || appSettings.uiTest.indexOf("settings") === 0 || appSettings.uiTest.indexOf("grid") === 0 || appSettings.uiTest.indexOf("gridcat") === 0 || appSettings.uiTest.indexOf("partvoice") === 0 || appSettings.uiTest.indexOf("master-new") === 0 || appSettings.uiTest.indexOf("multi-new") === 0 || appSettings.uiTest.indexOf("voice-new") === 0 || appSettings.uiTest.indexOf("catsearch") === 0 || appSettings.uiTest.indexOf("about") === 0 || appSettings.uiTest.indexOf("menu") === 0 || appSettings.uiTest.indexOf("editops") === 0 || appSettings.uiTest.indexOf("monitor") === 0 || appSettings.uiTest.indexOf("player") === 0 || appSettings.uiTest.indexOf("page") === 0 || appSettings.uiTest.indexOf("catalog-import") === 0
+        interval: 200; running: appSettings.uiTest.indexOf("librarian") === 0 || appSettings.uiTest.indexOf("editor") === 0 || appSettings.uiTest.indexOf("drum") === 0 || appSettings.uiTest.indexOf("perf") === 0 || appSettings.uiTest.indexOf("panel-edit") === 0 || appSettings.uiTest.indexOf("panel-mute") === 0 || appSettings.uiTest.indexOf("panel-act") === 0 || appSettings.uiTest.indexOf("instr") === 0 || appSettings.uiTest.indexOf("mirror") === 0 || appSettings.uiTest.indexOf("conn") === 0 || appSettings.uiTest.indexOf("lens") === 0 || appSettings.uiTest.indexOf("ab") === 0 || appSettings.uiTest.indexOf("settings") === 0 || appSettings.uiTest.indexOf("grid") === 0 || appSettings.uiTest.indexOf("gridcat") === 0 || appSettings.uiTest.indexOf("partvoice") === 0 || appSettings.uiTest.indexOf("master-new") === 0 || appSettings.uiTest.indexOf("multi-new") === 0 || appSettings.uiTest.indexOf("voice-new") === 0 || appSettings.uiTest.indexOf("catsearch") === 0 || appSettings.uiTest.indexOf("about") === 0 || appSettings.uiTest.indexOf("menu") === 0 || appSettings.uiTest.indexOf("editops") === 0 || appSettings.uiTest.indexOf("monitor") === 0 || appSettings.uiTest.indexOf("player") === 0 || appSettings.uiTest.indexOf("page") === 0 || appSettings.uiTest.indexOf("catalog-import") === 0 || appSettings.uiTest.indexOf("log") === 0
         onTriggered: {
             var t = appSettings.uiTest.split("|")
             // MIDI Player: "player|<file .mid>|play|<ms>" apre il brano, suona per <ms> e si ferma
@@ -436,6 +474,8 @@ ApplicationWindow {
             }
             // Schermate del manuale: "page|<scheda>" apre una scheda; "catalog-import|<cartella>" riempie il Catalogo
             if (t[0] === "page") pages.currentIndex = Number(t[1] || 0)
+            // Visualizzatore dei log: "log" (avvisi ed errori) o "log|day" (tutto il giorno)
+            if (t[0] === "log") { logDlg.openProblems(); if (t[1] === "day") logDlg.problemsView = false }
             if (t[0] === "catalog-import") { pages.currentIndex = pages.tabCatalog; catalog.scanFolder("file://" + t[1]); catalogImport.start() }
             if (t[0] === "librarian" && t[1]) librarian.open("file://" + t[1])
             if (t[0] === "librarian-receive") librarian.receiveBanks([8, 64])
@@ -447,6 +487,12 @@ ApplicationWindow {
                 if (t[5] && t[5].indexOf("sel:") === 0) {
                     voiceEditor.selected = t[5].substring(4)
                     if (t[6]) console.log("TYPE", t[6], voiceEditor.setFromText(voiceEditor.selected, Number(t[4] || 0), t[6]), JSON.stringify(voiceEditor.paramInfo(voiceEditor.selected, Number(t[4] || 0), "it").text))
+                } else if (t[5] && t[5].indexOf("find:") === 0) {
+                    voicePageL.item.testFind(t[5].substring(5))
+                } else if (t[5] === "newundo") {
+                    // EDC-19: Nuovo suono e un Undo riportano la voce di prima
+                    var before = voiceEditor.name; voiceEditor.newVoice(); var mid = voiceEditor.name; voiceEditor.undo()
+                    console.log("NEWUNDO", before, mid, voiceEditor.name, voiceEditor.canUndo)
                 } else if (t[5]) voicePageL.item.testPick(t[5], t[6] || "", Number(t[7] || 0))
             }
             if (t[0] === "drum") {
@@ -458,6 +504,9 @@ ApplicationWindow {
                 librarian.open("file://" + t[1]); librarian.bank = 0x40; perfEditor.editLibrarySlot(Number(t[2] || 0))
                 pages.currentIndex = pages.tabEditor; editorStack.currentIndex = 2
                 if (t[3]) { perfEditor.page = t[3]; perfEditor.instanceIndex = Number(t[4] || 0) }
+                // "perf|…|voice|0|openpart": apre nel Voice Editor la voce PRE1 001 come dalla parte 1
+                if (t[5] === "new" || t[5] === "openpart") { perfEditor.newVoice(); perfEditor.page = t[3]; perfEditor.instanceIndex = Number(t[4] || 0) }
+                if (t[5] === "openpart") openPartTest.start()
             }
             if (t[0] === "editops") {
                 // Prova degli appunti degli editor: copia, incolla, scambio, gruppi, modifica insieme
@@ -631,6 +680,47 @@ ApplicationWindow {
     LicenseDialog { id: licenseDlg }
     // Aggiornamenti (specifica 13): controllo all'avvio, al più una volta al giorno, in background
     UpdateDialog { id: updateDlg }
+
+    // ---- Aprire la patch di una parte o zona e tornare (PRF-12, MIX-14, MST-02) ----
+    property var returnTo: null    // {editor, index, target, name, kindName, label}
+    readonly property var editorPages: [voicePageL, drumPageL, perfPageL, masterPageL, multiPageL]
+    function openPatchFrom(src, kind, bank, number, label) {
+        var idx = ({ voice: 0, drum: 1, performance: 2, multi: 4 })[kind]
+        var target = [voiceEditor, drumEditor, perfEditor, masterEditor, multiEditor][idx]
+        var srcIdx = editorStack.currentIndex
+        var go = function() {
+            var why = target.openPatch(bank, number)
+            if (why !== "") { notice.text = why; return }
+            win.returnTo = { editor: src, index: srcIdx, target: idx, name: src.name,
+                             kindName: ["Voice", "Drum Kit", "Performance", "Master", "Multi"][srcIdx], label: label }
+            pages.currentIndex = pages.tabEditor
+            editorStack.currentIndex = idx
+        }
+        var pg = editorPages[idx]
+        pg.wanted = true
+        if (pg.item) pg.item.guardClose(go); else go()
+    }
+    Timer { id: openPartTest; interval: 1200; onTriggered: win.openPatchFrom(perfEditor, "voice", 0, 0, "Part 1 · " + presets.name(0, 0)) }
+    // Nuovo suono › Dal Catalogo suoni (EDC-19): il Catalogo, dove «Modifica» apre il suono nell'editor
+    function chooseFromCatalog() {
+        pages.currentIndex = pages.tabCatalog
+        notice.text = qsTr("Choose a sound in the Catalogue and press Edit: it opens in the editor. Undo there goes back to the previous one.")
+    }
+    function goBackFromPatch() {
+        if (!returnTo) return
+        var r = returnTo
+        returnTo = null
+        editorStack.currentIndex = r.index
+        r.editor.resumeOnInstrument()   // lo strumento torna nel modo della performance, del multi o del master
+    }
+    Connections {
+        target: editorStack
+        // Tornati a mano all'editor di partenza: la barra non serve più
+        function onCurrentIndexChanged() { if (win.returnTo && editorStack.currentIndex === win.returnTo.index) win.returnTo = null }
+    }
+    LogDialog { id: logDlg }
+    property int problemsToday: 0
+    Timer { interval: 5000; running: true; repeat: true; onTriggered: { interval = 60000; win.problemsToday = logViewer.problemsToday() } }
     Timer {
         interval: 8000; running: appSettings.uiTest === ""
         onTriggered: {

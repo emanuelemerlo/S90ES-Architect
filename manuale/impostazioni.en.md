@@ -2,7 +2,7 @@
 
 ## Application settings
 
-They open with **⚙ › Application settings…** (++ctrl+comma++) at the top right. The ⚙ menu has commands only: Manual, Application settings, Instrument settings, MIDI connection, Report a problem, the project on GitHub and About.
+They open with **⚙ › Application settings…** (++ctrl+comma++) at the top right. The ⚙ menu has commands only: Manual, Application settings, Instrument settings, MIDI connection, Check for updates, Report a problem, Log, the project on GitHub and About.
 
 ![Settings](img/en/impostazioni.png){ .schermata }
 
@@ -14,6 +14,7 @@ They open with **⚙ › Application settings…** (++ctrl+comma++) at the top r
 | | **Icons**: **Show icons** | The S90 ES icon set next to the names of the tabs, editors and main commands (Read, Send, Store, Receive, Transmit…) and in the connection indicator. On by default. In touch mode the tab icons sit above the name, larger. |
 | | **Click on the data dial**: **All the sounds of the bank** or **Drop-down list** | What a click on the panel's data dial opens. The other view stays available with a right-click or a long press on the dial. |
 | | **Magnifier**: **On** and magnification | A circle that follows the mouse and enlarges the panel's buttons and writing. |
+| | **Theme**: **Like the system**, **Dark**, **Light**, **High contrast** | The app's colours. *Like the system* follows the computer's light or dark setting; *High contrast* has white text on black and sharp borders. The instrument panel keeps its look. |
 | | **Touch**: **Large controls for fingers (tablet)** | Larger buttons and fields. |
 | **Editors** | **Show the SysEx address of the parameters (debug)** | For those who work with the Data List: the strip at the bottom shows each parameter's address. |
 | **Sound catalogue** | **Who can use it**: **Only me**, **All users**, **Other folder…** | Where the catalogue's archive is (see below). |
@@ -74,6 +75,8 @@ It is the right tool to understand what is going on: whether the instrument repl
 ## Log
 
 The app writes **one log file a day** in its data folder (subfolder `logs`); those older than the chosen period are deleted at start. The log records operations, errors and, if you switched it on, the MIDI traffic (long SysEx shortened to their first bytes).
+
+**⚙ › Log…** (or **Settings › Show the log…**) opens the viewer. It opens on **Warnings and errors**: those of all the days kept, newest first, without having to look for them; the ⚙ menu says how many there are today. **Whole day** shows a whole day, with search and, on request, the MIDI traffic. Rows can be chosen (++ctrl++ or ++shift++ + click for more) and copied.
 
 To report a problem: **Settings › Copy today's log** (and paste it into the report) or **Save today's log…**, better with **Write every MIDI message in the log** on while you repeat the operation. See also [Reporting a problem](problemi.md#reporting-a-problem).
 

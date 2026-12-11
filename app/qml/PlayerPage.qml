@@ -32,6 +32,7 @@ Item {
         background: Rectangle { radius: 6; color: t.on ? Theme.accent : (t.down ? Theme.borderStrong : Theme.surface2); border.color: t.on ? Theme.accent : Theme.borderStrong; opacity: t.enabled ? 1 : 0.45 }
         contentItem: Canvas {
             id: cv
+            Connections { target: Theme; function onNameChanged() { cv.requestPaint() } }   // tema cambiato
             property string k: t.kind
             property color ink: t.on ? Theme.accentText : Theme.text
             onKChanged: requestPaint()
@@ -287,7 +288,7 @@ Item {
                         width: chainList.width
                         height: 44
                         radius: 6
-                        color: player.chainIndex === index ? Theme.surface2 : (rma.containsMouse ? Qt.rgba(1, 1, 1, 0.03) : "transparent")
+                        color: player.chainIndex === index ? Theme.surface2 : (rma.containsMouse ? Theme.hover : "transparent")
                         border.color: player.chainIndex === index ? Theme.accent : "transparent"
                         MouseArea { id: rma; anchors.fill: parent; hoverEnabled: true; onDoubleClicked: player.openChainEntry(row.index) }
                         RowLayout {
@@ -430,6 +431,17 @@ Item {
                                MouseArea { anchors.fill: parent; onDoubleClicked: player.tempoPercent = 100 } }
                         Text { height: 32; verticalAlignment: Text.AlignVCenter; text: qsTr("Transpose"); color: Theme.textSoft }
                         Spin { from: -24; to: 24; value: player.transpose; onValueModified: player.transpose = value }
+                        // Uscita (OFF-09): lo strumento o l'uscita ausiliaria del Collegamento MIDI
+                        Text { height: 32; verticalAlignment: Text.AlignVCenter; text: qsTr("Plays on"); color: Theme.textSoft }
+                        Combo {
+                            width: 240; height: 32
+                            model: ["S90 ES", midi.auxOut !== "" ? qsTr("Other port: %1").arg(midi.auxOut) : qsTr("Other port (none chosen)")]
+                            currentIndex: player.outputAux ? 1 : 0
+                            onActivated: function(i) { player.outputAux = i === 1 }
+                            Accessible.name: qsTr("Output of the player")
+                            ToolTip.visible: hovered; ToolTip.delay: 500
+                            ToolTip.text: qsTr("The other port is the auxiliary output chosen in MIDI connection: a GM module or the computer's synthesizer")
+                        }
                         Check {
                             text: qsTr("Send MIDI Clock"); checked: player.clockOut; onToggled: player.clockOut = checked
                             ToolTip.visible: hovered; ToolTip.delay: 500
@@ -449,9 +461,18 @@ Item {
                     anchors.fill: parent; anchors.margins: 12
                     spacing: 8
                     Section { text: qsTr("Sounds of the song") }
+                    // Altra porta (OFF-09): semplice player, l'etichetta lo ricorda
+                    Text {
+                        Layout.fillWidth: true; visible: player.outputAux; wrapMode: Text.WordWrap; color: Theme.warn; font.pixelSize: 12
+                        text: midi.auxOut !== ""
+                              ? qsTr("Playing on %1: a simple player. What you hear is not the S90 ES: SysEx and the instrument's sounds are not sent.").arg(midi.auxOut)
+                              : qsTr("Choose the other port in MIDI connection (auxiliary output), or play on the S90 ES.")
+                    }
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: 10
+                        enabled: !player.outputAux
+                        opacity: enabled ? 1 : 0.5
                         Combo {
                             id: kind
                             Layout.preferredWidth: 300
@@ -543,14 +564,14 @@ Item {
                                     Accessible.name: qsTr("Mute channel %1").arg(ch.modelData.channel + 1)
                                     onClicked: player.setMute(ch.modelData.channel, !ch.modelData.mute)
                                     contentItem: Text { text: "M"; color: ch.modelData.mute ? "#111" : Theme.textSoft; font.bold: true; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-                                    background: Rectangle { radius: 4; color: ch.modelData.mute ? "#e8a24a" : Theme.surface2; border.color: Theme.borderStrong }
+                                    background: Rectangle { radius: 4; color: ch.modelData.mute ? Theme.orange : Theme.surface2; border.color: Theme.borderStrong }
                                 }
                                 AbstractButton {
                                     implicitWidth: 28; implicitHeight: 24
                                     Accessible.name: qsTr("Solo channel %1").arg(ch.modelData.channel + 1)
                                     onClicked: player.setSolo(ch.modelData.channel, !ch.modelData.solo)
                                     contentItem: Text { text: "S"; color: ch.modelData.solo ? "#111" : Theme.textSoft; font.bold: true; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-                                    background: Rectangle { radius: 4; color: ch.modelData.solo ? "#7fd88b" : Theme.surface2; border.color: Theme.borderStrong }
+                                    background: Rectangle { radius: 4; color: ch.modelData.solo ? Theme.solo : Theme.surface2; border.color: Theme.borderStrong }
                                 }
                             }
                         }

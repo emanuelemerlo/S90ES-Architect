@@ -41,7 +41,7 @@ Item {
             onPressedChanged: if (!pressed) value = kn.value
             onMoved: kn.moved(Math.round(value))
             readonly property real zero: kn.bipolar ? 0.5 : 0
-            background: Rectangle { x: sl.leftPadding; y: sl.topPadding + sl.availableHeight / 2 - 2; width: sl.availableWidth; height: 4; radius: 2; color: "#0d0f12"
+            background: Rectangle { x: sl.leftPadding; y: sl.topPadding + sl.availableHeight / 2 - 2; width: sl.availableWidth; height: 4; radius: 2; color: Theme.track
                 Rectangle { x: Math.min(sl.zero, sl.visualPosition) * parent.width; width: Math.abs(sl.visualPosition - sl.zero) * parent.width; height: 4; radius: 2; color: Theme.accent } }
             handle: Rectangle { x: sl.leftPadding + sl.visualPosition * (sl.availableWidth - width); y: sl.topPadding + sl.availableHeight / 2 - 6; width: 12; height: 12; radius: 6; color: sl.pressed ? Theme.text : Theme.textSoft }
         }
@@ -112,8 +112,8 @@ Item {
                     readonly property real need: col.implicitHeight + 12
                     onNeedChanged: if (index === 0) mixer.stripNeed = need
                     Component.onCompleted: if (index === 0) mixer.stripNeed = need
-                    radius: 8; color: current ? "#16283a" : linked ? "#2a2440" : Theme.surface2
-                    border.color: current ? Theme.accent : linked ? "#a58bff" : Theme.border; border.width: current || linked ? 2 : 1
+                    radius: 8; color: current ? Theme.selectedSoft : linked ? Theme.linkedBg : Theme.surface2
+                    border.color: current ? Theme.accent : linked ? Theme.linked : Theme.border; border.width: current || linked ? 2 : 1
                     opacity: isOn ? 1 : 0.6
                     ColumnLayout {
                         id: col
@@ -143,7 +143,7 @@ Item {
                                         readonly property bool lit: ch >= 1 && ch <= 16 && strip.isOn && (midi.activeChannels & (1 << (ch - 1))) !== 0
                                         anchors.right: parent.right; anchors.verticalCenter: partTitle.verticalCenter
                                         width: 11; height: 11; radius: 5.5
-                                        color: lit ? "#7CFF6B" : "#2A3A2A"
+                                        color: lit ? "#7CFF6B" : Theme.ledOff
                                         border.color: lit ? "#B8FFB0" : Theme.borderStrong
                                         Accessible.role: Accessible.Indicator; Accessible.name: lit ? qsTr("Playing") : qsTr("Silent")
                                     }
@@ -186,8 +186,8 @@ Item {
                                 onClicked: mixer.editor.setPartOn(strip.modelData.index, !strip.isOn)
                                 Accessible.name: qsTr("Part %1 on").arg(strip.modelData.label)
                             }
-                            MS { text: "M"; on: strip.isMuted; tone: "#e8a24a"; onClicked: mixer.editor.setMute(strip.modelData.index, !strip.isMuted); Accessible.name: qsTr("Mute part %1").arg(strip.modelData.label) }
-                            MS { text: "S"; on: mixer.soloPart === strip.modelData.index; tone: "#7fd88b"; onClicked: mixer.editor.solo(strip.modelData.index); Accessible.name: qsTr("Solo part %1").arg(strip.modelData.label) }
+                            MS { text: "M"; on: strip.isMuted; tone: Theme.orange; onClicked: mixer.editor.setMute(strip.modelData.index, !strip.isMuted); Accessible.name: qsTr("Mute part %1").arg(strip.modelData.label) }
+                            MS { text: "S"; on: mixer.soloPart === strip.modelData.index; tone: Theme.solo; onClicked: mixer.editor.solo(strip.modelData.index); Accessible.name: qsTr("Solo part %1").arg(strip.modelData.label) }
                         }
                         }
                         Knob { label: qsTr("Pan"); valueText: strip.modelData.panText; value: strip.modelData.pan; from: strip.modelData.panMin; to: strip.modelData.panMax; bipolar: true
@@ -227,7 +227,7 @@ Item {
                                     onPressedChanged: if (!pressed) value = target
                                     onMoved: mixer.editor.setValue(strip.modelData.volId, strip.modelData.index, Math.round(value))
                                     Accessible.name: qsTr("Volume of part %1").arg(strip.modelData.label)
-                                    background: Rectangle { x: fader.leftPadding + fader.availableWidth / 2 - 2; y: fader.topPadding + 6; width: 4; height: fader.availableHeight - 12; radius: 2; color: "#0d0f12"
+                                    background: Rectangle { x: fader.leftPadding + fader.availableWidth / 2 - 2; y: fader.topPadding + 6; width: 4; height: fader.availableHeight - 12; radius: 2; color: Theme.track
                                         Rectangle { y: fader.visualPosition * parent.height; width: 4; height: parent.height - y; radius: 2; color: Theme.accent } }
                                     handle: Rectangle { x: fader.leftPadding + fader.availableWidth / 2 - width / 2; y: fader.topPadding + fader.visualPosition * (fader.availableHeight - height); width: 24; height: 12; radius: 3; color: fader.pressed ? Theme.text : Theme.textSoft }
                                 }
@@ -296,7 +296,7 @@ Item {
                     required property var modelData
                     width: srcList.width; height: 26; radius: 4
                     readonly property bool sel: copier.chosen >= 0 && copier.sources[copier.chosen] && copier.sources[copier.chosen].code === modelData.code && copier.sources[copier.chosen].index === modelData.index
-                    color: sel ? "#203543" : (sma.containsMouse ? Theme.surface2 : "transparent")
+                    color: sel ? Theme.selected : (sma.containsMouse ? Theme.surface2 : "transparent")
                     MouseArea {
                         id: sma; anchors.fill: parent; hoverEnabled: true
                         // Per codice e posizione: indexOf sull'oggetto non lo trovava (copie diverse dello stesso
@@ -374,7 +374,7 @@ Item {
                     required property var modelData
                     required property int index
                     width: pfList.width; height: 26; radius: 4
-                    color: pfCopy.chosen === index ? "#203543" : (pma.containsMouse ? Theme.surface2 : "transparent")
+                    color: pfCopy.chosen === index ? Theme.selected : (pma.containsMouse ? Theme.surface2 : "transparent")
                     MouseArea { id: pma; anchors.fill: parent; hoverEnabled: true; onClicked: pfCopy.chosen = index }
                     Row {
                         anchors.verticalCenter: parent.verticalCenter; x: 6; spacing: 12

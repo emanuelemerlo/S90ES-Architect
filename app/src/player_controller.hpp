@@ -64,8 +64,12 @@ class PlayerController : public QObject {
     Q_PROPERTY(QString chainPath READ chainPath NOTIFY chainChanged)
     Q_PROPERTY(bool autoNext READ autoNext WRITE setAutoNext NOTIFY settingsChanged)
     Q_PROPERTY(QString message READ message NOTIFY messageChanged)
+    // Uscita su un'altra porta (OFF-09): l'uscita ausiliaria del Collegamento MIDI; semplice player
+    Q_PROPERTY(bool outputAux READ outputAux WRITE setOutputAux NOTIFY settingsChanged)
 
 public:
+    bool outputAux() const { return outputAux_; }
+    void setOutputAux(bool on);
     explicit PlayerController(MidiController* midi, QObject* parent = nullptr);
     ~PlayerController() override;
 
@@ -220,6 +224,7 @@ private:
     int setupMulti_ = 0;
     bool setupOnOpen_ = true, autoNext_ = true;
     bool filterPrograms_ = false, filterMixer_ = false, clockOut_ = false, shuffle_ = false;
+    std::atomic<bool> outputAux_{false};
     int keyboardChannel_ = -1;
     std::vector<Entry> chain_;
     int chainIndex_ = -1;

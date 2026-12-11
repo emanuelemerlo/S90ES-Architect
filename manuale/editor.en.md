@@ -36,7 +36,7 @@ flowchart LR
 | **Read from the instrument** | Reads the sound in the instrument's edit buffer, that is the one chosen at that moment. |
 | **Choose a voice…** / **Choose a kit…** | Puts the instrument in VOICE mode on the chosen program and reads it into the editor. |
 | **From the library** | Opens the sound selected in the Librarian. |
-| **New voice** (New drum kit, New performance…) | Starts from the initial values. |
+| **New voice ▾** (New drum kit, New performance…) | The *New sound* menu: **From scratch (Init)**, **From a voice of the instrument…**, **From the position chosen in the Librarian**, **From the Sound catalogue…**. One **Undo** brings back the sound you had before, with its changes. |
 
 The [Sound catalogue](catalogo.md) also opens a copy of a sound with **Edit**.
 
@@ -64,6 +64,12 @@ On the left are the pages, in two boxes: **Common** (General, Arpeggio, Controll
 | Edit several Elements (keys, parts, zones) together | ++ctrl++ + click or ++shift++ + click on the numbers: numeric values change by the same amount, lists and switches take the same value. |
 
 Envelopes, filters and EQ have a **graph** with points to drag. For key and velocity ranges (Elements, parts, zones) there is a **keyboard with bands**, whose ends you drag; double-click for the whole range.
+
+**Finding a parameter**: the **Find a parameter…** field at the top of the pages finds a parameter by name (the instrument's too), page or group; a click, or ++enter++, opens the page and chooses it. Each result, and the strip at the bottom, says **where it is on the instrument**, for example `VOICE ▸ EDIT ▸ ELEMENT 2 ▸ [F3] FILTER ▸ FEG`.
+
+**Arpeggio tempo**: next to **Tempo** there is **Tap**: tap the beats (at least two taps; it starts again after a two-second pause). With the parameter chosen, the space bar works too.
+
+**A parameter's SysEx**: the **⋯** button has **Copy the SysEx (Parameter Change)**, the message the editor sends for that value; ++ctrl+shift+c++ copies the one of the chosen parameter. With *Show the SysEx address of the parameters* on, the message is also in the strip at the bottom.
 
 A **"?"** next to a parameter means that only one source describes it or the sources disagree: the value is right, the description is to be checked on the instrument.
 
@@ -163,6 +169,7 @@ Four parts, each with its own voice, plus the common effects and arpeggio.
 - **MIXER**: all the parts in a row with voice, channel, volume, pan and sends; **Mute** and **Solo** (for listening only: on the instrument the part goes to volume 0, but the real volume stays in the performance, even if you read it again from the instrument). The LED next to the part name lights up when the part receives notes on its channel: from the MIDI Player, from the app's keyboard, from an external controller or by playing the instrument.
 - **Changing a part's voice**: **Voice…** under the part name in the MIXER, or **Choose…** in the part's **VOICE** page. The sound grid opens, with categories, search and favourites; with **Live** the part changes on the instrument too, at once.
 - **Voice Copier**: copies a user voice or a drum kit of the open library into a part. The options bring along with the voice its name and category, the effects (Reverb and Chorus, with the sends) and the arpeggio, so that the part sounds like the voice in VOICE mode.
+- **Edit** next to the part's voice opens it in the Voice Editor (or the Drum Kit Editor). With the instrument connected it is chosen and read from the instrument; offline it is taken from the open library, if it is a user voice. A bar at the top reminds you where you came from: **Back to Performance** puts the instrument back in the performance's mode and sends it its edit buffer again. To keep the changes to the voice, store it (Store) before going back.
 - The part's switch (Layer Switch) takes it out of the sound without losing its settings.
 
 ### Multi
@@ -173,6 +180,7 @@ Sixteen parts on sixteen channels, to play songs from a sequencer or from the [M
 
 - **MIXER** as in the performance, with the parts on a row that scrolls if it does not fit. **Voice…** under the name of each part changes its voice; the LED shows which parts are receiving notes (for example from a MIDI Player song).
 - **Voice Copier**, **Copy a performance** (PF Copy), **Reset** and **GM Reset**.
+- **Edit** next to a part's voice opens it in its editor, as in the performance; **Back to Multi** brings you back here.
 - A new multi starts with part *n* on channel *n*.
 
 !!! note "Part voices"
@@ -184,7 +192,7 @@ A master recalls a voice, a performance or a multi and can split the keyboard in
 
 ![The Master Editor](img/en/editor-master.png){ .schermata }
 
-- **Mode**: Voice, Performance or Multi, with the recalled program.
+- **Mode**: Voice, Performance or Multi, with the recalled program. **Edit** opens the recalled program in its editor; **Back to Master** brings you back here.
 - **Zones 1–4**: with **Enable Zones** on, each zone has its own channel, its own key range and what it transmits (to the internal tone generator, to the MIDI output).
 
 ### PLG parts and boards

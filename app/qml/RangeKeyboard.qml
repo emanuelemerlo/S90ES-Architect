@@ -21,7 +21,7 @@ Item {
     implicitHeight: 24 + (collapsed ? 0 : keysH + 4 + shownBands * (bandH + 2) + (ranges.length > maxBands ? 0 : 0) + 20)
     property int probe: -1          // ultimo tasto toccato
     property var drag: null         // {index, end: "lo"/"hi", note}
-    readonly property var tones: ["#5ab0ff", "#ffb35a", "#7fd88b", "#e88bd8", "#c9b8ff", "#ff8b8b", "#8be0e0", "#e0d68b"]
+    readonly property var tones: ["#5ab0ff", "#ffb35a", Theme.solo, "#e88bd8", Theme.linked, "#ff8b8b", "#8be0e0", "#e0d68b"]
 
     function isBlack(n) { var k = ((n % 12) + 12) % 12; return k === 1 || k === 3 || k === 6 || k === 8 || k === 10 }
     readonly property var whiteIdx: {
@@ -173,7 +173,7 @@ Item {
                         required property var modelData
                         x: kb.leftOf(modelData[0]); width: Math.max(6, kb.rightOf(modelData[1]) - x)
                         height: band.height; radius: 4
-                        color: band.modelData.on ? Qt.rgba(band.tone.r, band.tone.g, band.tone.b, band.sel ? 0.55 : 0.28) : "#2a2c30"
+                        color: band.modelData.on ? Qt.rgba(band.tone.r, band.tone.g, band.tone.b, band.sel ? 0.55 : 0.28) : Theme.surface2
                         border.color: band.sel ? band.tone : "transparent"; border.width: 1
                         opacity: band.modelData.on ? 1 : 0.6
                     }

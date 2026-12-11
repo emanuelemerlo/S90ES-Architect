@@ -29,7 +29,7 @@ Popup {
         implicitHeight: 34
         leftPadding: 14; rightPadding: 14
         contentItem: Text { text: b.text; color: b.primary ? Theme.accentText : Theme.text; font.bold: b.primary; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; opacity: b.enabled ? 1 : 0.45 }
-        background: Rectangle { radius: 6; color: b.primary ? (b.enabled ? "#e8a24a" : Theme.surface2) : (b.down ? Theme.borderStrong : Theme.surface2); border.color: Theme.borderStrong }
+        background: Rectangle { radius: 6; color: b.primary ? (b.enabled ? Theme.orange : Theme.surface2) : (b.down ? Theme.borderStrong : Theme.surface2); border.color: Theme.borderStrong }
     }
 
     contentItem: ColumnLayout {
@@ -43,7 +43,7 @@ Popup {
             Text { text: dlg.target; color: Theme.textDim; font.family: Theme.mono }
         }
         Rectangle {
-            Layout.fillWidth: true; radius: 8; color: "#2a271f"; border.color: "#5a4e30"
+            Layout.fillWidth: true; radius: 8; color: Theme.warnBg; border.color: Theme.warnEdge
             implicitHeight: warn.implicitHeight + 18
             Text {
                 id: warn

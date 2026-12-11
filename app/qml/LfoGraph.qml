@@ -61,6 +61,7 @@ Item {
 
     Canvas {
         id: canvas
+        Connections { target: Theme; function onNameChanged() { canvas.requestPaint() } }   // tema cambiato
         anchors.fill: parent
         onPaint: {
             var g = getContext("2d")

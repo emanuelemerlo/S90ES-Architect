@@ -36,7 +36,7 @@ flowchart LR
 | **Leggi dallo strumento** | Legge il suono nell'edit buffer dello strumento, cioè quello scelto in quel momento. |
 | **Scegli una voce…** / **Scegli un kit…** | Mette lo strumento in modo VOICE sul programma scelto e lo legge nell'editor. |
 | **Dalla libreria** | Apre il suono selezionato nel Librarian. |
-| **Voce nuova** (Kit nuovo, Performance nuova…) | Parte dai valori iniziali. |
+| **Voce nuova ▾** (Kit nuovo, Performance nuova…) | Il menu *Nuovo suono*: **Da zero (Init)**, **Da una voce dello strumento…**, **Dalla posizione scelta nel Librarian**, **Dal Catalogo suoni…**. Un **Annulla** riporta il suono che c'era prima, con le sue modifiche. |
 
 Anche il [Catalogo Suoni](catalogo.md) apre una copia di un suono con **Modifica**.
 
@@ -64,6 +64,12 @@ A sinistra ci sono le pagine, in due riquadri: **Comune** (Generale, Arpeggio, C
 | Modificare più Element (tasti, parti, zone) insieme | ++ctrl++ + clic o ++shift++ + clic sui numeri: i valori numerici cambiano della stessa quantità, liste e interruttori prendono lo stesso valore. |
 
 Inviluppi, filtri ed EQ hanno un **grafico** con i punti da trascinare. Per gli intervalli di tasti e velocity (Element, parti, zone) c'è una **tastiera con le fasce**, con le estremità da trascinare; doppio clic per tutta l'estensione.
+
+**Cercare un parametro**: il campo **Cerca un parametro…** in cima alle pagine trova un parametro per nome (anche quello dello strumento), pagina o gruppo; un clic, o ++enter++, apre la pagina e lo sceglie. Ogni risultato, e la striscia in basso, dice **dove si trova sullo strumento**, per esempio `VOICE ▸ EDIT ▸ ELEMENT 2 ▸ [F3] FILTER ▸ FEG`.
+
+**Tempo dell'arpeggio**: accanto a **Tempo** c'è **Tap**: batti i quarti (almeno due tocchi; si ricomincia dopo due secondi di pausa). Con il parametro scelto va bene anche la barra spaziatrice.
+
+**SysEx di un parametro**: il pulsante **⋯** ha **Copia il SysEx (Parameter Change)**, il messaggio che l'editor invia per quel valore; ++ctrl+shift+c++ copia quello del parametro scelto. Con *Mostra l'indirizzo SysEx dei parametri* acceso, il messaggio è anche nella striscia in basso.
 
 Un **«?»** accanto a un parametro vuol dire che lo descrive una sola fonte o le fonti non concordano: il valore è giusto, la descrizione è da verificare sullo strumento.
 
@@ -163,6 +169,7 @@ Quattro parti, ognuna con la sua voce, più gli effetti e l'arpeggio comuni.
 - **MIXER**: tutte le parti in fila con voce, canale, volume, pan e mandate; **Mute** e **Solo** (solo un ascolto: sullo strumento la parte va a volume 0, ma il volume vero resta nella performance, anche se la rileggi dallo strumento). Il LED accanto al nome della parte si accende quando la parte riceve note sul suo canale: dal MIDI Player, dalla tastiera dell'app, da un controller esterno o suonando lo strumento.
 - **Cambiare la voce di una parte**: **Voce…** sotto il nome della parte nel MIXER, oppure **Scegli…** nella pagina **VOICE** della parte. Si apre la griglia dei suoni, con categorie, ricerca e preferiti; con **Dal vivo** la parte cambia subito anche sullo strumento.
 - **Voice Copier**: copia in una parte una voce utente o un drum kit della libreria aperta. Le opzioni portano con la voce il nome e la categoria, gli effetti (Reverb e Chorus, con le mandate) e l'arpeggio, così la parte suona come la voce in modo VOICE.
+- **Modifica** accanto alla voce della parte la apre nel Voice Editor (o nel Drum Kit Editor). Con lo strumento collegato la si sceglie e si legge dallo strumento; offline la si prende dalla libreria aperta, se è una voce utente. Una barra in alto ricorda da dove vieni: **Torna a Performance** rimette lo strumento nel modo della performance e le rimanda il suo edit buffer. Per tenere le modifiche alla voce, memorizzala (Store) prima di tornare.
 - L'interruttore della parte (Layer Switch) la toglie dal suono senza perderne le impostazioni.
 
 ### Multi
@@ -173,6 +180,7 @@ Sedici parti su sedici canali, per suonare brani da un sequencer o dal [MIDI Pla
 
 - **MIXER** come nella performance, con le parti su una riga che scorre se non entra. **Voce…** sotto il nome di ogni parte cambia la sua voce; il LED dice quali parti stanno ricevendo note (per esempio da un brano del MIDI Player).
 - **Voice Copier**, **Copia una performance** (PF Copy), **Reset** e **GM Reset**.
+- **Modifica** accanto alla voce di una parte la apre nel suo editor, come nella performance; **Torna a Multi** riporta qui.
 - Un multi nuovo parte con la parte *n* sul canale *n*.
 
 !!! note "Voci delle parti"
@@ -184,7 +192,7 @@ Un master richiama una voce, una performance o un multi e può dividere la tasti
 
 ![Il Master Editor](img/editor-master.png){ .schermata }
 
-- **Mode**: Voice, Performance o Multi, con il programma richiamato.
+- **Mode**: Voice, Performance o Multi, con il programma richiamato. **Modifica** apre il programma richiamato nel suo editor; **Torna a Master** riporta qui.
 - **Zone 1–4**: con **Enable Zones** acceso, ogni zona ha il suo canale, la sua estensione di tasti e che cosa trasmette (al generatore interno, all'uscita MIDI).
 
 ### Parti e schede PLG

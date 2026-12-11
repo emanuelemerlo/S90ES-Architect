@@ -72,10 +72,11 @@ Item {
         return s && ((s.time && editor.selected === s.time.id) || (s.level && editor.selected === s.level.id))
     }
 
-    Rectangle { anchors.fill: parent; radius: 6; color: "#101317"; border.color: Theme.border }
+    Rectangle { anchors.fill: parent; radius: 6; color: Theme.graphBg; border.color: Theme.border }
 
     Canvas {
         id: cv
+        Connections { target: Theme; function onNameChanged() { cv.requestPaint() } }   // tema cambiato
         anchors.fill: parent
         property var pts: env.points
         onPtsChanged: requestPaint()
@@ -84,7 +85,7 @@ Item {
             var c = getContext("2d")
             c.reset()
             if (env.bipolar) {
-                c.strokeStyle = "#2c333b"; c.lineWidth = 1
+                c.strokeStyle = Theme.grid; c.lineWidth = 1
                 c.beginPath(); c.moveTo(env.padX, env.yOf(0.5)); c.lineTo(width - env.padX, env.yOf(0.5)); c.stroke()
             }
             var p = pts
@@ -117,8 +118,8 @@ Item {
             Rectangle {
                 anchors.centerIn: parent
                 width: area.pressed || env.chosen(h.st) ? 16 : 12; height: width; radius: width / 2
-                color: env.chosen(h.st) ? Theme.accent : "#e8eaed"
-                border.color: "#101317"; border.width: 2
+                color: env.chosen(h.st) ? Theme.accent : Theme.handle
+                border.color: Theme.graphBg; border.width: 2
             }
             Text {
                 visible: area.pressed || area.containsMouse

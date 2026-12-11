@@ -84,7 +84,7 @@ Popup {
         // Controllo della libreria (ARC-64): voci usate che mancano, schede PLG
         Rectangle {
             visible: dlg.issues.length > 0
-            Layout.fillWidth: true; radius: 8; color: "#2a1f1f"; border.color: Theme.bad
+            Layout.fillWidth: true; radius: 8; color: Theme.badBg; border.color: Theme.bad
             implicitHeight: iss.implicitHeight + 18
             Column {
                 id: iss; x: 9; y: 9; width: parent.width - 18; spacing: 2
@@ -100,7 +100,7 @@ Popup {
         }
         Rectangle {
             visible: dlg.mode !== "receive"
-            Layout.fillWidth: true; radius: 8; color: "#2a271f"; border.color: "#5a4e30"
+            Layout.fillWidth: true; radius: 8; color: Theme.warnBg; border.color: Theme.warnEdge
             implicitHeight: w.implicitHeight + 18
             Text {
                 id: w
@@ -119,7 +119,7 @@ Popup {
             Btn { text: qsTr("Cancel"); onClicked: dlg.close() }
             Btn {
                 primary: true
-                tone: dlg.mode === "receive" ? Theme.accent : "#e8a24a"
+                tone: dlg.mode === "receive" ? Theme.accent : Theme.orange
                 text: dlg.mode === "receive" ? qsTr("Receive") : qsTr("Write to the instrument")
                 enabled: midi.online && (dlg.mode === "receive" || midi.canWriteMemory || dlg.force) && (dlg.mode === "selection" || dlg.codes().length > 0)
                 onClicked: {

@@ -160,7 +160,7 @@ Item {
     // sistema; l'asterisco di Windows non è un'abitudine di macOS, iPad e Android. La matita resta
     // per «rinomina».
     component UnsavedDot: Rectangle {
-        width: 9; height: 9; radius: 4.5; color: "#ff8f2a"
+        width: 9; height: 9; radius: 4.5; color: Theme.unsaved
         HoverHandler { id: udh }
         ToolTip.visible: udh.hovered; ToolTip.delay: 300; ToolTip.text: qsTr("Changes not saved yet")
         Accessible.name: qsTr("Changes not saved yet")
@@ -420,7 +420,7 @@ Item {
                     readonly property bool active: index === librarian.activeDocument
                     readonly property bool dropHere: page.dragging && page.dropDoc === index && !active
                     height: appSettings.touchMode ? 40 : 30; width: Math.min(256, tabText.implicitWidth + closeX.width + 28 + (tab.modelData.modified ? 16 : 0)); radius: 6
-                    color: dropHere ? "#2a4a3a" : (active ? Theme.surface2 : (tma.containsMouse ? Theme.surface : "transparent"))
+                    color: dropHere ? Theme.okBg : (active ? Theme.surface2 : (tma.containsMouse ? Theme.surface : "transparent"))
                     border.color: dropHere ? Theme.accent : (active ? Theme.borderStrong : Theme.border)
                     MouseArea { id: tma; anchors.fill: parent; hoverEnabled: true
                                 onClicked: if (!tab.active) { page.selected = []; page.current = -1; page.info = ({}); librarian.switchTo(tab.index) } }
@@ -570,7 +570,7 @@ Item {
                     delegate: Rectangle {
                         required property var modelData
                         width: bankList.width; height: 40; radius: 6
-                        color: librarian.bank === modelData.code ? "#203543" : (bma.containsMouse ? Theme.surface2 : "transparent")
+                        color: librarian.bank === modelData.code ? Theme.selected : (bma.containsMouse ? Theme.surface2 : "transparent")
                         MouseArea { id: bma; anchors.fill: parent; hoverEnabled: true; onClicked: librarian.bank = modelData.code }
                         Column {
                             anchors.verticalCenter: parent.verticalCenter; x: 8
@@ -623,7 +623,7 @@ Item {
                                         required property var modelData
                                         required property int index
                                         width: foundList.width; height: 26; radius: 4
-                                        color: foundList.currentIndex === index ? "#203543" : (fma.containsMouse ? Theme.surface2 : "transparent")
+                                        color: foundList.currentIndex === index ? Theme.selected : (fma.containsMouse ? Theme.surface2 : "transparent")
                                         MouseArea {
                                             id: fma; anchors.fill: parent; hoverEnabled: true
                                             onClicked: foundList.currentIndex = index
@@ -749,7 +749,7 @@ Item {
                 }
                 Rectangle {
                     visible: page.sorted
-                    Layout.fillWidth: true; implicitHeight: sortNote.implicitHeight + 8; radius: 6; color: "#1f2a33"
+                    Layout.fillWidth: true; implicitHeight: sortNote.implicitHeight + 8; radius: 6; color: Theme.infoBg
                     Text {
                         id: sortNote; anchors.fill: parent; anchors.margins: 4; leftPadding: 4; wrapMode: Text.WordWrap
                         color: Theme.textSoft; font.pixelSize: 12
@@ -787,7 +787,7 @@ Item {
                         required property bool isParent
                         required property bool isChild
                         width: slotList.width; height: 28
-                        color: page.selected.indexOf(slot) >= 0 ? "#203543" : (rowIdx % 2 ? "#1a1d21" : "transparent")
+                        color: page.selected.indexOf(slot) >= 0 ? Theme.selected : (rowIdx % 2 ? Theme.stripe : "transparent")
                         required property int index
                         readonly property int rowIdx: index
                         // indicatore di inserimento
@@ -829,8 +829,8 @@ Item {
                             Row {
                                 Layout.preferredWidth: 90; spacing: 4
                                 // Ruolo nelle dipendenze: etichetta e colore, non solo colore (LIB-32)
-                                Rectangle { visible: sl.isParent; width: pl.implicitWidth + 8; height: 16; radius: 8; color: "#1f2a44"; Text { id: pl; anchors.centerIn: parent; text: qsTr("uses"); color: "#8fb3ff"; font.pixelSize: 11 } }
-                                Rectangle { visible: sl.isChild; width: cl.implicitWidth + 8; height: 16; radius: 8; color: "#3a2020"; Text { id: cl; anchors.centerIn: parent; text: qsTr("used"); color: "#ff9a8f"; font.pixelSize: 11 } }
+                                Rectangle { visible: sl.isParent; width: pl.implicitWidth + 8; height: 16; radius: 8; color: Theme.infoBg; Text { id: pl; anchors.centerIn: parent; text: qsTr("uses"); color: Theme.info; font.pixelSize: 11 } }
+                                Rectangle { visible: sl.isChild; width: cl.implicitWidth + 8; height: 16; radius: 8; color: Theme.badBg; Text { id: cl; anchors.centerIn: parent; text: qsTr("used"); color: Theme.bad; font.pixelSize: 11 } }
                             }
                         }
                     }
@@ -862,9 +862,9 @@ Item {
                     onEditingFinished: if (text !== (page.info.comment || "")) librarian.setComment(page.current, text)
                 }
                 Text { text: qsTr("Uses"); color: Theme.textDim; font.pixelSize: 12; visible: (page.info.children || []).length > 0; topPadding: 6 }
-                Repeater { model: page.info.children || []; delegate: Text { required property string modelData; text: "→ " + modelData; color: "#8fb3ff"; font.pixelSize: 12 } }
+                Repeater { model: page.info.children || []; delegate: Text { required property string modelData; text: "→ " + modelData; color: Theme.info; font.pixelSize: 12 } }
                 Text { text: qsTr("Used by"); color: Theme.textDim; font.pixelSize: 12; visible: (page.info.parents || []).length > 0; topPadding: 6 }
-                Repeater { model: page.info.parents || []; delegate: Text { required property string modelData; text: "← " + modelData; color: "#ff9a8f"; font.pixelSize: 12 } }
+                Repeater { model: page.info.parents || []; delegate: Text { required property string modelData; text: "← " + modelData; color: Theme.bad; font.pixelSize: 12 } }
                 Item { Layout.fillHeight: true }
                 Text {
                     Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textDim; font.pixelSize: 12

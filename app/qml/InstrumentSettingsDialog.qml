@@ -157,7 +157,7 @@ Popup {
             onPressedChanged: if (!pressed && Math.round(value) !== row.modelData.value) dlg.change(row.modelData.id, Math.round(value))
             Keys.onReleased: if (Math.round(value) !== row.modelData.value) dlg.change(row.modelData.id, Math.round(value))
             readonly property real zero: row.modelData.min < 0 && row.modelData.max > 0 ? (0 - row.modelData.min) / (row.modelData.max - row.modelData.min) : 0
-            background: Rectangle { x: sl.leftPadding; y: sl.topPadding + sl.availableHeight / 2 - 2; width: sl.availableWidth; height: 4; radius: 2; color: "#0d0f12"
+            background: Rectangle { x: sl.leftPadding; y: sl.topPadding + sl.availableHeight / 2 - 2; width: sl.availableWidth; height: 4; radius: 2; color: Theme.track
                 Rectangle { x: Math.min(sl.zero, sl.visualPosition) * parent.width; width: Math.abs(sl.visualPosition - sl.zero) * parent.width; height: 4; radius: 2; color: Theme.accent; opacity: sl.enabled ? 1 : 0.5 } }
             handle: Rectangle { x: sl.leftPadding + sl.visualPosition * (sl.availableWidth - width); y: sl.topPadding + sl.availableHeight / 2 - height / 2; width: Math.max(14, Math.round(dlg.rowH * 0.5)); height: width; radius: width / 2; color: sl.pressed ? Theme.text : Theme.textSoft; opacity: sl.enabled ? 1 : 0.5 }
         }

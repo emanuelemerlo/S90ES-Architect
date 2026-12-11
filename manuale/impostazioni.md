@@ -2,7 +2,7 @@
 
 ## Impostazioni dell'applicazione
 
-Si aprono con **⚙ › Impostazioni dell'applicazione…** (++ctrl+comma++) in alto a destra. Il menu ⚙ ha solo comandi: Manuale, Impostazioni dell'applicazione, Impostazioni dello strumento, Collegamento MIDI, Segnala un problema, il progetto su GitHub e Informazioni.
+Si aprono con **⚙ › Impostazioni dell'applicazione…** (++ctrl+comma++) in alto a destra. Il menu ⚙ ha solo comandi: Manuale, Impostazioni dell'applicazione, Impostazioni dello strumento, Collegamento MIDI, Controlla gli aggiornamenti, Segnala un problema, Log, il progetto su GitHub e Informazioni.
 
 ![Impostazioni](img/impostazioni.png){ .schermata }
 
@@ -14,12 +14,13 @@ Si aprono con **⚙ › Impostazioni dell'applicazione…** (++ctrl+comma++) in 
 | | **Icone**: **Mostra le icone** | Le icone del set S90 ES accanto al nome delle schede, degli editor e dei comandi principali (Leggi, Invia, Store, Ricevi, Trasmetti…) e nell'indicatore del collegamento. Attiva di serie. In modalità touch le icone delle schede stanno sopra il nome, più grandi. |
 | | **Clic sul data dial**: **Tutti i suoni del banco** o **Tendina** | Che cosa apre il clic sul data dial del pannello. L'altra vista resta disponibile con il tasto destro o una pressione lunga sul dial. |
 | | **Lente**: **Attiva** e ingrandimento | Un cerchio che segue il mouse e ingrandisce pulsanti e scritte del pannello. |
+| | **Tema**: **Come il sistema**, **Scuro**, **Chiaro**, **Alto contrasto** | I colori dell'app. *Come il sistema* segue il chiaro o lo scuro del computer; *Alto contrasto* ha testi bianchi su nero e bordi netti. Il pannello dello strumento resta com'è. |
 | | **Tocco**: **Comandi grandi per le dita (tablet)** | Pulsanti e campi più grandi. |
 | **Editor** | **Mostra l'indirizzo SysEx dei parametri (debug)** | Per chi lavora con la Data List: nella striscia in basso compare l'indirizzo di ogni parametro. |
 | **Catalogo Suoni** | **Chi lo usa**: **Solo io**, **Tutti gli utenti**, **Altra cartella…** | Dove sta l'archivio del catalogo (vedi sotto). |
 | **Log su file** | **Conserva i log per** | Da 7 giorni a sempre. |
 | | **Traffico MIDI**: **Scrivi nel log ogni messaggio MIDI** | Utile per segnalare un problema di comunicazione. |
-| | **Copia il log di oggi**, **Salva il log di oggi…** | Per allegarlo a una segnalazione. |
+| | **Mostra il log…**, **Copia il log di oggi**, **Salva il log di oggi…** | Per leggerlo, o allegarlo a una segnalazione. |
 | **Aggiornamenti** | **Versioni nuove**: **Chiedi**, **Automatico**, **Non controllare** | Che cosa fa l'app quando esce una versione nuova (vedi [Aggiornamenti](#aggiornamenti)). |
 | | **Canale**: **Versioni finali**, **Anche le beta** | Quali versioni proporre. Chi usa una beta parte da «Anche le beta». |
 | | **Controlla ora** | Cerca subito una versione nuova. |
@@ -74,6 +75,8 @@ Active Sensing e MIDI Clock non sono mostrati.
 ## Log
 
 L'app scrive un **file di log al giorno** nella sua cartella dei dati (sottocartella `logs`); quelli più vecchi del periodo scelto si cancellano all'avvio. Il log registra le operazioni, gli errori e, se l'hai acceso, il traffico MIDI (i SysEx lunghi accorciati ai primi byte).
+
+**⚙ › Log…** (o **Impostazioni › Mostra il log…**) apre il visualizzatore. Si apre su **Avvisi ed errori**: quelli di tutti i giorni conservati, dal più recente, senza doverli cercare; il menu ⚙ dice quanti ce ne sono oggi. **Tutto il giorno** mostra un giorno intero, con la ricerca e, a richiesta, il traffico MIDI. Le righe si scelgono (++ctrl++ o ++shift++ + clic per più righe) e si copiano.
 
 Per segnalare un problema: **Impostazioni › Copia il log di oggi** (e incollalo nella segnalazione) o **Salva il log di oggi…**, meglio con **Scrivi nel log ogni messaggio MIDI** acceso mentre ripeti l'operazione. Vedi anche [Segnalare un problema](problemi.md#segnalare-un-problema).
 

@@ -90,7 +90,7 @@ Item {
                 delegate: Rectangle {
                     readonly property int p: ((root.value + index - 4) % root.count + root.count) % root.count
                     width: 248; height: 24; radius: 4
-                    color: index === 4 ? "#203543" : (ma.containsMouse ? Theme.surface2 : "transparent")
+                    color: index === 4 ? Theme.selected : (ma.containsMouse ? Theme.surface2 : "transparent")
                     Row {
                         anchors.verticalCenter: parent.verticalCenter; x: 8; spacing: 10
                         Text { text: String(parent.parent.p + 1).padStart(3, "0"); color: Theme.textDim; font.family: Theme.mono }

@@ -78,7 +78,7 @@ public:
     QString source() const { return source_; }
     bool modified() const { return patch_ && original_ && patch_->data() != original_->data(); }
     bool confirmed() const { return confirmed_; }
-    bool canUndo() const { return !undo_.empty(); }
+    bool canUndo() const { return !undo_.empty() || bool(previous_); }
     bool canRedo() const { return !redo_.empty(); }
     bool comparing() const { return comparing_; }
     bool canCompare() const { return patch_ && reference_ && patch_->data() != reference_->data(); }
@@ -165,6 +165,15 @@ public:
     // Lista dei tasti del Drum Kit: {index, label, on, wave, level, pan, panText, coarse, fine, alt, rev, cho, out, ...Id}
     Q_INVOKABLE QVariantList keySummary() const;
     Q_INVOKABLE QVariantMap paramInfo(const QString& id, int index, const QString& lang) const;
+    // Copia negli appunti il Parameter Change SysEx del parametro (EDC-21); "" = il parametro scelto
+    Q_INVOKABLE void copyParamSysex(const QString& id, int index);
+    // Apre in questo editor la patch usata altrove (PRF-12, MIX-14, MST-02, EDC-19): voce o kit
+    // (bank, number) oppure performance o multi utente (bank -1, number). In linea si sceglie sullo
+    // strumento e si rilegge l'edit buffer; offline la si prende dalla libreria aperta, se è una
+    // posizione utente. Restituisce "" se è partita, altrimenti il motivo.
+    Q_INVOKABLE QString openPatch(int bank, int number);
+    // Ritorno all'editor di partenza: lo strumento torna nel suo modo e riceve il suo edit buffer
+    Q_INVOKABLE void resumeOnInstrument();
     // Nome del parametro N dell'effetto scelto nel blocco ("InsA", "InsB", "Reverb", "Chorus", "MEFF"):
     // spiega le destinazioni «InsA-P3», «Reverb P2»… con il parametro vero del tipo d'effetto in uso
     Q_INVOKABLE QString effectParamTitle(const QString& block, int n) const;
@@ -252,6 +261,16 @@ private:
     bool isNew_ = false;
     QString abSlot_ = QStringLiteral("A");
     std::vector<s90es::Bytes> undo_, redo_;
+    // Patch aperta prima dell'ultima (Nuovo suono, preset, libreria, Catalogo): un Undo la riporta (EDC-19)
+    struct Previous {
+        s90es::Patch patch, original, reference;
+        QString source;
+        int libSlot = -1, libBank = 0;
+        bool isNew = false, confirmed = false;
+        std::vector<s90es::Bytes> undo;
+    };
+    std::optional<Previous> previous_;
+    bool restoring_ = false;
     QString source_;
     bool confirmed_ = false, comparing_ = false, live_ = true;
     int revision_ = 0;

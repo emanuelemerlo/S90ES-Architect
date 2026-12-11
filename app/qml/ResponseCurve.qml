@@ -130,10 +130,11 @@ Item {
         return Math.max(-dbRange, Math.min(dbRange, s))
     }
 
-    Rectangle { anchors.fill: parent; radius: 6; color: "#101317"; border.color: Theme.border }
+    Rectangle { anchors.fill: parent; radius: 6; color: Theme.graphBg; border.color: Theme.border }
 
     Canvas {
         id: cv
+        Connections { target: Theme; function onNameChanged() { cv.requestPaint() } }   // tema cambiato
         anchors.fill: parent
         property var dep: rc.model
         onDepChanged: requestPaint()
@@ -144,14 +145,14 @@ Item {
             c.reset()
             c.font = "9px sans-serif"
             // griglia: decadi e zero
-            c.strokeStyle = "#20262d"; c.lineWidth = 1
+            c.strokeStyle = Theme.grid; c.lineWidth = 1
             var marks = [100, 1000, 10000]
             for (var k = 0; k < marks.length; k++) {
                 var gx = rc.xOf(marks[k])
                 c.beginPath(); c.moveTo(gx, rc.padY); c.lineTo(gx, height - rc.padY); c.stroke()
-                c.fillStyle = "#4a525c"; c.fillText(marks[k] >= 1000 ? (marks[k] / 1000) + "k" : String(marks[k]), gx + 2, height - rc.padY - 2)
+                c.fillStyle = Theme.graphLabel; c.fillText(marks[k] >= 1000 ? (marks[k] / 1000) + "k" : String(marks[k]), gx + 2, height - rc.padY - 2)
             }
-            c.strokeStyle = "#2c333b"
+            c.strokeStyle = Theme.grid
             c.beginPath(); c.moveTo(rc.padX, rc.yOf(0)); c.lineTo(width - rc.padX, rc.yOf(0)); c.stroke()
             // curva
             c.beginPath()
@@ -164,7 +165,7 @@ Item {
             c.strokeStyle = Theme.accent; c.lineWidth = 2; c.stroke()
             c.lineTo(width - rc.padX, rc.yOf(-rc.dbRange)); c.lineTo(rc.padX, rc.yOf(-rc.dbRange)); c.closePath()
             c.fillStyle = "rgba(92, 200, 255, 0.10)"; c.fill()
-            c.fillStyle = "#4a525c"
+            c.fillStyle = Theme.graphLabel
             c.fillText(qsTr("theoretical curve"), width - rc.padX - 90, rc.padY + 10)
         }
     }
@@ -184,7 +185,7 @@ Item {
             Rectangle {
                 anchors.centerIn: parent
                 width: area.pressed || h.chosen ? 14 : 11; height: width; radius: width / 2
-                color: h.chosen ? Theme.accent : "#e8eaed"; border.color: "#101317"; border.width: 2
+                color: h.chosen ? Theme.accent : Theme.handle; border.color: Theme.graphBg; border.width: 2
             }
             Text {
                 visible: area.pressed || area.containsMouse

@@ -23,6 +23,9 @@ class AppSettings : public QObject {
     Q_PROPERTY(bool showAddresses READ showAddresses WRITE setShowAddresses NOTIFY uiChanged)
     // Comandi grandi per il tocco (linee guida UI §3.3): predefinito su tablet e telefoni
     Q_PROPERTY(bool touchMode READ touchMode WRITE setTouchMode NOTIFY uiChanged)
+    // Tema (EDC-42, APP-06): "system", "dark", "light", "contrast"; effectiveTheme è quello in uso
+    Q_PROPERTY(QString theme READ theme WRITE setTheme NOTIFY themeChanged)
+    Q_PROPERTY(QString effectiveTheme READ effectiveTheme NOTIFY themeChanged)
     Q_PROPERTY(double magnifierZoom READ magnifierZoom WRITE setMagnifierZoom NOTIFY magnifierChanged)
     // Finestra massimizzata all'avvio (predefinito su Windows)
     Q_PROPERTY(bool startMaximized READ startMaximized WRITE setStartMaximized NOTIFY otherChanged)
@@ -75,6 +78,9 @@ public:
     bool showAddresses() const { return showAddresses_; }
     void setShowAddresses(bool on);
     bool touchMode() const { return touchMode_; }
+    QString theme() const { return theme_; }
+    void setTheme(const QString& t);
+    QString effectiveTheme() const;
     void setTouchMode(bool on);
     double magnifierZoom() const { return magnifierZoom_; }
     void setMagnifierZoom(double z);
@@ -106,6 +112,7 @@ public:
     Q_INVOKABLE void openLogFolder() const;
     // LOG-07: il log di oggi negli appunti (per incollarlo in una segnalazione) o in un file
     Q_INVOKABLE bool copyTodayLog() const;
+    Q_INVOKABLE void copyText(const QString& text) const;
     Q_INVOKABLE bool saveTodayLog(const QUrl& to) const;
     QStringList favorites() const { return favorites_; }
     Q_INVOKABLE bool isFavorite(const QString& key) const { return favorites_.contains(key); }
@@ -116,6 +123,7 @@ signals:
     void languageChanged();
     void magnifierChanged();
     void uiChanged();
+    void themeChanged();
     void otherChanged();
     void favoritesChanged();
 
@@ -123,6 +131,7 @@ private:
     QString language_;
     bool magnifier_ = true;
     bool showAddresses_ = false, touchMode_ = false;
+    QString theme_ = QStringLiteral("dark");
     double magnifierZoom_ = 2.5;
     bool startMaximized_ = true;
     bool splash_ = true;

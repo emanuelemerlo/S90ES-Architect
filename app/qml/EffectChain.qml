@@ -91,6 +91,7 @@ Item {
 
         Canvas {
             id: wires
+            Connections { target: Theme; function onNameChanged() { wires.requestPaint() } }   // tema cambiato
             anchors.fill: parent
             onPaint: {
                 var ctx = getContext("2d"); ctx.reset()
@@ -181,7 +182,7 @@ Item {
             ToolTip.visible: hovered; ToolTip.delay: 500; ToolTip.text: title + ": " + chain.typeName(param)
             background: Rectangle {
                 radius: 6
-                color: node.current ? "#16324a" : (node.hovered ? Theme.surface2 : Theme.surface)
+                color: node.current ? Theme.selectedSoft : (node.hovered ? Theme.surface2 : Theme.surface)
                 border.color: node.current || !node.off ? Theme.accent : Theme.borderStrong
                 border.width: node.current ? 2 : 1
             }
@@ -221,7 +222,7 @@ Item {
             Accessible.name: qsTr("Master Effect") + ": " + chain.typeName(chain.info.master)
             background: Rectangle {
                 radius: 6
-                color: mfx.current ? "#16324a" : (mfx.hovered ? Theme.surface2 : Theme.surface)
+                color: mfx.current ? Theme.selectedSoft : (mfx.hovered ? Theme.surface2 : Theme.surface)
                 border.color: mfx.current || !chain.masterOff ? Theme.accent : Theme.borderStrong
                 border.width: mfx.current ? 2 : 1
             }
