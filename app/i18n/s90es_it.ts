@@ -41,7 +41,7 @@
     <message>
       <location filename="../qml/AboutDialog.qml" line="164" />
       <source>Editor · librarian for the Yamaha S90 ES</source>
-      <translation>Editor · librarian per lo Yamaha S90 ES</translation>
+      <translation>Editor · librarian per Yamaha S90 ES</translation>
     </message>
     <message>
       <location filename="../qml/AboutDialog.qml" line="170" />
