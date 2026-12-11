@@ -4,7 +4,7 @@
   <id>io.github.emanuelemerlo.s90es-architect</id>
   <name>S90ES Architect</name>
   <summary>Editor and librarian for the Yamaha S90 ES</summary>
-  <summary xml:lang="it">Editor e librarian per lo Yamaha S90 ES</summary>
+  <summary xml:lang="it">Editor e librarian per Yamaha S90 ES</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>LicenseRef-proprietary=https://polyformproject.org/licenses/noncommercial/1.0.0/</project_license>
   <developer id="io.github.emanuelemerlo">

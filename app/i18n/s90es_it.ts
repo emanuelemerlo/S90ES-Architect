@@ -41,7 +41,7 @@
     <message>
       <location filename="../qml/AboutDialog.qml" line="164" />
       <source>Editor · librarian for the Yamaha S90 ES</source>
-      <translation>Editor · librarian per lo Yamaha S90 ES</translation>
+      <translation>Editor · librarian per Yamaha S90 ES</translation>
     </message>
     <message>
       <location filename="../qml/AboutDialog.qml" line="170" />
@@ -4098,7 +4098,7 @@
     </message>
     <message>
       <source>Editor and librarian for the Yamaha S90 ES: voices, drum kits, performances, masters and multis; sound catalogue; transfers to and from the instrument.</source>
-      <translation>Editor e librarian per lo Yamaha S90 ES: voci, drum kit, performance, master e multi; catalogo dei suoni; trasferimenti da e verso lo strumento.</translation>
+      <translation>Editor e librarian per Yamaha S90 ES: voci, drum kit, performance, master e multi; catalogo dei suoni; trasferimenti da e verso lo strumento.</translation>
     </message>
     <message>
       <source>What S90ES Architect does</source>
@@ -4186,7 +4186,7 @@
     </message>
     <message>
       <source>Editor and librarian for the Yamaha S90 ES. Yamaha and S90 ES are trademarks of Yamaha Corporation; this application is not affiliated with Yamaha.</source>
-      <translation>Editor e librarian per lo Yamaha S90 ES. Yamaha e S90 ES sono marchi di Yamaha Corporation; questa applicazione non è affiliata a Yamaha.</translation>
+      <translation>Editor e librarian per Yamaha S90 ES. Yamaha e S90 ES sono marchi di Yamaha Corporation; questa applicazione non è affiliata a Yamaha.</translation>
     </message>
     <message>
       <source>MIDI Player and Sound catalogue: coming next</source>
