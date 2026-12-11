@@ -20,6 +20,9 @@ Si aprono con **⚙ › Impostazioni dell'applicazione…** (++ctrl+comma++) in 
 | **Log su file** | **Conserva i log per** | Da 7 giorni a sempre. |
 | | **Traffico MIDI**: **Scrivi nel log ogni messaggio MIDI** | Utile per segnalare un problema di comunicazione. |
 | | **Copia il log di oggi**, **Salva il log di oggi…** | Per allegarlo a una segnalazione. |
+| **Aggiornamenti** | **Versioni nuove**: **Chiedi**, **Automatico**, **Non controllare** | Che cosa fa l'app quando esce una versione nuova (vedi [Aggiornamenti](#aggiornamenti)). |
+| | **Canale**: **Versioni finali**, **Anche le beta** | Quali versioni proporre. Chi usa una beta parte da «Anche le beta». |
+| | **Controlla ora** | Cerca subito una versione nuova. |
 
 Le impostazioni del collegamento (porte, Device Number, canale) sono nella finestra [Collegamento MIDI](collegamento.md#la-finestra-collegamento-midi).
 
@@ -73,6 +76,22 @@ Active Sensing e MIDI Clock non sono mostrati.
 L'app scrive un **file di log al giorno** nella sua cartella dei dati (sottocartella `logs`); quelli più vecchi del periodo scelto si cancellano all'avvio. Il log registra le operazioni, gli errori e, se l'hai acceso, il traffico MIDI (i SysEx lunghi accorciati ai primi byte).
 
 Per segnalare un problema: **Impostazioni › Copia il log di oggi** (e incollalo nella segnalazione) o **Salva il log di oggi…**, meglio con **Scrivi nel log ogni messaggio MIDI** acceso mentre ripeti l'operazione. Vedi anche [Segnalare un problema](problemi.md#segnalare-un-problema).
+
+## Aggiornamenti
+
+Una volta al giorno, poco dopo l'avvio, l'app guarda su GitHub se è uscita una versione nuova. Legge solo l'elenco delle versioni: non invia nulla su di te, sul computer o su come usi l'app. Senza rete non dice nulla e riprova il giorno dopo. Per cercare subito: **⚙ › Cerca aggiornamenti…**, oppure **Controlla ora** nelle Impostazioni o nelle **Informazioni**.
+
+Quando c'è una versione nuova si apre una finestra con le sue novità:
+
+| Comando | Che cosa fa |
+| --- | --- |
+| **Aggiorna ora** | Scarica la versione nuova, ne controlla l'impronta (SHA-256) e la installa. Su Windows l'installazione parte quando l'app si chiude (prima chiede delle librerie non salvate) e poi l'app si riapre; su Linux l'AppImage nuova prende il posto di quella in uso, che resta accanto come copia `.bak`. |
+| **Scarica** | Dove l'app non sa installare da sé (macOS, versione portabile di Windows, Linux senza AppImage): apre lo scaricamento nel browser. |
+| **Più tardi** | Te lo richiede al prossimo controllo. |
+| **Salta questa versione** | Non la propone più; le versioni successive sì. |
+| **Da ora aggiorna in automatico** | Le prossime versioni si scaricano da sole e si installano quando chiudi l'app. Si cambia nelle Impostazioni. |
+
+**Aggiorna ora** è spento mentre è in corso un trasferimento con lo strumento o suona il MIDI Player. Un file scaricato che non corrisponde all'impronta della versione viene cancellato. Librerie, catalogo, copia dello strumento, scaletta e impostazioni non si toccano. Al primo avvio della versione nuova l'app ne mostra le novità.
 
 ## Informazioni
 

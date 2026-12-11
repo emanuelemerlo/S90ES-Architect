@@ -29,7 +29,8 @@ add_library(s90es_core
   src/ysfc.cpp
   src/esall.cpp
   src/convert.cpp
-  src/detect.cpp)
+  src/detect.cpp
+  src/version.cpp)
 target_include_directories(s90es_core PUBLIC include)
 
 add_executable(s90es-tool tools/s90es_tool.cpp)
@@ -56,6 +57,9 @@ if(S90ES_BUILD_TESTS)
   add_executable(s90es_midi_tests tests/midi_tests.cpp)
   target_link_libraries(s90es_midi_tests PRIVATE s90es_core)
   add_test(NAME s90es_midi_tests COMMAND s90es_midi_tests)
+  add_executable(s90es_version_tests tests/version_tests.cpp)
+  target_link_libraries(s90es_version_tests PRIVATE s90es_core)
+  add_test(NAME s90es_version_tests COMMAND s90es_version_tests)
   add_executable(s90es_smf_tests tests/smf_tests.cpp)
   target_link_libraries(s90es_smf_tests PRIVATE s90es_core)
   add_test(NAME s90es_smf_tests COMMAND s90es_smf_tests "${S90ES_EXAMPLES}")

@@ -74,7 +74,12 @@
       <translation>Segnala un problema…</translation>
     </message>
     <message>
-      <location filename="../qml/AboutDialog.qml" line="212" />
+      <location filename="../qml/AboutDialog.qml" line="211" />
+      <source>Check for updates…</source>
+      <translation>Cerca aggiornamenti…</translation>
+    </message>
+    <message>
+      <location filename="../qml/AboutDialog.qml" line="213" />
       <source>Close</source>
       <translation>Chiudi</translation>
     </message>
@@ -2520,58 +2525,58 @@
       <translation>Un file .%1 tiene solo le voci, e questa libreria ha anche performance, multi o master: scegli .s90es (o .S7A) in Salva con nome….</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="520" />
+      <location filename="../src/librarian_controller.cpp" line="528" />
       <source>Saved %1</source>
       <translation>Salvata %1</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="522" />
+      <location filename="../src/librarian_controller.cpp" line="530" />
       <source>Saved %1 for the instrument: on the S90 ES, FILE › LOAD, type %2.</source>
       <translation>Salvato %1 per lo strumento: sull'S90 ES, FILE › LOAD, tipo %2.</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="523" />
+      <location filename="../src/librarian_controller.cpp" line="531" />
       <source>Comments are not kept in files for the instrument.</source>
       <translation>I commenti non restano nei file per lo strumento.</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="562" />
-      <location filename="../src/librarian_controller.cpp" line="611" />
+      <location filename="../src/librarian_controller.cpp" line="570" />
+      <location filename="../src/librarian_controller.cpp" line="619" />
       <source>Cannot save the library.</source>
       <translation>Impossibile salvare la libreria.</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="580" />
+      <location filename="../src/librarian_controller.cpp" line="588" />
       <source>Choose a local file for the library.</source>
       <translation>Scegli un file locale per la libreria.</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="622" />
+      <location filename="../src/librarian_controller.cpp" line="630" />
       <source>Choose a local file to import.</source>
       <translation>Scegli un file locale da importare.</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="633" />
+      <location filename="../src/librarian_controller.cpp" line="641" />
       <source>No voices for the S90 ES in the file. %1</source>
       <translation>Nel file non ci sono voci per l'S90 ES. %1</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="641" />
+      <location filename="../src/librarian_controller.cpp" line="649" />
       <source>Imported %1 voices from %2, from %3</source>
       <translation>Importate %1 voci da %2, a partire da %3</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="651" />
+      <location filename="../src/librarian_controller.cpp" line="659" />
       <source>Cannot import the file.</source>
       <translation>Impossibile importare il file.</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="699" />
+      <location filename="../src/librarian_controller.cpp" line="707" />
       <source>Copied: %1</source>
       <translation>Copiate: %1</translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/librarian_controller.cpp" line="728" />
+      <location filename="../src/librarian_controller.cpp" line="736" />
       <source>%n used voice(s) added</source>
       <translation>
         <numerusform>%n voce usata aggiunta</numerusform>
@@ -2579,7 +2584,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/librarian_controller.cpp" line="729" />
+      <location filename="../src/librarian_controller.cpp" line="737" />
       <source>%n already in the library elsewhere</source>
       <translation>
         <numerusform>%n già nella libreria altrove</numerusform>
@@ -2587,7 +2592,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/librarian_controller.cpp" line="730" />
+      <location filename="../src/librarian_controller.cpp" line="738" />
       <source>%n without a free position: the parts still point to the old position</source>
       <translation>
         <numerusform>%n senza posizione libera: le parti puntano ancora alla vecchia posizione</numerusform>
@@ -2595,39 +2600,39 @@
       </translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="731" />
+      <location filename="../src/librarian_controller.cpp" line="739" />
       <source>Pasted: %1 (%2)</source>
       <translation>Incollate: %1 (%2)</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="762" />
-      <location filename="../src/librarian_controller.cpp" line="833" />
+      <location filename="../src/librarian_controller.cpp" line="770" />
+      <location filename="../src/librarian_controller.cpp" line="841" />
       <source>The sound cannot be read from the archive.</source>
       <translation>Il suono non si legge dall'archivio.</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="766" />
+      <location filename="../src/librarian_controller.cpp" line="774" />
       <source>USER1 and USER2 are full: choose a position in the library.</source>
       <translation>USER1 e USER2 sono pieni: scegli una posizione nella libreria.</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="769" />
-      <location filename="../src/librarian_controller.cpp" line="839" />
+      <location filename="../src/librarian_controller.cpp" line="777" />
+      <location filename="../src/librarian_controller.cpp" line="847" />
       <source>“%1” is in %2 of the library</source>
       <translation>«%1» è in %2 della libreria</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="835" />
+      <location filename="../src/librarian_controller.cpp" line="843" />
       <source>This position does not take this kind of sound.</source>
       <translation>Questa posizione non accetta questo tipo di suono.</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="999" />
+      <location filename="../src/librarian_controller.cpp" line="1007" />
       <source>Nothing added to “%1”</source>
       <translation>Niente aggiunto a «%1»</translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/librarian_controller.cpp" line="1000" />
+      <location filename="../src/librarian_controller.cpp" line="1008" />
       <source>%n sound(s) added to “%1”, from %2 to %3</source>
       <translation>
         <numerusform>%n suono aggiunto a «%1», in %2</numerusform>
@@ -2635,7 +2640,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/librarian_controller.cpp" line="1002" />
+      <location filename="../src/librarian_controller.cpp" line="1010" />
       <source>%n did not fit</source>
       <translation>
         <numerusform>%n non è entrato</numerusform>
@@ -2643,7 +2648,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/librarian_controller.cpp" line="1003" />
+      <location filename="../src/librarian_controller.cpp" line="1011" />
       <source>%n of another kind left out</source>
       <translation>
         <numerusform>%n di un altro tipo lasciato fuori</numerusform>
@@ -2651,7 +2656,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/librarian_controller.cpp" line="1004" />
+      <location filename="../src/librarian_controller.cpp" line="1012" />
       <source>%n adapted from another model</source>
       <translation>
         <numerusform>%n adattato da un altro modello</numerusform>
@@ -2659,12 +2664,12 @@
       </translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="1018" />
+      <location filename="../src/librarian_controller.cpp" line="1026" />
       <source>%1 “%2” uses %3, which is empty</source>
       <translation>%1 «%2» usa %3, che è vuota</translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/librarian_controller.cpp" line="1022" />
+      <location filename="../src/librarian_controller.cpp" line="1030" />
       <source>%1: %n PLG voice(s); the instrument needs the matching board</source>
       <translation>
         <numerusform>%1: %n voce PLG; lo strumento deve avere la scheda corrispondente</numerusform>
@@ -2672,12 +2677,12 @@
       </translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="1027" />
+      <location filename="../src/librarian_controller.cpp" line="1035" />
       <source>%1 “%2” uses the PLG voice %3: it needs the board</source>
       <translation>%1 «%2» usa la voce PLG %3: serve la scheda</translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/librarian_controller.cpp" line="1038" />
+      <location filename="../src/librarian_controller.cpp" line="1046" />
       <source>%1: %n empty position(s); transmitting the bank leaves the instrument's sound there</source>
       <translation>
         <numerusform>%1: %n posizione vuota; trasmettendo il banco lì resta il suono dello strumento</numerusform>
@@ -2685,32 +2690,32 @@
       </translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="1066" />
+      <location filename="../src/librarian_controller.cpp" line="1074" />
       <source>Listening to “%1” from the edit buffer: nothing is stored</source>
       <translation>Ascolto di «%1» dall'edit buffer: niente viene memorizzato</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="1106" />
+      <location filename="../src/librarian_controller.cpp" line="1114" />
       <source>%1. The instrument sends the drum kit only while a drum kit is chosen in VOICE mode: choose one and try again.</source>
       <translation>%1. Lo strumento invia il drum kit solo quando in modo VOICE è scelto un drum kit: sceglilo e riprova.</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="1108" />
+      <location filename="../src/librarian_controller.cpp" line="1116" />
       <source>%1. The instrument sends the edit buffer only of the mode it is in: put it in %2 mode and try again.</source>
       <translation>%1. Lo strumento invia l'edit buffer solo del modo in cui si trova: mettilo in modo %2 e riprova.</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="1115" />
+      <location filename="../src/librarian_controller.cpp" line="1123" />
       <source>Received from the edit buffer into %1</source>
       <translation>Ricevuto dall'edit buffer in %1</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="1184" />
+      <location filename="../src/librarian_controller.cpp" line="1192" />
       <source>the copy matches the instrument</source>
       <translation>la copia corrisponde allo strumento</translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/librarian_controller.cpp" line="1185" />
+      <location filename="../src/librarian_controller.cpp" line="1193" />
       <source>%n position(s) changed on the instrument, updated in the copy</source>
       <translation>
         <numerusform>%n posizione cambiata sullo strumento, aggiornata nella copia</numerusform>
@@ -2718,62 +2723,62 @@
       </translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="1189" />
+      <location filename="../src/librarian_controller.cpp" line="1197" />
       <source>%1 stopped</source>
       <translation>%1 interrotta</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="1189" />
+      <location filename="../src/librarian_controller.cpp" line="1197" />
       <source>%1 finished</source>
       <translation>%1 terminata</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="1190" />
+      <location filename="../src/librarian_controller.cpp" line="1198" />
       <source>received: %1</source>
       <translation>ricevute: %1</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="1191" />
+      <location filename="../src/librarian_controller.cpp" line="1199" />
       <source>written and verified: %1</source>
       <translation>scritte e verificate: %1</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="1192" />
+      <location filename="../src/librarian_controller.cpp" line="1200" />
       <source>errors: %1 (%2)</source>
       <translation>errori: %1 (%2)</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="1213" />
+      <location filename="../src/librarian_controller.cpp" line="1221" />
       <source>Receiving banks</source>
       <translation>Ricezione dei banchi</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="1226" />
+      <location filename="../src/librarian_controller.cpp" line="1234" />
       <source>Transmitting banks</source>
       <translation>Trasmissione dei banchi</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="1248" />
+      <location filename="../src/librarian_controller.cpp" line="1256" />
       <source>Receiving</source>
       <translation>Ricezione</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="1267" />
+      <location filename="../src/librarian_controller.cpp" line="1275" />
       <source>Transmitting</source>
       <translation>Trasmissione</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="1313" />
+      <location filename="../src/librarian_controller.cpp" line="1321" />
       <source>The last library (%1) is no longer there: a new library is open.</source>
       <translation>L'ultima libreria (%1) non c'è più: è aperta una libreria nuova.</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="1410" />
+      <location filename="../src/librarian_controller.cpp" line="1418" />
       <source>Swapped %1 and %2</source>
       <translation>Scambiati %1 e %2</translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/librarian_controller.cpp" line="1447" />
+      <location filename="../src/librarian_controller.cpp" line="1455" />
       <source>%n duplicate(s) removed. The parts that used them now use the copy that was kept. Undo brings them back.</source>
       <translation>
         <numerusform>%n duplicato tolto. Le parti che lo usavano ora usano la copia tenuta. Annulla lo riporta.</numerusform>
@@ -2781,8 +2786,8 @@
       </translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="1457" />
-      <location filename="../src/librarian_controller.cpp" line="1488" />
+      <location filename="../src/librarian_controller.cpp" line="1465" />
+      <location filename="../src/librarian_controller.cpp" line="1496" />
       <source>Cannot write %1</source>
       <translation>Impossibile scrivere %1</translation>
     </message>
@@ -2791,17 +2796,17 @@
       <translation>Salvato %1 per lo strumento: sull'S90 ES, FILE › LOAD, tipo %2</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="1480" />
+      <location filename="../src/librarian_controller.cpp" line="1488" />
       <source>Names exported to %1</source>
       <translation>Nomi esportati in %1</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="1512" />
+      <location filename="../src/librarian_controller.cpp" line="1520" />
       <source>Instrument definition written to %1</source>
       <translation>Instrument definition scritta in %1</translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/librarian_controller.cpp" line="1654" />
+      <location filename="../src/librarian_controller.cpp" line="1662" />
       <source>“%1” has no room for %n patch(es) in this bank: open it and drop them on a position</source>
       <translation>
         <numerusform>«%1» non ha posto per %n patch in questo banco: aprila e rilasciala su una posizione</numerusform>
@@ -2809,7 +2814,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/librarian_controller.cpp" line="1663" />
+      <location filename="../src/librarian_controller.cpp" line="1671" />
       <source>Copied %n patch(es) into “%1”</source>
       <translation>
         <numerusform>Copiata %n patch in «%1»</numerusform>
@@ -2817,7 +2822,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/librarian_controller.cpp" line="1664" />
+      <location filename="../src/librarian_controller.cpp" line="1672" />
       <source>, with %n used voice(s)</source>
       <translation>
         <numerusform>, con %n voce usata</numerusform>
@@ -2825,12 +2830,12 @@
       </translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="1756" />
+      <location filename="../src/librarian_controller.cpp" line="1764" />
       <source>Reading the instrument's memory</source>
       <translation>Lettura della memoria dello strumento</translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/librarian_controller.cpp" line="1778" />
+      <location filename="../src/librarian_controller.cpp" line="1786" />
       <source>Copy of the instrument's memory opened (%n position(s)). To check it against the instrument: Check with the instrument.</source>
       <translation>
         <numerusform>Copia della memoria dello strumento aperta (%n posizione). Per confrontarla con lo strumento: Verifica con lo strumento.</numerusform>
@@ -3892,7 +3897,7 @@
       <translation>&lt;b&gt;Compatibilità&lt;/b&gt;: Yamaha S90 ES (MIDI e SysEx, Bulk Dump e Parameter Change). I file Total Library (.all) e i file di Yamaha Motif ES, MO e Motif Rack ES vengono letti e adattati dove possibile. Schede plug-in: dalla documentazione, non verificate.</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="94" />
+      <location filename="../qml/Main.qml" line="95" />
       <source>About S90ES Architect</source>
       <translation>Informazioni su S90ES Architect</translation>
     </message>
@@ -3908,66 +3913,81 @@
     </message>
     <message>
       <location filename="../qml/Main.qml" line="92" />
+      <source>Check for updates…</source>
+      <translation>Cerca aggiornamenti…</translation>
+    </message>
+    <message>
+      <location filename="../qml/Main.qml" line="93" />
       <source>Report a problem…</source>
       <translation>Segnala un problema…</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="93" />
+      <location filename="../qml/Main.qml" line="94" />
       <source>Project on GitHub</source>
       <translation>Progetto su GitHub</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="117" />
+      <location filename="../qml/Main.qml" line="118" />
       <source>Offline: the keys light up but do not play. %1</source>
       <translation>Offline: i tasti si accendono ma non suonano. %1</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="117" />
+      <location filename="../qml/Main.qml" line="118" />
       <source>Offline: you can import and organise sounds; to listen and write you need the instrument. %1</source>
       <translation>Offline: puoi importare e organizzare i suoni; per ascoltarli e scriverli serve lo strumento. %1</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="123" />
+      <location filename="../qml/Main.qml" line="124" />
       <source>To connect, click the status indicator at the top right.</source>
       <translation>Per collegarti fai clic sull'indicatore di stato in alto a destra.</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="241" />
+      <location filename="../qml/Main.qml" line="242" />
       <source>Open the MIDI monitor</source>
       <translation>Apri il monitor MIDI</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="300" />
+      <location filename="../qml/Main.qml" line="247" />
+      <source>Downloading version %1… %2%</source>
+      <translation>Scaricamento della versione %1… %2%</translation>
+    </message>
+    <message>
+      <location filename="../qml/Main.qml" line="248" />
+      <source>Version %1 is ready: it is installed when you close the app</source>
+      <translation>Versione %1 pronta: si installa quando chiudi l'app</translation>
+    </message>
+    <message>
+      <location filename="../qml/Main.qml" line="309" />
       <source>The library “%1” has changes that are not saved: if you close without saving, they are lost. Save them before closing?</source>
       <translation>La libreria «%1» ha modifiche non salvate: chiudendo senza salvare vanno perse. Salvarle prima di chiudere?</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="311" />
+      <location filename="../qml/Main.qml" line="320" />
       <source>“%1” could not be saved here: use Save as… in the Librarian, then close again.</source>
       <translation>Non è stato possibile salvare «%1» qui: usa Salva con nome… nel Librarian, poi chiudi di nuovo.</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="325" />
+      <location filename="../qml/Main.qml" line="334" />
       <source>Recover unsaved libraries</source>
       <translation>Recupera le librerie non salvate</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="333" />
+      <location filename="../qml/Main.qml" line="342" />
       <source>The app did not close normally last time. These libraries had changes that were not saved:</source>
       <translation>L'ultima volta l'app non si è chiusa normalmente. Queste librerie avevano modifiche non salvate:</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="340" />
+      <location filename="../qml/Main.qml" line="349" />
       <source>copy of %1</source>
       <translation>copia delle %1</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="347" />
+      <location filename="../qml/Main.qml" line="356" />
       <source>Discard</source>
       <translation>Scarta</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="348" />
+      <location filename="../qml/Main.qml" line="357" />
       <source>Reopen</source>
       <translation>Riapri</translation>
     </message>
@@ -3996,7 +4016,7 @@
       <translation>Licenza</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="592" />
+      <location filename="../qml/Main.qml" line="601" />
       <source>The manual could not be opened</source>
       <translation>Non è stato possibile aprire il manuale</translation>
     </message>
@@ -4029,22 +4049,22 @@
       <translation>Collega…</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="167" />
+      <location filename="../qml/Main.qml" line="168" />
       <source>Magnifying glass</source>
       <translation>Lente d'ingrandimento</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="169" />
+      <location filename="../qml/Main.qml" line="170" />
       <source>Enlarges the buttons and writings under the mouse</source>
       <translation>Ingrandisce i pulsanti e le scritte sotto il mouse</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="179" />
+      <location filename="../qml/Main.qml" line="180" />
       <source>Magnification %1×</source>
       <translation>Ingrandimento %1×</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="293" />
+      <location filename="../qml/Main.qml" line="302" />
       <source>Unsaved changes</source>
       <translation>Modifiche non salvate</translation>
     </message>
@@ -4057,17 +4077,17 @@
       <translation>Nuova libreria</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="305" />
+      <location filename="../qml/Main.qml" line="314" />
       <source>Cancel</source>
       <translation>Annulla</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="306" />
+      <location filename="../qml/Main.qml" line="315" />
       <source>Close without saving</source>
       <translation>Chiudi senza salvare</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="308" />
+      <location filename="../qml/Main.qml" line="317" />
       <source>Save</source>
       <translation>Salva</translation>
     </message>
@@ -4080,7 +4100,7 @@
       <translation>MIDI Player e Catalogo Suoni: i prossimi passi</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="247" />
+      <location filename="../qml/Main.qml" line="256" />
       <source>Channel %1</source>
       <translation>Canale %1</translation>
     </message>
@@ -6747,82 +6767,137 @@
       <translation>Salva il log di oggi…</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="215" />
+      <location filename="../qml/SettingsDialog.qml" line="209" />
+      <source>Updates</source>
+      <translation>Aggiornamenti</translation>
+    </message>
+    <message>
+      <location filename="../qml/SettingsDialog.qml" line="211" />
+      <source>New versions</source>
+      <translation>Versioni nuove</translation>
+    </message>
+    <message>
+      <location filename="../qml/SettingsDialog.qml" line="212" />
+      <source>Ask</source>
+      <translation>Chiedi</translation>
+    </message>
+    <message>
+      <location filename="../qml/SettingsDialog.qml" line="213" />
+      <source>Automatic</source>
+      <translation>Automatico</translation>
+    </message>
+    <message>
+      <location filename="../qml/SettingsDialog.qml" line="214" />
+      <source>Don't check</source>
+      <translation>Non controllare</translation>
+    </message>
+    <message>
+      <location filename="../qml/SettingsDialog.qml" line="217" />
+      <source>Channel</source>
+      <translation>Canale</translation>
+    </message>
+    <message>
+      <location filename="../qml/SettingsDialog.qml" line="218" />
+      <source>Final versions</source>
+      <translation>Versioni finali</translation>
+    </message>
+    <message>
+      <location filename="../qml/SettingsDialog.qml" line="219" />
+      <source>Also betas</source>
+      <translation>Anche le beta</translation>
+    </message>
+    <message>
+      <location filename="../qml/SettingsDialog.qml" line="221" />
+      <source>Check now</source>
+      <translation>Controlla ora</translation>
+    </message>
+    <message>
+      <location filename="../qml/SettingsDialog.qml" line="224" />
+      <source>Once a day the app reads the list of releases on GitHub; it sends nothing about you, your computer or how you use it.</source>
+      <translation>Una volta al giorno l'app legge l'elenco delle versioni su GitHub; non invia nulla su di te, sul computer o su come la usi.</translation>
+    </message>
+    <message>
+      <location filename="../qml/SettingsDialog.qml" line="225" />
+      <source>Last check: %1.</source>
+      <translation>Ultimo controllo: %1.</translation>
+    </message>
+    <message>
+      <location filename="../qml/SettingsDialog.qml" line="235" />
       <source>Save today's log</source>
       <translation>Salva il log di oggi</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="217" />
+      <location filename="../qml/SettingsDialog.qml" line="237" />
       <source>Log (*.log)</source>
       <translation>Log (*.log)</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="218" />
+      <location filename="../qml/SettingsDialog.qml" line="238" />
       <source>Saved.</source>
       <translation>Salvato.</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="218" />
+      <location filename="../qml/SettingsDialog.qml" line="238" />
       <source>Could not save the log.</source>
       <translation>Non è stato possibile salvare il log.</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="222" />
+      <location filename="../qml/SettingsDialog.qml" line="242" />
       <source>Folder for the sound catalogue</source>
       <translation>Cartella del Catalogo Suoni</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="235" />
+      <location filename="../qml/SettingsDialog.qml" line="255" />
       <source>Sound catalogue folder</source>
       <translation>Cartella del Catalogo Suoni</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="253" />
+      <location filename="../qml/SettingsDialog.qml" line="273" />
       <source>The folder is empty. You can move the current catalogue here (it is copied, then removed from the old folder only if the copy is complete) or start an empty catalogue, leaving the current one where it is.</source>
       <translation>La cartella è vuota. Puoi spostarci il catalogo attuale (si copia, poi si toglie dalla vecchia cartella solo se la copia è completa) oppure iniziare un catalogo vuoto, lasciando quello attuale dov'è.</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="254" />
+      <location filename="../qml/SettingsDialog.qml" line="274" />
       <source>The folder already contains a sound catalogue: the application will use it. The current catalogue stays where it is and you can go back to it later.</source>
       <translation>La cartella contiene già un Catalogo Suoni: l'applicazione userà quello. Il catalogo attuale resta dov'è e ci puoi tornare in seguito.</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="255" />
+      <location filename="../qml/SettingsDialog.qml" line="275" />
       <source>This is already the catalogue folder.</source>
       <translation>È già la cartella del catalogo.</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="256" />
+      <location filename="../qml/SettingsDialog.qml" line="276" />
       <source>The folder is inside the current catalogue, or contains it: choose another one.</source>
       <translation>La cartella è dentro il catalogo attuale, o lo contiene: scegline un'altra.</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="258" />
+      <location filename="../qml/SettingsDialog.qml" line="278" />
       <source>The shared folder does not exist or you cannot write in it. An administrator has to create it once and give write permission to the users of the instrument, for example: sudo mkdir -p "%1" &amp;&amp; sudo chgrp users "%1" &amp;&amp; sudo chmod 2775 "%1"</source>
       <translation>La cartella condivisa non esiste o non puoi scriverci. Un amministratore deve crearla una volta e dare il permesso di scrittura agli utenti dello strumento, per esempio: sudo mkdir -p "%1" &amp;&amp; sudo chgrp users "%1" &amp;&amp; sudo chmod 2775 "%1"</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="259" />
+      <location filename="../qml/SettingsDialog.qml" line="279" />
       <source>The application cannot write in this folder: choose another one.</source>
       <translation>L'applicazione non può scrivere in questa cartella: scegline un'altra.</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="265" />
+      <location filename="../qml/SettingsDialog.qml" line="285" />
       <source>Cancel</source>
       <translation>Annulla</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="267" />
+      <location filename="../qml/SettingsDialog.qml" line="287" />
       <source>Start an empty catalogue</source>
       <translation>Inizia un catalogo vuoto</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="271" />
+      <location filename="../qml/SettingsDialog.qml" line="291" />
       <source>Use this catalogue</source>
       <translation>Usa questo catalogo</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="275" />
+      <location filename="../qml/SettingsDialog.qml" line="295" />
       <source>Move the catalogue here</source>
       <translation>Sposta qui il catalogo</translation>
     </message>
@@ -7158,6 +7233,198 @@
       <location filename="../qml/TransferDialog.qml" line="123" />
       <source>Write to the instrument</source>
       <translation>Scrivi nello strumento</translation>
+    </message>
+  </context>
+  <context>
+    <name>UpdateController</name>
+    <message>
+      <location filename="../src/update_controller.cpp" line="114" />
+      <source>Could not reach GitHub to check for updates: %1</source>
+      <translation>Non è stato possibile raggiungere GitHub per cercare aggiornamenti: %1</translation>
+    </message>
+    <message>
+      <location filename="../src/update_controller.cpp" line="226" />
+      <location filename="../src/update_controller.cpp" line="239" />
+      <source>The release has no checksum for %1: download it from the release page.</source>
+      <translation>La versione non ha l'impronta di %1: scaricalo dalla pagina della versione.</translation>
+    </message>
+    <message>
+      <location filename="../src/update_controller.cpp" line="258" />
+      <source>Cannot write the update to %1: %2</source>
+      <translation>Impossibile scrivere l'aggiornamento in %1: %2</translation>
+    </message>
+    <message>
+      <location filename="../src/update_controller.cpp" line="310" />
+      <source>The download did not finish: %1</source>
+      <translation>Lo scaricamento non è finito: %1</translation>
+    </message>
+    <message>
+      <location filename="../src/update_controller.cpp" line="316" />
+      <source>The downloaded file does not match the release checksum and was deleted.</source>
+      <translation>Il file scaricato non corrisponde all'impronta della versione ed è stato cancellato.</translation>
+    </message>
+    <message>
+      <location filename="../src/update_controller.cpp" line="323" />
+      <source>Cannot prepare the update file %1.</source>
+      <translation>Impossibile preparare il file dell'aggiornamento %1.</translation>
+    </message>
+    <message>
+      <location filename="../src/update_controller.cpp" line="337" />
+      <source>Cannot replace %1: check that the folder is writable.</source>
+      <translation>Impossibile sostituire %1: controlla che nella cartella si possa scrivere.</translation>
+    </message>
+  </context>
+  <context>
+    <name>UpdateDialog</name>
+    <message>
+      <location filename="../qml/UpdateDialog.qml" line="23" />
+      <source>A transfer with the instrument is running: wait for it to finish.</source>
+      <translation>È in corso un trasferimento con lo strumento: aspetta che finisca.</translation>
+    </message>
+    <message>
+      <location filename="../qml/UpdateDialog.qml" line="24" />
+      <source>The MIDI Player is playing: stop it first.</source>
+      <translation>Il MIDI Player sta suonando: prima fermalo.</translation>
+    </message>
+    <message>
+      <location filename="../qml/UpdateDialog.qml" line="31" />
+      <source>%1 MB</source>
+      <translation>%1 MB</translation>
+    </message>
+    <message>
+      <location filename="../qml/UpdateDialog.qml" line="31" />
+      <source>%1 KB</source>
+      <translation>%1 KB</translation>
+    </message>
+    <message>
+      <location filename="../qml/UpdateDialog.qml" line="45" />
+      <source>What's new in version %1</source>
+      <translation>Le novità della versione %1</translation>
+    </message>
+    <message>
+      <location filename="../qml/UpdateDialog.qml" line="46" />
+      <source>Checking for updates…</source>
+      <translation>Ricerca degli aggiornamenti…</translation>
+    </message>
+    <message>
+      <location filename="../qml/UpdateDialog.qml" line="47" />
+      <source>S90ES Architect is up to date</source>
+      <translation>S90ES Architect è aggiornata</translation>
+    </message>
+    <message>
+      <location filename="../qml/UpdateDialog.qml" line="48" />
+      <source>Update</source>
+      <translation>Aggiornamento</translation>
+    </message>
+    <message>
+      <location filename="../qml/UpdateDialog.qml" line="49" />
+      <source>Version %1 is available</source>
+      <translation>È disponibile la versione %1</translation>
+    </message>
+    <message>
+      <location filename="../qml/UpdateDialog.qml" line="54" />
+      <source>You have version %1, the newest for the channel you chose (%2).</source>
+      <translation>Hai la versione %1, la più recente per il canale che hai scelto (%2).</translation>
+    </message>
+    <message>
+      <location filename="../qml/UpdateDialog.qml" line="54" />
+      <source>including betas</source>
+      <translation>anche le beta</translation>
+    </message>
+    <message>
+      <location filename="../qml/UpdateDialog.qml" line="54" />
+      <source>final versions only</source>
+      <translation>solo versioni finali</translation>
+    </message>
+    <message>
+      <location filename="../qml/UpdateDialog.qml" line="56" />
+      <source>The app only reads the list of releases on GitHub: it sends nothing about you or your computer.</source>
+      <translation>L'app legge solo l'elenco delle versioni su GitHub: non invia nulla su di te o sul computer.</translation>
+    </message>
+    <message>
+      <location filename="../qml/UpdateDialog.qml" line="57" />
+      <source>The update is downloaded and verified. It is installed when you close the app.</source>
+      <translation>L'aggiornamento è scaricato e verificato. Si installa quando chiudi l'app.</translation>
+    </message>
+    <message>
+      <location filename="../qml/UpdateDialog.qml" line="57" />
+      <source>The update is installed. It starts the next time you open the app.</source>
+      <translation>L'aggiornamento è installato. Parte la prossima volta che apri l'app.</translation>
+    </message>
+    <message>
+      <location filename="../qml/UpdateDialog.qml" line="58" />
+      <source>You have version %1.</source>
+      <translation>Hai la versione %1.</translation>
+    </message>
+    <message>
+      <location filename="../qml/UpdateDialog.qml" line="58" />
+      <source>Package: %1 (%2).</source>
+      <translation>Pacchetto: %1 (%2).</translation>
+    </message>
+    <message>
+      <location filename="../qml/UpdateDialog.qml" line="72" />
+      <source>No release notes.</source>
+      <translation>Nessuna nota di rilascio.</translation>
+    </message>
+    <message>
+      <location filename="../qml/UpdateDialog.qml" line="87" />
+      <source>On macOS the new version is downloaded by the browser: open the disk image and drag the app into Applications.</source>
+      <translation>Su macOS la versione nuova si scarica con il browser: apri l'immagine disco e trascina l'app in Applicazioni.</translation>
+    </message>
+    <message>
+      <location filename="../qml/UpdateDialog.qml" line="88" />
+      <source>This copy of the app is the portable version: the new one is downloaded by the browser. With the installer, the app can update itself.</source>
+      <translation>Questa copia dell'app è la versione portabile: la nuova si scarica con il browser. Con il programma di installazione l'app si aggiorna da sola.</translation>
+    </message>
+    <message>
+      <location filename="../qml/UpdateDialog.qml" line="89" />
+      <source>The new version is downloaded by the browser. With the AppImage, the app can update itself.</source>
+      <translation>La versione nuova si scarica con il browser. Con l'AppImage l'app si aggiorna da sola.</translation>
+    </message>
+    <message>
+      <location filename="../qml/UpdateDialog.qml" line="93" />
+      <source>From now on, update automatically (download now, install when the app closes)</source>
+      <translation>Da ora aggiorna in automatico (scarica subito, installa alla chiusura dell'app)</translation>
+    </message>
+    <message>
+      <location filename="../qml/UpdateDialog.qml" line="99" />
+      <source>Skip this version</source>
+      <translation>Salta questa versione</translation>
+    </message>
+    <message>
+      <location filename="../qml/UpdateDialog.qml" line="100" />
+      <source>Cancel</source>
+      <translation>Annulla</translation>
+    </message>
+    <message>
+      <location filename="../qml/UpdateDialog.qml" line="101" />
+      <source>Release page</source>
+      <translation>Pagina della versione</translation>
+    </message>
+    <message>
+      <location filename="../qml/UpdateDialog.qml" line="106" />
+      <source>Later</source>
+      <translation>Più tardi</translation>
+    </message>
+    <message>
+      <location filename="../qml/UpdateDialog.qml" line="106" />
+      <source>Close</source>
+      <translation>Chiudi</translation>
+    </message>
+    <message>
+      <location filename="../qml/UpdateDialog.qml" line="113" />
+      <source>Update now</source>
+      <translation>Aggiorna ora</translation>
+    </message>
+    <message>
+      <location filename="../qml/UpdateDialog.qml" line="113" />
+      <source>Download</source>
+      <translation>Scarica</translation>
+    </message>
+    <message>
+      <location filename="../qml/UpdateDialog.qml" line="118" />
+      <source>Close and install now</source>
+      <translation>Chiudi e installa ora</translation>
     </message>
   </context>
   <context>

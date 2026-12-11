@@ -54,3 +54,11 @@ Name: "{autodesktop}\S90ES Architect"; Filename: "{app}\S90ES Architect.exe"; Ta
 
 [Run]
 Filename: "{app}\S90ES Architect.exe"; Description: "{cm:LaunchProgram,S90ES Architect}"; Flags: nowait postinstall skipifsilent
+; Aggiornamento dall'app («Aggiorna ora»): installazione silenziosa con /relaunch=1, poi l'app si riapre
+Filename: "{app}\S90ES Architect.exe"; Flags: nowait skipifnotsilent; Check: ShouldRelaunch
+
+[Code]
+function ShouldRelaunch: Boolean;
+begin
+  Result := ExpandConstant('{param:relaunch|0}') = '1';
+end;

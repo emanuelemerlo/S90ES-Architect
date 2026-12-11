@@ -218,6 +218,8 @@ jobs:
           awk -v v="$v" '$0 ~ "^## "v {f=1; next} /^## / && f {exit} f' CHANGELOG.md > notes.md
           [ -s notes.md ] || echo "S90ES Architect $v" > notes.md
           printf '\n---\nManual: https://emanuelemerlo.github.io/S90ES-Architect/en/ · Manuale: https://emanuelemerlo.github.io/S90ES-Architect/\n' >> notes.md
+      - name: Checksums
+        run: cd dist && sha256sum -- * > SHA256SUMS.txt && cat SHA256SUMS.txt
       - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -240,4 +242,9 @@ jobs:
       - name: Add the dmg to the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${GITHUB_REF_NAME}" dist/*.dmg --clobber -R "${{ github.repository }}"
+        run: |
+          # Il dmg e la sua impronta in SHA256SUMS.txt (usata dal controllo degli aggiornamenti)
+          gh release download "${GITHUB_REF_NAME}" -p SHA256SUMS.txt -D sums -R "${{ github.repository }}" || mkdir -p sums
+          (cd dist && sha256sum -- *.dmg) >> sums/SHA256SUMS.txt
+          sort -u -k2 sums/SHA256SUMS.txt -o sums/SHA256SUMS.txt
+          gh release upload "${GITHUB_REF_NAME}" dist/*.dmg sums/SHA256SUMS.txt --clobber -R "${{ github.repository }}"

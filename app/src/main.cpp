@@ -1,6 +1,7 @@
 // S90ES Architect: avvio dell'applicazione.
 #include "app_log.hpp"
 #include "app_settings.hpp"
+#include "update_controller.hpp"
 #include "catalog_controller.hpp"
 #include "librarian_controller.hpp"
 #include "s90es/library.hpp"
@@ -14,6 +15,7 @@
 #include <QFontDatabase>
 #include <QIcon>
 #include <QGuiApplication>
+#include <QPalette>
 #include <QLocale>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
@@ -55,6 +57,11 @@ int main(int argc, char* argv[]) {
     // Dimensione dell'interfaccia (Impostazioni › Dimensione): va decisa prima di creare l'applicazione
     const auto& scale = ui_scale::prepare();
     QGuiApplication app(argc, argv);
+    {   // Collegamenti nei testi Markdown (note di rilascio, licenza): il colore d'accento, leggibile sullo scuro
+        QPalette pal = QGuiApplication::palette();
+        pal.setColor(QPalette::Link, QColor(0x5c, 0xc8, 0xff));
+        QGuiApplication::setPalette(pal);
+    }
     QGuiApplication::setApplicationVersion(QStringLiteral(S90ES_VERSION));  // da CMake (S90ES_VERSION)
     QQuickStyle::setStyle(QStringLiteral("Basic"));
 
@@ -100,9 +107,11 @@ int main(int argc, char* argv[]) {
     QObject::connect(&midi, &MidiController::systemBlock, &instrumentSettings, &InstrumentSettings::systemBlock);
     qInfo("startup.phase controllers %lld ms", startup.elapsed());
 
+    UpdateController updater;   // aggiornamenti (specifica 13); prima del motore QML, che lo usa
     QQmlApplicationEngine engine;
     settings.attach(&engine);
     engine.rootContext()->setContextProperty(QStringLiteral("appSettings"), &settings);
+    engine.rootContext()->setContextProperty(QStringLiteral("updater"), &updater);
     engine.rootContext()->setContextProperty(QStringLiteral("catalog"), &catalog);
     engine.rootContext()->setContextProperty(QStringLiteral("librarian"), &librarian);
     engine.rootContext()->setContextProperty(QStringLiteral("voiceEditor"), &voiceEditor);
@@ -160,6 +169,7 @@ int main(int argc, char* argv[]) {
         });
     }
     const int rc = QGuiApplication::exec();
+    updater.finishOnExit();   // installatore o AppImage aggiornata (UPD-05, UPD-07)
     if (settings.restartPending()) settings.launchNewInstance();
     return rc;
 }

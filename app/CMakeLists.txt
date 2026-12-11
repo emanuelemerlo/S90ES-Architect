@@ -1,5 +1,5 @@
 # Applicazione Qt 6 (Qt Quick) di S90ES Architect.
-find_package(Qt6 6.4 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Svg LinguistTools)
+find_package(Qt6 6.4 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Svg Network LinguistTools)
 
 # libremidi: trasporto MIDI per Windows (WinMM, multi-client con Windows MIDI Services),
 # macOS (CoreMIDI) e Linux (ALSA). Scaricata da GitHub alla prima configurazione.
@@ -54,6 +54,7 @@ qt_add_executable(s90es-architect
   src/core_text.cpp src/core_text.hpp
   src/catalog_controller.cpp src/catalog_controller.hpp src/category_names.hpp
   src/app_settings.cpp src/app_settings.hpp
+  src/update_controller.cpp src/update_controller.hpp
   src/librarian_controller.cpp src/librarian_controller.hpp
   src/patch_editor_controller.cpp src/patch_editor_controller.hpp
   src/player_controller.cpp src/player_controller.hpp
@@ -64,7 +65,7 @@ qt_add_executable(s90es-architect
 set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 # I file QML stanno in qml/ ma nel modulo sono alla radice, accanto al qmldir.
-set(S90ES_QML Main Theme ModeIndicator ConnectionDialog FullPanel Keyboard Wheel DataDial Check CatalogPage ImportDialog StoreDialog LibrarianPage TransferDialog PatchEditorPage Magnifier Envelope SettingsDialog SoundGrid ListPicker EffectChain CategoryFilter SlotPicker CategorySearch PartMixer RangeKeyboard DrumKeyList ResponseCurve MidiMonitor AddToLibraryDialog Splash PlayerPage IconText BrandWord LazyPage NumSpin InstrumentSettingsDialog BugReportDialog LicenseDialog DialogFrame AboutDialog)
+set(S90ES_QML Main Theme ModeIndicator ConnectionDialog FullPanel Keyboard Wheel DataDial Check CatalogPage ImportDialog StoreDialog LibrarianPage TransferDialog PatchEditorPage Magnifier Envelope SettingsDialog SoundGrid ListPicker EffectChain CategoryFilter SlotPicker CategorySearch PartMixer RangeKeyboard DrumKeyList ResponseCurve MidiMonitor AddToLibraryDialog Splash PlayerPage IconText BrandWord LazyPage NumSpin InstrumentSettingsDialog BugReportDialog LicenseDialog DialogFrame AboutDialog UpdateDialog)
 foreach(f IN LISTS S90ES_QML)
   set_source_files_properties(qml/${f}.qml PROPERTIES QT_RESOURCE_ALIAS ${f}.qml)
 endforeach()
@@ -115,6 +116,7 @@ qt_add_qml_module(s90es-architect
     qml/LicenseDialog.qml
     qml/DialogFrame.qml
     qml/AboutDialog.qml
+    qml/UpdateDialog.qml
   RESOURCES
     resources/s90es_logo.svg
     resources/s90es_presets.json
@@ -177,7 +179,7 @@ endif()
 set(S90ES_REPORT_EMAIL "" CACHE STRING "E-mail address for bug reports from users without a GitHub account")
 target_compile_definitions(s90es-architect PRIVATE S90ES_REPORT_EMAIL="${S90ES_REPORT_EMAIL}" S90ES_VERSION="${S90ES_VERSION}")
 target_link_libraries(s90es-architect PRIVATE
-  s90es_midi_system Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::Svg)
+  s90es_midi_system Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::Svg Qt6::Network)
 
 # Icona dell'eseguibile: Windows (risorsa .rc) e macOS (.icns nel pacchetto)
 if(WIN32)
