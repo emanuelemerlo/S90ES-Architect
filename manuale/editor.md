@@ -75,6 +75,8 @@ Nelle destinazioni dei controller (ASSIGN, Control Set) i parametri d'effetto mo
 
 Con lo strumento collegato e **Dal vivo** acceso, **▶** fa sentire una scelta senza chiudere: una nota, il tasto della batteria o, per l'arpeggio, un accordo con l'arpeggio acceso. Chiudendo senza scegliere si torna al valore di prima.
 
+La pagina **LFO** ha un **disegno** in testa a ogni riquadro: per l'LFO dell'Element l'andamento dal tasto premuto (ritardo, entrata graduale, forma, velocità); per l'LFO comune la forma, l'inviluppo (ritardo, entrata, tenuta, uscita) e i passi dell'**onda utente**, da trascinare. Il disegno è indicativo: le proporzioni seguono i valori, non i secondi. Se l'LFO non muove niente (vibrato, wah e tremolo a zero, o nessuna quantità nelle destinazioni) il disegno lo dice. I nomi dei parametri sono in chiaro («Vibrato», «Riparte a ogni tasto»); il nome dello strumento è nel suggerimento.
+
 ## Ascoltare e confrontare
 
 | Comando | Che cosa fa |

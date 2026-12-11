@@ -75,6 +75,8 @@ In controller destinations (ASSIGN, Control Set) effect parameters show their **
 
 With the instrument connected and **Live** on, **▶** plays a choice without closing: a note, the drum key or, for an arpeggio, a chord with the arpeggio on. Closing without choosing goes back to the previous value.
 
+The **LFO** page has a **picture** at the top of each box: for the element LFO its course from the key press (delay, fade in, shape, speed); for the common LFO its shape, its envelope (delay, fade in, hold, fade out) and the steps of the **user wave**, which you can drag. The picture is indicative: proportions follow the values, not seconds. If the LFO moves nothing (vibrato, wah and tremolo at zero, or no amount in the destinations) the picture says so. Parameter names are plain ("Vibrato", "Restart on each key"); the instrument's name is in the tooltip.
+
 ## Listening and comparing
 
 | Command | What it does |

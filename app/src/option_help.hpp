@@ -26,6 +26,9 @@ public:
     // Gruppo di una voce senza categorie nel nome (filtri): sigla del gruppo, "" se nessuno
     Q_INVOKABLE QString itemGroup(const QString& key, const QString& label) const;
     Q_INVOKABLE QStringList groupOrder(const QString& key) const;
+    // Nome comprensibile di un parametro, per id: {text, refs}; text vuoto se non c'è.
+    // Nel testo %1, %2… sono i valori dei parametri in refs (li mette la pagina)
+    Q_INVOKABLE QVariantMap label(const QString& id) const;
 
 private:
     QString lang() const;

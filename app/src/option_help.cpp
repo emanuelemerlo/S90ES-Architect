@@ -42,6 +42,7 @@ QString OptionHelp::key(const QString& table, const QString& param) const {
     if (table == QLatin1String("DrumWaveList")) return QStringLiteral("WaveList");
     if (table.endsWith(QLatin1String("FX_TYPES")) || table == QLatin1String("REVERB_TYPES") || table == QLatin1String("CHORUS_TYPES"))
         return table;
+    if (table == QLatin1String("inline:44xx40")) return QStringLiteral("LFO Wave");   // LFO dell'Element: saw, tri, squ
     if (data_.contains(table)) return table;
     if (data_.contains(param)) return param;
     if (param.endsWith(QLatin1String("Time Dest"))) return QStringLiteral("Time Dest");
@@ -61,6 +62,12 @@ QVariantMap OptionHelp::group(const QString& key, const QString& code) const {
 QString OptionHelp::itemGroup(const QString& key, const QString& label) const {
     return data_.value(key).toObject().value(QStringLiteral("items")).toObject().value(lastPart(label)).toObject()
         .value(QStringLiteral("group")).toString();
+}
+
+QVariantMap OptionHelp::label(const QString& id) const {
+    const auto o = data_.value(QStringLiteral("_labels")).toObject().value(id).toObject();
+    if (o.isEmpty()) return {};
+    return {{QStringLiteral("text"), tr2(o)}, {QStringLiteral("refs"), o.value(QStringLiteral("refs")).toArray().toVariantList()}};
 }
 
 QStringList OptionHelp::groupOrder(const QString& key) const {

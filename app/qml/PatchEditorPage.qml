@@ -610,7 +610,7 @@ Item {
                             var cols = [], h = []
                             for (var c = 0; c < count; c++) { cols.push([]); h.push(0) }
                             for (var i = 0; i < g.length; i++) {
-                                var est = 34 + (g[i].envelope ? 140 : 0) + (curveKind(g[i]) !== "" ? 128 : 0)
+                                var est = 34 + (g[i].envelope ? 140 : 0) + (curveKind(g[i]) !== "" ? 128 : 0) + (g[i].graph ? 120 : 0)
                                 for (var k = 0; k < g[i].params.length; k++) est += (g[i].params[k].control === "patch" ? 54 : 28) + 4
                                 var best = 0
                                 for (var j = 1; j < count; j++) if (h[j] < h[best] - 1) best = j
@@ -663,6 +663,14 @@ Item {
                                                 editor: page.editor
                                                 mode: kindOf || "filter"
                                                 params: visible ? page.currentAll(card.modelData.params) : []
+                                                instance: page.element
+                                            }
+                                            // LFO: andamento nel tempo, forma, inviluppo, passi dell'onda utente
+                                            LfoGraph {
+                                                visible: (card.modelData.graph || "") !== ""
+                                                width: col.width; height: visible ? implicitHeight : 0
+                                                editor: page.editor
+                                                mode: card.modelData.graph || "lfo-common"
                                                 instance: page.element
                                             }
                                             Repeater {
@@ -812,9 +820,12 @@ Item {
             anchors.fill: parent; spacing: 6
             Text {
                 Layout.preferredWidth: 130
-                text: row.param.name; color: Theme.textSoft; font.pixelSize: 12; elide: Text.ElideRight
+                // Nome comprensibile (OptionHelp), con il nome dello strumento nel suggerimento
+                readonly property string friendly: { editor.revision; return page.labelOf(row.param) }
+                text: friendly; color: Theme.textSoft; font.pixelSize: 12; elide: Text.ElideRight
                 ToolTip.visible: nameMa.containsMouse; ToolTip.delay: 400
-                ToolTip.text: (appSettings.showAddresses ? row.param.datalist + " · " + row.param.address + "\n" : "")
+                ToolTip.text: (friendly !== row.param.name ? qsTr("On the instrument: %1").arg(row.param.name) + "\n" : "")
+                              + (appSettings.showAddresses ? row.param.datalist + " · " + row.param.address + "\n" : "")
                               + qsTr("Click to select; the description is in the strip at the bottom.")
                               + (row.param.status === "verify" ? "\n" + qsTr("Sources disagree: to be checked") : row.param.status === "single" ? "\n" + qsTr("Single source") : "")
                 MouseArea { id: nameMa; anchors.fill: parent; hoverEnabled: true }
@@ -966,7 +977,22 @@ Item {
                         width: (seg.parent.width - (seg.labels.length - 1) * 2) / seg.labels.length; height: 24
                         onClicked: editor.setValue(row.param.id, row.inst, seg.own ? index : editor.tableValue(row.param.table, index))
                         Accessible.role: Accessible.RadioButton; Accessible.name: row.param.name + " " + modelData
-                        contentItem: Text { text: sb.modelData; color: sb.index === seg.cur ? Theme.accentText : Theme.textSoft; font.pixelSize: 12; font.bold: sb.index === seg.cur; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
+                        // Spiegazione della voce (OptionHelp): disegnino accanto al nome e suggerimento
+                        readonly property var help: optionHelp.item(optionHelp.key(row.param.table, row.param.name), sb.modelData)
+                        ToolTip.visible: sb.hovered && (help.text || "") !== ""; ToolTip.delay: 400; ToolTip.text: help.text || ""
+                        contentItem: Row {
+                            spacing: 4
+                            OptionIcon {
+                                anchors.verticalCenter: parent.verticalCenter
+                                kind: sb.help.icon || ""; width: visible ? 26 : 0; height: 16
+                                ink: sb.index === seg.cur ? Theme.accentText : Theme.accent
+                            }
+                            Text {
+                                width: sb.width - (sb.help.icon ? 30 : 0) - 8
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: sb.modelData; color: sb.index === seg.cur ? Theme.accentText : Theme.textSoft; font.pixelSize: 12; font.bold: sb.index === seg.cur; horizontalAlignment: sb.help.icon ? Text.AlignLeft : Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
+                            }
+                        }
                         background: Rectangle { radius: 4; color: sb.index === seg.cur ? Theme.accent : (sb.hovered ? Theme.borderStrong : Theme.surface); border.color: sb.index === seg.cur ? Theme.accent : Theme.borderStrong }
                     }
                 }
@@ -1061,6 +1087,15 @@ Item {
     }
 
     // Tipo di curva di un gruppo: filtro dell'Element o del tasto, EQ dell'Element, del tasto o della parte
+    // Nome del parametro come lo spiega OptionHelp («Vibrato (intonazione)» per «PitchMod»); %1, %2… sono
+    // i valori di altri parametri (la destinazione del box dell'LFO comune, sorgente e destinazione del Control Set)
+    function labelOf(q) {
+        var l = optionHelp.label(q.id)
+        if (!l.text) return q.name
+        var s = l.text, refs = l.refs || []
+        for (var i = 0; i < refs.length; i++) s = s.replace("%" + (i + 1), editor.paramInfo(refs[i], page.element, "").text || "?")
+        return s
+    }
     function curveKind(g) {
         var ps = g.params, hasCut = false, hasReso = false
         for (var i = 0; i < ps.length; i++) {

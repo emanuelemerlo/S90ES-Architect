@@ -70,6 +70,11 @@
         "it": "La forma disegnata da te nei 16 passi dell'onda utente.",
         "en": "The shape you draw in the 16 steps of the user wave.",
         "icon": "lfo:user"
+      },
+      "saw": {
+        "it": "Dente di sega: sale piano e ricade di colpo.",
+        "en": "Sawtooth: climbs slowly, drops at once.",
+        "icon": "lfo:sawup"
       }
     }
   },
@@ -1384,6 +1389,309 @@
       "en": "Misc",
       "dit": "Equalizzatori, enhancer, ring modulator, filtro dinamico e altro.",
       "den": "Equalizers, enhancer, ring modulator, dynamic filter and more."
+    }
+  },
+  "Key On Reset": {
+    "intro": {
+      "it": "Quando l'LFO comune riparte dall'inizio.",
+      "en": "When the common LFO restarts from the beginning."
+    },
+    "items": {
+      "off": {
+        "it": "Non riparte mai: gira libero, ogni nota lo trova in un punto diverso.",
+        "en": "Never restarts: runs freely, each note finds it at a different point."
+      },
+      "each-on": {
+        "it": "Riparte a ogni tasto premuto.",
+        "en": "Restarts with every key pressed."
+      },
+      "1st-on": {
+        "it": "Riparte solo con il primo tasto, quando non ne sono premuti altri.",
+        "en": "Restarts only with the first key, when no other key is held."
+      }
+    }
+  },
+  "Slope": {
+    "intro": {
+      "it": "Come si passa da un passo al successivo dell'onda utente.",
+      "en": "How the user wave moves from one step to the next."
+    },
+    "items": {
+      "Off": {
+        "it": "A scalini: salta da un passo all'altro.",
+        "en": "Stepped: jumps from one step to the next."
+      },
+      "Up": {
+        "it": "Ogni passo sale.",
+        "en": "Each step rises."
+      },
+      "Down": {
+        "it": "Ogni passo scende.",
+        "en": "Each step falls."
+      },
+      "Up&Down": {
+        "it": "Ogni passo sale e scende.",
+        "en": "Each step rises and falls."
+      }
+    }
+  },
+  "_labels": {
+    "44xx40": {
+      "it": "Forma",
+      "en": "Wave shape"
+    },
+    "44xx43": {
+      "it": "Velocità",
+      "en": "Speed"
+    },
+    "44xx41": {
+      "it": "Riparte a ogni tasto",
+      "en": "Restart on each key"
+    },
+    "44xx42": {
+      "it": "Ritardo",
+      "en": "Delay"
+    },
+    "44xx47": {
+      "it": "Entrata graduale",
+      "en": "Fade in"
+    },
+    "44xx45": {
+      "it": "Vibrato (intonaz.)",
+      "en": "Vibrato (pitch)"
+    },
+    "44xx46": {
+      "it": "Wah (filtro)",
+      "en": "Wah (filter)"
+    },
+    "44xx44": {
+      "it": "Tremolo (volume)",
+      "en": "Tremolo (volume)"
+    },
+    "41xx1A.0": {
+      "it": "Box 1: %1",
+      "en": "Box 1: %1",
+      "refs": [
+        "40060A"
+      ]
+    },
+    "44xx51": {
+      "it": "Box 1: quantità",
+      "en": "Box 1: amount"
+    },
+    "41xx1A.1": {
+      "it": "Box 2: %1",
+      "en": "Box 2: %1",
+      "refs": [
+        "40060D"
+      ]
+    },
+    "44xx52": {
+      "it": "Box 2: quantità",
+      "en": "Box 2: amount"
+    },
+    "41xx1A.2": {
+      "it": "Box 3: %1",
+      "en": "Box 3: %1",
+      "refs": [
+        "400610"
+      ]
+    },
+    "44xx53": {
+      "it": "Box 3: quantità",
+      "en": "Box 3: amount"
+    },
+    "44xx50": {
+      "it": "Sfasamento",
+      "en": "Phase offset"
+    },
+    "41xx18.0": {
+      "it": "Set 1: %1 → %2",
+      "en": "Set 1: %1 → %2",
+      "refs": [
+        "400500",
+        "400501"
+      ]
+    },
+    "41xx18.1": {
+      "it": "Set 2: %1 → %2",
+      "en": "Set 2: %1 → %2",
+      "refs": [
+        "400505",
+        "400506"
+      ]
+    },
+    "41xx18.2": {
+      "it": "Set 3: %1 → %2",
+      "en": "Set 3: %1 → %2",
+      "refs": [
+        "40050A",
+        "40050B"
+      ]
+    },
+    "41xx18.3": {
+      "it": "Set 4: %1 → %2",
+      "en": "Set 4: %1 → %2",
+      "refs": [
+        "40050F",
+        "400510"
+      ]
+    },
+    "41xx18.4": {
+      "it": "Set 5: %1 → %2",
+      "en": "Set 5: %1 → %2",
+      "refs": [
+        "400514",
+        "400515"
+      ]
+    },
+    "41xx18.5": {
+      "it": "Set 6: %1 → %2",
+      "en": "Set 6: %1 → %2",
+      "refs": [
+        "400519",
+        "40051A"
+      ]
+    },
+    "400601": {
+      "it": "Forma",
+      "en": "Wave shape"
+    },
+    "400604": {
+      "it": "Segue il tempo",
+      "en": "Tempo sync"
+    },
+    "400602": {
+      "it": "Velocità",
+      "en": "Speed"
+    },
+    "400603": {
+      "it": "Velocità a tempo",
+      "en": "Synced speed"
+    },
+    "400625": {
+      "it": "Velocità casuale",
+      "en": "Random speed"
+    },
+    "400609": {
+      "it": "Riparte con i tasti",
+      "en": "Restart with keys"
+    },
+    "400600": {
+      "it": "Fase di partenza",
+      "en": "Start phase"
+    },
+    "400605": {
+      "it": "Ritardo",
+      "en": "Delay"
+    },
+    "400606": {
+      "it": "Entrata",
+      "en": "Fade in"
+    },
+    "400607": {
+      "it": "Tenuta",
+      "en": "Hold"
+    },
+    "400608": {
+      "it": "Uscita",
+      "en": "Fade out"
+    },
+    "40060A": {
+      "it": "Box 1: destinazione",
+      "en": "Box 1: destination"
+    },
+    "40060B": {
+      "it": "Box 1: quantità",
+      "en": "Box 1: amount"
+    },
+    "40060D": {
+      "it": "Box 2: destinazione",
+      "en": "Box 2: destination"
+    },
+    "40060E": {
+      "it": "Box 2: quantità",
+      "en": "Box 2: amount"
+    },
+    "400610": {
+      "it": "Box 3: destinazione",
+      "en": "Box 3: destination"
+    },
+    "400611": {
+      "it": "Box 3: quantità",
+      "en": "Box 3: amount"
+    },
+    "400613": {
+      "it": "Passi",
+      "en": "Steps"
+    },
+    "400614": {
+      "it": "Raccordo",
+      "en": "Slope"
+    },
+    "400615": {
+      "it": "Passo 1",
+      "en": "Step 1"
+    },
+    "400616": {
+      "it": "Passo 2",
+      "en": "Step 2"
+    },
+    "400617": {
+      "it": "Passo 3",
+      "en": "Step 3"
+    },
+    "400618": {
+      "it": "Passo 4",
+      "en": "Step 4"
+    },
+    "400619": {
+      "it": "Passo 5",
+      "en": "Step 5"
+    },
+    "40061A": {
+      "it": "Passo 6",
+      "en": "Step 6"
+    },
+    "40061B": {
+      "it": "Passo 7",
+      "en": "Step 7"
+    },
+    "40061C": {
+      "it": "Passo 8",
+      "en": "Step 8"
+    },
+    "40061D": {
+      "it": "Passo 9",
+      "en": "Step 9"
+    },
+    "40061E": {
+      "it": "Passo 10",
+      "en": "Step 10"
+    },
+    "40061F": {
+      "it": "Passo 11",
+      "en": "Step 11"
+    },
+    "400620": {
+      "it": "Passo 12",
+      "en": "Step 12"
+    },
+    "400621": {
+      "it": "Passo 13",
+      "en": "Step 13"
+    },
+    "400622": {
+      "it": "Passo 14",
+      "en": "Step 14"
+    },
+    "400623": {
+      "it": "Passo 15",
+      "en": "Step 15"
+    },
+    "400624": {
+      "it": "Passo 16",
+      "en": "Step 16"
     }
   }
 }
