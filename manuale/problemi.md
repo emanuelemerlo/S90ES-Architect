@@ -76,7 +76,7 @@ Dal menu ⚙ (o da **Informazioni**) scegli **Segnala un problema…**:
 
 1. Scrivi **che cosa è successo**, e se puoi **come farlo accadere di nuovo** e **che cosa ti aspettavi**.
 2. Versione dell'app, sistema e ultime righe del log di oggi si aggiungono da soli (si possono togliere).
-3. **Apri su GitHub** apre nel browser la pagina della segnalazione già compilata sul [progetto](https://github.com/emanuelemerlo/S90ES-Architect/issues): controllala e premi *Submit new issue*. Serve un account GitHub (gratuito); senza, usa **Copia la segnalazione** e mandala come preferisci.
+3. **Apri su GitHub** apre nel browser la pagina della segnalazione già compilata sul [progetto](https://github.com/emanuelemerlo/S90ES-Architect/issues): controllala e premi *Submit new issue*. Serve un account GitHub (gratuito); senza, **Invia per email** apre il tuo programma di posta con la segnalazione già scritta, indirizzata a [software@emanuelemerlo.it](mailto:software@emanuelemerlo.it). C'è anche **Copia la segnalazione**, per mandarla come preferisci.
 
 Per un problema con lo strumento serve anche tutto il log di oggi:
 

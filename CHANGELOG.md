@@ -10,6 +10,7 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 - New sound menu: from scratch, from a voice of the instrument, from the Librarian, from the Sound catalogue; one Undo brings back the previous sound.
 - Performance, Multi and Master: Edit opens the part's voice (or the recalled program) in its editor, and a bar brings you back.
 - MIDI Player: plays on the S90 ES or on the auxiliary output (GM module, computer synthesizer) as a simple player.
+- Report a problem: also **Send by e-mail** (software@emanuelemerlo.it), for those without a GitHub account.
 - Fixed: a successful connection was logged as a warning; a binding loop warning in the editor.
 - Windows: installer (`-setup.exe`) besides the portable `.zip`.
 - Updates: the app checks GitHub once a day (final versions or also betas), shows the release notes and, with the Windows installer or the Linux AppImage, downloads, verifies (SHA-256) and installs the new version. ⚙ › Check for updates….
