@@ -45,7 +45,7 @@ The manual is built with MkDocs: `pip install mkdocs mkdocs-material mkdocs-stat
 
 ## Contributing and reporting problems
 
-Bug reports and suggestions are welcome: use **⚙ › Report a problem…** in the app, or open an [issue](https://github.com/emanuelemerlo/S90ES-Architect/issues). See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+Bug reports and suggestions are welcome: use **⚙ › Report a problem…** in the app, or open an [issue](https://github.com/emanuelemerlo/S90ES-Architect/issues). Without a GitHub account, write to [software@emanuelemerlo.it](mailto:software@emanuelemerlo.it). See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 
 ## License
 

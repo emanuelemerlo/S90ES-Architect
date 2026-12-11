@@ -201,7 +201,7 @@ if(MSVC)
   target_compile_definitions(s90es-architect PRIVATE NOMINMAX)
 endif()
 # Indirizzo per le segnalazioni senza account GitHub (vuoto: solo GitHub, Copia e cartella dei log)
-set(S90ES_REPORT_EMAIL "" CACHE STRING "E-mail address for bug reports from users without a GitHub account")
+set(S90ES_REPORT_EMAIL "software@emanuelemerlo.it" CACHE STRING "E-mail address for bug reports from users without a GitHub account")
 target_compile_definitions(s90es-architect PRIVATE S90ES_REPORT_EMAIL="${S90ES_REPORT_EMAIL}" S90ES_VERSION="${S90ES_VERSION}")
 target_link_libraries(s90es-architect PRIVATE
   s90es_midi_system Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::Svg Qt6::Network)
