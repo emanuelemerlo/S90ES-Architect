@@ -49,7 +49,7 @@ Category and search also apply to **Favourites only**. When reopened, the grid s
 
 ![The acoustic pianos of every bank](img/en/pannello-griglia-categoria.png){ .schermata } In PERFORM, MULTI and MASTER the grid shows the memories of the mode with their names, taken from the [copy of the instrument](concetti.md#in-the-app).
 
-[CATEGORY SEARCH] opens all the voices of a category, in every bank.
+[CATEGORY SEARCH] opens the same grid, already filtered on the category of the chosen sound and on **All banks**.
 
 ```mermaid
 sequenceDiagram

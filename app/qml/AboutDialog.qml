@@ -208,6 +208,7 @@ Popup {
                 LinkBtn { text: qsTr("Manual"); onClicked: win.openManual() }
                 LinkBtn { text: qsTr("License"); onClicked: licenseDlg.showText() }
                 LinkBtn { text: qsTr("Report a problem…"); onClicked: { dlg.close(); bugReport.open() } }
+                LinkBtn { text: qsTr("Check for updates…"); onClicked: { dlg.close(); updateDlg.showCheck() } }
             }
             LinkBtn { text: qsTr("Close"); primary: true; onClicked: dlg.close() }
         }

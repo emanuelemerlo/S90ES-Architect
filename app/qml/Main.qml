@@ -89,6 +89,7 @@ ApplicationWindow {
                     MenuEntry { text: qsTr("Instrument settings (UTILITY)…"); keys: win.keyText("Ctrl+U"); onTriggered: instrDlg.open() }
                     MenuEntry { text: qsTr("MIDI connection…"); keys: win.keyText("Ctrl+Shift+M"); onTriggered: conn.openWithCurrent() }
                     MenuSeparator { contentItem: Rectangle { implicitHeight: 1; color: Theme.border } }
+                    MenuEntry { text: qsTr("Check for updates…"); onTriggered: updateDlg.showCheck() }
                     MenuEntry { text: qsTr("Report a problem…"); onTriggered: bugReport.open() }
                     MenuEntry { text: qsTr("Project on GitHub"); onTriggered: Qt.openUrlExternally(appSettings.repositoryUrl) }
                     MenuEntry { text: qsTr("About S90ES Architect"); onTriggered: about.open() }
@@ -239,6 +240,14 @@ ApplicationWindow {
                 text: "MIDI ▸ " + midi.lastMidi; color: lma.containsMouse ? Theme.text : Theme.textDim; font.family: Theme.mono; font.pixelSize: 12; Layout.fillWidth: true; elide: Text.ElideRight
                 MouseArea { id: lma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: midiMonitor.open() }
                 ToolTip.visible: lma.containsMouse; ToolTip.delay: 700; ToolTip.text: qsTr("Open the MIDI monitor")
+            }
+            // Aggiornamento scaricato in automatico: lo si dice, un clic apre i dettagli
+            Text {
+                visible: updater.state === "ready" || updater.state === "downloading"
+                text: updater.state === "downloading" ? qsTr("Downloading version %1… %2%").arg(updater.latestVersion).arg(Math.round(updater.progress * 100))
+                    : qsTr("Version %1 is ready: it is installed when you close the app").arg(updater.latestVersion)
+                color: Theme.accent; font.pixelSize: 12
+                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: updateDlg.showFound() }
             }
             Text {
                 id: notice; text: panel.hint; color: Theme.textSoft; font.pixelSize: 12; elide: Text.ElideRight; Layout.maximumWidth: 760
@@ -475,7 +484,7 @@ ApplicationWindow {
             }
             if (t[0] === "about") about.open()
             if (t[0] === "menu") settingsMenu.open()
-            if (t[0] === "catsearch") categorySearch.openFor(t[1] || "Pd")
+            if (t[0] === "catsearch") panel.categorySearchRequested(t[1] || "Pd")
             if (t[0] === "lens") { pages.currentIndex = pages.tabPanel; magnifier.testPoint = Qt.point(Number(t[1]), Number(t[2])) }
             if (t[0] === "settings") { if (t[3]) height = Number(t[3]); if (t[1] && t[1] !== "ask") catalog.changeArchive(t[1], t[2] === "move"); settingsDlg.open(); if (t[1] === "ask") settingsDlg.askArchive(t[2] === "shared" ? catalog.sharedArchivePath : t[2]) }
             if (t[0] === "grid") {
@@ -620,6 +629,26 @@ ApplicationWindow {
     SettingsDialog { id: settingsDlg }
     BugReportDialog { id: bugReport }
     LicenseDialog { id: licenseDlg }
+    // Aggiornamenti (specifica 13): controllo all'avvio, al più una volta al giorno, in background
+    UpdateDialog { id: updateDlg }
+    Timer {
+        interval: 8000; running: appSettings.uiTest === ""
+        onTriggered: {
+            if (updater.whatsNew !== "") updateDlg.showWhatsNew()   // prima partenza dopo un aggiornamento
+            updater.checkAtStartup()
+        }
+    }
+    Timer { interval: 800; running: appSettings.uiTest.indexOf("update") === 0; onTriggered: updateDlg.showCheck() }
+    Connections {
+        target: updater
+        function onUpdateFound(manual) {
+            if (manual && appSettings.uiTest === "update-download") updater.download(false)   // prova dello scaricamento
+            if (manual) return                                     // la finestra è già aperta
+            if (updater.mode === "auto" && updater.inPlace) updater.download(false)   // installa alla chiusura
+            else if (!updateDlg.visible && !licenseDlg.visible) updateDlg.showFound()
+        }
+        function onQuitRequested() { win.close() }               // chiede delle librerie non salvate, poi installa
+    }
     // Primo avvio: la licenza, una volta (dopo la schermata iniziale)
     Timer {
         interval: 2500; running: !appSettings.licenseNoticeSeen && (appSettings.uiTest === "" || appSettings.uiTest === "license")
@@ -671,7 +700,15 @@ ApplicationWindow {
             if (panel.mode === "VOICE") soundGrid.openFor(panel.bank, panel.program)
             else soundGrid.openForMode(panel.mode, panel.program)
         }
-        function onCategorySearchRequested(c) { categorySearch.openFor(c) }
+        // CATEGORY SEARCH apre la stessa griglia del data dial, già filtrata sulla categoria del suono scelto
+        // e su tutti i banchi (decisione dell'11 dicembre: più pratica della ricerca a tasti dello strumento)
+        function onCategorySearchRequested(c) {
+            if (panel.mode === "VOICE") soundGrid.openFor(panel.bank, panel.program)
+            else soundGrid.openForMode(panel.mode, panel.program)
+            if (panel.mode !== "VOICE") return
+            if (/^[A-Za-z]{2}$/.test(c)) soundGrid.category = c
+            soundGrid.allBanks = true
+        }
         function onInstrumentSettingsRequested() { instrDlg.open() }
     }
     CategorySearch {

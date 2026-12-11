@@ -49,7 +49,7 @@ Categoria e ricerca valgono anche in **Solo preferiti**. Alla riapertura la grig
 
 ![I pianoforti acustici di tutti i banchi](img/pannello-griglia-categoria.png){ .schermata } In PERFORM, MULTI e MASTER la griglia mostra le memorie del modo con i loro nomi, presi dalla [copia dello strumento](concetti.md#nellapp).
 
-[CATEGORY SEARCH] apre tutte le voci di una categoria, in tutti i banchi.
+[CATEGORY SEARCH] apre la stessa griglia, già filtrata sulla categoria del suono scelto e su **Tutti i banchi**.
 
 ```mermaid
 sequenceDiagram

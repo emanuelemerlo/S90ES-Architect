@@ -20,6 +20,9 @@ They open with **⚙ › Application settings…** (++ctrl+comma++) at the top r
 | **Log file** | **Keep log files for** | From 7 days to always. |
 | | **MIDI traffic**: **Write every MIDI message in the log** | Useful to report a communication problem. |
 | | **Copy today's log**, **Save today's log…** | To attach it to a report. |
+| **Updates** | **New versions**: **Ask**, **Automatic**, **Don't check** | What the app does when a new version comes out (see [Updates](#updates)). |
+| | **Channel**: **Final versions**, **Also betas** | Which versions to offer. If you use a beta you start from "Also betas". |
+| | **Check now** | Looks for a new version at once. |
 
 The connection settings (ports, Device Number, channel) are in the [MIDI connection](collegamento.md#the-midi-connection-window) window.
 
@@ -73,6 +76,22 @@ It is the right tool to understand what is going on: whether the instrument repl
 The app writes **one log file a day** in its data folder (subfolder `logs`); those older than the chosen period are deleted at start. The log records operations, errors and, if you switched it on, the MIDI traffic (long SysEx shortened to their first bytes).
 
 To report a problem: **Settings › Copy today's log** (and paste it into the report) or **Save today's log…**, better with **Write every MIDI message in the log** on while you repeat the operation. See also [Reporting a problem](problemi.md#reporting-a-problem).
+
+## Updates
+
+Once a day, shortly after starting, the app looks on GitHub for a new version. It only reads the list of releases: it sends nothing about you, your computer or how you use the app. Without a network it says nothing and tries again the next day. To check at once: **⚙ › Check for updates…**, or **Check now** in Settings or in **About**.
+
+When there is a new version a window opens with what is new:
+
+| Command | What it does |
+| --- | --- |
+| **Update now** | Downloads the new version, checks its fingerprint (SHA-256) and installs it. On Windows the installation starts when the app closes (it first asks about unsaved libraries) and then the app opens again; on Linux the new AppImage takes the place of the one in use, which stays next to it as a `.bak` copy. |
+| **Download** | Where the app cannot install by itself (macOS, portable Windows version, Linux without AppImage): opens the download in the browser. |
+| **Later** | Asks you again at the next check. |
+| **Skip this version** | Does not offer it again; later versions yes. |
+| **From now on, update automatically** | The next versions download by themselves and install when you close the app. It can be changed in Settings. |
+
+**Update now** is disabled while a transfer with the instrument is running or the MIDI Player is playing. A downloaded file that does not match the release fingerprint is deleted. Libraries, catalogue, copy of the instrument, set list and settings are not touched. At the first start of the new version the app shows what is new.
 
 ## About
 
