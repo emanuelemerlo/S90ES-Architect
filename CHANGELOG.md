@@ -2,7 +2,7 @@
 
 All notable changes to S90ES Architect. Versions follow [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 1.0.0-beta.2 — 11 December 2026
 
 - Themes: dark, light, high contrast or like the system (Settings › Theme); the instrument panel keeps its look.
 - Log viewer (⚙ › Log…): warnings and errors of all the days kept, at once; a whole day with search and MIDI traffic; copy rows.
