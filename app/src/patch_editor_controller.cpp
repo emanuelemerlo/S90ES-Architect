@@ -947,6 +947,21 @@ QString PatchEditorController::parameterHelp(const QString& id, const QString& n
     return helpFor(id, name, section, lang);
 }
 
+QString PatchEditorController::effectParamTitle(const QString& block, int n) const {
+    if (!patch_) return {};
+    const char* table = block == QLatin1String("Reverb") ? "REVERB_TYPES" : block == QLatin1String("Chorus") ? "CHORUS_TYPES"
+                      : block == QLatin1String("MEFF") ? "MASTER_FX_TYPES" : "INSFX_TYPES";
+    const auto& ed = def(kind_);
+    for (const auto& p : pr::all()) {
+        if (p.area != ed.common || std::string_view(p.table) != table) continue;
+        if (std::string_view(table) == "INSFX_TYPES" && QString::fromLatin1(p.name) != block) continue;
+        if (!pr::offset(p, 0)) continue;
+        const auto* ep = pr::effect_param(pr::get(*patch_, p, 0), n, std::string_view(table) == "INSFX_TYPES");
+        return ep ? QString::fromUtf8(ep->title) : QString();
+    }
+    return QStringLiteral("-");   // il blocco non è in questo editor (Master Effect in una voce…)
+}
+
 QVariantMap PatchEditorController::paramInfo(const QString& id, int index, const QString& lang) const {
     if (!patch_) return {};
     const auto* p = pr::find(id.toStdString());

@@ -165,6 +165,9 @@ public:
     // Lista dei tasti del Drum Kit: {index, label, on, wave, level, pan, panText, coarse, fine, alt, rev, cho, out, ...Id}
     Q_INVOKABLE QVariantList keySummary() const;
     Q_INVOKABLE QVariantMap paramInfo(const QString& id, int index, const QString& lang) const;
+    // Nome del parametro N dell'effetto scelto nel blocco ("InsA", "InsB", "Reverb", "Chorus", "MEFF"):
+    // spiega le destinazioni «InsA-P3», «Reverb P2»… con il parametro vero del tipo d'effetto in uso
+    Q_INVOKABLE QString effectParamTitle(const QString& block, int n) const;
     // Inserimento diretto: il testo come lo mostra l'editor («C3», «+12», «1/8», «250ms») o un numero
     Q_INVOKABLE bool setFromText(const QString& id, int index, const QString& text);
     // Salva nella libreria aperta nel Librarian, nella posizione scelta (bug 14, anche offline)

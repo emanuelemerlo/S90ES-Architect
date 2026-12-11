@@ -67,6 +67,14 @@ Envelopes, filters and EQ have a **graph** with points to drag. For key and velo
 
 A **"?"** next to a parameter means that only one source describes it or the sources disagree: the value is right, the description is to be checked on the instrument.
 
+### Choosing from a list
+
+Waves, arpeggio types, effects, filters, LFO shapes, tunings and the other lists open in a **grid** with a line under each name explaining it: for an arpeggio the time signature, bars and the kind of sound it is made for (from the Data List); for an effect its full name; for a wave what its code tells (stereo, mono, touch level, variant), marked *to check*. Filters, LFOs, velocity curves and EQs also have a small **picture**. At the top is what the parameter is for, at the bottom the explanation of the item under the pointer; search also finds words in the descriptions.
+
+In controller destinations (ASSIGN, Control Set) effect parameters show their **real name** for the effect type chosen now ("Reverb P1 · Reverb Time") or *not used*.
+
+With the instrument connected and **Live** on, **▶** plays a choice without closing: a note, the drum key or, for an arpeggio, a chord with the arpeggio on. Closing without choosing goes back to the previous value.
+
 ## Listening and comparing
 
 | Command | What it does |

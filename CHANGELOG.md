@@ -6,6 +6,7 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 - Windows: installer (`-setup.exe`) besides the portable `.zip`.
 - Updates: the app checks GitHub once a day (final versions or also betas), shows the release notes and, with the Windows installer or the Linux AppImage, downloads, verifies (SHA-256) and installs the new version. ⚙ › Check for updates….
+- Editor lists explained: each wave, arpeggio type, effect, filter, LFO shape, tuning, curve, destination and note value has a description (arpeggios with time signature, bars and sound type from the Data List; effect parameters in destinations with their real name), small pictures for filters/LFO/curves/EQ, and ▶ to listen without closing.
 - [CATEGORY SEARCH] opens the sound grid filtered on the category, in every bank.
 
 ## 1.0.0-beta.1 — first public beta

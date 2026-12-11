@@ -2,6 +2,7 @@
 #include "app_log.hpp"
 #include "app_settings.hpp"
 #include "update_controller.hpp"
+#include "option_help.hpp"
 #include "catalog_controller.hpp"
 #include "librarian_controller.hpp"
 #include "s90es/library.hpp"
@@ -108,10 +109,12 @@ int main(int argc, char* argv[]) {
     qInfo("startup.phase controllers %lld ms", startup.elapsed());
 
     UpdateController updater;   // aggiornamenti (specifica 13); prima del motore QML, che lo usa
+    OptionHelp optionHelp(&settings);   // spiegazioni delle voci delle liste dell'editor
     QQmlApplicationEngine engine;
     settings.attach(&engine);
     engine.rootContext()->setContextProperty(QStringLiteral("appSettings"), &settings);
     engine.rootContext()->setContextProperty(QStringLiteral("updater"), &updater);
+    engine.rootContext()->setContextProperty(QStringLiteral("optionHelp"), &optionHelp);
     engine.rootContext()->setContextProperty(QStringLiteral("catalog"), &catalog);
     engine.rootContext()->setContextProperty(QStringLiteral("librarian"), &librarian);
     engine.rootContext()->setContextProperty(QStringLiteral("voiceEditor"), &voiceEditor);
