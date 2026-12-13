@@ -80,4 +80,4 @@ L'app funziona anche senza strumento: tutto ciò che riguarda file, librerie e c
 | **Catalogo Suoni** | [Catalogo Suoni](catalogo.md) |
 | **MIDI Player** | [MIDI Player](player.md) |
 
-In alto a destra ci sono **Lavora offline**, l'indicatore del collegamento e ⚙ per le [Impostazioni](impostazioni.md). In basso, la barra di stato: a sinistra **MIDI ▸** (apre il [monitor MIDI](impostazioni.md#monitor-midi)) con il modo e il programma dello strumento, a destra gli avvisi dell'app.
+In alto a destra ci sono **Lavora offline**, l'indicatore del collegamento e ⚙ per le [Impostazioni](impostazioni.md). Durante un trasferimento lungo con lo strumento (letture e scritture di banchi, Store, copia di sicurezza) compare accanto una tastierina con i tasti che si accendono in onda, una frase e i dati passati: finché resta accesa lo strumento può rispondere in ritardo a tasti e note, ed è normale. In basso, la barra di stato: a sinistra **MIDI ▸** (apre il [monitor MIDI](impostazioni.md#monitor-midi)) con il modo e il programma dello strumento, a destra gli avvisi dell'app.

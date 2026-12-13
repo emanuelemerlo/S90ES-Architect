@@ -828,7 +828,7 @@ void PatchEditorController::setValue(const QString& id, int index, int value) {
     const int before = pr::get(*patch_, *p, inst);
     pr::set(*patch_, *p, inst, value);
     sendParam(*p, inst, value);
-    if (muted_.count(index)) applyMute(index);  // la parte zittita resta muta sullo strumento
+    if (isSilent(index)) applyMute(index);  // la parte zittita resta muta sullo strumento
     // Istanze modificate insieme (DRM-10): stessa variazione per i numeri, stesso valore per liste e interruttori
     if (p->per_instance && linked_.size() > 1 && linked_.count(index)) {
         const bool numeric = p->control == pr::Control::Value && std::string_view(p->table).empty() && !pr::effect_slot(*p);
@@ -1266,7 +1266,7 @@ void PatchEditorController::load(const s90es::Patch& p, const QString& source, b
     confirmed_ = confirmed;
     linked_.clear();
     muted_.clear();
-    solo_ = -1;
+    soloed_.clear();
     touched();
 }
 
@@ -1289,19 +1289,21 @@ void PatchEditorController::receive() {
         // un ascolto. Rileggendo la stessa patch quello 0 non diventa il volume vero: si tiene quello di
         // prima e le parti restano mute (prove dell'8/12/2026, «Samba Man»)
         const auto prevMuted = muted_;
-        const int prevSolo = solo_;
+        const auto prevSolo = soloed_;
+        std::set<int> prevSilent;
+        for (int index : partIndexes()) if (isSilent(index)) prevSilent.insert(index);
         const auto prevPatch = patch_;
         load(*p, midi_->simulated() ? tr("Simulator edit buffer") : tr("Instrument edit buffer"), true);
-        if (!prevMuted.empty() && prevPatch && prevPatch->kind() == patch_->kind() && prevPatch->name() == patch_->name()) {
+        if (!prevSilent.empty() && prevPatch && prevPatch->kind() == patch_->kind() && prevPatch->name() == patch_->name()) {
             if (const auto* vol = pr::find(kind_ == Kind::Performance ? "31xx0D" : "37xx0D")) {
-                for (int index : prevMuted) {
+                for (int index : prevSilent) {
                     const int i = instanceAt(index);
                     if (!pr::offset(*vol, i) || pr::get(*patch_, *vol, i) != 0) continue;
                     const int real = pr::get(*prevPatch, *vol, i);
                     for (auto* q : {&*patch_, &*original_, &*reference_}) pr::set(*q, *vol, i, real);
                 }
                 muted_ = prevMuted;
-                solo_ = prevSolo;
+                soloed_ = prevSolo;
                 touched();
             }
         }
@@ -1323,7 +1325,7 @@ void PatchEditorController::send() {
     if (!patch_) return;
     auto e = midi_->sendEditBuffer(*patch_, name());
     if (!e.isEmpty()) emit message(e);
-    for (int i : muted_) applyMute(i);
+    for (int i : partIndexes()) if (isSilent(i)) applyMute(i);
 }
 
 void PatchEditorController::store(int bank, int number, bool force) {
@@ -2013,40 +2015,62 @@ void PatchEditorController::applyMute(int index) {
     const auto* vol = pr::find(kind_ == Kind::Performance ? "31xx0D" : "37xx0D");
     const int i = instanceAt(index);
     if (!vol || !pr::offset(*vol, i)) return;
-    midi_->service().parameter_change(pr::address(*vol, i), pr::encode(*vol, muted_.count(index) ? 0 : pr::get(*patch_, *vol, i)));
+    midi_->service().parameter_change(pr::address(*vol, i), pr::encode(*vol, isSilent(index) ? 0 : pr::get(*patch_, *vol, i)));
 }
 
-void PatchEditorController::setMute(int index, bool on) {
-    if (on == bool(muted_.count(index))) return;
-    if (on) muted_.insert(index);
-    else muted_.erase(index);
-    solo_ = -1;
-    applyMute(index);
+QVariantList PatchEditorController::soloed() const {
+    QVariantList l;
+    for (int i : soloed_) l << i;
+    return l;
+}
+
+QVariantList PatchEditorController::silenced() const {
+    QVariantList l;
+    for (int i : partIndexes()) if (isSilent(i)) l << i;
+    return l;
+}
+
+std::set<int> PatchEditorController::partIndexes() const {
+    std::set<int> all;
+    for (const auto& x : partSummary()) all.insert(x.toMap().value("index").toInt());
+    return all;
+}
+
+void PatchEditorController::applySilence(const std::set<int>& before) {
+    for (int i : partIndexes())
+        if (bool(before.count(i)) != isSilent(i)) applyMute(i);
     if (!live_ || !midi_->online())
         emit message(tr("Muted only in the app: the instrument hears it when it is connected and Live is on."));
     ++revision_;
     emit voiceChanged();
 }
 
-bool PatchEditorController::isSolo(int index) const { return solo_ == index; }
+void PatchEditorController::setMute(int index, bool on) {
+    if (on == bool(muted_.count(index))) return;
+    std::set<int> before;
+    for (int i : partIndexes()) if (isSilent(i)) before.insert(i);
+    if (on) muted_.insert(index);
+    else muted_.erase(index);
+    applySilence(before);
+}
+
+bool PatchEditorController::isSolo(int index) const { return soloed_.count(index) > 0; }
 
 void PatchEditorController::solo(int index) {
-    const auto parts = partSummary();
-    std::set<int> all;
-    for (const auto& x : parts) all.insert(x.toMap().value("index").toInt());
-    auto old = muted_;
-    if (solo_ == index) {
-        solo_ = -1;
-        muted_.clear();
-    } else {
-        solo_ = index;
-        muted_ = all;
-        muted_.erase(index);
-    }
-    for (int i : all)
-        if (bool(old.count(i)) != bool(muted_.count(i))) applyMute(i);
-    ++revision_;
-    emit voiceChanged();
+    // Come in un mixer: S su più parti le fa ascoltare insieme, togliendo l'ultima S si sentono tutte
+    std::set<int> before;
+    for (int i : partIndexes()) if (isSilent(i)) before.insert(i);
+    if (soloed_.count(index)) soloed_.erase(index);
+    else soloed_.insert(index);
+    applySilence(before);
+}
+
+void PatchEditorController::allAudible() {
+    std::set<int> before;
+    for (int i : partIndexes()) if (isSilent(i)) before.insert(i);
+    muted_.clear();
+    soloed_.clear();
+    applySilence(before);
 }
 
 void PatchEditorController::pickAndRead(int bank, int number) {
@@ -2065,6 +2089,7 @@ QString PatchEditorController::openPatch(int bank, int number) {
         if (bank >= 0 && pre->msb(bank) == 63 && (pre->lsb(bank) == 8 || pre->lsb(bank) == 9 || pre->lsb(bank) == 40)) code = pre->lsb(bank);
     } else if (kind_ == Kind::Performance) code = 0x40;
     else if (kind_ == Kind::Multi) code = 0x41;
+    else if (kind_ == Kind::Master) code = 0x7F;
     if (midi_->online()) {
         const QString mode = QString::fromLatin1(def(kind_).mode);
         midi_->modeChange(mode);
@@ -2089,6 +2114,23 @@ QString PatchEditorController::openPatch(int bank, int number) {
     }
     return program && code < 0 ? tr("A preset opens only with the instrument connected: it is read from the instrument.")
                                : tr("Connect the instrument, or open in the Librarian the library with this position.");
+}
+
+QStringList PatchEditorController::memoryLabels() const {
+    QStringList out;
+    const int code = kind_ == Kind::Performance ? 0x40 : kind_ == Kind::Multi ? 0x41 : kind_ == Kind::Master ? 0x7F : -1;
+    const auto* b = code >= 0 ? lb::bank_info(std::uint8_t(code)) : nullptr;
+    if (!b) return out;
+    for (int i = 0; i < b->size; ++i) {
+        const QString n = lib_ ? lib_->instrumentLabel(code, i) : QString();
+        out << QStringLiteral("%1 %2").arg(i + 1, 3, 10, QLatin1Char('0')).arg(n.isEmpty() ? QStringLiteral("—") : n);
+    }
+    return out;
+}
+
+void PatchEditorController::openMemory(int number) {
+    const QString why = openPatch(-1, number);
+    if (!why.isEmpty()) emit message(why);
 }
 
 QVariantList PatchEditorController::userVoices() const {

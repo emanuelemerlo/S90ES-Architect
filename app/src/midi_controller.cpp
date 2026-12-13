@@ -30,7 +30,10 @@ MidiController::MidiController(Presets* presets, QObject* parent) : QObject(pare
     const QString auxIn = s.value(QStringLiteral("auxIn")).toString(), auxOut = s.value(QStringLiteral("auxOut")).toString();
     const bool auxThru = s.value(QStringLiteral("auxThru"), true).toBool(), auxTo = s.value(QStringLiteral("auxToInstrument"), true).toBool();
     s.endGroup();
-    transport_.tap = [this](bool out, s90es::ByteView m) { monitor_.add(out ? QStringLiteral("out") : QStringLiteral("in"), m); };
+    transport_.tap = [this](bool out, s90es::ByteView m) {
+        monitor_.add(out ? QStringLiteral("out") : QStringLiteral("in"), m);
+        if (m.size() >= 24 && m[0] == 0xF0) noteBulk(out, m.size());   // blocchi di Bulk Dump, non i Parameter Change
+    };
     if (!auxIn.isEmpty() || !auxOut.isEmpty()) setAux(auxIn, auxOut, auxThru, auxTo);
     else { auxThru_ = auxThru; auxToInstrument_ = auxTo; }
 
@@ -237,6 +240,7 @@ void MidiController::tick() {
     if (lastTick_ > 0) worstGap_ = std::max(worstGap_, start - lastTick_);
     lastTick_ = start;
     service_.poll(start);
+    updateTransfer(start);
     if (const auto dropped = transport_.takeInputDrops(); dropped)
         AppLog::event(AppLog::Level::Warning, QStringLiteral("midi"), QStringLiteral("input_queue_overflow"),
                       {{QStringLiteral("dropped_messages"), qint64(dropped)}});
@@ -400,6 +404,42 @@ void MidiController::sendShort(std::initializer_list<int> bytes, const QString& 
     s90es::Bytes b;
     for (int x : bytes) b.push_back(std::uint8_t(x));
     if (service_.send_short(b).empty()) { setLast(text); trackActivity(b.data(), b.size()); }
+}
+
+void MidiController::noteBulk(bool out, std::size_t n) {
+    (out ? lastBulkOut_ : lastBulkIn_) = clock_.elapsed();
+    transferBytes_ += qint64(n);
+}
+
+void MidiController::updateTransfer(qint64 now) {
+    // L'indicatore compare quando i Bulk Dump scorrono da più di 1 s (la lettura di una sola voce
+    // dopo un cambio di programma non lo accende) e resta un attimo dopo la fine, così una serie di
+    // letture non lo fa lampeggiare; mentre è acceso, anche l'attesa di una risposta lo tiene acceso
+    const qint64 last = std::max(lastBulkIn_, lastBulkOut_);
+    const bool flowing = now - last < 300;
+    const QString kind = lastBulkOut_ >= lastBulkIn_ ? QStringLiteral("write") : QStringLiteral("read");
+    if (!transferring_) {
+        if (!flowing) {
+            transferSince_ = -1;
+            transferBytes_ = 0;
+            return;
+        }
+        if (transferSince_ < 0) transferSince_ = now;
+        if (now - transferSince_ < 1000) return;
+        transferring_ = true;
+    } else if (now - last > 900 && !service_.busy()) {
+        transferring_ = false;
+        transferSince_ = -1;
+        transferBytes_ = shownBytes_ = 0;
+        emit transferChanged();
+        return;
+    } else if (kind == transferKind_ && (transferBytes_ == shownBytes_ || now - lastTransferEmit_ < 250)) {
+        return;
+    }
+    transferKind_ = kind;
+    shownBytes_ = transferBytes_;
+    lastTransferEmit_ = now;
+    emit transferChanged();
 }
 
 void MidiController::trackActivity(const std::uint8_t* m, std::size_t n) {

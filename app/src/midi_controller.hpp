@@ -138,6 +138,11 @@ public:
     // strumento non trasmette niente (prove del 4/12/2026): lo stato si legge con la patch e con un
     // Parameter Request ogni 1,5 s quando il servizio è libero.
     Q_PROPERTY(bool arpeggio READ arpeggio NOTIFY arpeggioChanged)
+    // Trasferimento lungo in corso (Bulk Dump che entrano o escono, o un'attesa di risposta lunga):
+    // l'indicatore in alto avvisa che lo strumento può rispondere in ritardo finché non finisce
+    Q_PROPERTY(bool transferring READ transferring NOTIFY transferChanged)
+    Q_PROPERTY(QString transferKind READ transferKind NOTIFY transferChanged)   // "read" o "write"
+    Q_PROPERTY(int transferBytes READ transferBytes NOTIFY transferChanged)
     bool arpeggio() const { return arpeggio_; }
     Q_INVOKABLE QString setArpeggio(bool on);  // vuoto se inviato, altrimenti il motivo
     // Control slider 1-4 del gruppo nel modo scelto sullo strumento: Control Change o Parameter Change,
@@ -156,6 +161,17 @@ public:
     int activeChannels() const { return activeMask_; }
     // Una nota su un canale (status 0x8n/0x9n/0xBn): aggiorna le note tenute; chiamata dal thread dell'interfaccia
     void trackActivity(const std::uint8_t* m, std::size_t n);
+public:
+    bool transferring() const { return transferring_; }
+    QString transferKind() const { return transferKind_; }
+    int transferBytes() const { return int(shownBytes_); }
+private:
+    void noteBulk(bool out, std::size_t n);
+    void updateTransfer(qint64 now);
+    qint64 lastBulkIn_ = -100000, lastBulkOut_ = -100000, transferSince_ = -1, lastTransferEmit_ = 0;
+    qint64 transferBytes_ = 0, shownBytes_ = 0;
+    bool transferring_ = false;
+    QString transferKind_ = QStringLiteral("read");
 
 signals:
     void transferFinished(const QString& what, const QString& error);
@@ -171,6 +187,7 @@ signals:
     // Note On suonata sullo strumento o sulla tastiera esterna, con la velocity (EDC-31: valori dalla tastiera)
     void noteIn(int note, int velocity, const QString& source);
     void activityChanged();
+    void transferChanged();
     // Blocco dell'area System (impostazioni di [UTILITY]) arrivato dallo strumento: 00 mid 00
     void systemBlock(int mid, const QByteArray& data);
     void pitchBendEvent(int value, const QString& source);

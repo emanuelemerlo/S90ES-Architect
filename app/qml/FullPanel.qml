@@ -163,7 +163,7 @@ Item {
 
     readonly property var layout: build(mode, group, bank, program, arpeggio, bypass, mute, editing,
                                         editor ? editor.instanceIndex : 0, editor ? editor.instancePage : false,
-                                        editor ? editor.muted : [])
+                                        editor ? editor.silenced : [])
     // MUTE: sullo strumento il tasto non trasmette niente (prove del 4/12/2026), quindi l'app fa da sé:
     // con MUTE acceso i tasti numerici accendono e spengono le parti (PERFORM 1-4, MULTI 1-16) mandando
     // il volume della parte a 0 e poi al valore della patch. Il LED acceso = parte che suona.
@@ -309,7 +309,7 @@ Item {
         for (var n = 0; n < 16; n++) {
             var x = 422 + (n % 8) * 74.3, y = n < 8 ? 398 : 500
             T("C", x + 6, y, String(n + 1), "#e8e8ea", 0.44)
-            var on = mute && !editing ? (n < muteParts && editor && editor.hasVoice && !partMuted(n))
+            var on = mute && !editing ? (n < muteParts && editor && editor.hasVoice && editor.silenced.indexOf(n) < 0)
                    : editing && editor ? (editor.instancePage && n - 8 === editor.instanceIndex) : n === num
             L("C", x - 28, y, on); B("C", x, y + 34, "Number " + (n + 1), "number#" + n, { lit: on })
         }

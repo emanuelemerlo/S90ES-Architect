@@ -35,6 +35,7 @@ flowchart LR
 | --- | --- |
 | **Leggi dallo strumento** | Legge il suono nell'edit buffer dello strumento, cioè quello scelto in quel momento. |
 | **Scegli una voce…** / **Scegli un kit…** | Mette lo strumento in modo VOICE sul programma scelto e lo legge nell'editor. |
+| **Scegli una performance…** / **un multi…** / **un master…** | Mostra le 128 posizioni utente con i nomi (dalla copia dello strumento o dalla libreria aperta). Con lo strumento collegato lo mette nel modo giusto sulla posizione scelta e la legge nell'editor; offline la apre dalla libreria aperta nel Librarian. Non serve passare dal pannello. |
 | **Dalla libreria** | Apre il suono selezionato nel Librarian. |
 | **Voce nuova ▾** (Kit nuovo, Performance nuova…) | Il menu *Nuovo suono*: **Da zero (Init)**, **Da una voce dello strumento…**, **Dalla posizione scelta nel Librarian**, **Dal Catalogo suoni…**. Un **Annulla** riporta il suono che c'era prima, con le sue modifiche. |
 
@@ -168,7 +169,7 @@ Quattro parti, ognuna con la sua voce, più gli effetti e l'arpeggio comuni.
 
 ![Il Performance Editor](img/editor-performance.png){ .schermata }
 
-- **MIXER**: tutte le parti in fila con voce, canale, volume, pan e mandate; **Mute** e **Solo** (solo un ascolto: sullo strumento la parte va a volume 0, ma il volume vero resta nella performance, anche se la rileggi dallo strumento). Il LED accanto al nome della parte si accende quando la parte riceve note sul suo canale: dal MIDI Player, dalla tastiera dell'app, da un controller esterno o suonando lo strumento.
+- **MIXER**: tutte le parti in fila con voce, canale, volume, pan e mandate; **Mute** e **Solo** (con **S** su una o più parti suonano solo quelle, senza zittire le altre una per una; **M** zittisce una parte anche se è in solo; **Tutte udibili** toglie tutti gli M e gli S. È solo un ascolto: sullo strumento la parte va a volume 0, ma il volume vero resta nella performance, anche se la rileggi dallo strumento). Il LED accanto al nome della parte si accende quando la parte riceve note sul suo canale: dal MIDI Player, dalla tastiera dell'app, da un controller esterno o suonando lo strumento.
 - **Cambiare la voce di una parte**: **Voce…** sotto il nome della parte nel MIXER, oppure **Scegli…** nella pagina **VOICE** della parte. Si apre la griglia dei suoni, con categorie, ricerca e preferiti; con **Dal vivo** la parte cambia subito anche sullo strumento.
 - **Voice Copier**: copia in una parte una voce utente o un drum kit della libreria aperta. Le opzioni portano con la voce il nome e la categoria, gli effetti (Reverb e Chorus, con le mandate) e l'arpeggio, così la parte suona come la voce in modo VOICE.
 - **Modifica** accanto alla voce della parte la apre nel Voice Editor (o nel Drum Kit Editor). Con lo strumento collegato la si sceglie e si legge dallo strumento; offline la si prende dalla libreria aperta, se è una voce utente. Una barra in alto ricorda da dove vieni: **Torna a Performance** rimette lo strumento nel modo della performance e le rimanda il suo edit buffer. Per tenere le modifiche alla voce, memorizzala (Store) prima di tornare.

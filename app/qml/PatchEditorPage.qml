@@ -201,6 +201,15 @@ Item {
                         tip: qsTr("Puts the instrument in VOICE mode on the chosen program and reads it into the editor")
                         onClicked: page.guardClose(function() { page.chooseVoiceRequested() })
                     }
+                    // Performance, Multi e Master: la posizione su cui lavorare, senza passare dal pannello
+                    Btn {
+                        visible: editor.kind === "performance" || editor.kind === "multi" || editor.kind === "master"
+                        text: page.tChooseMemory
+                        iconName: "dial"
+                        tip: midi.online ? qsTr("Puts the instrument in %1 mode on the chosen position and reads it into the editor").arg(editor.mode)
+                                         : qsTr("Offline: opens the position from the library open in the Librarian")
+                        onClicked: memoryPicker.openWith(page.tChooseMemory.replace("…", ""), editor.memoryLabels(), -1)
+                    }
                     Btn { id: newBtn; text: page.tNew + " ▾"; onClicked: newMenu.popup(newBtn, 0, newBtn.height); tip: qsTr("From scratch, from a preset, from the library or from the Sound catalogue; Undo goes back to the previous one") }
                     // Chiudere il patch (bug 14): con modifiche si chiede prima
                     Btn {
@@ -894,6 +903,7 @@ Item {
     }
     function testFind(t) { paramSearch.text = t }
     // Prova di EDC-31: arma il primo intervallo di tasti della pagina e suona due note
+    function testChooseMemory() { memoryPicker.openWith(page.tChooseMemory.replace("…", ""), editor.memoryLabels(), -1) }
     function testLearn() {
         for (var g = 0; g < page.groups.length; g++)
             for (var k = 0; k < page.groups[g].params.length; k++) {
@@ -1413,6 +1423,11 @@ Item {
         editor.instanceIndex = i
     }
     readonly property string tInstance: ({ voice: qsTr("Element"), drum: qsTr("key"), performance: qsTr("part"), multi: qsTr("part"), master: qsTr("zone") })[editor.kind] || ""
+    readonly property string tChooseMemory: ({ performance: qsTr("Choose a performance…"), multi: qsTr("Choose a multi…"), master: qsTr("Choose a master…") })[editor.kind] || ""
+    ListPicker {
+        id: memoryPicker
+        onChosen: function(i) { page.guardClose(function() { editor.openMemory(i) }) }
+    }
     ListPicker {
         id: swapPicker
         onChosen: function(i) { editor.swapInstances(page.element, i) }
