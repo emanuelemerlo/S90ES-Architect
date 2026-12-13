@@ -94,6 +94,8 @@ When there is a new version a window opens with what is new:
 | **Skip this version** | Does not offer it again; later versions yes. |
 | **From now on, update automatically** | The next versions download by themselves and install when you close the app. It can be changed in Settings. |
 
+**Going back**: if after an update the new version fails to open twice in a row, at the next start a window offers to **go back to the previous version**. In Settings, under Updates, **Go back to …** does the same whenever you want. On Linux the `.bak` copy of the AppImage is put back; otherwise the app downloads and installs the previous version, checked like an update. The version you left is not proposed again until a newer one comes out.
+
 **Update now** is disabled while a transfer with the instrument is running or the MIDI Player is playing. A downloaded file that does not match the release fingerprint is deleted. Libraries, catalogue, copy of the instrument, set list and settings are not touched. At the first start of the new version the app shows what is new.
 
 ## About

@@ -67,6 +67,8 @@ Inviluppi, filtri ed EQ hanno un **grafico** con i punti da trascinare. Per gli 
 
 **Cercare un parametro**: il campo **Cerca un parametro…** in cima alle pagine trova un parametro per nome (anche quello dello strumento), pagina o gruppo; un clic, o ++enter++, apre la pagina e lo sceglie. Ogni risultato, e la striscia in basso, dice **dove si trova sullo strumento**, per esempio `VOICE ▸ EDIT ▸ ELEMENT 2 ▸ [F3] FILTER ▸ FEG`.
 
+**Note e velocity dalla tastiera**: accanto ai campi di nota e di velocity (estensioni, intervalli di velocity, punti di scalatura) c'è **🎹**: premilo e suona un tasto sullo strumento o sulla tastiera esterna, e la nota (o la sua velocity) diventa il valore. Per un intervallo servono due tasti, uno per estremo. Premendo di nuovo 🎹, o con ++esc++, si annulla.
+
 **Tempo dell'arpeggio**: accanto a **Tempo** c'è **Tap**: batti i quarti (almeno due tocchi; si ricomincia dopo due secondi di pausa). Con il parametro scelto va bene anche la barra spaziatrice.
 
 **SysEx di un parametro**: il pulsante **⋯** ha **Copia il SysEx (Parameter Change)**, il messaggio che l'editor invia per quel valore; ++ctrl+shift+c++ copia quello del parametro scelto. Con *Mostra l'indirizzo SysEx dei parametri* acceso, il messaggio è anche nella striscia in basso.
@@ -135,7 +137,7 @@ flowchart LR
 | **Chiudi** | Chiude il suono; se ci sono modifiche, l'app chiede se salvarle prima. |
 
 !!! warning "Store"
-    Lo Store sostituisce la posizione dello strumento e non si recupera dallo strumento. Se non l'hai salvata, fai prima una copia di sicurezza (vedi [Guida rapida](guida-rapida.md#1-fare-una-copia-di-sicurezza-della-memoria)). Con la comunicazione instabile lo Store è spento, salvo conferma esplicita.
+    Lo Store sostituisce la posizione dello strumento e non si recupera dallo strumento. Al primo Store, se non c'è ancora una copia di sicurezza, l'app propone di farla (vedi [La copia di sicurezza](librarian.md#la-copia-di-sicurezza)). Con la comunicazione instabile lo Store è spento, salvo conferma esplicita.
 
 ## Se il collegamento si interrompe
 
@@ -171,6 +173,7 @@ Quattro parti, ognuna con la sua voce, più gli effetti e l'arpeggio comuni.
 - **Voice Copier**: copia in una parte una voce utente o un drum kit della libreria aperta. Le opzioni portano con la voce il nome e la categoria, gli effetti (Reverb e Chorus, con le mandate) e l'arpeggio, così la parte suona come la voce in modo VOICE.
 - **Modifica** accanto alla voce della parte la apre nel Voice Editor (o nel Drum Kit Editor). Con lo strumento collegato la si sceglie e si legge dallo strumento; offline la si prende dalla libreria aperta, se è una voce utente. Una barra in alto ricorda da dove vieni: **Torna a Performance** rimette lo strumento nel modo della performance e le rimanda il suo edit buffer. Per tenere le modifiche alla voce, memorizzala (Store) prima di tornare.
 - L'interruttore della parte (Layer Switch) la toglie dal suono senza perderne le impostazioni.
+- **Voci utente**: se le parti usano voci USER, una riga sotto i comandi le elenca e dice se nella libreria aperta mancano o sono diverse da quelle dello strumento. La performance non contiene le voci: altrove suonerebbe diversa. **Copia le voci nella libreria** le prende dalla copia dello strumento; salvando la performance nella libreria l'app chiede se copiarle insieme. Vale anche per il multi.
 
 ### Multi
 

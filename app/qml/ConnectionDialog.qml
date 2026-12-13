@@ -48,6 +48,7 @@ Popup {
     component Hint: Text { color: Theme.textDim; font.pixelSize: 12; wrapMode: Text.WordWrap }
     component Btn: Button {
         id: b
+        Accessible.name: b.text.length <= 2 && b.tip !== undefined && b.tip !== "" ? b.tip : b.text
         property bool primary: false
         property string tip: ""
         ToolTip.visible: tip !== "" && hovered

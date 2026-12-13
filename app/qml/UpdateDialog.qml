@@ -46,6 +46,7 @@ Popup {
                 : dlg.st === "checking" ? qsTr("Checking for updates…")
                 : dlg.st === "uptodate" ? qsTr("S90ES Architect is up to date")
                 : dlg.st === "error" ? qsTr("Update")
+                : updater.rollingBack ? qsTr("Going back to version %1").arg(updater.latestVersion)
                 : qsTr("Version %1 is available").arg(updater.latestVersion)
         }
         Text {

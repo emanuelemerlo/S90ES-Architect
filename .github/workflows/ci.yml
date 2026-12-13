@@ -1,11 +1,11 @@
-# Verifica a ogni push su main e a ogni pull request, su Windows e Linux:
+# Verifica a ogni push su main e su develop (il ramo di sviluppo) e a ogni pull request, su Windows e Linux:
 # nucleo e test, applicazione completa con Qt, prova di avvio senza finestra.
 # macOS ha poche macchine lente: gira a parte (macos.yml), una volta al giorno o a mano.
 name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
     paths-ignore: ["manuale/**", "**.md", "mkdocs*.yml"]
   pull_request:
     paths-ignore: ["manuale/**", "**.md", "mkdocs*.yml"]

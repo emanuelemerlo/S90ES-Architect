@@ -1,5 +1,6 @@
 # macOS: le macchine di GitHub sono poche e lente, quindi niente verifica a ogni push.
-# Gira alle 6:00 ora italiana, solo se nelle ultime 24 ore c'è stata attività su qualche pull request,
+# Gira alle 6:00 ora italiana, solo se nelle ultime 24 ore c'è stata attività su qualche pull request
+# o un commit sul ramo develop (che allora è quello provato),
 # oppure a mano (Actions › macOS › Run workflow).
 # Il cron di GitHub è in UTC: le due righe coprono l'ora solare (05:00 UTC) e l'ora legale (04:00 UTC);
 # il primo passo lascia proseguire solo quella che cade alle 6 a Roma in quel periodo dell'anno.
@@ -20,6 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       run: ${{ steps.check.outputs.run }}
+      ref: ${{ steps.check.outputs.ref }}
     steps:
       - id: check
         env:
@@ -36,7 +38,11 @@ jobs:
           since=$(date -u -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ)
           n=$(gh api -X GET search/issues -f q="repo:${{ github.repository }} is:pr updated:>=$since" --jq .total_count)
           echo "Pull requests with activity since $since: $n"
-          if [ "$n" -gt 0 ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi
+          # Commit sul ramo di sviluppo: si prova develop (lì si lavora senza pull request)
+          d=$(gh api -X GET "repos/${{ github.repository }}/commits" -f sha=develop -f since="$since" --jq length 2>/dev/null || echo 0)
+          echo "Commits on develop since $since: $d"
+          if [ "$d" -gt 0 ]; then echo "ref=develop" >> "$GITHUB_OUTPUT"; fi
+          if [ "$n" -gt 0 ] || [ "$d" -gt 0 ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi
 
   macos:
     name: App (macOS)
@@ -45,6 +51,8 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.gate.outputs.ref }}
       - uses: seanmiddleditch/gha-setup-ninja@v5
       - name: Qt
         uses: jurplel/install-qt-action@v4

@@ -2,6 +2,15 @@
 
 All notable changes to S90ES Architect. Versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+- Safety copy: before the first write to the instrument the app reads its memory and saves it as a library file that does not change; it can be skipped.
+- Performance and Multi: the parts' user voices are listed, with whether the open library misses them or has different ones; they can be copied from the instrument's copy, also when saving to the library.
+- Editors: 🎹 next to note and velocity fields sets the value from a key played on the instrument or an external keyboard (two keys for a range).
+- Updates: if a new version fails to start twice, the app offers to go back to the previous one; also from Settings.
+- Accessibility: parameters, lists and symbol buttons have names and values for screen readers.
+- Less MIDI traffic after a sound change: the app no longer reads other memories with the same name nor the edit buffer twice; a preset is not read at all, a user memory once; the ARPEGGIO switch is checked every 2 s and not during a change.
+
 ## 1.0.0-beta.2 — 11 December 2026
 
 - Themes: dark, light, high contrast or like the system (Settings › Theme); the instrument panel keeps its look.

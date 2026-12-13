@@ -67,6 +67,8 @@ Envelopes, filters and EQ have a **graph** with points to drag. For key and velo
 
 **Finding a parameter**: the **Find a parameter…** field at the top of the pages finds a parameter by name (the instrument's too), page or group; a click, or ++enter++, opens the page and chooses it. Each result, and the strip at the bottom, says **where it is on the instrument**, for example `VOICE ▸ EDIT ▸ ELEMENT 2 ▸ [F3] FILTER ▸ FEG`.
 
+**Notes and velocity from the keyboard**: next to note and velocity fields (key ranges, velocity ranges, scaling points) there is **🎹**: press it and play a key on the instrument or on the external keyboard, and the note (or its velocity) becomes the value. A range takes two keys, one per end. Pressing 🎹 again, or ++esc++, cancels.
+
 **Arpeggio tempo**: next to **Tempo** there is **Tap**: tap the beats (at least two taps; it starts again after a two-second pause). With the parameter chosen, the space bar works too.
 
 **A parameter's SysEx**: the **⋯** button has **Copy the SysEx (Parameter Change)**, the message the editor sends for that value; ++ctrl+shift+c++ copies the one of the chosen parameter. With *Show the SysEx address of the parameters* on, the message is also in the strip at the bottom.
@@ -135,7 +137,7 @@ flowchart LR
 | **Close** | Closes the sound; if there are changes, the app asks whether to save them first. |
 
 !!! warning "Store"
-    Store replaces the instrument's position and it cannot be recovered from the instrument. If you have not saved it, make a backup first (see [Quick guide](guida-rapida.md#1-back-up-the-memory)). With unstable communication Store is off, unless you confirm explicitly.
+    Store replaces the instrument's position and it cannot be recovered from the instrument. At the first Store, if there is no safety copy yet, the app offers to make one (see [The safety copy](librarian.md#the-safety-copy)). With unstable communication Store is off, unless you confirm explicitly.
 
 ## If the connection drops
 
@@ -171,6 +173,7 @@ Four parts, each with its own voice, plus the common effects and arpeggio.
 - **Voice Copier**: copies a user voice or a drum kit of the open library into a part. The options bring along with the voice its name and category, the effects (Reverb and Chorus, with the sends) and the arpeggio, so that the part sounds like the voice in VOICE mode.
 - **Edit** next to the part's voice opens it in the Voice Editor (or the Drum Kit Editor). With the instrument connected it is chosen and read from the instrument; offline it is taken from the open library, if it is a user voice. A bar at the top reminds you where you came from: **Back to Performance** puts the instrument back in the performance's mode and sends it its edit buffer again. To keep the changes to the voice, store it (Store) before going back.
 - The part's switch (Layer Switch) takes it out of the sound without losing its settings.
+- **User voices**: if the parts use USER voices, a line below the commands lists them and says whether they are missing in the open library or differ from the instrument's. The performance does not contain the voices: elsewhere it would sound different. **Copy the voices into the library** takes them from the copy of the instrument; when you save the performance in the library the app asks whether to copy them too. The same holds for the multi.
 
 ### Multi
 

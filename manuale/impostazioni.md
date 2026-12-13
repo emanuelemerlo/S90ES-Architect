@@ -94,6 +94,8 @@ Quando c'è una versione nuova si apre una finestra con le sue novità:
 | **Salta questa versione** | Non la propone più; le versioni successive sì. |
 | **Da ora aggiorna in automatico** | Le prossime versioni si scaricano da sole e si installano quando chiudi l'app. Si cambia nelle Impostazioni. |
 
+**Tornare indietro**: se dopo un aggiornamento la versione nuova non arriva ad aprirsi per due volte di fila, al successivo avvio una finestra propone di **tornare alla versione precedente**. Anche nelle Impostazioni, sotto Aggiornamenti, **Torna alla …** fa lo stesso quando vuoi. Su Linux si rimette la copia `.bak` dell'AppImage; altrimenti l'app scarica e installa la versione precedente, controllata come un aggiornamento. Quella lasciata non viene riproposta finché non esce una versione più nuova.
+
 **Aggiorna ora** è spento mentre è in corso un trasferimento con lo strumento o suona il MIDI Player. Un file scaricato che non corrisponde all'impronta della versione viene cancellato. Librerie, catalogo, copia dello strumento, scaletta e impostazioni non si toccano. Al primo avvio della versione nuova l'app ne mostra le novità.
 
 ## Informazioni

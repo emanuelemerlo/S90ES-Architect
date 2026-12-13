@@ -303,3 +303,6 @@ QString AppSettings::releaseNotes() const {
 void AppSettings::copyText(const QString& text) const {
     if (auto* c = QGuiApplication::clipboard()) c->setText(text);
 }
+
+QVariant AppSettings::value(const QString& key, const QVariant& fallback) const { return QSettings().value(key, fallback); }
+void AppSettings::setValue(const QString& key, const QVariant& v) { QSettings().setValue(key, v); }

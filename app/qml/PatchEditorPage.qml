@@ -140,6 +140,7 @@ Item {
 
     component Btn: Button {
         id: b
+        Accessible.name: b.text.length <= 2 && b.tip !== undefined && b.tip !== "" ? b.tip : b.text
         property bool primary: false
         property string tip: ""
         implicitHeight: 30
@@ -233,8 +234,8 @@ Item {
                 }
                 // Modifiche e confronto: annulla, A/B, reset
                 ToolGroup {
-                    Btn { text: "↶"; tip: qsTr("Undo"); enabled: editor.canUndo; onClicked: editor.undo() }
-                    Btn { text: "↷"; tip: qsTr("Redo"); enabled: editor.canRedo; onClicked: editor.redo() }
+                    Btn { text: "↶"; tip: qsTr("Undo"); enabled: editor.canUndo; onClicked: editor.undo(); Accessible.name: qsTr("Undo") }
+                    Btn { text: "↷"; tip: qsTr("Redo"); enabled: editor.canRedo; onClicked: editor.redo(); Accessible.name: qsTr("Redo") }
                     // A/B con due fotografie (bug 13): A e B mostrano cosa contengono e quale è caricata;
                     // «Fotografa» mette i valori attuali nello slot scelto
                     Rectangle {
@@ -293,6 +294,53 @@ Item {
                         tip: qsTr("Back to the starting values, as opened or last stored (Undo brings the changes back)")
                     }
                 }
+                }
+            }
+        }
+
+        // PRF-11: voci utente usate dalle parti. Il file della performance (o del multi) non le contiene:
+        // se nella libreria mancano o sono diverse da quelle dello strumento, altrove suonerebbe diversa
+        Rectangle {
+            id: userVoicesBar
+            Layout.fillWidth: true
+            property var list: []
+            function refresh() { list = (editor.kind === "performance" || editor.kind === "multi") && editor.hasVoice ? editor.userVoices() : [] }
+            Connections { target: editor; function onVoiceChanged() { userVoicesBar.refresh() } }
+            Connections { target: librarian; function onMirrorChanged() { userVoicesBar.refresh() } }
+            Component.onCompleted: refresh()
+            readonly property int missing: list.filter(function(v) { return v.status === "missing" || v.status === "unknown-missing" }).length
+            readonly property int different: list.filter(function(v) { return v.status === "different" }).length
+            readonly property int copyable: list.filter(function(v) { return v.status === "missing" || v.status === "different" }).length
+            visible: list.length > 0
+            implicitHeight: uvRow.implicitHeight + 12
+            radius: 6
+            color: missing + different > 0 ? Theme.warnBg : Theme.surface
+            border.color: missing + different > 0 ? Theme.warnEdge : Theme.border
+            RowLayout {
+                id: uvRow
+                anchors.fill: parent; anchors.margins: 6; anchors.leftMargin: 10
+                spacing: 10
+                Text {
+                    Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.text; font.pixelSize: 12
+                    text: {
+                        var l = userVoicesBar.list, names = []
+                        for (var i = 0; i < l.length && i < 4; i++) names.push(l[i].label + (l[i].name ? " «" + l[i].name + "»" : ""))
+                        var s = qsTr("Uses %n user voice(s): ", "", l.length) + names.join(", ") + (l.length > 4 ? "…" : "") + "."
+                        if (userVoicesBar.missing) s += " " + qsTr("%n missing in the open library.", "", userVoicesBar.missing)
+                        if (userVoicesBar.different) s += " " + qsTr("%n different from the instrument.", "", userVoicesBar.different)
+                        var unknown = l.filter(function(v) { return v.status === "unknown" }).length
+                        if (userVoicesBar.missing + userVoicesBar.different === 0)
+                            s += " " + (unknown ? qsTr("The instrument's memory has not been read: the library cannot be compared with it.")
+                                                : qsTr("The open library has the same voices as the instrument."))
+                        else s += " " + qsTr("Elsewhere it would sound different: keep the voices with it.")
+                        return s
+                    }
+                }
+                Btn {
+                    visible: userVoicesBar.copyable > 0
+                    text: qsTr("Copy the voices into the library")
+                    tip: qsTr("Copies the missing or different voices from the instrument's copy into the open library (one Undo in the Librarian)")
+                    onClicked: { editor.copyUserVoicesToLibrary(); userVoicesBar.refresh() }
                 }
             }
         }
@@ -845,6 +893,17 @@ Item {
         return out
     }
     function testFind(t) { paramSearch.text = t }
+    // Prova di EDC-31: arma il primo intervallo di tasti della pagina e suona due note
+    function testLearn() {
+        for (var g = 0; g < page.groups.length; g++)
+            for (var k = 0; k < page.groups[g].params.length; k++) {
+                var q = page.groups[g].params[k]
+                if (q.widget === "range" && learnKind(q) === "note") {
+                    armLearn(q, page.element); midi.noteIn(48, 100, "test"); midi.noteIn(36, 90, "test")
+                    console.log("LEARN", editor.paramInfo(q.low.id, page.element, "").text, editor.paramInfo(q.high.id, page.element, "").text); return
+                }
+            }
+    }
     function goToParam(r) {
         page.mixer = false
         editor.page = r.page
@@ -938,6 +997,21 @@ Item {
                                     "picker": pickerButton, "combo": combo, "bipolar": bipolar, "range": range,
                                     "slider": slider })[row.param.widget] || slider
             }
+            // EDC-31: la nota (o la velocity) suonata diventa il valore
+            AbstractButton {
+                id: learnBtn
+                visible: page.learnKind(row.param) !== ""
+                readonly property bool armed: page.learn !== null && page.learn.key === row.param.id + ":" + row.inst
+                Layout.preferredWidth: appSettings.touchMode ? 44 : 30; Layout.fillHeight: true
+                enabled: midi.online || midi.auxIn !== ""
+                onClicked: page.armLearn(row.param, row.inst)
+                Accessible.name: armed ? qsTr("Waiting for a key: play it, or press again to cancel") : (page.learnKind(row.param) === "note" ? qsTr("Set by playing a key") : qsTr("Set by the velocity of a key"))
+                ToolTip.visible: hovered || armed; ToolTip.delay: armed ? 0 : 500
+                ToolTip.text: armed ? (page.learn.high ? (page.learn.first < 0 ? qsTr("Play the first end of the range…") : qsTr("Now play the other end…")) : qsTr("Play a key on the instrument or on the external keyboard…"))
+                            : page.learnKind(row.param) === "note" ? qsTr("Play a key: it becomes the value (a range takes two keys)") : qsTr("Play a key: its velocity becomes the value (a range takes two keys)")
+                contentItem: Text { text: "🎹"; font.pixelSize: 14; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; opacity: learnBtn.enabled ? 1 : 0.35 }
+                background: Rectangle { radius: 4; color: learnBtn.armed ? Theme.accent : (learnBtn.hovered ? Theme.hover : "transparent"); border.color: learnBtn.armed ? Theme.accent : Theme.border }
+            }
             // Tap tempo (EDC-35): si battono i quarti; anche con la barra spaziatrice sul parametro scelto
             AbstractButton {
                 id: tapBtn
@@ -970,7 +1044,7 @@ Item {
                 visible: row.param.widget !== "patch"
                 opacity: row.chosen || hovered || appSettings.touchMode ? 1 : 0.25
                 onClicked: { editor.selected = row.param.id; page.openParamMenu(row, more) }
-                Accessible.name: qsTr("Options of %1").arg(row.param.name)
+                Accessible.name: qsTr("Options of %1").arg(page.a11yName(row.param))
                 contentItem: Text { text: "⋯"; color: more.hovered ? Theme.accent : Theme.textDim; font.pixelSize: 16; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                 background: Rectangle { radius: 4; color: more.hovered ? Theme.surface2 : "transparent" }
             }
@@ -1040,7 +1114,8 @@ Item {
         }
         Component {
             id: sw
-            Check { checked: row.p.value !== 0; text: row.p.text; onToggled: editor.setValue(row.param.id, row.inst, checked ? 1 : 0) }
+            Check { checked: row.p.value !== 0; text: row.p.text; onToggled: editor.setValue(row.param.id, row.inst, checked ? 1 : 0)
+                    Accessible.name: page.a11yName(row.param); Accessible.description: page.a11yValue(row.p) }
         }
         Component {
             id: combo
@@ -1050,6 +1125,8 @@ Item {
                 model: editor.tableLabels(row.param.table)
                 currentIndex: editor.tableIndex(row.param.table, row.p.value)
                 onActivated: function(i) { editor.setValue(row.param.id, row.inst, editor.tableValue(row.param.table, i)) }
+                Accessible.name: page.a11yName(row.param) + ": " + cb.displayText
+                Accessible.description: helpKey !== "" ? (optionHelp.item(helpKey, cb.displayText).text || "") : ""
                 contentItem: Text { leftPadding: 8; text: cb.currentIndex >= 0 ? cb.displayText : (row.p.text !== "" ? row.p.text : "—"); color: Theme.text; font.pixelSize: 12; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
                 background: Rectangle { radius: 5; color: Theme.surface; border.color: Theme.borderStrong }
                 // Tendina con i colori dell'app (lo stile di base la fa nera)
@@ -1100,7 +1177,8 @@ Item {
                         required property int index
                         width: (seg.parent.width - (seg.labels.length - 1) * 2) / seg.labels.length; height: 24
                         onClicked: editor.setValue(row.param.id, row.inst, seg.own ? index : editor.tableValue(row.param.table, index))
-                        Accessible.role: Accessible.RadioButton; Accessible.name: row.param.name + " " + modelData
+                        Accessible.role: Accessible.RadioButton; Accessible.name: page.a11yName(row.param) + " " + modelData
+                        Accessible.checked: sb.index === seg.cur; Accessible.description: help.text || ""
                         // Spiegazione della voce (OptionHelp): disegnino accanto al nome e suggerimento
                         readonly property var help: optionHelp.item(optionHelp.key(row.param.table, row.param.name), sb.modelData)
                         ToolTip.visible: sb.hovered && (help.text || "") !== ""; ToolTip.delay: 400; ToolTip.text: help.text || ""
@@ -1131,6 +1209,7 @@ Item {
                 from: 0; to: Math.max(1, count - 1); stepSize: 1; snapMode: Slider.SnapAlways
                 value: editor.tableIndex(row.param.table, row.p.value)
                 onMoved: editor.setValue(row.param.id, row.inst, editor.tableValue(row.param.table, Math.round(value)))
+                Accessible.name: page.a11yName(row.param); Accessible.description: page.a11yValue(row.p)
                 background: Rectangle { x: st.leftPadding; y: st.topPadding + st.availableHeight / 2 - 2; width: st.availableWidth; height: 4; radius: 2; color: Theme.track
                     Rectangle { width: st.visualPosition * parent.width; height: 4; radius: 2; color: Theme.accent } }
                 handle: Rectangle { x: st.leftPadding + st.visualPosition * (st.availableWidth - width); y: st.topPadding + st.availableHeight / 2 - 7; width: 14; height: 14; radius: 7; color: st.pressed ? Theme.text : Theme.textSoft }
@@ -1148,7 +1227,9 @@ Item {
                     listPicker.paramId = row.param.id; listPicker.table = row.param.table; listPicker.inst = row.inst
                     listPicker.openWith(row.param.name, pb.labels, pb.cur, optionHelp.key(row.param.table, row.param.name))
                 }
-                Accessible.name: row.param.name + ": " + (pb.labels[pb.cur] || "")
+                Accessible.role: Accessible.Button
+                Accessible.name: page.a11yName(row.param) + ": " + (pb.labels[pb.cur] || row.p.text || "").split("|").slice(-1)[0]
+                Accessible.description: qsTr("Opens the list to choose from")
                 contentItem: RowLayout {
                     spacing: 4
                     Text { Layout.fillWidth: true; leftPadding: 8; text: (pb.labels[pb.cur] || row.p.text).split("|").slice(-2).join(" · "); color: Theme.text; font.pixelSize: 12; elide: Text.ElideRight }
@@ -1166,6 +1247,7 @@ Item {
                 from: row.param.min; to: row.param.max; stepSize: 1
                 value: row.p.value
                 onMoved: editor.setValue(row.param.id, row.inst, Math.round(value))
+                Accessible.name: page.a11yName(row.param); Accessible.description: page.a11yValue(row.p)
                 readonly property real zero: row.param.table === "PAN" ? 0.5 : Math.max(0, Math.min(1, (-row.param.offset - row.param.min) / Math.max(1, row.param.max - row.param.min)))
                 background: Rectangle { x: bp.leftPadding; y: bp.topPadding + bp.availableHeight / 2 - 2; width: bp.availableWidth; height: 4; radius: 2; color: Theme.track
                     Rectangle { x: Math.min(bp.zero, bp.visualPosition) * parent.width; width: Math.abs(bp.visualPosition - bp.zero) * parent.width; height: 4; radius: 2; color: Theme.accent }
@@ -1183,6 +1265,7 @@ Item {
                 second.value: row.p.high.value
                 first.onMoved: editor.setValue(row.p.low.id, row.inst, Math.round(first.value))
                 second.onMoved: editor.setValue(row.p.high.id, row.inst, Math.round(second.value))
+                Accessible.name: page.a11yName(row.param); Accessible.description: page.a11yValue(row.p)
                 background: Rectangle { x: rs.leftPadding; y: rs.topPadding + rs.availableHeight / 2 - 2; width: rs.availableWidth; height: 4; radius: 2; color: Theme.track
                     Rectangle { x: rs.first.visualPosition * parent.width; width: (rs.second.visualPosition - rs.first.visualPosition) * parent.width; height: 4; radius: 2; color: Theme.accent } }
                 first.handle: Rectangle { x: rs.leftPadding + rs.first.visualPosition * (rs.availableWidth - width); y: rs.topPadding + rs.availableHeight / 2 - 7; width: 14; height: 14; radius: 7; color: rs.first.pressed ? Theme.text : Theme.textSoft }
@@ -1197,6 +1280,7 @@ Item {
                 value: row.p.value
                 live: true
                 onMoved: editor.setValue(row.param.id, row.inst, Math.round(value))
+                Accessible.name: page.a11yName(row.param); Accessible.description: page.a11yValue(row.p)
                 background: Rectangle { x: sl.leftPadding; y: sl.topPadding + sl.availableHeight / 2 - 2; width: sl.availableWidth; height: 4; radius: 2; color: Theme.track
                     Rectangle { width: sl.visualPosition * parent.width; height: 4; radius: 2; color: Theme.accent } }
                 handle: Rectangle { x: sl.leftPadding + sl.visualPosition * (sl.availableWidth - width); y: sl.topPadding + sl.availableHeight / 2 - 7; width: 14; height: 14; radius: 7; color: sl.pressed ? Theme.text : Theme.textSoft }
@@ -1213,6 +1297,9 @@ Item {
     // Tipo di curva di un gruppo: filtro dell'Element o del tasto, EQ dell'Element, del tasto o della parte
     // Nome del parametro come lo spiega OptionHelp («Vibrato (intonazione)» per «PitchMod»); %1, %2… sono
     // i valori di altri parametri (la destinazione del box dell'LFO comune, sorgente e destinazione del Control Set)
+    // Accessibilità (EDC-41): nome comprensibile del parametro e valore attuale per lo screen reader
+    function a11yName(q) { return labelOf(q) }
+    function a11yValue(p) { return p && p.text !== undefined ? String(p.text) : "" }
     function labelOf(q) {
         var l = optionHelp.label(q.id)
         if (!l.text) return q.name
@@ -1220,6 +1307,39 @@ Item {
         for (var i = 0; i < refs.length; i++) s = s.replace("%" + (i + 1), editor.paramInfo(refs[i], page.element, "").text || "?")
         return s
     }
+    // Valori dalla tastiera MIDI (EDC-31): 🎹 accanto a un campo di nota o di velocity, poi si suona un tasto
+    // sullo strumento o sulla tastiera esterna. Per un intervallo il primo tasto è un estremo, il secondo l'altro.
+    property var learn: null   // {kind: "note"|"velocity", low: {id, inst}, high: {id, inst}|null, first: -1, key}
+    function learnKind(q) {
+        var p = q.widget === "range" ? q.low : q
+        if (!p) return ""
+        if (p.table === "NOTENAME") return "note"
+        if (String(p.name).indexOf("Velocity") >= 0 || String(q.name).indexOf("Velocity") >= 0) return "velocity"
+        return ""
+    }
+    function armLearn(q, inst) {
+        var k = learnKind(q)
+        if (!k) return
+        var key = q.id + ":" + inst
+        if (learn && learn.key === key) { learn = null; return }   // secondo clic: annulla
+        learn = { kind: k, key: key, first: -1,
+                  low: { id: q.widget === "range" ? q.low.id : q.id, inst: inst },
+                  high: q.widget === "range" ? { id: q.high.id, inst: inst } : null }
+    }
+    Connections {
+        target: midi
+        enabled: page.learn !== null && page.visible
+        function onNoteIn(note, velocity, source) {
+            var l = page.learn, v = l.kind === "note" ? note : velocity
+            if (!l.high) { editor.setValue(l.low.id, l.low.inst, v); page.learn = null; return }
+            if (l.first < 0) { l.first = v; editor.setValue(l.low.id, l.low.inst, v); editor.setValue(l.high.id, l.high.inst, v); page.learn = l; return }
+            editor.setValue(l.low.id, l.low.inst, Math.min(l.first, v))
+            editor.setValue(l.high.id, l.high.inst, Math.max(l.first, v))
+            page.learn = null
+        }
+    }
+    Keys.onEscapePressed: function(e) { if (page.learn) { page.learn = null; e.accepted = true } else e.accepted = false }
+
     // Tap tempo (EDC-35): media tra il primo e l'ultimo tocco; dopo 2 secondi senza tocchi si ricomincia
     function isTempo(q) { return q && q.datalist === "ARP Tempo MSB" }
     property var taps: []
@@ -1536,9 +1656,42 @@ Item {
         id: slotPicker
         onAccepted: function(code, index) {
             editor.saveToLibrary(code, index)
+            // PRF-11: le voci utente vanno con la performance nella stessa libreria
+            userVoicesBar.refresh()
+            if (userVoicesBar.copyable > 0) userVoicesAsk.open()
             if (page.afterSave) { var f = page.afterSave; page.afterSave = null; f() }
         }
         onClosed: page.afterSave = null
+    }
+    Dialog {
+        id: userVoicesAsk
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        width: Math.min(page.width - 40, 520)
+        modal: true
+        title: qsTr("Keep the user voices with it?")
+        Overlay.modal: Rectangle { color: Theme.scrim }
+        background: DialogFrame {}
+        header: Item {
+            implicitWidth: 200; implicitHeight: uvTitle.implicitHeight
+            Text { id: uvTitle; width: userVoicesAsk.width; text: userVoicesAsk.title; color: Theme.text; font.pixelSize: 16; font.bold: true; padding: 16; bottomPadding: 4; wrapMode: Text.WordWrap }
+        }
+        contentItem: Item {
+            implicitWidth: 200; implicitHeight: uvAskText.implicitHeight
+            Text {
+                id: uvAskText
+                width: Math.max(100, userVoicesAsk.width - userVoicesAsk.leftPadding - userVoicesAsk.rightPadding)
+                wrapMode: Text.WordWrap; color: Theme.textSoft
+                text: qsTr("“%1” uses user voices that are missing in this library or differ from the instrument (%2). The saved file does not contain them: copy them too, from the instrument's copy, into the same positions?").arg(editor.name).arg(userVoicesBar.list.filter(function(v) { return v.status === "missing" || v.status === "different" }).map(function(v) { return v.label }).join(", "))
+            }
+        }
+        footer: RowLayout {
+            spacing: 8
+            Item { Layout.fillWidth: true }
+            Btn { text: editor.kind === "multi" ? qsTr("Only the multi") : qsTr("Only the performance"); onClicked: userVoicesAsk.close() }
+            Btn { text: qsTr("Copy the voices too"); primary: true; onClicked: { editor.copyUserVoicesToLibrary(); userVoicesBar.refresh(); userVoicesAsk.close() } }
+            Item { implicitWidth: 8 }
+        }
     }
     Dialog {
         id: closeConfirm
@@ -1591,7 +1744,7 @@ Item {
             RowLayout {
                 Item { Layout.fillWidth: true }
                 Btn { text: qsTr("Cancel"); onClicked: storeVoice.close() }
-                Btn { text: qsTr("Store"); primary: true; enabled: midi.canWriteMemory || storeVoice.force; onClicked: { editor.store(storeVoice.bank, storeVoice.number, storeVoice.force); storeVoice.close() } }
+                Btn { text: qsTr("Store"); primary: true; enabled: midi.canWriteMemory || storeVoice.force; onClicked: { var b = storeVoice.bank, n = storeVoice.number, f = storeVoice.force; storeVoice.close(); backupGate.guard(function() { editor.store(b, n, f) }) } }
             }
         }
     }

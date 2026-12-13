@@ -237,12 +237,41 @@ Popup {
                 text: qsTr("Once a day the app reads the list of releases on GitHub; it sends nothing about you, your computer or how you use it.")
                     + (updater.lastCheck !== "" ? " " + qsTr("Last check: %1.").arg(updater.lastCheck) : "")
             }
+            // UPD-09: tornare alla versione usata prima dell'ultimo aggiornamento
+            RowLayout {
+                visible: updater.previousVersion !== ""
+                Label2 { text: qsTr("Previous version") }
+                Btn {
+                    text: qsTr("Go back to %1…").arg(updater.previousVersion)
+                    onClicked: rollbackConfirm.open()
+                }
+            }
         }
         }
         }
     }
 
     function askArchive(p) { archiveConfirm.ask(p) }
+    Dialog {
+        id: rollbackConfirm
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        width: 480
+        modal: true
+        Overlay.modal: Rectangle { color: Theme.scrim }
+        background: DialogFrame {}
+        contentItem: Text {
+            wrapMode: Text.WordWrap; color: Theme.text
+            text: qsTr("Close the app and go back to version %1? Libraries, catalogue and settings stay as they are. The app will not propose %2 again until a newer version comes out.").arg(updater.previousVersion).arg(updater.currentVersion)
+        }
+        footer: RowLayout {
+            spacing: 8
+            Item { Layout.fillWidth: true }
+            Btn { text: qsTr("Cancel"); onClicked: rollbackConfirm.close() }
+            Btn { text: qsTr("Go back to %1").arg(updater.previousVersion); onClicked: { rollbackConfirm.close(); dlg.close(); updater.rollback(); updateDlg.showFound() } }
+            Item { implicitWidth: 8 }
+        }
+    }
     FileDialog {
         id: logSave
         title: qsTr("Save today's log")

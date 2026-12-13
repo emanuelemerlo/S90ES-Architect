@@ -158,6 +158,10 @@ The app remembers the instrument's USER memory as it last saw it, and loads it a
 | **Update the copy: read the whole memory (about 3 minutes)** | Reads the whole USER memory again. Useful if you changed many things on the instrument without the app. |
 | **Open the copy of the instrument as a library** | Opens it in a tab, to look at it or save it with a name. |
 
+### The safety copy
+
+Before the first write to the instrument (Store from an editor or the Catalogue, transmitting banks or a selection) the app opens **Before writing to the instrument**: it reads the whole memory (about 3 minutes) and saves it as a **safety copy**, a library file in the library folder (`S90 ES copy` with date and time) that does not change afterwards. It opens from the Librarian like any library. **Continue without a copy** writes anyway; **I keep my own copies: do not ask again** turns the question off. After the first saved copy the question does not come back.
+
 By default the Librarian **starts from the copy of the instrument**: the tab is called **Instrument (last read)** and the date of the reading is on the left. The instrument may have changed since then (changes made without the app): **Check with the instrument** reads the memory again (about 3 minutes) and updates in the copy **only the positions that changed**, saying how many. Until you change it, the copy does not ask to be saved.
 
 ## Other commands of the ⋯ menu

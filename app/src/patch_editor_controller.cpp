@@ -207,24 +207,19 @@ const pr::Param* nameParam(const EditorDef& ed) {
 PatchEditorController::PatchEditorController(Kind kind, MidiController* midi, LibrarianController* lib,
                                              CatalogController* cat, QObject* parent)
     : QObject(parent), kind_(kind), midi_(midi), lib_(lib), cat_(cat) {
-    followTimer_.setSingleShot(true);
-    followTimer_.setInterval(400);
-    connect(&followTimer_, &QTimer::timeout, this, [this] {
-        if (midi_->online()) receive();  // offline non c'è niente da rileggere
-    });
     // Immagine reale (MIDI-16): se lo strumento cambia programma e la voce non è modificata, si rilegge.
     // Ogni editor segue solo i programmi del suo tipo: il Drum Kit Editor i banchi di batteria.
     connect(midi_, &MidiController::programEvent, this, [this](int bank, int, const QString& src) {
         if (kind_ != Kind::Voice && kind_ != Kind::Drum) return;  // i programmi seguiti sono voci e kit
         const bool drum = midi_->presets()->isDrum(bank);
         if (drum != (kind_ == Kind::Drum)) return;
-        // Segue i cambi di programma fatti sullo strumento e sul pannello dell'app (MIDI-16)
-        if ((src == QStringLiteral("instrument") || src == QStringLiteral("panel")) && libSlot_ < 0 && !modified())
-            followTimer_.start();
+        // I cambi di programma fatti sullo strumento e sul pannello dell'app (MIDI-16) entrano dalla
+        // rilettura dell'edit buffer che il controller MIDI fa subito dopo (currentPatchRead, sotto):
+        // una seconda lettura qui era solo traffico in più (prove del 13/12/2026).
         // Voce modificata o presa dalla libreria: l'editor la tiene, ma lo strumento ora suona un'altra
         // voce. L'intestazione torna a «valori dell'applicazione, non ancora sullo strumento»: Invia la
         // rimette nell'edit buffer (prove dell'8/12/2026, G1).
-        else if (src == QStringLiteral("instrument") && patch_ && confirmed_) {
+        if (src == QStringLiteral("instrument") && patch_ && confirmed_ && (libSlot_ >= 0 || modified())) {
             confirmed_ = false;
             emit voiceChanged();
         }
@@ -2094,6 +2089,38 @@ QString PatchEditorController::openPatch(int bank, int number) {
     }
     return program && code < 0 ? tr("A preset opens only with the instrument connected: it is read from the instrument.")
                                : tr("Connect the instrument, or open in the Librarian the library with this position.");
+}
+
+QVariantList PatchEditorController::userVoices() const {
+    QVariantList out;
+    if (!patch_ || !lib_ || (kind_ != Kind::Performance && kind_ != Kind::Multi)) return out;
+    std::set<lb::SlotRef> seen;
+    for (const auto& r : lb::part_refs(*patch_)) {
+        if (!seen.insert(r.target).second) continue;
+        const auto inst = lib_->instrumentPatch(r.target), mine = lib_->libraryPatch(r.target);
+        const QString status = !mine ? (inst ? QStringLiteral("missing") : QStringLiteral("unknown-missing"))
+                             : !inst ? QStringLiteral("unknown")
+                             : inst->data() == mine->data() ? QStringLiteral("same") : QStringLiteral("different");
+        const auto& named = inst ? inst : mine;
+        out << QVariantMap{{QStringLiteral("label"), QString::fromStdString(lb::slot_label(r.target))},
+                           {QStringLiteral("name"), named ? QString::fromStdString(named->name()) : QString()},
+                           {QStringLiteral("status"), status}};
+    }
+    return out;
+}
+
+int PatchEditorController::copyUserVoicesToLibrary() {
+    if (!patch_ || !lib_) return 0;
+    std::vector<std::pair<lb::SlotRef, s90es::Patch>> v;
+    std::set<lb::SlotRef> seen;
+    for (const auto& r : lb::part_refs(*patch_)) {
+        if (!seen.insert(r.target).second) continue;
+        const auto inst = lib_->instrumentPatch(r.target), mine = lib_->libraryPatch(r.target);
+        if (inst && (!mine || mine->data() != inst->data())) v.push_back({r.target, *inst});
+    }
+    lib_->putVoices(v);
+    if (!v.empty()) emit message(tr("%n user voice(s) copied from the instrument into the library.", "", int(v.size())));
+    return int(v.size());
 }
 
 void PatchEditorController::resumeOnInstrument() {

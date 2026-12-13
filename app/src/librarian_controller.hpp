@@ -83,6 +83,10 @@ public:
     std::optional<s90es::Patch> patchAt(int code, int index) const { return lib().slot({std::uint8_t(code), index}).patch; }
     QString slotLabel(int index) const;
     void putPatch(int bank, int index, const s90es::Patch& p);
+    // PRF-11: la voce nella copia dello strumento e nella libreria aperta; copiarne alcune nella libreria
+    std::optional<s90es::Patch> instrumentPatch(const s90es::library::SlotRef& s) const { return mirror_.slot(s).patch; }
+    std::optional<s90es::Patch> libraryPatch(const s90es::library::SlotRef& s) const { return lib().slot(s).patch; }
+    void putVoices(const std::vector<std::pair<s90es::library::SlotRef, s90es::Patch>>& voices);
     QVariantList banks() const;
     int bank() const { return bank_; }
     void setBank(int code);
@@ -189,6 +193,10 @@ public:
     Q_INVOKABLE QVariantMap mirrorInfo() const;   // {positions, total, updated (testo), complete}
     Q_INVOKABLE void refreshMirror();             // rilegge tutta la memoria utente nella copia
     Q_INVOKABLE void openMirrorCopy();            // apre la copia come nuova libreria
+    // Copia di sicurezza prima di scrivere nello strumento: la copia della memoria in un file della
+    // cartella delle librerie, che poi non cambia più ("S90 ES copia 2026-12-13 15-20.s90es"); "" se non riesce
+    Q_INVOKABLE QString saveSafetyCopy();
+    Q_INVOKABLE QVariantMap safetyCopyInfo() const;   // {file, date} dell'ultima copia salvata
     // Rilegge la memoria dello strumento e aggiorna nella copia aperta solo le posizioni cambiate
     Q_INVOKABLE void verifyInstrumentCopy();
     bool instrumentCopy() const { return active_ >= 0 && active_ < int(docs_.size()) && docs_[std::size_t(active_)].get() == instrumentDoc_; }

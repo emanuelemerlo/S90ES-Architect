@@ -48,7 +48,7 @@ Popup {
             Text {
                 id: warn
                 anchors.fill: parent; anchors.margins: 9; wrapMode: Text.WordWrap; color: Theme.text
-                text: qsTr("The voice in %1 is replaced and cannot be recovered from the instrument. If you have not saved it, make a backup first (s90es-probe, step 7, saves the whole user memory). After writing, the application reads the position back and checks it.").arg(dlg.target)
+                text: qsTr("The voice in %1 is replaced and cannot be recovered from the instrument. If you have no safety copy yet, the application offers to make one first. After writing, the application reads the position back and checks it.").arg(dlg.target)
             }
         }
         Check {
@@ -63,7 +63,7 @@ Popup {
             Btn {
                 text: qsTr("Write to %1").arg(dlg.target); primary: true
                 enabled: midi.online && (midi.canWriteMemory || dlg.force)
-                onClicked: { catalog.store(dlg.row, dlg.bank, dlg.number, dlg.force); dlg.close() }
+                onClicked: { var r = dlg.row, b = dlg.bank, n = dlg.number, f = dlg.force; dlg.close(); backupGate.guard(function() { catalog.store(r, b, n, f) }) }
             }
         }
     }
