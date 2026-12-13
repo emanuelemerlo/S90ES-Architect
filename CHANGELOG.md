@@ -9,6 +9,8 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 - Editors: 🎹 next to note and velocity fields sets the value from a key played on the instrument or an external keyboard (two keys for a range).
 - Updates: if a new version fails to start twice, the app offers to go back to the previous one; also from Settings.
 - Accessibility: parameters, lists and symbol buttons have names and values for screen readers.
+- Mixer: **S** on several parts plays only those; **M** still mutes a soloed part; **All audible** clears both.
+- Performance, Multi and Master editors: **Choose a performance… / multi… / master…** opens a user position without going through the instrument panel.
 - Less MIDI traffic after a sound change: the app no longer reads other memories with the same name nor the edit buffer twice; a preset is not read at all, a user memory once; the ARPEGGIO switch is checked every 2 s and not during a change.
 
 ## 1.0.0-beta.2 — 11 December 2026

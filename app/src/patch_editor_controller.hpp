@@ -66,6 +66,8 @@ class PatchEditorController : public QObject {
     Q_PROPERTY(QVariantList linked READ linked NOTIFY focusChanged)
     // Parti zittite nell'app (Mute/Solo del mixer): lo strumento riceve volume 0, i dati non cambiano
     Q_PROPERTY(QVariantList muted READ muted NOTIFY voiceChanged)
+    Q_PROPERTY(QVariantList silenced READ silenced NOTIFY voiceChanged)
+    Q_PROPERTY(QVariantList soloed READ soloed NOTIFY voiceChanged)
 
 public:
     enum class Kind { Voice, Drum, Performance, Master, Multi };
@@ -172,6 +174,10 @@ public:
     // strumento e si rilegge l'edit buffer; offline la si prende dalla libreria aperta, se è una
     // posizione utente. Restituisce "" se è partita, altrimenti il motivo.
     Q_INVOKABLE QString openPatch(int bank, int number);
+    // Performance, Multi e Master: le posizioni utente dello strumento («001 Nome», dalla copia dello
+    // strumento o dalla libreria aperta) e la scelta di una di queste nell'editor, senza il pannello
+    Q_INVOKABLE QStringList memoryLabels() const;
+    Q_INVOKABLE void openMemory(int number);
     // Ritorno all'editor di partenza: lo strumento torna nel suo modo e riceve il suo edit buffer
     Q_INVOKABLE void resumeOnInstrument();
     // PRF-11 (e multi): voci utente usate dalle parti, confrontate tra la copia dello strumento e la
@@ -228,10 +234,15 @@ public:
     Q_INVOKABLE void resetMulti(bool gm);
     // Interruttore della parte della Performance (Layer Switch, bit 0 del byte 1F)
     Q_INVOKABLE void setPartOn(int index, bool on);
-    QVariantList muted() const;
+    // Mute e Solo del mixer (solo ascolto: sullo strumento il volume va a 0, i dati non cambiano).
+    // S su più parti: si ascoltano solo quelle; M zittisce una parte anche se è in solo.
+    QVariantList muted() const;               // le parti con M
+    QVariantList soloed() const;              // le parti con S
+    QVariantList silenced() const;            // le parti che non si sentono (M, o fuori dal solo)
     Q_INVOKABLE void setMute(int index, bool on);
-    Q_INVOKABLE void solo(int index);         // di nuovo sulla stessa parte: tutte di nuovo udibili
+    Q_INVOKABLE void solo(int index);         // accende o spegne S sulla parte; più parti insieme
     Q_INVOKABLE bool isSolo(int index) const;
+    Q_INVOKABLE void allAudible();            // toglie tutti gli M e gli S
 
 signals:
     void voiceChanged();
@@ -302,7 +313,10 @@ private:
     std::set<int> linked_;
     std::set<int> muted_;
     std::optional<s90es::Patch> fromInstrument_;  // letta alla riconnessione, in attesa di una scelta
-    int solo_ = -1;
+    std::set<int> soloed_;
+    bool isSilent(int index) const { return muted_.count(index) || (!soloed_.empty() && !soloed_.count(index)); }
+    std::set<int> partIndexes() const;
+    void applySilence(const std::set<int>& before);  // manda il volume alle parti che hanno cambiato stato
     void applyMute(int index);  // volume 0 o il volume vero sullo strumento
     void afterBulkEdit();  // dopo una modifica di più parametri: invia tutto e aggiorna
 };

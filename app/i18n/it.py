@@ -1518,4 +1518,11 @@ IT = {
     'Could not reach GitHub to download version %1: %2': 'GitHub non è raggiungibile per scaricare la versione %1: %2',
     'Version %1 is no longer on GitHub.': 'La versione %1 non è più su GitHub.',
     'Going back to version %1': 'Ritorno alla versione %1',
+    'Removes every M and S': 'Toglie tutti gli M e gli S',
+    'Ctrl+click a part name to move several together. M mutes; S on one or more parts plays only those. Only the instrument hears it, the data does not change.': 'Ctrl+clic sul nome di una parte per muoverne più insieme. M zittisce; S su una o più parti fa suonare solo quelle. Lo sente solo lo strumento, i dati non cambiano.',
+    'Puts the instrument in %1 mode on the chosen position and reads it into the editor': "Mette lo strumento in modo %1 sulla posizione scelta e la legge nell'editor",
+    'Offline: opens the position from the library open in the Librarian': 'Offline: apre la posizione dalla libreria aperta nel Librarian',
+    'Choose a performance…': 'Scegli una performance…',
+    'Choose a multi…': 'Scegli un multi…',
+    'Choose a master…': 'Scegli un master…',
 }

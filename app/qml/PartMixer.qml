@@ -64,14 +64,13 @@ Item {
         TB { visible: mixer.editor.kind === "multi"; text: qsTr("Copy a performance…"); tip: qsTr("PF Copy: the four parts of a performance of the open library into four parts of the multi"); onClicked: pfCopy.open() }
         TB { visible: mixer.editor.kind === "multi"; text: qsTr("Reset"); tip: qsTr("Starting values for every part (Undo brings the multi back)"); onClicked: mixer.editor.resetMulti(false) }
         TB { visible: mixer.editor.kind === "multi"; text: qsTr("GM Reset"); tip: qsTr("Part n on channel n with GM 001, part 10 on the GM drum kit, volume 100, reverb 40 (to be checked on the instrument)"); onClicked: mixer.editor.resetMulti(true) }
-        TB { visible: mixer.editor.muted.length > 0; text: qsTr("All audible"); onClicked: { if (mixer.soloPart >= 0) mixer.editor.solo(mixer.soloPart); else for (var i = mixer.editor.muted.length - 1; i >= 0; i--) mixer.editor.setMute(mixer.editor.muted[i], false) } }
+        TB { visible: mixer.editor.silenced.length > 0; text: qsTr("All audible"); tip: qsTr("Removes every M and S"); onClicked: mixer.editor.allAudible() }
         Text {
             height: 28; verticalAlignment: Text.AlignVCenter; color: Theme.textDim; font.pixelSize: 12
             text: mixer.editor.linked.length > 1 ? qsTr("Parts %1 move together").arg(mixer.editor.linked.map(function(i) { return mixer.editor.instanceLabels[i] }).join(", "))
-                                                : qsTr("Ctrl+click a part name to move several together. M mutes, S solos: only the instrument hears it, the data does not change.")
+                                                : qsTr("Ctrl+click a part name to move several together. M mutes; S on one or more parts plays only those. Only the instrument hears it, the data does not change.")
         }
     }
-    readonly property int soloPart: { editor.revision; for (var i = 0; i < parts.length; i++) if (editor.isSolo(parts[i].index)) return parts[i].index; return -1 }
 
     Flickable {
         id: strips
@@ -107,6 +106,9 @@ Item {
                     readonly property bool current: mixer.editor.instanceIndex === modelData.index
                     readonly property bool linked: mixer.editor.linked.indexOf(modelData.index) >= 0
                     readonly property bool isMuted: mixer.editor.muted.indexOf(modelData.index) >= 0
+                    readonly property bool isSolo: mixer.editor.soloed.indexOf(modelData.index) >= 0
+                    // Non si sente: M, oppure altre parti in solo (la striscia si attenua)
+                    readonly property bool isSilent: mixer.editor.silenced.indexOf(modelData.index) >= 0
                     readonly property bool isOn: mixer.editor.instanceSwitches.length === 0 || mixer.editor.instanceSwitches[modelData.index] === true
                     width: mixer.stripW; height: flow.height
                     readonly property real need: col.implicitHeight + 12
@@ -114,7 +116,7 @@ Item {
                     Component.onCompleted: if (index === 0) mixer.stripNeed = need
                     radius: 8; color: current ? Theme.selectedSoft : linked ? Theme.linkedBg : Theme.surface2
                     border.color: current ? Theme.accent : linked ? Theme.linked : Theme.border; border.width: current || linked ? 2 : 1
-                    opacity: isOn ? 1 : 0.6
+                    opacity: !isOn ? 0.6 : isSilent ? 0.75 : 1
                     ColumnLayout {
                         id: col
                         anchors.fill: parent; anchors.margins: 6; spacing: mixer.compact ? 3 : 4
@@ -187,7 +189,7 @@ Item {
                                 Accessible.name: qsTr("Part %1 on").arg(strip.modelData.label)
                             }
                             MS { text: "M"; on: strip.isMuted; tone: Theme.orange; onClicked: mixer.editor.setMute(strip.modelData.index, !strip.isMuted); Accessible.name: qsTr("Mute part %1").arg(strip.modelData.label) }
-                            MS { text: "S"; on: mixer.soloPart === strip.modelData.index; tone: Theme.solo; onClicked: mixer.editor.solo(strip.modelData.index); Accessible.name: qsTr("Solo part %1").arg(strip.modelData.label) }
+                            MS { text: "S"; on: strip.isSolo; tone: Theme.solo; onClicked: mixer.editor.solo(strip.modelData.index); Accessible.name: qsTr("Solo part %1").arg(strip.modelData.label) }
                         }
                         }
                         Knob { label: qsTr("Pan"); valueText: strip.modelData.panText; value: strip.modelData.pan; from: strip.modelData.panMin; to: strip.modelData.panMax; bipolar: true

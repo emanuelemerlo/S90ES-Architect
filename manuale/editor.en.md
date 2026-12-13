@@ -35,6 +35,7 @@ flowchart LR
 | --- | --- |
 | **Read from the instrument** | Reads the sound in the instrument's edit buffer, that is the one chosen at that moment. |
 | **Choose a voice…** / **Choose a kit…** | Puts the instrument in VOICE mode on the chosen program and reads it into the editor. |
+| **Choose a performance…** / **a multi…** / **a master…** | Shows the 128 user positions with their names (from the instrument's copy or from the open library). With the instrument connected it puts it in the right mode on the chosen position and reads it into the editor; offline it opens the position from the library open in the Librarian. No need to go through the panel. |
 | **From the library** | Opens the sound selected in the Librarian. |
 | **New voice ▾** (New drum kit, New performance…) | The *New sound* menu: **From scratch (Init)**, **From a voice of the instrument…**, **From the position chosen in the Librarian**, **From the Sound catalogue…**. One **Undo** brings back the sound you had before, with its changes. |
 
@@ -168,7 +169,7 @@ Four parts, each with its own voice, plus the common effects and arpeggio.
 
 ![The Performance Editor](img/en/editor-performance.png){ .schermata }
 
-- **MIXER**: all the parts in a row with voice, channel, volume, pan and sends; **Mute** and **Solo** (for listening only: on the instrument the part goes to volume 0, but the real volume stays in the performance, even if you read it again from the instrument). The LED next to the part name lights up when the part receives notes on its channel: from the MIDI Player, from the app's keyboard, from an external controller or by playing the instrument.
+- **MIXER**: all the parts in a row with voice, channel, volume, pan and sends; **Mute** and **Solo** (with **S** on one or more parts only those play, without muting the others one by one; **M** mutes a part even when it is soloed; **All audible** removes every M and S. For listening only: on the instrument the part goes to volume 0, but the real volume stays in the performance, even if you read it again from the instrument). The LED next to the part name lights up when the part receives notes on its channel: from the MIDI Player, from the app's keyboard, from an external controller or by playing the instrument.
 - **Changing a part's voice**: **Voice…** under the part name in the MIXER, or **Choose…** in the part's **VOICE** page. The sound grid opens, with categories, search and favourites; with **Live** the part changes on the instrument too, at once.
 - **Voice Copier**: copies a user voice or a drum kit of the open library into a part. The options bring along with the voice its name and category, the effects (Reverb and Chorus, with the sends) and the arpeggio, so that the part sounds like the voice in VOICE mode.
 - **Edit** next to the part's voice opens it in the Voice Editor (or the Drum Kit Editor). With the instrument connected it is chosen and read from the instrument; offline it is taken from the open library, if it is a user voice. A bar at the top reminds you where you came from: **Back to Performance** puts the instrument back in the performance's mode and sends it its edit buffer again. To keep the changes to the voice, store it (Store) before going back.

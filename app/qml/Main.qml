@@ -516,6 +516,10 @@ ApplicationWindow {
                 // PRF-11: parte 1 su USER1:001
                 if (t[5] === "uservoice") { perfEditor.setValue("31xx00", 0, 63); perfEditor.setValue("31xx01", 0, 8); perfEditor.setValue("31xx02", 0, 0); perfEditor.setValue("31xx1F.0", 0, 1) }
                 if (t[5] === "openpart") openPartTest.start()
+                // Solo su più parti: "perf|…|<pagina>|0|solo" mette S sulle parti 1 e 3
+                if (t[5] === "solo") { if (!perfEditor.hasVoice) perfEditor.newVoice(); perfPageL.item.mixer = true; perfEditor.solo(0); perfEditor.solo(2); console.log("SOLO", JSON.stringify(perfEditor.soloed), JSON.stringify(perfEditor.silenced)) }
+                // Scelta della performance su cui lavorare
+                if (t[5] === "choose") chooseMemoryTest.start()
             }
             if (t[0] === "editops") {
                 // Prova degli appunti degli editor: copia, incolla, scambio, gruppi, modifica insieme
@@ -709,6 +713,7 @@ ApplicationWindow {
         pg.wanted = true
         if (pg.item) pg.item.guardClose(go); else go()
     }
+    Timer { id: chooseMemoryTest; interval: 3000; onTriggered: { perfEditor.newVoice(); perfEditor.saveToLibrary(0x40, 3); perfPageL.item.testChooseMemory() } }
     Timer { id: openPartTest; interval: 1200; onTriggered: win.openPatchFrom(perfEditor, "voice", 0, 0, "Part 1 · " + presets.name(0, 0)) }
     // Nuovo suono › Dal Catalogo suoni (EDC-19): il Catalogo, dove «Modifica» apre il suono nell'editor
     function chooseFromCatalog() {
