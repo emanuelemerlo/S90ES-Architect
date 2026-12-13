@@ -207,24 +207,19 @@ const pr::Param* nameParam(const EditorDef& ed) {
 PatchEditorController::PatchEditorController(Kind kind, MidiController* midi, LibrarianController* lib,
                                              CatalogController* cat, QObject* parent)
     : QObject(parent), kind_(kind), midi_(midi), lib_(lib), cat_(cat) {
-    followTimer_.setSingleShot(true);
-    followTimer_.setInterval(400);
-    connect(&followTimer_, &QTimer::timeout, this, [this] {
-        if (midi_->online()) receive();  // offline non c'è niente da rileggere
-    });
     // Immagine reale (MIDI-16): se lo strumento cambia programma e la voce non è modificata, si rilegge.
     // Ogni editor segue solo i programmi del suo tipo: il Drum Kit Editor i banchi di batteria.
     connect(midi_, &MidiController::programEvent, this, [this](int bank, int, const QString& src) {
         if (kind_ != Kind::Voice && kind_ != Kind::Drum) return;  // i programmi seguiti sono voci e kit
         const bool drum = midi_->presets()->isDrum(bank);
         if (drum != (kind_ == Kind::Drum)) return;
-        // Segue i cambi di programma fatti sullo strumento e sul pannello dell'app (MIDI-16)
-        if ((src == QStringLiteral("instrument") || src == QStringLiteral("panel")) && libSlot_ < 0 && !modified())
-            followTimer_.start();
+        // I cambi di programma fatti sullo strumento e sul pannello dell'app (MIDI-16) entrano dalla
+        // rilettura dell'edit buffer che il controller MIDI fa subito dopo (currentPatchRead, sotto):
+        // una seconda lettura qui era solo traffico in più (prove del 13/12/2026).
         // Voce modificata o presa dalla libreria: l'editor la tiene, ma lo strumento ora suona un'altra
         // voce. L'intestazione torna a «valori dell'applicazione, non ancora sullo strumento»: Invia la
         // rimette nell'edit buffer (prove dell'8/12/2026, G1).
-        else if (src == QStringLiteral("instrument") && patch_ && confirmed_) {
+        if (src == QStringLiteral("instrument") && patch_ && confirmed_ && (libSlot_ >= 0 || modified())) {
             confirmed_ = false;
             emit voiceChanged();
         }

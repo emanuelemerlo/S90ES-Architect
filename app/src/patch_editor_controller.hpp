@@ -283,7 +283,6 @@ private:
     int libSlot_ = -1, libBank_ = 0;
     QString lastId_;
     qint64 lastTime_ = 0;
-    QTimer followTimer_;
     // Appunti degli editor
     // Blocchi dell'istanza nei dati (offset, dimensione): un Element o un tasto ne ha più d'uno (41-44, 47-4A)
     std::vector<std::pair<std::size_t, std::size_t>> instanceRanges(int index) const;

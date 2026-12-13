@@ -228,7 +228,7 @@ private:
     int bankMsb_ = 63, bankLsb_ = 0;
     // Allineamento
     struct Candidate { std::uint8_t memory; int number; int panelBank; };
-    void locateCurrent();
+    void locateCurrent(qint64 readAt);  // readAt: quando è partita la lettura dell'edit buffer
     void verifyNext(QList<Candidate> left);
     void announceCurrent(int panelBank, int number);
     std::optional<s90es::Patch> current_;
@@ -250,9 +250,11 @@ private:
     void pollMaster(qint64 now);  // nuovo allineamento dopo un cambio di programma fatto sullo strumento
     // Posizione di memoria USER scelta sullo strumento: si rilegge appena il servizio è libero, così la
     // copia dello strumento resta aggiornata anche se la memoria è stata cambiata dal pannello
-    struct PendingRead { s90es::PatchKind kind; int memory, number; qint64 due; };
-    std::optional<PendingRead> pendingRead_;
-    void scheduleMemoryRead(s90es::PatchKind k, int memory, int number);
+    // Ultimo programma scelto (dallo strumento o dall'app): dice già dove si trova la patch che la
+    // rilettura troverà, così non si cercano altre memorie con lo stesso nome
+    struct LastProgram { s90es::PatchKind kind; int memory, number, panelBank; qint64 at; };
+    std::optional<LastProgram> lastProgram_;
+    void noteProgram(s90es::PatchKind k, int memory, int number, int panelBank);
     // Ricerca dello strumento
     QList<QPair<QString, QString>> candidates_;
     int findIndex_ = -1, findDevice_ = 1;

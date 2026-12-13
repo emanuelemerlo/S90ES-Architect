@@ -202,6 +202,19 @@ void MidiController::restore() {
 }
 
 namespace {
+// Banco della memoria dello strumento (Bulk Header) dai valori di Bank Select di un banco del pannello
+int memoryFor(int msb, int lsb) {
+    if (msb == 63 && lsb >= 0 && lsb <= 3) return lsb;  // PRE1-4
+    if (msb == 0 && lsb == 0) return 0x06;              // GM
+    if (msb == 63 && (lsb == 8 || lsb == 9)) return lsb; // USER1-2
+    if (msb == 63 && lsb == 32) return 0x20;            // DR PRE
+    if (msb == 127 && lsb == 0) return 0x21;            // DR GM
+    if (msb == 63 && lsb == 40) return 0x28;            // DR USER
+    return -1;
+}
+}  // namespace
+
+namespace {
 // Gestori dell'interfaccia lenti (log 4/12/2026: cicli MIDI fermi fino a 2,4 s dopo l'allineamento):
 // i segnali che ridisegnano pannello ed editor girano dentro il ciclo MIDI, quindi si misurano e
 // quelli oltre 150 ms finiscono nel log con il loro nome.
@@ -236,16 +249,11 @@ void MidiController::tick() {
     }
     if (syncPending_ && !playback_ && service_.online() && !service_.busy()) syncWithInstrument();
     if (!playback_) pollMaster(now);
-    if (const auto a = arpAddress(); a && follow_ && !playback_ && service_.online() && !service_.busy() && now >= nextArpPoll_) {
-        nextArpPoll_ = now + 1500;
+    // Interruttore ARPEGGIO (il tasto dello strumento non trasmette): non durante un cambio di programma,
+    // perché la rilettura che segue porta già il suo stato
+    if (const auto a = arpAddress(); a && follow_ && !playback_ && !syncDue_ && !syncPending_ && service_.online() && !service_.busy() && now >= nextArpPoll_) {
+        nextArpPoll_ = now + 2000;
         service_.parameter_request(*a);
-    }
-    if (pendingRead_ && now >= pendingRead_->due && service_.online() && !service_.busy()) {
-        const auto r = *pendingRead_;
-        pendingRead_.reset();
-        service_.request_patch(r.kind, std::uint8_t(r.memory), std::uint8_t(r.number), [this, r](std::optional<s90es::Patch> p, const s90es::Message&) {
-            if (p) timed("memoryKnown", [&] { emit memoryKnown(r.memory, r.number, *p); });
-        }, now);
     }
     pollAux();
     // Messaggi del MIDI Player: nel log e nel monitor dal thread dell'interfaccia
@@ -339,15 +347,16 @@ void MidiController::short_message(s90es::ByteView m) {
         // manda Bank Select 63/64 e il Program Change della performance. Così il pannello segue il modo.
         if (bankMsb_ == 63 && (bankLsb_ == 64 || bankLsb_ == 65)) {
             emit modeProgramEvent(bankLsb_ == 64 ? QStringLiteral("PERFORM") : QStringLiteral("MULTI/SEQPLAY"), m[1]);
-            if (bankLsb_ == 64) scheduleMemoryRead(s90es::PatchKind::Performance, 0x40, m[1]);
-            else if (m[1] < 64) scheduleMemoryRead(s90es::PatchKind::Multi, 0x41, m[1]);
+            if (bankLsb_ == 64) noteProgram(s90es::PatchKind::Performance, 0x40, m[1], -1);
+            else if (m[1] < 64) noteProgram(s90es::PatchKind::Multi, 0x41, m[1], -1);
             return;
         }
         int bank = presets_->bankFor(bankMsb_, bankLsb_);
-        if (bank >= 0) timed("programEvent", [&] { emit programEvent(bank, m[1], src); });
-        // USER1/2 e DR USER: le memorie che si possono cambiare (i preset no)
-        if (bankMsb_ == 63 && (bankLsb_ == 8 || bankLsb_ == 9)) scheduleMemoryRead(s90es::PatchKind::NormalVoice, bankLsb_, m[1]);
-        else if (bankMsb_ == 63 && bankLsb_ == 40 && m[1] < 32) scheduleMemoryRead(s90es::PatchKind::DrumKit, 0x28, m[1]);
+        if (bank >= 0) {
+            noteProgram(presets_->isDrum(bank) ? s90es::PatchKind::DrumKit : s90es::PatchKind::NormalVoice,
+                        memoryFor(bankMsb_, bankLsb_), m[1], bank);
+            timed("programEvent", [&] { emit programEvent(bank, m[1], src); });
+        }
     }
     if (status != 0xF0)
         setLast(tr("In: %1").arg(QString::fromLatin1(QByteArray(reinterpret_cast<const char*>(m.data()),
@@ -449,6 +458,8 @@ void MidiController::selectProgram(int bank, int number, const QString& source) 
                   .arg(presets_->lsb(bank))
                   .arg(number)
                   .arg(presets_->name(bank, number)));
+    noteProgram(presets_->isDrum(bank) ? s90es::PatchKind::DrumKit : s90es::PatchKind::NormalVoice,
+                memoryFor(presets_->msb(bank), presets_->lsb(bank)), number, bank);
     emit programEvent(bank, number, source);
     syncDue_ = clock_.elapsed() + 700;  // la nuova patch: slider, ARPEGGIO e copia dello strumento
 }
@@ -464,12 +475,14 @@ void MidiController::selectModeProgram(const QString& mode, int number, const QS
         s90es::Bytes d{std::uint8_t(number & 0x7F)};
         if (service_.parameter_change({0x0A, 0x00, 0x00}, d).empty())
             setLast(tr("Master Number Select %1 (%2)").arg(number).arg(label));
+        noteProgram(s90es::PatchKind::Master, 0x7F, number, -1);
         syncDue_ = clock_.elapsed() + 700;
         syncPrefer_ = 3;
         return;
     }
     const int lsb = mode == QStringLiteral("MULTI/SEQPLAY") ? 65 : 64;
     syncPrefer_ = lsb == 65 ? 2 : 1;
+    noteProgram(lsb == 65 ? s90es::PatchKind::Multi : s90es::PatchKind::Performance, lsb == 65 ? 0x41 : 0x40, number, -1);
     sendShort({ch, 0, 63}, {});
     sendShort({ch, 32, lsb}, {});
     sendShort({0xC0 | (channel_ - 1), number & 0x7F}, tr("Bank Select 63/%1 · Program Change %2 (%3)").arg(lsb).arg(number).arg(label));
@@ -599,16 +612,7 @@ QString modeOf(s90es::PatchKind k) {
         default: return QStringLiteral("VOICE");
     }
 }
-// Banco della memoria dello strumento (Bulk Header) dai valori di Bank Select di un banco del pannello
-int memoryFor(int msb, int lsb) {
-    if (msb == 63 && lsb >= 0 && lsb <= 3) return lsb;  // PRE1-4
-    if (msb == 0 && lsb == 0) return 0x06;              // GM
-    if (msb == 63 && (lsb == 8 || lsb == 9)) return lsb; // USER1-2
-    if (msb == 63 && lsb == 32) return 0x20;            // DR PRE
-    if (msb == 127 && lsb == 0) return 0x21;            // DR GM
-    if (msb == 63 && lsb == 40) return 0x28;            // DR USER
-    return -1;
-}
+bool isUserMemory(int mem) { return mem == 8 || mem == 9 || mem == 0x28; }  // USER1-2, DR USER: si possono cambiare
 QString bare(const QString& n) {  // "Ap:Natural S" -> "Natural S"
     const int c = n.indexOf(QLatin1Char(':'));
     return (c >= 0 && c <= 3 ? n.mid(c + 1) : n).trimmed();
@@ -622,7 +626,8 @@ void MidiController::syncWithInstrument() {
     if (syncPrefer_ == 1) prefer = s90es::PatchKind::Performance;
     else if (syncPrefer_ == 2) prefer = s90es::PatchKind::Multi;
     else if (syncPrefer_ == 3) prefer = s90es::PatchKind::Master;
-    auto e = service_.read_current([this, trace](std::optional<s90es::Patch> p, const s90es::Message& err) {
+    const qint64 readAt = clock_.elapsed();
+    auto e = service_.read_current([this, trace, readAt](std::optional<s90es::Patch> p, const s90es::Message& err) {
         AppLog::end(trace, QStringLiteral("midi"), QStringLiteral("sync_with_instrument"), bool(p), QString::fromStdString(err.key));
         if (!p) {
             setLast(tr("Could not tell what is chosen on the instrument: %1").arg(coreText(err)));
@@ -632,21 +637,46 @@ void MidiController::syncWithInstrument() {
             return;
         }
         current_ = std::move(p);
+        nextArpPoll_ = clock_.elapsed() + 2000;  // lo stato dell'arpeggio è appena arrivato con la patch
         if (const auto a = arpAddress())
             if (const auto* sw = s90es::params::find(current_->kind() == s90es::PatchKind::NormalVoice ? "407016" : current_->kind() == s90es::PatchKind::DrumKit ? "467016"
                                                      : current_->kind() == s90es::PatchKind::Performance ? "300016" : "360016"))
                 setArpState(s90es::params::get(*current_, *sw, 0) != 0);
         timed("currentPatchRead", [&] { emit currentPatchRead(); });
-        locateCurrent();
+        locateCurrent(readAt);
     }, clock_.elapsed(), prefer);
     if (e.empty()) syncPrefer_ = 0;  // vale per una lettura: poi il modo può cambiare dallo strumento
     if (!e.empty()) syncPending_ = e.key == "midi.busy";  // riprova appena il servizio è libero
 }
 
-void MidiController::locateCurrent() {
+void MidiController::locateCurrent(qint64 readAt) {
     const auto& p = *current_;
     const QString name = QString::fromStdString(p.name()).trimmed();
+    // Patch appena scelta (dallo strumento o dall'app): la posizione è nota. Un preset non cambia mai,
+    // quindi con il nome uguale non serve rileggerlo; una memoria utente si rilegge una volta sola, per
+    // aggiornare la copia dello strumento. Prima si cercavano fino a 6 memorie con lo stesso nome a ogni
+    // cambio di suono: decine di Bulk Dump che rallentavano lo strumento (prove del 13/12/2026).
+    // Un programma scelto mentre la lettura era già partita vale per la lettura seguente, non per questa
+    std::optional<Candidate> exact;
+    const bool fresh = lastProgram_ && lastProgram_->at <= readAt;
+    if (fresh && lastProgram_->kind == p.kind() && lastProgram_->memory >= 0 && readAt - lastProgram_->at < 10000) {
+        if (lastProgram_->kind == s90es::PatchKind::NormalVoice || lastProgram_->kind == s90es::PatchKind::DrumKit) {
+            exact = Candidate{std::uint8_t(lastProgram_->memory), lastProgram_->number, lastProgram_->panelBank};
+        } else if (const auto* info = s90es::library::bank_info(std::uint8_t(lastProgram_->memory))) {
+            exact = Candidate{info->memory, lastProgram_->number, -1};
+        }
+    }
+    if (fresh) lastProgram_.reset();
+    if (exact && exact->panelBank >= 0 && !isUserMemory(exact->memory)
+        && bare(presets_->name(exact->panelBank, exact->number)).compare(name, Qt::CaseInsensitive) == 0) {
+        announceCurrent(exact->panelBank, exact->number);
+        return;
+    }
     QList<Candidate> cands;
+    if (exact) cands << *exact;
+    const auto add = [&](const Candidate& c) {
+        if (!exact || c.memory != exact->memory || c.number != exact->number) cands << c;
+    };
     if (p.kind() == s90es::PatchKind::NormalVoice || p.kind() == s90es::PatchKind::DrumKit) {
         const bool drum = p.kind() == s90es::PatchKind::DrumKit;
         for (int b = 0; b < presets_->banks().size(); ++b) {
@@ -654,17 +684,17 @@ void MidiController::locateCurrent() {
             const int mem = memoryFor(presets_->msb(b), presets_->lsb(b));
             if (mem < 0) continue;
             for (int n = 0; n < presets_->size(b); ++n)
-                if (bare(presets_->name(b, n)).compare(name, Qt::CaseInsensitive) == 0) cands << Candidate{std::uint8_t(mem), n, b};
+                if (bare(presets_->name(b, n)).compare(name, Qt::CaseInsensitive) == 0) add(Candidate{std::uint8_t(mem), n, b});
         }
     } else if (slotFinder_) {
         const int code = p.kind() == s90es::PatchKind::Performance ? 0x40 : p.kind() == s90es::PatchKind::Multi ? 0x41 : 0x7F;
         const auto* info = s90es::library::bank_info(std::uint8_t(code));
         for (int n : slotFinder_(code, name))
-            if (info) cands << Candidate{info->memory, n, -1};
+            if (info) add(Candidate{info->memory, n, -1});
     }
-    // I candidati si rileggono sempre dalla memoria: si conferma la posizione (con più candidati, per
-    // esempio una copia in USER, si sceglie quella uguale) e la copia dello strumento si aggiorna
-    // con ciò che c'è davvero, anche se sullo strumento qualcosa è cambiato.
+    // I candidati si rileggono dalla memoria: si conferma la posizione (con più candidati, per esempio
+    // una copia in USER, si sceglie quella uguale) e la copia dello strumento si aggiorna con ciò che
+    // c'è davvero. La rilettura si ferma al primo uguale: con la posizione nota è il primo.
     if (cands.isEmpty()) { announceCurrent(-1, -1); return; }
     while (cands.size() > 6) cands.removeLast();
     verifyNext(cands);
@@ -696,17 +726,15 @@ void MidiController::announceCurrent(int panelBank, int number) {
     timed("instrumentCurrent", [&] { emit instrumentCurrent(mode, panelBank, number, name); });
 }
 
-void MidiController::scheduleMemoryRead(s90es::PatchKind k, int memory, int number) {
-    // Dopo la rilettura dell'edit buffer degli editor (400 ms) e solo per l'ultima scelta: chi scorre i
-    // programmi con il dial non fa partire una lettura per ogni passo
-    pendingRead_ = PendingRead{k, memory, number, clock_.elapsed() + 1500};
+void MidiController::noteProgram(s90es::PatchKind k, int memory, int number, int panelBank) {
+    lastProgram_ = LastProgram{k, memory, number, panelBank, clock_.elapsed()};
 }
 
 void MidiController::pollMaster(qint64 now) {
     if (!current_ || current_->kind() != s90es::PatchKind::Master || !follow_ || !service_.online() || service_.busy()) return;
-    if (syncPending_ || syncDue_ || pendingRead_ || now < nextMasterPoll_) return;
+    if (syncPending_ || syncDue_ || now < nextMasterPoll_) return;
     nextMasterPoll_ = now + 1500;
-    service_.read_current([this](std::optional<s90es::Patch> p, const s90es::Message&) {
+    service_.read_current([this, now](std::optional<s90es::Patch> p, const s90es::Message&) {
         if (!p || !current_) return;
         if (p->kind() == current_->kind() && p->data() == current_->data()) return;  // niente di nuovo
         // Stesso master con qualche valore diverso: lo si sta modificando (editor o pannello), non è un cambio
@@ -715,7 +743,7 @@ void MidiController::pollMaster(qint64 now) {
                       {{QStringLiteral("patch_kind"), int(p->kind())}});
         current_ = std::move(p);
         timed("currentPatchRead", [&] { emit currentPatchRead(); });
-        locateCurrent();
+        locateCurrent(now);
     }, now);
 }
 
