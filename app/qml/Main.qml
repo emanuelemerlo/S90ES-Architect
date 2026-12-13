@@ -67,6 +67,7 @@ ApplicationWindow {
                 }
             }
             Item { Layout.fillWidth: true }
+            TransferBadge {}
             Check {
                 checked: midi.workingOffline
                 onToggled: midi.workingOffline = checked

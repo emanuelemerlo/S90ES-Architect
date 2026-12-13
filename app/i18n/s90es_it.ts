@@ -4182,18 +4182,18 @@
       <translation>Tastiera</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="73" />
+      <location filename="../qml/Main.qml" line="74" />
       <source>Work offline</source>
       <translation>Lavora offline</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="75" />
+      <location filename="../qml/Main.qml" line="76" />
       <source>Nothing is sent to the instrument, even when it is connected.</source>
       <translation>Non si invia nulla allo strumento, anche se è collegato.</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="83" />
       <location filename="../qml/Main.qml" line="84" />
+      <location filename="../qml/Main.qml" line="85" />
       <source>Settings</source>
       <translation>Impostazioni</translation>
     </message>
@@ -4206,12 +4206,12 @@
       <translation>Lente d'ingrandimento sul pannello</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="98" />
+      <location filename="../qml/Main.qml" line="99" />
       <source>Application settings…</source>
       <translation>Impostazioni dell'applicazione…</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="100" />
+      <location filename="../qml/Main.qml" line="101" />
       <source>MIDI connection…</source>
       <translation>Collegamento MIDI…</translation>
     </message>
@@ -4224,32 +4224,32 @@
       <translation>&lt;b&gt;Compatibilità&lt;/b&gt;: Yamaha S90 ES (MIDI e SysEx, Bulk Dump e Parameter Change). I file Total Library (.all) e i file di Yamaha Motif ES, MO e Motif Rack ES vengono letti e adattati dove possibile. Schede plug-in: dalla documentazione, non verificate.</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="107" />
+      <location filename="../qml/Main.qml" line="108" />
       <source>About S90ES Architect</source>
       <translation>Informazioni su S90ES Architect</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="96" />
+      <location filename="../qml/Main.qml" line="97" />
       <source>Manual</source>
       <translation>Manuale</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="99" />
+      <location filename="../qml/Main.qml" line="100" />
       <source>Instrument settings (UTILITY)…</source>
       <translation>Impostazioni dello strumento (UTILITY)…</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="102" />
+      <location filename="../qml/Main.qml" line="103" />
       <source>Check for updates…</source>
       <translation>Cerca aggiornamenti…</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="103" />
+      <location filename="../qml/Main.qml" line="104" />
       <source>Report a problem…</source>
       <translation>Segnala un problema…</translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/Main.qml" line="105" />
+      <location filename="../qml/Main.qml" line="106" />
       <source>Log (%n warning(s) today)…</source>
       <translation>
         <numerusform>Log (%n avviso oggi)…</numerusform>
@@ -4257,97 +4257,97 @@
       </translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="105" />
+      <location filename="../qml/Main.qml" line="106" />
       <source>Log…</source>
       <translation>Log…</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="106" />
+      <location filename="../qml/Main.qml" line="107" />
       <source>Project on GitHub</source>
       <translation>Progetto su GitHub</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="130" />
+      <location filename="../qml/Main.qml" line="131" />
       <source>Offline: the keys light up but do not play. %1</source>
       <translation>Offline: i tasti si accendono ma non suonano. %1</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="130" />
+      <location filename="../qml/Main.qml" line="131" />
       <source>Offline: you can import and organise sounds; to listen and write you need the instrument. %1</source>
       <translation>Offline: puoi importare e organizzare i suoni; per ascoltarli e scriverli serve lo strumento. %1</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="136" />
+      <location filename="../qml/Main.qml" line="137" />
       <source>To connect, click the status indicator at the top right.</source>
       <translation>Per collegarti fai clic sull'indicatore di stato in alto a destra.</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="239" />
+      <location filename="../qml/Main.qml" line="240" />
       <source>You are editing what %1 «%2» uses (%3). Store it to keep it, then go back.</source>
       <translation>Stai modificando ciò che usa %1 «%2» (%3). Memorizzalo per tenerlo, poi torna indietro.</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="240" />
+      <location filename="../qml/Main.qml" line="241" />
       <source>You are editing what the %1 uses (%2). Store it to keep it, then go back.</source>
       <translation>Stai modificando ciò che usa %1 (%2). Memorizzalo per tenerlo, poi torna indietro.</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="244" />
+      <location filename="../qml/Main.qml" line="245" />
       <source>Back to %1</source>
       <translation>Torna a %1</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="280" />
+      <location filename="../qml/Main.qml" line="281" />
       <source>Open the MIDI monitor</source>
       <translation>Apri il monitor MIDI</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="285" />
+      <location filename="../qml/Main.qml" line="286" />
       <source>Downloading version %1… %2%</source>
       <translation>Scaricamento della versione %1… %2%</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="286" />
+      <location filename="../qml/Main.qml" line="287" />
       <source>Version %1 is ready: it is installed when you close the app</source>
       <translation>Versione %1 pronta: si installa quando chiudi l'app</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="347" />
+      <location filename="../qml/Main.qml" line="348" />
       <source>The library “%1” has changes that are not saved: if you close without saving, they are lost. Save them before closing?</source>
       <translation>La libreria «%1» ha modifiche non salvate: chiudendo senza salvare vanno perse. Salvarle prima di chiudere?</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="358" />
+      <location filename="../qml/Main.qml" line="359" />
       <source>“%1” could not be saved here: use Save as… in the Librarian, then close again.</source>
       <translation>Non è stato possibile salvare «%1» qui: usa Salva con nome… nel Librarian, poi chiudi di nuovo.</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="372" />
+      <location filename="../qml/Main.qml" line="373" />
       <source>Recover unsaved libraries</source>
       <translation>Recupera le librerie non salvate</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="380" />
+      <location filename="../qml/Main.qml" line="381" />
       <source>The app did not close normally last time. These libraries had changes that were not saved:</source>
       <translation>L'ultima volta l'app non si è chiusa normalmente. Queste librerie avevano modifiche non salvate:</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="387" />
+      <location filename="../qml/Main.qml" line="388" />
       <source>copy of %1</source>
       <translation>copia delle %1</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="394" />
+      <location filename="../qml/Main.qml" line="395" />
       <source>Discard</source>
       <translation>Scarta</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="395" />
+      <location filename="../qml/Main.qml" line="396" />
       <source>Reopen</source>
       <translation>Riapri</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="721" />
+      <location filename="../qml/Main.qml" line="722" />
       <source>Choose a sound in the Catalogue and press Edit: it opens in the editor. Undo there goes back to the previous one.</source>
       <translation>Scegli un suono nel Catalogo e premi Modifica: si apre nell'editor. Lì Annulla torna a quello di prima.</translation>
     </message>
@@ -4376,7 +4376,7 @@
       <translation>Licenza</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="663" />
+      <location filename="../qml/Main.qml" line="664" />
       <source>The manual could not be opened</source>
       <translation>Non è stato possibile aprire il manuale</translation>
     </message>
@@ -4409,22 +4409,22 @@
       <translation>Collega…</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="180" />
+      <location filename="../qml/Main.qml" line="181" />
       <source>Magnifying glass</source>
       <translation>Lente d'ingrandimento</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="182" />
+      <location filename="../qml/Main.qml" line="183" />
       <source>Enlarges the buttons and writings under the mouse</source>
       <translation>Ingrandisce i pulsanti e le scritte sotto il mouse</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="192" />
+      <location filename="../qml/Main.qml" line="193" />
       <source>Magnification %1×</source>
       <translation>Ingrandimento %1×</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="340" />
+      <location filename="../qml/Main.qml" line="341" />
       <source>Unsaved changes</source>
       <translation>Modifiche non salvate</translation>
     </message>
@@ -4437,17 +4437,17 @@
       <translation>Nuova libreria</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="352" />
+      <location filename="../qml/Main.qml" line="353" />
       <source>Cancel</source>
       <translation>Annulla</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="353" />
+      <location filename="../qml/Main.qml" line="354" />
       <source>Close without saving</source>
       <translation>Chiudi senza salvare</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="355" />
+      <location filename="../qml/Main.qml" line="356" />
       <source>Save</source>
       <translation>Salva</translation>
     </message>
@@ -4460,7 +4460,7 @@
       <translation>MIDI Player e Catalogo Suoni: i prossimi passi</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="294" />
+      <location filename="../qml/Main.qml" line="295" />
       <source>Channel %1</source>
       <translation>Canale %1</translation>
     </message>
@@ -4468,132 +4468,132 @@
   <context>
     <name>MidiController</name>
     <message>
-      <location filename="../src/midi_controller.cpp" line="69" />
+      <location filename="../src/midi_controller.cpp" line="72" />
       <source>Connected to the built-in simulator, not to the instrument: what you read and send stays in the application. Choose the instrument's ports to work with the S90 ES.</source>
       <translation>Collegato al simulatore interno, non allo strumento: quello che leggi e invii resta nell'applicazione. Scegli le porte dello strumento per lavorare con l'S90 ES.</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="70" />
+      <location filename="../src/midi_controller.cpp" line="73" />
       <source>You chose to work offline: nothing is sent to the instrument.</source>
       <translation>Hai scelto di lavorare offline: non si invia nulla allo strumento.</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="73" />
+      <location filename="../src/midi_controller.cpp" line="76" />
       <source>Not connected. Choose the instrument's ports or use “Find the S90 ES”.</source>
       <translation>Non collegato. Scegli le porte dello strumento o usa «Trova l'S90 ES».</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="74" />
+      <location filename="../src/midi_controller.cpp" line="77" />
       <source>Asking the instrument who it is…</source>
       <translation>Chiedo allo strumento chi è…</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="75" />
+      <location filename="../src/midi_controller.cpp" line="78" />
       <source>Connected: an S90 ES replies.</source>
       <translation>Collegato: risponde un S90 ES.</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="362" />
+      <location filename="../src/midi_controller.cpp" line="366" />
       <source>In: %1</source>
       <translation>In: %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="393" />
+      <location filename="../src/midi_controller.cpp" line="397" />
       <source>In: Mode Change %1</source>
       <translation>Ricevuto: Mode Change %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="434" />
+      <location filename="../src/midi_controller.cpp" line="479" />
       <source>Note On %1 · velocity %2 · Ch %3</source>
       <translation>Note On %1 · velocity %2 · Ch %3</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="439" />
+      <location filename="../src/midi_controller.cpp" line="484" />
       <source>Note Off %1 · Ch %2</source>
       <translation>Note Off %1 · Ch %2</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="444" />
+      <location filename="../src/midi_controller.cpp" line="489" />
       <source>Pitch Bend %1</source>
       <translation>Pitch Bend %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="448" />
+      <location filename="../src/midi_controller.cpp" line="493" />
       <source>Modulation %1</source>
       <translation>Modulation %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="456" />
+      <location filename="../src/midi_controller.cpp" line="501" />
       <source>Bank Select %1/%2 · Program Change %3 (%4)</source>
       <translation>Bank Select %1/%2 · Program Change %3 (%4)</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="477" />
+      <location filename="../src/midi_controller.cpp" line="522" />
       <source>Master Number Select %1 (%2)</source>
       <translation>Scelta del master %1 (%2)</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="488" />
+      <location filename="../src/midi_controller.cpp" line="533" />
       <source>Bank Select 63/%1 · Program Change %2 (%3)</source>
       <translation>Bank Select 63/%1 · Program Change %2 (%3)</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="493" />
+      <location filename="../src/midi_controller.cpp" line="538" />
       <source>Program Change %1 (%2)</source>
       <translation>Program Change %1 (%2)</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="504" />
+      <location filename="../src/midi_controller.cpp" line="549" />
       <source>Control Change %1 = %2</source>
       <translation>Control Change %1 = %2</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="512" />
+      <location filename="../src/midi_controller.cpp" line="557" />
       <source>Mode Change %1 (0A 00 01 = %2)</source>
       <translation>Mode Change %1 (0A 00 01 = %2)</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="524" />
+      <location filename="../src/midi_controller.cpp" line="569" />
       <source>Sent to the edit buffer: %1</source>
       <translation>Inviato all'edit buffer: %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="543" />
+      <location filename="../src/midi_controller.cpp" line="588" />
       <source>Written and verified: %1</source>
       <translation>Scritto e verificato: %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="633" />
+      <location filename="../src/midi_controller.cpp" line="678" />
       <source>Could not tell what is chosen on the instrument: %1</source>
       <translation>Non è stato possibile capire che cosa è scelto sullo strumento: %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="724" />
+      <location filename="../src/midi_controller.cpp" line="769" />
       <source>On the instrument: %1, %2 (%3)</source>
       <translation>Sullo strumento: %1, %2 (%3)</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="725" />
+      <location filename="../src/midi_controller.cpp" line="770" />
       <source>On the instrument: %1, %2</source>
       <translation>Sullo strumento: %1, %2</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="769" />
+      <location filename="../src/midi_controller.cpp" line="814" />
       <source>In MASTER mode the arpeggio belongs to the voice or performance the master recalls</source>
       <translation>In modo MASTER l'arpeggio è quello della voce o della performance richiamata dal master</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="769" />
+      <location filename="../src/midi_controller.cpp" line="814" />
       <source>The instrument has not been read yet</source>
       <translation>Lo strumento non è ancora stato letto</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="774" />
+      <location filename="../src/midi_controller.cpp" line="819" />
       <source>ARPEGGIO %1</source>
       <translation>ARPEGGIO %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="849" />
+      <location filename="../src/midi_controller.cpp" line="894" />
       <source>%1 %2 = %3</source>
       <translation>%1 %2 = %3</translation>
     </message>
@@ -7964,6 +7964,64 @@
       <location filename="../qml/StoreDialog.qml" line="64" />
       <source>Write to %1</source>
       <translation>Scrivi in %1</translation>
+    </message>
+  </context>
+  <context>
+    <name>TransferBadge</name>
+    <message>
+      <location filename="../qml/TransferBadge.qml" line="13" />
+      <source>Teaching the S90 ES something new…</source>
+      <translation>Sto insegnando qualcosa di nuovo all'S90 ES…</translation>
+    </message>
+    <message>
+      <location filename="../qml/TransferBadge.qml" line="13" />
+      <source>Bytes on their way to the S90 ES…</source>
+      <translation>Byte in viaggio verso l'S90 ES…</translation>
+    </message>
+    <message>
+      <location filename="../qml/TransferBadge.qml" line="13" />
+      <source>Shh, the S90 ES is listening…</source>
+      <translation>Sst, l'S90 ES sta ascoltando…</translation>
+    </message>
+    <message>
+      <location filename="../qml/TransferBadge.qml" line="14" />
+      <source>The S90 ES is telling its secrets…</source>
+      <translation>L'S90 ES sta raccontando i suoi segreti…</translation>
+    </message>
+    <message>
+      <location filename="../qml/TransferBadge.qml" line="14" />
+      <source>Bytes coming down the MIDI cable…</source>
+      <translation>Byte in arrivo lungo il cavo MIDI…</translation>
+    </message>
+    <message>
+      <location filename="../qml/TransferBadge.qml" line="14" />
+      <source>31,250 bits per second, as fast as 1983 allows…</source>
+      <translation>31.250 bit al secondo, veloce come il 1983 permette…</translation>
+    </message>
+    <message>
+      <location filename="../qml/TransferBadge.qml" line="27" />
+      <source>%1 bytes</source>
+      <translation>%1 byte</translation>
+    </message>
+    <message>
+      <location filename="../qml/TransferBadge.qml" line="27" />
+      <source>%1 KB</source>
+      <translation>%1 KB</translation>
+    </message>
+    <message>
+      <location filename="../qml/TransferBadge.qml" line="35" />
+      <source>Data transfer with the instrument in progress: until it ends, the S90 ES may answer keys and notes with some delay.</source>
+      <translation>Trasferimento di dati con lo strumento in corso: finché non finisce, l'S90 ES può rispondere in ritardo a tasti e note.</translation>
+    </message>
+    <message>
+      <location filename="../qml/TransferBadge.qml" line="39" />
+      <source>Writing to the instrument</source>
+      <translation>Scrittura nello strumento</translation>
+    </message>
+    <message>
+      <location filename="../qml/TransferBadge.qml" line="39" />
+      <source>Reading from the instrument</source>
+      <translation>Lettura dallo strumento</translation>
     </message>
   </context>
   <context>
