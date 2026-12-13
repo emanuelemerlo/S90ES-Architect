@@ -327,6 +327,80 @@ Item {
             }
         }
 
+        // ---- Canali: mute e solo (MPL-06); il canale scelto si vede sulla tastiera (MPL-12) ----
+        // Colonna verticale a tutta altezza: sotto al brano se ne vedevano solo un paio
+        Rectangle {
+            Layout.preferredWidth: 300
+            Layout.fillHeight: true
+            radius: 8; color: Theme.surface; border.color: Theme.border
+            ColumnLayout {
+                anchors.fill: parent; anchors.margins: 12
+                spacing: 6
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 8
+                    Section { text: qsTr("Channels"); Layout.fillWidth: true }
+                    Btn { text: qsTr("Clear solo"); enabled: player.loaded; onClicked: player.clearSolo() }
+                }
+                Text { text: qsTr("Show on the keyboard"); color: Theme.textSoft; font.pixelSize: 12 }
+                Combo {
+                    id: kbCh
+                    Layout.fillWidth: true
+                    enabled: player.loaded
+                    readonly property var chs: player.channels
+                    model: [qsTr("No channel")].concat(chs.map(function(c) { return qsTr("Channel %1").arg(c.channel + 1) + (c.name ? " · " + c.name : "") }))
+                    currentIndex: {
+                        for (var i = 0; i < chs.length; i++) if (chs[i].channel === player.keyboardChannel) return i + 1
+                        return 0
+                    }
+                    onActivated: function(i) { player.keyboardChannel = i === 0 ? -1 : chs[i - 1].channel }
+                }
+                ListView {
+                    id: chList
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    clip: true
+                    model: player.channels
+                    ScrollBar.vertical: ScrollBar { }
+                    delegate: Rectangle {
+                        id: ch
+                        required property var modelData
+                        width: chList.width - 10
+                        height: 46
+                        color: player.keyboardChannel === ch.modelData.channel ? Theme.surface2 : "transparent"
+                        radius: 4
+                        Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.border }
+                        // Clic sulla riga: il canale va sulla tastiera
+                        MouseArea { anchors.fill: parent; onClicked: player.keyboardChannel = ch.modelData.channel }
+                        RowLayout {
+                            anchors.fill: parent; anchors.leftMargin: 4; anchors.rightMargin: 2
+                            spacing: 6
+                            Text { text: ch.modelData.channel + 1; color: ch.modelData.audible ? Theme.text : Theme.textDim; font.family: Theme.mono; font.bold: true; Layout.preferredWidth: 22 }
+                            ColumnLayout {
+                                Layout.fillWidth: true; spacing: 1
+                                Text { Layout.fillWidth: true; text: ch.modelData.name || ch.modelData.sound || "—"; color: ch.modelData.audible ? Theme.text : Theme.textDim; elide: Text.ElideRight }
+                                Text { Layout.fillWidth: true; text: (ch.modelData.name && ch.modelData.sound ? ch.modelData.sound + " · " : "") + qsTr("%n note(s)", "", ch.modelData.notes); color: Theme.textDim; font.pixelSize: 11; elide: Text.ElideRight }
+                            }
+                            AbstractButton {
+                                implicitWidth: 28; implicitHeight: 24
+                                Accessible.name: qsTr("Mute channel %1").arg(ch.modelData.channel + 1)
+                                onClicked: player.setMute(ch.modelData.channel, !ch.modelData.mute)
+                                contentItem: Text { text: "M"; color: ch.modelData.mute ? "#111" : Theme.textSoft; font.bold: true; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                                background: Rectangle { radius: 4; color: ch.modelData.mute ? Theme.orange : Theme.surface2; border.color: Theme.borderStrong }
+                            }
+                            AbstractButton {
+                                implicitWidth: 28; implicitHeight: 24
+                                Accessible.name: qsTr("Solo channel %1").arg(ch.modelData.channel + 1)
+                                onClicked: player.setSolo(ch.modelData.channel, !ch.modelData.solo)
+                                contentItem: Text { text: "S"; color: ch.modelData.solo ? "#111" : Theme.textSoft; font.bold: true; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                                background: Rectangle { radius: 4; color: ch.modelData.solo ? Theme.solo : Theme.surface2; border.color: Theme.borderStrong }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         // ---- Brano ----
         ColumnLayout {
             Layout.fillWidth: true
@@ -511,74 +585,7 @@ Item {
                 }
             }
 
-            // Canali: mute e solo (MPL-06); il canale scelto si vede sulla tastiera sotto (MPL-12)
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                Layout.minimumHeight: 120
-                radius: 8; color: Theme.surface; border.color: Theme.border
-                ColumnLayout {
-                    anchors.fill: parent; anchors.margins: 12
-                    spacing: 6
-                    RowLayout {
-                        spacing: 10
-                        Section { text: qsTr("Channels"); Layout.fillWidth: true }
-                        Text { text: qsTr("Show on the keyboard"); color: Theme.textSoft }
-                        Combo {
-                            id: kbCh
-                            implicitWidth: 260
-                            enabled: player.loaded
-                            readonly property var chs: player.channels
-                            model: [qsTr("No channel")].concat(chs.map(function(c) { return qsTr("Channel %1").arg(c.channel + 1) + (c.name ? " · " + c.name : "") }))
-                            currentIndex: {
-                                for (var i = 0; i < chs.length; i++) if (chs[i].channel === player.keyboardChannel) return i + 1
-                                return 0
-                            }
-                            onActivated: function(i) { player.keyboardChannel = i === 0 ? -1 : chs[i - 1].channel }
-                        }
-                        Btn { text: qsTr("Clear solo"); enabled: player.loaded; onClicked: player.clearSolo() }
-                    }
-                    ListView {
-                        id: chList
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        clip: true
-                        model: player.channels
-                        ScrollBar.vertical: ScrollBar { }
-                        delegate: Rectangle {
-                            id: ch
-                            required property var modelData
-                            width: chList.width - 12
-                            height: 34
-                            color: "transparent"
-                            Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.border }
-                            RowLayout {
-                                anchors.fill: parent; anchors.leftMargin: 4
-                                spacing: 8
-                                Text { text: ch.modelData.channel + 1; color: ch.modelData.audible ? Theme.text : Theme.textDim; font.family: Theme.mono; font.bold: true; Layout.preferredWidth: 26 }
-                                Text { text: ch.modelData.name || "—"; color: ch.modelData.audible ? Theme.text : Theme.textDim; elide: Text.ElideRight; Layout.preferredWidth: 200 }
-                                Text { text: ch.modelData.sound; color: Theme.textSoft; elide: Text.ElideRight; Layout.fillWidth: true }
-                                Text { text: qsTr("%n note(s)", "", ch.modelData.notes); color: Theme.textDim; font.pixelSize: 12; Layout.preferredWidth: 90; horizontalAlignment: Text.AlignRight }
-                                AbstractButton {
-                                    implicitWidth: 28; implicitHeight: 24
-                                    Accessible.name: qsTr("Mute channel %1").arg(ch.modelData.channel + 1)
-                                    onClicked: player.setMute(ch.modelData.channel, !ch.modelData.mute)
-                                    contentItem: Text { text: "M"; color: ch.modelData.mute ? "#111" : Theme.textSoft; font.bold: true; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-                                    background: Rectangle { radius: 4; color: ch.modelData.mute ? Theme.orange : Theme.surface2; border.color: Theme.borderStrong }
-                                }
-                                AbstractButton {
-                                    implicitWidth: 28; implicitHeight: 24
-                                    Accessible.name: qsTr("Solo channel %1").arg(ch.modelData.channel + 1)
-                                    onClicked: player.setSolo(ch.modelData.channel, !ch.modelData.solo)
-                                    contentItem: Text { text: "S"; color: ch.modelData.solo ? "#111" : Theme.textSoft; font.bold: true; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-                                    background: Rectangle { radius: 4; color: ch.modelData.solo ? Theme.solo : Theme.surface2; border.color: Theme.borderStrong }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
+            Item { Layout.fillHeight: true }  // la tastiera resta in fondo
             Keyboard {
                 id: pkeys
                 Layout.fillWidth: true

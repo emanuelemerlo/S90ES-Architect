@@ -86,7 +86,7 @@ Some files contain system messages (SysEx). The player sums them up above the tr
 
 ## Channels, mute and solo
 
-The **Channels** list shows, for each channel used, the track name, the sound the file asks for and the number of notes. **M** mutes the channel, **S** solos it (with at least one solo on, only the soloed channels play); **Clear solo** switches them all off. The notes of a muted channel stop at once.
+The **Channels** column, next to the set list, shows, for each channel used, the track name, the sound the file asks for and the number of notes. **M** mutes the channel, **S** solos it (with at least one solo on, only the soloed channels play); **Clear solo** switches them all off. The notes of a muted channel stop at once. Clicking a row shows that channel on the keyboard.
 
 **Show on the keyboard** chooses a channel: its notes light up on the keyboard under the list (and on the instrument panel), in a different colour from the ones you play. Useful for learning a part.
 

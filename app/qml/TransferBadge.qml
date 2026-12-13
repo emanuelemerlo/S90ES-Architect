@@ -17,8 +17,14 @@ Rectangle {
     readonly property int keys: 9
 
     visible: midi.transferring
-    implicitWidth: row.implicitWidth + 20
+    // Larghezza fissa: la frase che cambia e i byte che crescono non devono spostare i comandi
+    // accanto; se manca spazio si accorcia la frase (resta almeno la tastierina)
+    implicitWidth: 360
     implicitHeight: 34
+    Layout.preferredWidth: 360
+    Layout.maximumWidth: 360
+    Layout.minimumWidth: 74
+    Layout.fillWidth: true   // senza fillWidth il layout non la stringe e spinge fuori i comandi
     radius: height / 2
     color: Theme.surface2
     border.color: writing ? Theme.orange : Theme.accent
@@ -38,13 +44,19 @@ Rectangle {
     Accessible.role: Accessible.StaticText
     Accessible.name: (writing ? qsTr("Writing to the instrument") : qsTr("Reading from the instrument")) + ", " + kb(midi.transferBytes)
 
+    TextMetrics { id: bytesWidth; font.pixelSize: 11; text: "9999.9 KB" }
+
     RowLayout {
         id: row
-        anchors.centerIn: parent
+        anchors.fill: parent
+        anchors.leftMargin: 10
+        anchors.rightMargin: 12
         spacing: 8
+        clip: true
         // La tastierina: i tasti si accendono uno dopo l'altro nella direzione del trasferimento
         Rectangle {
             implicitWidth: badge.keys * 6 + 4; implicitHeight: 18
+            Layout.minimumWidth: implicitWidth; Layout.preferredWidth: implicitWidth
             radius: 3; color: Theme.surface; border.color: Theme.borderStrong
             Row {
                 anchors.fill: parent; anchors.margins: 2; spacing: 1
@@ -76,11 +88,13 @@ Rectangle {
         }
         Text {
             text: badge.phrases[badge.phrase % badge.phrases.length]
-            Layout.maximumWidth: 270; elide: Text.ElideRight
+            Layout.fillWidth: true; elide: Text.ElideRight
             color: Theme.text; font.pixelSize: 12
         }
         Text {
             text: badge.kb(midi.transferBytes)
+            visible: badge.width > 200
+            Layout.preferredWidth: bytesWidth.width; horizontalAlignment: Text.AlignRight
             color: Theme.textDim; font.pixelSize: 11
         }
     }

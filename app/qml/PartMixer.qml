@@ -64,7 +64,9 @@ Item {
         TB { visible: mixer.editor.kind === "multi"; text: qsTr("Copy a performance…"); tip: qsTr("PF Copy: the four parts of a performance of the open library into four parts of the multi"); onClicked: pfCopy.open() }
         TB { visible: mixer.editor.kind === "multi"; text: qsTr("Reset"); tip: qsTr("Starting values for every part (Undo brings the multi back)"); onClicked: mixer.editor.resetMulti(false) }
         TB { visible: mixer.editor.kind === "multi"; text: qsTr("GM Reset"); tip: qsTr("Part n on channel n with GM 001, part 10 on the GM drum kit, volume 100, reverb 40 (to be checked on the instrument)"); onClicked: mixer.editor.resetMulti(true) }
-        TB { visible: mixer.editor.silenced.length > 0; text: qsTr("All audible"); tip: qsTr("Removes every M and S"); onClicked: mixer.editor.allAudible() }
+        // Sempre presente (disattivato se tutte si sentono): comparendo mandava a capo la barra e il mixer
+        // passava alla forma compatta a ogni S
+        TB { enabled: mixer.editor.silenced.length > 0; text: qsTr("All audible"); tip: qsTr("Removes every M and S"); onClicked: mixer.editor.allAudible() }
         Text {
             height: 28; verticalAlignment: Text.AlignVCenter; color: Theme.textDim; font.pixelSize: 12
             text: mixer.editor.linked.length > 1 ? qsTr("Parts %1 move together").arg(mixer.editor.linked.map(function(i) { return mixer.editor.instanceLabels[i] }).join(", "))

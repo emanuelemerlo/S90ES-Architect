@@ -4503,97 +4503,97 @@
       <translation>Ricevuto: Mode Change %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="479" />
+      <location filename="../src/midi_controller.cpp" line="474" />
       <source>Note On %1 · velocity %2 · Ch %3</source>
       <translation>Note On %1 · velocity %2 · Ch %3</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="484" />
+      <location filename="../src/midi_controller.cpp" line="479" />
       <source>Note Off %1 · Ch %2</source>
       <translation>Note Off %1 · Ch %2</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="489" />
+      <location filename="../src/midi_controller.cpp" line="484" />
       <source>Pitch Bend %1</source>
       <translation>Pitch Bend %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="493" />
+      <location filename="../src/midi_controller.cpp" line="488" />
       <source>Modulation %1</source>
       <translation>Modulation %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="501" />
+      <location filename="../src/midi_controller.cpp" line="496" />
       <source>Bank Select %1/%2 · Program Change %3 (%4)</source>
       <translation>Bank Select %1/%2 · Program Change %3 (%4)</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="522" />
+      <location filename="../src/midi_controller.cpp" line="517" />
       <source>Master Number Select %1 (%2)</source>
       <translation>Scelta del master %1 (%2)</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="533" />
+      <location filename="../src/midi_controller.cpp" line="528" />
       <source>Bank Select 63/%1 · Program Change %2 (%3)</source>
       <translation>Bank Select 63/%1 · Program Change %2 (%3)</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="538" />
+      <location filename="../src/midi_controller.cpp" line="533" />
       <source>Program Change %1 (%2)</source>
       <translation>Program Change %1 (%2)</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="549" />
+      <location filename="../src/midi_controller.cpp" line="544" />
       <source>Control Change %1 = %2</source>
       <translation>Control Change %1 = %2</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="557" />
+      <location filename="../src/midi_controller.cpp" line="552" />
       <source>Mode Change %1 (0A 00 01 = %2)</source>
       <translation>Mode Change %1 (0A 00 01 = %2)</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="569" />
+      <location filename="../src/midi_controller.cpp" line="564" />
       <source>Sent to the edit buffer: %1</source>
       <translation>Inviato all'edit buffer: %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="588" />
+      <location filename="../src/midi_controller.cpp" line="583" />
       <source>Written and verified: %1</source>
       <translation>Scritto e verificato: %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="678" />
+      <location filename="../src/midi_controller.cpp" line="673" />
       <source>Could not tell what is chosen on the instrument: %1</source>
       <translation>Non è stato possibile capire che cosa è scelto sullo strumento: %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="769" />
+      <location filename="../src/midi_controller.cpp" line="764" />
       <source>On the instrument: %1, %2 (%3)</source>
       <translation>Sullo strumento: %1, %2 (%3)</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="770" />
+      <location filename="../src/midi_controller.cpp" line="765" />
       <source>On the instrument: %1, %2</source>
       <translation>Sullo strumento: %1, %2</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="814" />
+      <location filename="../src/midi_controller.cpp" line="809" />
       <source>In MASTER mode the arpeggio belongs to the voice or performance the master recalls</source>
       <translation>In modo MASTER l'arpeggio è quello della voce o della performance richiamata dal master</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="814" />
+      <location filename="../src/midi_controller.cpp" line="809" />
       <source>The instrument has not been read yet</source>
       <translation>Lo strumento non è ancora stato letto</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="819" />
+      <location filename="../src/midi_controller.cpp" line="814" />
       <source>ARPEGGIO %1</source>
       <translation>ARPEGGIO %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="894" />
+      <location filename="../src/midi_controller.cpp" line="889" />
       <source>%1 %2 = %3</source>
       <translation>%1 %2 = %3</translation>
     </message>
@@ -4770,17 +4770,17 @@
       <translation>Parte n sul canale n con GM 001, parte 10 sul kit GM, volume 100, reverb 40 (da verificare sullo strumento)</translation>
     </message>
     <message>
-      <location filename="../qml/PartMixer.qml" line="67" />
+      <location filename="../qml/PartMixer.qml" line="69" />
       <source>All audible</source>
       <translation>Tutte udibili</translation>
     </message>
     <message>
-      <location filename="../qml/PartMixer.qml" line="67" />
+      <location filename="../qml/PartMixer.qml" line="69" />
       <source>Removes every M and S</source>
       <translation>Toglie tutti gli M e gli S</translation>
     </message>
     <message>
-      <location filename="../qml/PartMixer.qml" line="70" />
+      <location filename="../qml/PartMixer.qml" line="72" />
       <source>Parts %1 move together</source>
       <translation>Le parti %1 si muovono insieme</translation>
     </message>
@@ -4789,170 +4789,170 @@
       <translation>Ctrl+clic sul nome di una parte per muoverne più insieme. M zittisce, S isola: lo sente solo lo strumento, i dati non cambiano.</translation>
     </message>
     <message>
-      <location filename="../qml/PartMixer.qml" line="71" />
+      <location filename="../qml/PartMixer.qml" line="73" />
       <source>Ctrl+click a part name to move several together. M mutes; S on one or more parts plays only those. Only the instrument hears it, the data does not change.</source>
       <translation>Ctrl+clic sul nome di una parte per muoverne più insieme. M zittisce; S su una o più parti fa suonare solo quelle. Lo sente solo lo strumento, i dati non cambiano.</translation>
     </message>
     <message>
-      <location filename="../qml/PartMixer.qml" line="135" />
+      <location filename="../qml/PartMixer.qml" line="137" />
       <source>Part %1: %2</source>
       <translation>Parte %1: %2</translation>
     </message>
     <message>
-      <location filename="../qml/PartMixer.qml" line="139" />
+      <location filename="../qml/PartMixer.qml" line="141" />
       <source>Part %1</source>
       <translation>Parte %1</translation>
     </message>
     <message>
-      <location filename="../qml/PartMixer.qml" line="139" />
+      <location filename="../qml/PartMixer.qml" line="141" />
       <source>ch %1</source>
       <translation>can. %1</translation>
     </message>
     <message>
-      <location filename="../qml/PartMixer.qml" line="150" />
+      <location filename="../qml/PartMixer.qml" line="152" />
       <source>Playing</source>
       <translation>Suona</translation>
     </message>
     <message>
-      <location filename="../qml/PartMixer.qml" line="150" />
+      <location filename="../qml/PartMixer.qml" line="152" />
       <source>Silent</source>
       <translation>Silenzio</translation>
     </message>
     <message>
-      <location filename="../qml/PartMixer.qml" line="168" />
+      <location filename="../qml/PartMixer.qml" line="170" />
       <source>Choose the voice of part %1</source>
       <translation>Scegli la voce della parte %1</translation>
     </message>
     <message>
-      <location filename="../qml/PartMixer.qml" line="169" />
+      <location filename="../qml/PartMixer.qml" line="171" />
       <source>Choose the voice of the part</source>
       <translation>Scegli la voce della parte</translation>
     </message>
     <message>
-      <location filename="../qml/PartMixer.qml" line="171" />
+      <location filename="../qml/PartMixer.qml" line="173" />
       <source>Voice…</source>
       <translation>Voce…</translation>
     </message>
     <message>
-      <location filename="../qml/PartMixer.qml" line="187" />
+      <location filename="../qml/PartMixer.qml" line="189" />
       <source>ON</source>
       <translation>ON</translation>
     </message>
     <message>
-      <location filename="../qml/PartMixer.qml" line="187" />
+      <location filename="../qml/PartMixer.qml" line="189" />
       <source>OFF</source>
       <translation>OFF</translation>
     </message>
     <message>
-      <location filename="../qml/PartMixer.qml" line="189" />
+      <location filename="../qml/PartMixer.qml" line="191" />
       <source>Part %1 on</source>
       <translation>Parte %1 accesa</translation>
     </message>
     <message>
-      <location filename="../qml/PartMixer.qml" line="191" />
+      <location filename="../qml/PartMixer.qml" line="193" />
       <source>Mute part %1</source>
       <translation>Zittisci la parte %1</translation>
     </message>
     <message>
-      <location filename="../qml/PartMixer.qml" line="192" />
+      <location filename="../qml/PartMixer.qml" line="194" />
       <source>Solo part %1</source>
       <translation>Isola la parte %1</translation>
     </message>
     <message>
-      <location filename="../qml/PartMixer.qml" line="195" />
+      <location filename="../qml/PartMixer.qml" line="197" />
       <source>Pan</source>
       <translation>Pan</translation>
     </message>
     <message>
-      <location filename="../qml/PartMixer.qml" line="197" />
+      <location filename="../qml/PartMixer.qml" line="199" />
       <source>Rev</source>
       <translation>Rev</translation>
     </message>
     <message>
-      <location filename="../qml/PartMixer.qml" line="199" />
+      <location filename="../qml/PartMixer.qml" line="201" />
       <source>Cho</source>
       <translation>Cho</translation>
     </message>
     <message>
-      <location filename="../qml/PartMixer.qml" line="231" />
-      <location filename="../qml/PartMixer.qml" line="256" />
+      <location filename="../qml/PartMixer.qml" line="233" />
+      <location filename="../qml/PartMixer.qml" line="258" />
       <source>Volume of part %1</source>
       <translation>Volume della parte %1</translation>
     </message>
     <message>
-      <location filename="../qml/PartMixer.qml" line="282" />
+      <location filename="../qml/PartMixer.qml" line="284" />
       <source>Voice Copier</source>
       <translation>Voice Copier</translation>
     </message>
     <message>
-      <location filename="../qml/PartMixer.qml" line="285" />
+      <location filename="../qml/PartMixer.qml" line="287" />
       <source>The part plays the chosen user voice; the options copy what the part does not take from the voice, so that it sounds as in Voice mode. The voices come from the library open in the Librarian. To be checked on the instrument.</source>
       <translation>La parte suona la voce utente scelta; le opzioni copiano ciò che la parte non prende dalla voce, perché suoni come in modo Voice. Le voci vengono dalla libreria aperta nel Librarian. Da verificare sullo strumento.</translation>
     </message>
     <message>
-      <location filename="../qml/PartMixer.qml" line="288" />
+      <location filename="../qml/PartMixer.qml" line="290" />
       <source>Find a voice</source>
       <translation>Cerca una voce</translation>
     </message>
     <message>
-      <location filename="../qml/PartMixer.qml" line="316" />
+      <location filename="../qml/PartMixer.qml" line="318" />
       <source>drum kit</source>
       <translation>drum kit</translation>
     </message>
     <message>
-      <location filename="../qml/PartMixer.qml" line="320" />
+      <location filename="../qml/PartMixer.qml" line="322" />
       <source>The open library has no user voices: open or fill one in the Librarian.</source>
       <translation>La libreria aperta non ha voci utente: aprine o riempine una nel Librarian.</translation>
     </message>
     <message>
-      <location filename="../qml/PartMixer.qml" line="323" />
+      <location filename="../qml/PartMixer.qml" line="325" />
       <source>Into part</source>
       <translation>Nella parte</translation>
     </message>
     <message>
-      <location filename="../qml/PartMixer.qml" line="331" />
+      <location filename="../qml/PartMixer.qml" line="333" />
       <source>Name and category of the voice</source>
       <translation>Nome e categoria della voce</translation>
     </message>
     <message>
-      <location filename="../qml/PartMixer.qml" line="332" />
+      <location filename="../qml/PartMixer.qml" line="334" />
       <source>System effects: Reverb, Chorus and the voice's sends</source>
       <translation>Effetti di sistema: Reverb, Chorus e mandate della voce</translation>
     </message>
     <message>
-      <location filename="../qml/PartMixer.qml" line="333" />
+      <location filename="../qml/PartMixer.qml" line="335" />
       <source>Arpeggio settings</source>
       <translation>Impostazioni dell'arpeggio</translation>
     </message>
     <message>
-      <location filename="../qml/PartMixer.qml" line="337" />
-      <location filename="../qml/PartMixer.qml" line="395" />
+      <location filename="../qml/PartMixer.qml" line="339" />
+      <location filename="../qml/PartMixer.qml" line="397" />
       <source>Cancel</source>
       <translation>Annulla</translation>
     </message>
     <message>
-      <location filename="../qml/PartMixer.qml" line="340" />
-      <location filename="../qml/PartMixer.qml" line="397" />
+      <location filename="../qml/PartMixer.qml" line="342" />
+      <location filename="../qml/PartMixer.qml" line="399" />
       <source>Copy</source>
       <translation>Copia</translation>
     </message>
     <message>
-      <location filename="../qml/PartMixer.qml" line="365" />
+      <location filename="../qml/PartMixer.qml" line="367" />
       <source>Copy a performance into the multi</source>
       <translation>Copia una performance nel multi</translation>
     </message>
     <message>
-      <location filename="../qml/PartMixer.qml" line="368" />
+      <location filename="../qml/PartMixer.qml" line="370" />
       <source>Like the instrument's PF COPY job: parts 1–4 of the performance replace four parts of the multi; their MIDI channels stay. A part switched off in the performance comes with volume 0. The other parts do not change.</source>
       <translation>Come il Job PF COPY dello strumento: le parti 1–4 della performance sostituiscono quattro parti del multi; i loro canali MIDI restano. Una parte spenta nella performance arriva con volume 0. Le altre parti non cambiano.</translation>
     </message>
     <message>
-      <location filename="../qml/PartMixer.qml" line="388" />
+      <location filename="../qml/PartMixer.qml" line="390" />
       <source>The open library has no performances.</source>
       <translation>La libreria aperta non ha performance.</translation>
     </message>
     <message>
-      <location filename="../qml/PartMixer.qml" line="391" />
+      <location filename="../qml/PartMixer.qml" line="393" />
       <source>Into parts</source>
       <translation>Nelle parti</translation>
     </message>
@@ -6847,22 +6847,22 @@
       <translation>Alla fine, passa al brano successivo</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="413" />
+      <location filename="../qml/PlayerPage.qml" line="487" />
       <source>A here</source>
       <translation>A qui</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="413" />
+      <location filename="../qml/PlayerPage.qml" line="487" />
       <source>The loop starts at the current bar</source>
       <translation>Il loop parte dalla misura corrente</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="414" />
+      <location filename="../qml/PlayerPage.qml" line="488" />
       <source>B here</source>
       <translation>B qui</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="414" />
+      <location filename="../qml/PlayerPage.qml" line="488" />
       <source>The loop ends after the current bar</source>
       <translation>Il loop finisce dopo la misura corrente</translation>
     </message>
@@ -6871,104 +6871,104 @@
       <translation>Doppio clic su un brano per aprirlo.</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="341" />
+      <location filename="../qml/PlayerPage.qml" line="415" />
       <source>No song open</source>
       <translation>Nessun brano aperto</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="342" />
+      <location filename="../qml/PlayerPage.qml" line="416" />
       <source>Open a MIDI file (type 0 or 1) to play it on the S90 ES.</source>
       <translation>Apri un file MIDI (tipo 0 o 1) per suonarlo sull'S90 ES.</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="344" />
+      <location filename="../qml/PlayerPage.qml" line="418" />
       <source>Open…</source>
       <translation>Apri…</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="346" />
+      <location filename="../qml/PlayerPage.qml" line="420" />
       <source>Save for the instrument…</source>
       <translation>Salva per lo strumento…</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="347" />
+      <location filename="../qml/PlayerPage.qml" line="421" />
       <source>The song as a Format 0 MIDI file, the only format the instrument's Sequence Play mode reads from a USB stick</source>
       <translation>Il brano come file MIDI Format 0, l'unico che il modo Sequence Play dello strumento legge da una penna USB</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="366" />
+      <location filename="../qml/PlayerPage.qml" line="440" />
       <source>Send those for the S90 ES? They change the instrument's settings or memory.</source>
       <translation>Inviare quelli per l'S90 ES? Cambiano impostazioni o memoria dello strumento.</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="367" />
+      <location filename="../qml/PlayerPage.qml" line="441" />
       <source>Those for the S90 ES are sent.</source>
       <translation>Quelli per l'S90 ES vengono inviati.</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="367" />
+      <location filename="../qml/PlayerPage.qml" line="441" />
       <source>Those for the S90 ES are not sent.</source>
       <translation>Quelli per l'S90 ES non vengono inviati.</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="369" />
-      <location filename="../qml/PlayerPage.qml" line="371" />
+      <location filename="../qml/PlayerPage.qml" line="443" />
+      <location filename="../qml/PlayerPage.qml" line="445" />
       <source>Send</source>
       <translation>Invia</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="370" />
-      <location filename="../qml/PlayerPage.qml" line="371" />
+      <location filename="../qml/PlayerPage.qml" line="444" />
+      <location filename="../qml/PlayerPage.qml" line="445" />
       <source>Don't send</source>
       <translation>Non inviare</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="387" />
+      <location filename="../qml/PlayerPage.qml" line="461" />
       <source>To the start</source>
       <translation>All'inizio</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="388" />
+      <location filename="../qml/PlayerPage.qml" line="462" />
       <source>Previous bar</source>
       <translation>Misura precedente</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="389" />
+      <location filename="../qml/PlayerPage.qml" line="463" />
       <source>Pause (Space)</source>
       <translation>Pausa (Spazio)</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="389" />
+      <location filename="../qml/PlayerPage.qml" line="463" />
       <source>Play (Space)</source>
       <translation>Play (Spazio)</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="391" />
+      <location filename="../qml/PlayerPage.qml" line="465" />
       <source>Stop</source>
       <translation>Interrompi</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="392" />
+      <location filename="../qml/PlayerPage.qml" line="466" />
       <source>Next bar</source>
       <translation>Misura successiva</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="397" />
+      <location filename="../qml/PlayerPage.qml" line="471" />
       <source>bar . beat</source>
       <translation>misura . movimento</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="403" />
+      <location filename="../qml/PlayerPage.qml" line="477" />
       <source>%1 BPM</source>
       <translation>%1 BPM</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="406" />
+      <location filename="../qml/PlayerPage.qml" line="480" />
       <source>Panic</source>
       <translation>Panic</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="406" />
+      <location filename="../qml/PlayerPage.qml" line="480" />
       <source>All Notes Off and Reset All Controllers on the 16 channels</source>
       <translation>All Notes Off e Reset All Controllers sui 16 canali</translation>
     </message>
@@ -6993,7 +6993,7 @@
       <translation>Doppio clic su un brano per aprirlo. Puoi anche trascinare qui i file MIDI.</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="412" />
+      <location filename="../qml/PlayerPage.qml" line="486" />
       <source>Loop</source>
       <translation>Loop</translation>
     </message>
@@ -7006,158 +7006,158 @@
       <translation>alla misura</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="415" />
+      <location filename="../qml/PlayerPage.qml" line="489" />
       <source>4 bars from here</source>
       <translation>4 misure da qui</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="416" />
+      <location filename="../qml/PlayerPage.qml" line="490" />
       <source>Bars %1–%2</source>
       <translation>Misure %1–%2</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="421" />
-      <location filename="../qml/PlayerPage.qml" line="428" />
+      <location filename="../qml/PlayerPage.qml" line="495" />
+      <location filename="../qml/PlayerPage.qml" line="502" />
       <source>Tempo</source>
       <translation>Tempo</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="432" />
+      <location filename="../qml/PlayerPage.qml" line="506" />
       <source>Transpose</source>
       <translation>Trasposizione</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="435" />
+      <location filename="../qml/PlayerPage.qml" line="509" />
       <source>Plays on</source>
       <translation>Suona su</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="438" />
+      <location filename="../qml/PlayerPage.qml" line="512" />
       <source>Other port: %1</source>
       <translation>Altra porta: %1</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="438" />
+      <location filename="../qml/PlayerPage.qml" line="512" />
       <source>Other port (none chosen)</source>
       <translation>Altra porta (nessuna scelta)</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="441" />
+      <location filename="../qml/PlayerPage.qml" line="515" />
       <source>Output of the player</source>
       <translation>Uscita del player</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="443" />
+      <location filename="../qml/PlayerPage.qml" line="517" />
       <source>The other port is the auxiliary output chosen in MIDI connection: a GM module or the computer's synthesizer</source>
       <translation>L'altra porta è l'uscita ausiliaria scelta in Collegamento MIDI: un modulo GM o il sintetizzatore del computer</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="446" />
+      <location filename="../qml/PlayerPage.qml" line="520" />
       <source>Send MIDI Clock</source>
       <translation>Invia il MIDI Clock</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="448" />
+      <location filename="../qml/PlayerPage.qml" line="522" />
       <source>The arpeggio follows the song's tempo when the instrument has UTILITY › MIDI › MIDI Sync set to MIDI</source>
       <translation>L'arpeggio segue il tempo del brano se sullo strumento UTILITY › MIDI › MIDI Sync è impostato su MIDI</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="463" />
+      <location filename="../qml/PlayerPage.qml" line="537" />
       <source>Sounds of the song</source>
       <translation>Suoni del brano</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="468" />
+      <location filename="../qml/PlayerPage.qml" line="542" />
       <source>Playing on %1: a simple player. What you hear is not the S90 ES: SysEx and the instrument's sounds are not sent.</source>
       <translation>Suona su %1: un semplice player. Quello che senti non è l'S90 ES: SysEx e suoni dello strumento non vengono inviati.</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="469" />
+      <location filename="../qml/PlayerPage.qml" line="543" />
       <source>Choose the other port in MIDI connection (auxiliary output), or play on the S90 ES.</source>
       <translation>Scegli l'altra porta in Collegamento MIDI (uscita ausiliaria), oppure suona sull'S90 ES.</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="480" />
+      <location filename="../qml/PlayerPage.qml" line="554" />
       <source>Leave the instrument as it is</source>
       <translation>Lascia lo strumento com'è</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="480" />
+      <location filename="../qml/PlayerPage.qml" line="554" />
       <source>GM (Multi mode, GM System On)</source>
       <translation>GM (modo Multi, GM System On)</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="480" />
+      <location filename="../qml/PlayerPage.qml" line="554" />
       <source>A Multi of the instrument</source>
       <translation>Un Multi dello strumento</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="494" />
+      <location filename="../qml/PlayerPage.qml" line="568" />
       <source>Set the instrument</source>
       <translation>Imposta lo strumento</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="495" />
+      <location filename="../qml/PlayerPage.qml" line="569" />
       <source>Switches to Multi mode and selects the sounds now</source>
       <translation>Passa al modo Multi e sceglie i suoni adesso</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="496" />
+      <location filename="../qml/PlayerPage.qml" line="570" />
       <source>When the song is opened</source>
       <translation>All'apertura del brano</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="502" />
+      <location filename="../qml/PlayerPage.qml" line="576" />
       <source>Ignore the file's program changes</source>
       <translation>Ignora i cambi di programma del file</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="503" />
+      <location filename="../qml/PlayerPage.qml" line="577" />
       <source>Bank Select and Program Change of the file are not sent: the parts keep the Multi's voices</source>
       <translation>Bank Select e Program Change del file non partono: le parti tengono le voci del Multi</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="504" />
+      <location filename="../qml/PlayerPage.qml" line="578" />
       <source>Ignore the file's volume, pan and effect sends</source>
       <translation>Ignora volume, pan e mandate effetti del file</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="505" />
+      <location filename="../qml/PlayerPage.qml" line="579" />
       <source>CC 7, 10, 71–74, 91, 93 and 94 are not sent: the Multi's mix stays as it is</source>
       <translation>I CC 7, 10, 71–74, 91, 93 e 94 non partono: il mix del Multi resta com'è</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="509" />
+      <location filename="../qml/PlayerPage.qml" line="583" />
       <source>Like each step of the instrument's Chain: the song plays on a Multi. To change the sound of a part, edit the Multi in the Editor (Multi). The settings are sent when you ask, never at every Play.</source>
       <translation>Come ogni passo della Chain dello strumento: il brano suona su un Multi. Per cambiare il suono di una parte, modifica il Multi nell'Editor (Multi). L'impostazione parte quando lo chiedi, mai a ogni Play.</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="525" />
+      <location filename="../qml/PlayerPage.qml" line="342" />
       <source>Channels</source>
       <translation>Canali</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="526" />
+      <location filename="../qml/PlayerPage.qml" line="345" />
       <source>Show on the keyboard</source>
       <translation>Mostra sulla tastiera</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="532" />
+      <location filename="../qml/PlayerPage.qml" line="351" />
       <source>No channel</source>
       <translation>Nessun canale</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="532" />
+      <location filename="../qml/PlayerPage.qml" line="351" />
       <source>Channel %1</source>
       <translation>Canale %1</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="539" />
+      <location filename="../qml/PlayerPage.qml" line="343" />
       <source>Clear solo</source>
       <translation>Togli i solo</translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/PlayerPage.qml" line="561" />
+      <location filename="../qml/PlayerPage.qml" line="382" />
       <source>%n note(s)</source>
       <translation>
         <numerusform>%n nota</numerusform>
@@ -7165,12 +7165,12 @@
       </translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="564" />
+      <location filename="../qml/PlayerPage.qml" line="386" />
       <source>Mute channel %1</source>
       <translation>Mute del canale %1</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="571" />
+      <location filename="../qml/PlayerPage.qml" line="393" />
       <source>Solo channel %1</source>
       <translation>Solo del canale %1</translation>
     </message>
@@ -7999,27 +7999,27 @@
       <translation>31.250 bit al secondo, veloce come il 1983 permette…</translation>
     </message>
     <message>
-      <location filename="../qml/TransferBadge.qml" line="27" />
+      <location filename="../qml/TransferBadge.qml" line="33" />
       <source>%1 bytes</source>
       <translation>%1 byte</translation>
     </message>
     <message>
-      <location filename="../qml/TransferBadge.qml" line="27" />
+      <location filename="../qml/TransferBadge.qml" line="33" />
       <source>%1 KB</source>
       <translation>%1 KB</translation>
     </message>
     <message>
-      <location filename="../qml/TransferBadge.qml" line="35" />
+      <location filename="../qml/TransferBadge.qml" line="41" />
       <source>Data transfer with the instrument in progress: until it ends, the S90 ES may answer keys and notes with some delay.</source>
       <translation>Trasferimento di dati con lo strumento in corso: finché non finisce, l'S90 ES può rispondere in ritardo a tasti e note.</translation>
     </message>
     <message>
-      <location filename="../qml/TransferBadge.qml" line="39" />
+      <location filename="../qml/TransferBadge.qml" line="45" />
       <source>Writing to the instrument</source>
       <translation>Scrittura nello strumento</translation>
     </message>
     <message>
-      <location filename="../qml/TransferBadge.qml" line="39" />
+      <location filename="../qml/TransferBadge.qml" line="45" />
       <source>Reading from the instrument</source>
       <translation>Lettura dallo strumento</translation>
     </message>
