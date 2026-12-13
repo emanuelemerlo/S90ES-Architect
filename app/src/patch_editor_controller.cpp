@@ -2096,6 +2096,38 @@ QString PatchEditorController::openPatch(int bank, int number) {
                                : tr("Connect the instrument, or open in the Librarian the library with this position.");
 }
 
+QVariantList PatchEditorController::userVoices() const {
+    QVariantList out;
+    if (!patch_ || !lib_ || (kind_ != Kind::Performance && kind_ != Kind::Multi)) return out;
+    std::set<lb::SlotRef> seen;
+    for (const auto& r : lb::part_refs(*patch_)) {
+        if (!seen.insert(r.target).second) continue;
+        const auto inst = lib_->instrumentPatch(r.target), mine = lib_->libraryPatch(r.target);
+        const QString status = !mine ? (inst ? QStringLiteral("missing") : QStringLiteral("unknown-missing"))
+                             : !inst ? QStringLiteral("unknown")
+                             : inst->data() == mine->data() ? QStringLiteral("same") : QStringLiteral("different");
+        const auto& named = inst ? inst : mine;
+        out << QVariantMap{{QStringLiteral("label"), QString::fromStdString(lb::slot_label(r.target))},
+                           {QStringLiteral("name"), named ? QString::fromStdString(named->name()) : QString()},
+                           {QStringLiteral("status"), status}};
+    }
+    return out;
+}
+
+int PatchEditorController::copyUserVoicesToLibrary() {
+    if (!patch_ || !lib_) return 0;
+    std::vector<std::pair<lb::SlotRef, s90es::Patch>> v;
+    std::set<lb::SlotRef> seen;
+    for (const auto& r : lb::part_refs(*patch_)) {
+        if (!seen.insert(r.target).second) continue;
+        const auto inst = lib_->instrumentPatch(r.target), mine = lib_->libraryPatch(r.target);
+        if (inst && (!mine || mine->data() != inst->data())) v.push_back({r.target, *inst});
+    }
+    lib_->putVoices(v);
+    if (!v.empty()) emit message(tr("%n user voice(s) copied from the instrument into the library.", "", int(v.size())));
+    return int(v.size());
+}
+
 void PatchEditorController::resumeOnInstrument() {
     if (!patch_ || !midi_->online()) return;
     midi_->modeChange(QString::fromLatin1(def(kind_).mode));

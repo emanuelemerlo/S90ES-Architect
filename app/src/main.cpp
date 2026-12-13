@@ -19,6 +19,7 @@
 #include <QGuiApplication>
 #include <QPalette>
 #include <QLocale>
+#include <QEventLoop>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickStyle>
@@ -78,6 +79,8 @@ int main(int argc, char* argv[]) {
               int(s->size().width() * s->devicePixelRatio()), int(s->size().height() * s->devicePixelRatio()),
               s->size().width(), s->size().height(), s->devicePixelRatio(), scale.systemScale);
     qInfo("startup.phase settings %lld ms", startup.elapsed());
+    // UPD-09: si conta l'avvio; un avvio riuscito azzera il conteggio (più sotto)
+    const int startAttempt = UpdateController::startupAttempt();
 
     // Caratteri del pannello: stretto come le scritte dello strumento, e quello del display.
     // Mr Dafoe e Montserrat: il logo (schermata iniziale e Informazioni)
@@ -132,6 +135,36 @@ int main(int argc, char* argv[]) {
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); },
                      Qt::QueuedConnection);
     engine.addImportPath(QStringLiteral("qrc:/qt/qml"));
+    // UPD-09: questa versione (arrivata con un aggiornamento) non è partita le ultime due volte:
+    // prima di tutto, una finestra a sé propone di tornare alla precedente
+    if ((startAttempt >= 3 && !updater.previousVersion().isEmpty() && qEnvironmentVariable("S90ES_UI_TEST").isEmpty())
+        || qEnvironmentVariable("S90ES_UI_TEST") == QLatin1String("rollback")) {
+        StartupChoice choice(std::max(2, startAttempt - 1));
+        QQmlApplicationEngine prompt;
+        prompt.rootContext()->setContextProperty(QStringLiteral("updater"), &updater);
+        prompt.rootContext()->setContextProperty(QStringLiteral("startupChoice"), &choice);
+        prompt.addImportPath(QStringLiteral("qrc:/qt/qml"));
+        QEventLoop wait;
+        QObject::connect(&choice, &StartupChoice::chosen, &wait, [&] {
+            if (choice.choice() == QLatin1String("continue")) wait.quit();
+            else updater.rollback();   // scarica (o rimette la copia), poi chiede di chiudere
+        });
+        QObject::connect(&updater, &UpdateController::quitRequested, &wait, [&] { wait.exit(1); });
+        prompt.load(QUrl(QStringLiteral("qrc:/qt/qml/S90ES/RollbackPrompt.qml")));
+        if (prompt.rootObjects().isEmpty()) qWarning("rollback prompt: not loaded");
+        if (const auto shot = qEnvironmentVariable("S90ES_SCREENSHOT"); !shot.isEmpty())
+            QTimer::singleShot(1500, &wait, [&prompt, &wait, shot] {
+                if (auto* w = qobject_cast<QQuickWindow*>(prompt.rootObjects().value(0))) qInfo("rollback prompt shot %d", int(w->grabWindow().save(shot)));
+                wait.exit(2);
+            });
+        const int r = wait.exec();
+        if (r == 2) return 0;
+        if (r == 1) {   // si torna alla versione precedente: niente interfaccia, si installa e si riapre
+            updater.finishOnExit();
+            return 0;
+        }
+        UpdateController::startupSucceeded();   // «Prova di nuovo»: si ricomincia a contare
+    }
     engine.load(QUrl(QStringLiteral("qrc:/qt/qml/S90ES/Main.qml")));  // loadFromModule richiede Qt 6.5
     qInfo("startup.phase qml %lld ms", startup.elapsed());
     librarian.start();  // opzioni di avvio del Librarian (LIB-07)
@@ -145,6 +178,8 @@ int main(int argc, char* argv[]) {
         *once = QObject::connect(w, &QQuickWindow::frameSwapped, w, [w, once, t = startup] {
             QObject::disconnect(*once);
             qInfo("startup.phase first-frame %lld ms", t.elapsed());
+            // UPD-09: l'avvio è riuscito se l'app resta aperta qualche secondo dopo il primo fotogramma
+            QTimer::singleShot(5000, w, [] { UpdateController::startupSucceeded(); });
             if (qEnvironmentVariable("S90ES_UI_TEST").isEmpty()) bringToFront(w);
         });
     }
@@ -175,6 +210,7 @@ int main(int argc, char* argv[]) {
         });
     }
     const int rc = QGuiApplication::exec();
+    UpdateController::startupSucceeded();   // uscita regolare: anche chi chiude subito non è un avvio fallito
     updater.finishOnExit();   // installatore o AppImage aggiornata (UPD-05, UPD-07)
     if (settings.restartPending()) settings.launchNewInstance();
     return rc;

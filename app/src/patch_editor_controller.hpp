@@ -174,6 +174,12 @@ public:
     Q_INVOKABLE QString openPatch(int bank, int number);
     // Ritorno all'editor di partenza: lo strumento torna nel suo modo e riceve il suo edit buffer
     Q_INVOKABLE void resumeOnInstrument();
+    // PRF-11 (e multi): voci utente usate dalle parti, confrontate tra la copia dello strumento e la
+    // libreria aperta: [{label, name, status}] con status "same", "missing" (non c'è nella libreria),
+    // "different" (diversa da quella dello strumento), "unknown" (lo strumento non è stato letto)
+    Q_INVOKABLE QVariantList userVoices() const;
+    // Copia nella libreria aperta le voci mancanti o diverse, prese dalla copia dello strumento; quante
+    Q_INVOKABLE int copyUserVoicesToLibrary();
     // Nome del parametro N dell'effetto scelto nel blocco ("InsA", "InsB", "Reverb", "Chorus", "MEFF"):
     // spiega le destinazioni «InsA-P3», «Reverb P2»… con il parametro vero del tipo d'effetto in uso
     Q_INVOKABLE QString effectParamTitle(const QString& block, int n) const;

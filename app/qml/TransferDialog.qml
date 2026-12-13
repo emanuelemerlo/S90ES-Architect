@@ -123,10 +123,12 @@ Popup {
                 text: dlg.mode === "receive" ? qsTr("Receive") : qsTr("Write to the instrument")
                 enabled: midi.online && (dlg.mode === "receive" || midi.canWriteMemory || dlg.force) && (dlg.mode === "selection" || dlg.codes().length > 0)
                 onClicked: {
-                    if (dlg.mode === "receive") librarian.receiveBanks(dlg.codes())
-                    else if (dlg.mode === "transmit") librarian.transmitBanks(dlg.codes(), dlg.force)
-                    else librarian.transmitSelected(dlg.rows, dlg.force, dlg.children > 0 && dlg.withChildren)
+                    var codes = dlg.codes(), rows = dlg.rows, force = dlg.force, kids = dlg.children > 0 && dlg.withChildren
+                    var m = dlg.mode
                     dlg.close()
+                    if (m === "receive") librarian.receiveBanks(codes)
+                    // Scrivere nello strumento: prima la copia di sicurezza, se non c'è
+                    else backupGate.guard(function() { if (m === "transmit") librarian.transmitBanks(codes, force); else librarian.transmitSelected(rows, force, kids) })
                 }
             }
         }

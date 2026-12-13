@@ -323,10 +323,13 @@ void UpdateController::downloadFinished() {
         setState(QStringLiteral("error"), tr("Cannot prepare the update file %1.").arg(done));
         return;
     }
-    // Note da mostrare al primo avvio della versione nuova (UPD-12)
+    // Note da mostrare al primo avvio della versione nuova (UPD-12) e versione da cui si parte (UPD-09)
     QSettings s;
-    s.setValue(key("notesVersion"), latest_);
-    s.setValue(key("notes"), notes_);
+    if (!rollingBack_) {
+        s.setValue(key("notesVersion"), latest_);
+        s.setValue(key("notes"), notes_);
+    }
+    s.setValue(key("previous"), currentVersion());
 #if defined(Q_OS_LINUX)
     // UPD-07: l'AppImage in uso diventa la copia di sicurezza «.bak», la nuova prende il suo posto
     const QString target = qEnvironmentVariable("APPIMAGE");
@@ -346,6 +349,93 @@ void UpdateController::downloadFinished() {
 #endif
     setState(QStringLiteral("ready"));
     if (nowAfterDownload_) emit quitRequested();
+}
+
+QString UpdateController::previousVersion() const {
+    const QString v = QSettings().value(key("previous")).toString();
+    return v == currentVersion() ? QString() : v;
+}
+
+namespace {
+constexpr const char* kAttempts = "startup/attempts";
+constexpr const char* kAttemptsVersion = "startup/version";
+}
+
+int UpdateController::startupAttempt() {
+    QSettings s;
+    const QString cur = QCoreApplication::applicationVersion();
+    if (s.value(QString::fromLatin1(kAttemptsVersion)).toString() != cur) {
+        s.setValue(QString::fromLatin1(kAttemptsVersion), cur);
+        s.setValue(QString::fromLatin1(kAttempts), 0);
+    }
+    const int n = s.value(QString::fromLatin1(kAttempts)).toInt() + 1;
+    s.setValue(QString::fromLatin1(kAttempts), n);
+    s.sync();   // se l'app cade subito dopo, il conteggio resta
+    return n;
+}
+
+void UpdateController::startupSucceeded() {
+    QSettings s;
+    s.setValue(QString::fromLatin1(kAttempts), 0);
+}
+
+int UpdateController::failedStarts() {
+    QSettings s;
+    if (s.value(QString::fromLatin1(kAttemptsVersion)).toString() != QCoreApplication::applicationVersion()) return 0;
+    return std::max(0, s.value(QString::fromLatin1(kAttempts)).toInt() - 1);
+}
+
+void UpdateController::rollback() {
+    const QString prev = previousVersion();
+    if (prev.isEmpty()) return;
+    log(AppLog::Level::Info, "rollback", {{QStringLiteral("from"), currentVersion()}, {QStringLiteral("to"), prev}});
+    QSettings().setValue(key("skipped"), currentVersion());   // non riproporre subito la versione lasciata
+#if defined(Q_OS_LINUX)
+    // La copia di sicurezza dell'AppImage (UPD-07): basta rimetterla al suo posto
+    const QString target = qEnvironmentVariable("APPIMAGE");
+    const QString bak = target + QStringLiteral(".bak");
+    if (!target.isEmpty() && QFile::exists(bak)) {
+        const QString tmp = target + QStringLiteral(".new");
+        QFile::remove(tmp);
+        if (QFile::rename(target, tmp) && QFile::rename(bak, target)) {
+            QFile::rename(tmp, bak);   // la versione appena lasciata resta come «.bak»
+            QSettings().setValue(key("previous"), currentVersion());
+            restartAfterExit_ = true;
+            log(AppLog::Level::Info, "rollback.done", {{QStringLiteral("target"), target}});
+            emit quitRequested();
+            return;
+        }
+        if (!QFile::exists(target)) QFile::rename(tmp, target);
+    }
+#endif
+    // Altrimenti la release di quella versione, scaricata e verificata come un aggiornamento
+    setState(QStringLiteral("checking"));
+    auto* reply = net_->get(request(QUrl(QString::fromLatin1(kReleasesApi))));
+    connect(reply, &QNetworkReply::finished, this, [this, reply] { onRollbackRelease(reply); });
+}
+
+void UpdateController::onRollbackRelease(QNetworkReply* reply) {
+    reply->deleteLater();
+    const QString prev = previousVersion();
+    if (reply->error() != QNetworkReply::NoError) {
+        setState(QStringLiteral("error"), tr("Could not reach GitHub to download version %1: %2").arg(prev, reply->errorString()));
+        return;
+    }
+    for (const auto& v : QJsonDocument::fromJson(reply->readAll()).array()) {
+        const auto o = v.toObject();
+        QString tag = o.value(QStringLiteral("tag_name")).toString();
+        if (tag.startsWith(QLatin1Char('v'))) tag.remove(0, 1);
+        if (tag != prev) continue;
+        latest_ = prev;
+        notes_.clear();
+        page_ = o.value(QStringLiteral("html_url")).toString();
+        pickAsset(o.value(QStringLiteral("assets")).toArray());
+        rollingBack_ = true;
+        setState(QStringLiteral("available"));
+        download(true);   // scarica, verifica, chiude e installa
+        return;
+    }
+    setState(QStringLiteral("error"), tr("Version %1 is no longer on GitHub.").arg(prev));
 }
 
 void UpdateController::whatsNewSeen() {

@@ -250,7 +250,7 @@ Item {
                 spacing: 8
                 RowLayout {
                     Section { text: qsTr("Set list"); Layout.fillWidth: true }
-                    Btn { text: "⋯"; implicitWidth: 36; onClicked: chainMenu.popup() }
+                    Btn { text: "⋯"; implicitWidth: 36; onClicked: chainMenu.popup(); Accessible.name: qsTr("Set list options") }
                     Menu {
                         id: chainMenu
                         MenuItem { text: qsTr("Open set list…"); onTriggered: openChainDlg.open() }

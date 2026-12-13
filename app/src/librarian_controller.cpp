@@ -1167,8 +1167,11 @@ void LibrarianController::finishTransfer() {
         const auto patch = r.read ? std::optional<s90es::Patch>(*r.read) : lib().slot(r.where).patch;
         if (patch) noteInstrument(r.where, *patch);
     }
-    if (mirrorOnly_ && !transfer_->cancelled() && transfer_->errors() == 0)
+    if (mirrorOnly_ && !transfer_->cancelled() && transfer_->errors() == 0) {
         QSettings().setValue(QStringLiteral("librarian/mirrorComplete"), QDateTime::currentDateTime());
+        ++mirrorRevision_;   // chi mostra la data della lettura completa (copia di sicurezza) si aggiorna
+        emit mirrorChanged();
+    }
     // Verifica della copia aperta: si aggiornano solo le posizioni lette che risultano diverse
     QString verifyNote;
     if (verifying_ && instrumentDoc_) {
@@ -1784,6 +1787,55 @@ void LibrarianController::openMirrorCopy() {
     fillFromMirror(lib());
     refresh();
     emit message(tr("Copy of the instrument's memory opened (%n position(s)). To check it against the instrument: Check with the instrument.", "", mirrorInfo().value(QStringLiteral("positions")).toInt()));
+}
+
+void LibrarianController::putVoices(const std::vector<std::pair<lb::SlotRef, s90es::Patch>>& voices) {
+    std::vector<std::pair<lb::SlotRef, lb::Slot>> v;
+    for (const auto& [where, p] : voices) {
+        lb::Slot s = lib().slot(where);
+        s.patch = p;
+        v.push_back({where, s});
+    }
+    if (v.empty()) return;
+    lib().set_many(v, "user voices");   // un solo Annulla
+    refresh();
+}
+
+QString LibrarianController::saveSafetyCopy() {
+    if (mirrorInfo().value(QStringLiteral("positions")).toInt() == 0) return {};
+    lb::TotalLibrary copy;   // non fillFromMirror: quella collega la libreria alla copia dello strumento
+    std::vector<std::pair<lb::SlotRef, lb::Slot>> all;
+    for (const auto& b : lb::banks())
+        for (int i = 0; i < b.size; ++i)
+            if (mirror_.slot({b.code, i}).patch) all.push_back({{b.code, i}, mirror_.slot({b.code, i})});
+    copy.set_many(all, "safety copy");
+    const QDateTime now = QDateTime::currentDateTime();
+    QDir().mkpath(libraryFolder());
+    const QString file = QDir(libraryFolder()).filePath(
+        tr("S90 ES copy %1").arg(now.toString(QStringLiteral("yyyy-MM-dd HH-mm"))) + QStringLiteral(".s90es"));
+    try {
+        copy.save(file.toStdWString());
+    } catch (const std::exception& e) {
+        AppLog::event(AppLog::Level::Error, QStringLiteral("librarian"), QStringLiteral("safety_copy.failed"),
+                      {{QStringLiteral("file"), file}, {QStringLiteral("error"), QString::fromUtf8(e.what())}});
+        return {};
+    }
+    QSettings st;
+    st.setValue(QStringLiteral("backup/file"), file);
+    st.setValue(QStringLiteral("backup/date"), now);
+    AppLog::event(AppLog::Level::Info, QStringLiteral("librarian"), QStringLiteral("safety_copy.saved"),
+                  {{QStringLiteral("file"), file}, {QStringLiteral("positions"), int(all.size())}});
+    emit message(tr("Safety copy of the instrument saved: %1").arg(QFileInfo(file).fileName()));
+    emit mirrorChanged();
+    return file;
+}
+
+QVariantMap LibrarianController::safetyCopyInfo() const {
+    QSettings st;
+    const QString file = st.value(QStringLiteral("backup/file")).toString();
+    if (file.isEmpty() || !QFileInfo::exists(file)) return {};
+    return {{QStringLiteral("file"), QFileInfo(file).fileName()}, {QStringLiteral("path"), file},
+            {QStringLiteral("date"), QLocale().toString(st.value(QStringLiteral("backup/date")).toDateTime(), QLocale::ShortFormat)}};
 }
 
 void LibrarianController::verifyInstrumentCopy() {

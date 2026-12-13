@@ -107,7 +107,7 @@ Item {
                         ToolButton {
                             visible: modelData.id !== 0 && pma.containsMouse
                             anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                            text: "✕"
+                            text: "✕"; Accessible.name: qsTr("Remove the library from the catalogue")
                             ToolTip.visible: hovered; ToolTip.text: qsTr("Remove the library from the catalogue")
                             onClicked: { removeConfirm.pkg = modelData; removeConfirm.open() }
                         }
@@ -119,6 +119,7 @@ Item {
                     Text { Layout.fillWidth: true; text: qsTr("COLLECTIONS"); color: Theme.textDim; font.pixelSize: 12; font.bold: true; font.letterSpacing: 0.8 }
                     ToolButton {
                         text: "+"; implicitHeight: 24; implicitWidth: 28
+                        Accessible.name: qsTr("New collection")
                         onClicked: collName.openFor(-1)
                         ToolTip.visible: hovered; ToolTip.text: qsTr("New collection: your own selection of sounds from any library, with no limit")
                     }
@@ -155,8 +156,8 @@ Item {
                         Row {
                             anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                             visible: cma.containsMouse || renB.hovered || delB.hovered
-                            ToolButton { id: renB; text: "✎"; onClicked: collName.openFor(cd.index); ToolTip.visible: hovered; ToolTip.text: qsTr("Rename") }
-                            ToolButton { id: delB; text: "✕"; onClicked: { collDelete.index = cd.index; collDelete.name = cd.modelData.name; collDelete.open() }
+                            ToolButton { id: renB; text: "✎"; Accessible.name: qsTr("Rename"); onClicked: collName.openFor(cd.index); ToolTip.visible: hovered; ToolTip.text: qsTr("Rename") }
+                            ToolButton { id: delB; text: "✕"; Accessible.name: qsTr("Delete"); onClicked: { collDelete.index = cd.index; collDelete.name = cd.modelData.name; collDelete.open() }
                                          ToolTip.visible: hovered; ToolTip.text: qsTr("Delete the collection (the sounds stay in the catalogue)") }
                         }
                     }
@@ -273,12 +274,12 @@ Item {
                     }
                     Btn {
                         visible: catalog.collectionFilter >= 0 && catalog.sortKey === ""; implicitHeight: 28; implicitWidth: 34; enabled: parent.n > 0
-                        text: "▲"; onClicked: { var r = page.rows(); catalog.moveInCollection(r, -1) }
+                        text: "▲"; Accessible.name: qsTr("Move up"); onClicked: { var r = page.rows(); catalog.moveInCollection(r, -1) }
                         ToolTip.visible: hovered; ToolTip.text: qsTr("Move up: the order of the collection is the order in the banks")
                     }
                     Btn {
                         visible: catalog.collectionFilter >= 0 && catalog.sortKey === ""; implicitHeight: 28; implicitWidth: 34; enabled: parent.n > 0
-                        text: "▼"; onClicked: { var r = page.rows(); catalog.moveInCollection(r, 1) }
+                        text: "▼"; Accessible.name: qsTr("Move down"); onClicked: { var r = page.rows(); catalog.moveInCollection(r, 1) }
                     }
                     Text {
                         Layout.fillWidth: true; Layout.minimumWidth: 0; Layout.preferredWidth: 0; horizontalAlignment: Text.AlignRight

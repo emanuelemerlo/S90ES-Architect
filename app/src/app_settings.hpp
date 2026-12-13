@@ -3,6 +3,7 @@
 #pragma once
 
 #include <QObject>
+#include <QVariant>
 #include <QUrl>
 #include <QString>
 #include <QStringList>
@@ -113,6 +114,9 @@ public:
     // LOG-07: il log di oggi negli appunti (per incollarlo in una segnalazione) o in un file
     Q_INVOKABLE bool copyTodayLog() const;
     Q_INVOKABLE void copyText(const QString& text) const;
+    // Valori semplici per le pagine (per esempio «backup/dontAsk»)
+    Q_INVOKABLE QVariant value(const QString& key, const QVariant& fallback = {}) const;
+    Q_INVOKABLE void setValue(const QString& key, const QVariant& v);
     Q_INVOKABLE bool saveTodayLog(const QUrl& to) const;
     QStringList favorites() const { return favorites_; }
     Q_INVOKABLE bool isFavorite(const QString& key) const { return favorites_.contains(key); }

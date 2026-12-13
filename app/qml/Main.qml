@@ -458,7 +458,7 @@ ApplicationWindow {
     }
     // Immagini della documentazione: S90ES_UI_TEST="librarian|<file .all>"
     Timer {
-        interval: 200; running: appSettings.uiTest.indexOf("librarian") === 0 || appSettings.uiTest.indexOf("editor") === 0 || appSettings.uiTest.indexOf("drum") === 0 || appSettings.uiTest.indexOf("perf") === 0 || appSettings.uiTest.indexOf("panel-edit") === 0 || appSettings.uiTest.indexOf("panel-mute") === 0 || appSettings.uiTest.indexOf("panel-act") === 0 || appSettings.uiTest.indexOf("instr") === 0 || appSettings.uiTest.indexOf("mirror") === 0 || appSettings.uiTest.indexOf("conn") === 0 || appSettings.uiTest.indexOf("lens") === 0 || appSettings.uiTest.indexOf("ab") === 0 || appSettings.uiTest.indexOf("settings") === 0 || appSettings.uiTest.indexOf("grid") === 0 || appSettings.uiTest.indexOf("gridcat") === 0 || appSettings.uiTest.indexOf("partvoice") === 0 || appSettings.uiTest.indexOf("master-new") === 0 || appSettings.uiTest.indexOf("multi-new") === 0 || appSettings.uiTest.indexOf("voice-new") === 0 || appSettings.uiTest.indexOf("catsearch") === 0 || appSettings.uiTest.indexOf("about") === 0 || appSettings.uiTest.indexOf("menu") === 0 || appSettings.uiTest.indexOf("editops") === 0 || appSettings.uiTest.indexOf("monitor") === 0 || appSettings.uiTest.indexOf("player") === 0 || appSettings.uiTest.indexOf("page") === 0 || appSettings.uiTest.indexOf("catalog-import") === 0 || appSettings.uiTest.indexOf("log") === 0
+        interval: 200; running: appSettings.uiTest.indexOf("librarian") === 0 || appSettings.uiTest.indexOf("editor") === 0 || appSettings.uiTest.indexOf("drum") === 0 || appSettings.uiTest.indexOf("perf") === 0 || appSettings.uiTest.indexOf("panel-edit") === 0 || appSettings.uiTest.indexOf("panel-mute") === 0 || appSettings.uiTest.indexOf("panel-act") === 0 || appSettings.uiTest.indexOf("instr") === 0 || appSettings.uiTest.indexOf("mirror") === 0 || appSettings.uiTest.indexOf("conn") === 0 || appSettings.uiTest.indexOf("lens") === 0 || appSettings.uiTest.indexOf("ab") === 0 || appSettings.uiTest.indexOf("settings") === 0 || appSettings.uiTest.indexOf("grid") === 0 || appSettings.uiTest.indexOf("gridcat") === 0 || appSettings.uiTest.indexOf("partvoice") === 0 || appSettings.uiTest.indexOf("master-new") === 0 || appSettings.uiTest.indexOf("multi-new") === 0 || appSettings.uiTest.indexOf("voice-new") === 0 || appSettings.uiTest.indexOf("catsearch") === 0 || appSettings.uiTest.indexOf("about") === 0 || appSettings.uiTest.indexOf("menu") === 0 || appSettings.uiTest.indexOf("editops") === 0 || appSettings.uiTest.indexOf("monitor") === 0 || appSettings.uiTest.indexOf("player") === 0 || appSettings.uiTest.indexOf("page") === 0 || appSettings.uiTest.indexOf("catalog-import") === 0 || appSettings.uiTest.indexOf("log") === 0 || appSettings.uiTest.indexOf("backup") === 0
         onTriggered: {
             var t = appSettings.uiTest.split("|")
             // MIDI Player: "player|<file .mid>|play|<ms>" apre il brano, suona per <ms> e si ferma
@@ -475,6 +475,11 @@ ApplicationWindow {
             // Schermate del manuale: "page|<scheda>" apre una scheda; "catalog-import|<cartella>" riempie il Catalogo
             if (t[0] === "page") pages.currentIndex = Number(t[1] || 0)
             // Visualizzatore dei log: "log" (avvisi ed errori) o "log|day" (tutto il giorno)
+            // Copia di sicurezza: "backup" apre il dialogo come prima di uno Store
+            if (t[0] === "backup") {
+                backupGate.guard(function() { console.log("BACKUP proceed") })
+                if (t[1] === "read") { backupGate.reading = true; librarian.refreshMirror() }
+            }
             if (t[0] === "log") { logDlg.openProblems(); if (t[1] === "day") logDlg.problemsView = false }
             if (t[0] === "catalog-import") { pages.currentIndex = pages.tabCatalog; catalog.scanFolder("file://" + t[1]); catalogImport.start() }
             if (t[0] === "librarian" && t[1]) librarian.open("file://" + t[1])
@@ -487,6 +492,8 @@ ApplicationWindow {
                 if (t[5] && t[5].indexOf("sel:") === 0) {
                     voiceEditor.selected = t[5].substring(4)
                     if (t[6]) console.log("TYPE", t[6], voiceEditor.setFromText(voiceEditor.selected, Number(t[4] || 0), t[6]), JSON.stringify(voiceEditor.paramInfo(voiceEditor.selected, Number(t[4] || 0), "it").text))
+                } else if (t[5] === "learn") {
+                    voicePageL.item.testLearn()
                 } else if (t[5] && t[5].indexOf("find:") === 0) {
                     voicePageL.item.testFind(t[5].substring(5))
                 } else if (t[5] === "newundo") {
@@ -505,7 +512,9 @@ ApplicationWindow {
                 pages.currentIndex = pages.tabEditor; editorStack.currentIndex = 2
                 if (t[3]) { perfEditor.page = t[3]; perfEditor.instanceIndex = Number(t[4] || 0) }
                 // "perf|…|voice|0|openpart": apre nel Voice Editor la voce PRE1 001 come dalla parte 1
-                if (t[5] === "new" || t[5] === "openpart") { perfEditor.newVoice(); perfEditor.page = t[3]; perfEditor.instanceIndex = Number(t[4] || 0) }
+                if (t[5] === "new" || t[5] === "openpart" || t[5] === "uservoice") { perfEditor.newVoice(); perfEditor.page = t[3]; perfEditor.instanceIndex = Number(t[4] || 0) }
+                // PRF-11: parte 1 su USER1:001
+                if (t[5] === "uservoice") { perfEditor.setValue("31xx00", 0, 63); perfEditor.setValue("31xx01", 0, 8); perfEditor.setValue("31xx02", 0, 0); perfEditor.setValue("31xx1F.0", 0, 1) }
                 if (t[5] === "openpart") openPartTest.start()
             }
             if (t[0] === "editops") {
@@ -719,6 +728,7 @@ ApplicationWindow {
         function onCurrentIndexChanged() { if (win.returnTo && editorStack.currentIndex === win.returnTo.index) win.returnTo = null }
     }
     LogDialog { id: logDlg }
+    BackupGate { id: backupGate }
     property int problemsToday: 0
     Timer { interval: 5000; running: true; repeat: true; onTriggered: { interval = 60000; win.problemsToday = logViewer.problemsToday() } }
     Timer {

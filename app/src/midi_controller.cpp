@@ -320,6 +320,7 @@ void MidiController::short_message(s90es::ByteView m) {
     trackActivity(m.data(), m.size());
     if (status == 0x90 && m.size() >= 3) {
         emit noteEvent(m[1], m[2] > 0, src);
+        if (m[2] > 0) emit noteIn(m[1], m[2], src);
     } else if (status == 0x80 && m.size() >= 3) {
         emit noteEvent(m[1], false, src);
     } else if (status == 0xE0 && m.size() >= 3) {
@@ -573,7 +574,10 @@ void MidiController::pollAux() {
         if (auxThru_ && aux_.outOpen() && aux_.send(v).empty()) monitor_.add(QStringLiteral("aux-out"), v);
         const int status = m[0] & 0xF0;
         if (m[0] >= 0xF0) continue;  // allo strumento mai SysEx né messaggi di sistema dalla tastiera esterna
-        if (status == 0x90 && m.size() >= 3) emit noteEvent(m[1], m[2] > 0, QStringLiteral("aux"));
+        if (status == 0x90 && m.size() >= 3) {
+            emit noteEvent(m[1], m[2] > 0, QStringLiteral("aux"));
+            if (m[2] > 0) emit noteIn(m[1], m[2], QStringLiteral("aux"));
+        }
         if (status == 0x80 && m.size() >= 3) emit noteEvent(m[1], false, QStringLiteral("aux"));
         // Allo strumento sul suo canale di ricezione, come se si suonasse la sua tastiera
         if (auxToInstrument_ && service_.online()) {

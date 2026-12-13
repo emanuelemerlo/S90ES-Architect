@@ -34,6 +34,9 @@ class UpdateController : public QObject {
     Q_PROPERTY(QString lastCheck READ lastCheck NOTIFY settingsChanged)
     // Note della versione appena installata, da mostrare una volta (UPD-12)
     Q_PROPERTY(QString whatsNew READ whatsNew NOTIFY whatsNewChanged)
+    // UPD-09: la versione da cui si è aggiornato (per tornarci), "" se non c'è
+    Q_PROPERTY(QString previousVersion READ previousVersion NOTIFY settingsChanged)
+    Q_PROPERTY(bool rollingBack READ rollingBack NOTIFY stateChanged)
 
 public:
     explicit UpdateController(QObject* parent = nullptr);
@@ -56,6 +59,12 @@ public:
     void setChannel(const QString& c);
     QString lastCheck() const;
     QString whatsNew() const { return whatsNew_; }
+    QString previousVersion() const;
+    bool rollingBack() const { return rollingBack_; }
+    // UPD-09: avvii non arrivati in fondo di questa versione (si azzera dopo un avvio riuscito)
+    static int startupAttempt();          // da chiamare all'inizio di main: conta questo avvio
+    static void startupSucceeded();       // l'app è partita ed è rimasta aperta
+    static int failedStarts();            // avvii precedenti non riusciti di questa versione
 
     // All'avvio: al più un controllo al giorno, in background (UPD-02)
     Q_INVOKABLE void checkAtStartup();
@@ -67,6 +76,9 @@ public:
     Q_INVOKABLE void skipVersion();
     Q_INVOKABLE void openPage();
     Q_INVOKABLE void whatsNewSeen();
+    // UPD-09: torna alla versione precedente. Linux: la copia «.bak» dell'AppImage, se c'è; altrimenti
+    // (e su Windows) si scarica e si installa la release di quella versione, verificata come un aggiornamento
+    Q_INVOKABLE void rollback();
 
     // Da chiamare dopo la fine del ciclo degli eventi: avvia l'installatore o riapre l'app aggiornata
     void finishOnExit();
@@ -83,6 +95,7 @@ private:
     void setState(const QString& s, const QString& err = {});
     void fetchReleases(bool manual);
     void onReleases(QNetworkReply* reply, bool manual);
+    void onRollbackRelease(QNetworkReply* reply);
     void pickAsset(const QJsonArray& assets);
     void fetchExpectedHash();
     void startDownload();
@@ -104,5 +117,22 @@ private:
     QString pendingInstaller_;   // Windows: installatore da avviare alla chiusura
     bool relaunch_ = false;
     bool restartAfterExit_ = false;  // Linux: AppImage già sostituita, riaprire
+    bool rollingBack_ = false;       // UPD-09: si sta tornando alla versione precedente
     QString whatsNew_;
+};
+
+// UPD-09: scelta nella finestra che si apre quando la versione non è partita più volte
+class StartupChoice : public QObject {
+    Q_OBJECT
+    Q_PROPERTY(int failed READ failed CONSTANT)
+public:
+    explicit StartupChoice(int failed, QObject* parent = nullptr) : QObject(parent), failed_(failed) {}
+    int failed() const { return failed_; }
+    QString choice() const { return choice_; }
+    Q_INVOKABLE void choose(const QString& c) { choice_ = c; emit chosen(); }
+signals:
+    void chosen();
+private:
+    int failed_;
+    QString choice_;
 };

@@ -158,6 +158,10 @@ L'app ricorda la memoria USER dello strumento così come l'ha vista l'ultima vol
 | **Aggiorna la copia: leggi tutta la memoria (circa 3 minuti)** | Rilegge tutta la memoria USER. Utile se hai cambiato molte cose sullo strumento senza l'app. |
 | **Apri la copia dello strumento come libreria** | La apre in una linguetta, per guardarla o salvarla con nome. |
 
+### La copia di sicurezza
+
+Prima della prima scrittura nello strumento (Store da un editor o dal Catalogo, trasmissione di banchi o di una selezione) l'app apre **Prima di scrivere nello strumento**: legge tutta la memoria (circa 3 minuti) e la salva come **copia di sicurezza**, un file di libreria nella cartella delle librerie (`Copia S90 ES` con data e ora) che poi non cambia più. Si apre dal Librarian come ogni libreria. **Continua senza copia** scrive lo stesso; **Le copie le faccio da me: non chiederlo più** spegne la domanda. Dopo la prima copia salvata la domanda non torna.
+
 Di serie il Librarian **parte dalla copia dello strumento**: la linguetta si chiama **Strumento (ultima lettura)** e a sinistra c'è la data della lettura. Lo strumento potrebbe essere cambiato da allora (modifiche fatte senza l'app): **Verifica con lo strumento** rilegge la memoria (circa 3 minuti) e aggiorna nella copia **solo le posizioni cambiate**, dicendo quante sono. Finché non la modifichi, la copia non chiede di essere salvata.
 
 ## Altri comandi del menu ⋯

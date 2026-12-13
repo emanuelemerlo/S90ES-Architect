@@ -144,6 +144,7 @@ Item {
 
     component Btn: Button {
         id: b
+        Accessible.name: b.text.length <= 2 && b.tip !== undefined && b.tip !== "" ? b.tip : b.text
         property bool primary: false
         property string tip: ""
         implicitHeight: 30

@@ -156,6 +156,7 @@ Popup {
                     readonly property bool hasLong: longName !== cb.modelData && cb.modelData !== ""
                     implicitHeight: hasLong ? 40 : 28; implicitWidth: Math.max(ct.implicitWidth, cs.implicitWidth) + 16
                     onClicked: picker.category = modelData
+                    Accessible.role: Accessible.PageTab; Accessible.name: cb.longName; Accessible.checked: cb.on
                     hoverEnabled: true
                     ToolTip.visible: hovered && (picker.groupInfo(cb.modelData).text || "") !== ""
                     ToolTip.delay: 500
@@ -185,6 +186,11 @@ Popup {
                 readonly property bool cur: modelData === picker.current
                 readonly property var inf: picker.described ? picker.info(modelData) : ({})
                 readonly property string second: inf.sub ? inf.sub : (inf.grouped ? "" : (inf.text || ""))
+                // Accessibilità (EDC-41): la voce con la sua spiegazione
+                Accessible.role: Accessible.Button
+                Accessible.name: picker.labels[cell.modelData].split("|").slice(-1)[0] + (cell.cur ? " " + qsTr("(current)") : "")
+                Accessible.description: cell.second
+                Accessible.onPressAction: picker.choose(cell.modelData)
                 Rectangle {
                     anchors.fill: parent; anchors.margins: 2
                     radius: 5
@@ -219,6 +225,7 @@ Popup {
                             implicitWidth: appSettings.touchMode ? 36 : 26; implicitHeight: implicitWidth
                             hoverEnabled: true
                             onClicked: { picker.previewed = cell.modelData; picker.previewRequested(cell.modelData) }
+                            Accessible.name: qsTr("Listen without choosing")
                             ToolTip.visible: hovered; ToolTip.delay: 400
                             ToolTip.text: picker.previewHint !== "" ? picker.previewHint : qsTr("Listen without choosing")
                             contentItem: Text { text: "▶"; color: parent.enabled ? Theme.accent : Theme.textDim; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }

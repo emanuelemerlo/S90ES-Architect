@@ -168,6 +168,8 @@ signals:
     // Di nuovo in linea dopo una disconnessione (MIDI-13): gli editor ricontrollano lo strumento
     void reconnected();
     void noteEvent(int note, bool on, const QString& source);
+    // Note On suonata sullo strumento o sulla tastiera esterna, con la velocity (EDC-31: valori dalla tastiera)
+    void noteIn(int note, int velocity, const QString& source);
     void activityChanged();
     // Blocco dell'area System (impostazioni di [UTILITY]) arrivato dallo strumento: 00 mid 00
     void systemBlock(int mid, const QByteArray& data);

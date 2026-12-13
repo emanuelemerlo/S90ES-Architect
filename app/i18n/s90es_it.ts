@@ -271,6 +271,79 @@
     </message>
   </context>
   <context>
+    <name>BackupGate</name>
+    <message>
+      <location filename="../qml/BackupGate.qml" line="68" />
+      <source>Before writing to the instrument</source>
+      <translation>Prima di scrivere nello strumento</translation>
+    </message>
+    <message>
+      <location filename="../qml/BackupGate.qml" line="75" />
+      <source>Writing replaces sounds in the user memory of the S90 ES. What was there cannot be recovered from the instrument: keep a safety copy first. It takes one reading of the memory (about 3 minutes) and is saved as a library file that does not change afterwards.</source>
+      <translation>Scrivere sostituisce suoni nella memoria utente dell'S90 ES. Quello che c'era non si recupera dallo strumento: prima tieni una copia di sicurezza. Basta una lettura della memoria (circa 3 minuti); la copia si salva come file di libreria che poi non cambia più.</translation>
+    </message>
+    <message>
+      <location filename="../qml/BackupGate.qml" line="81" />
+      <source>Safety copy saved in the library folder: %1. You can open it from the Librarian at any time.</source>
+      <translation>Copia di sicurezza salvata nella cartella delle librerie: %1. La apri dal Librarian quando vuoi.</translation>
+    </message>
+    <message>
+      <location filename="../qml/BackupGate.qml" line="82" />
+      <source>The copy could not be saved: see ⚙ › Log….</source>
+      <translation>Non è stato possibile salvare la copia: vedi ⚙ › Log….</translation>
+    </message>
+    <message>
+      <location filename="../qml/BackupGate.qml" line="83" />
+      <source>Reading the instrument's memory… %1</source>
+      <translation>Lettura della memoria dello strumento… %1</translation>
+    </message>
+    <message>
+      <location filename="../qml/BackupGate.qml" line="84" />
+      <source>The memory was read completely on %1: save it as a safety copy, or read it again if you changed sounds on the instrument since then.</source>
+      <translation>La memoria è stata letta tutta il %1: salvala come copia di sicurezza, oppure rileggila se da allora hai cambiato suoni sullo strumento.</translation>
+    </message>
+    <message>
+      <location filename="../qml/BackupGate.qml" line="85" />
+      <source>The instrument's memory has not been read completely yet.</source>
+      <translation>La memoria dello strumento non è ancora stata letta tutta.</translation>
+    </message>
+    <message>
+      <location filename="../qml/BackupGate.qml" line="91" />
+      <source>Read the memory again</source>
+      <translation>Rileggi la memoria</translation>
+    </message>
+    <message>
+      <location filename="../qml/BackupGate.qml" line="91" />
+      <source>Read the memory (about 3 minutes)</source>
+      <translation>Leggi la memoria (circa 3 minuti)</translation>
+    </message>
+    <message>
+      <location filename="../qml/BackupGate.qml" line="96" />
+      <source>Save the safety copy</source>
+      <translation>Salva la copia di sicurezza</translation>
+    </message>
+    <message>
+      <location filename="../qml/BackupGate.qml" line="102" />
+      <source>I keep my own copies: do not ask again</source>
+      <translation>Le copie le faccio da me: non chiederlo più</translation>
+    </message>
+    <message>
+      <location filename="../qml/BackupGate.qml" line="106" />
+      <source>Cancel</source>
+      <translation>Annulla</translation>
+    </message>
+    <message>
+      <location filename="../qml/BackupGate.qml" line="108" />
+      <source>Continue</source>
+      <translation>Continua</translation>
+    </message>
+    <message>
+      <location filename="../qml/BackupGate.qml" line="108" />
+      <source>Continue without a copy</source>
+      <translation>Continua senza copia</translation>
+    </message>
+  </context>
+  <context>
     <name>BugReportDialog</name>
     <message>
       <location filename="../qml/BugReportDialog.qml" line="22" />
@@ -761,7 +834,7 @@
     </message>
     <message>
       <location filename="../qml/CatalogPage.qml" line="103" />
-      <location filename="../qml/CatalogPage.qml" line="204" />
+      <location filename="../qml/CatalogPage.qml" line="205" />
       <source>%1 sounds</source>
       <translation>%1 suoni</translation>
     </message>
@@ -771,6 +844,7 @@
       <translation>documenti: %1</translation>
     </message>
     <message>
+      <location filename="../qml/CatalogPage.qml" line="110" />
       <location filename="../qml/CatalogPage.qml" line="111" />
       <source>Remove the library from the catalogue</source>
       <translation>Togli la libreria dal catalogo</translation>
@@ -781,17 +855,17 @@
       <translation>RACCOLTE</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="123" />
+      <location filename="../qml/CatalogPage.qml" line="124" />
       <source>New collection: your own selection of sounds from any library, with no limit</source>
       <translation>Nuova raccolta: una tua scelta di suoni da qualunque libreria, senza limiti</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="129" />
+      <location filename="../qml/CatalogPage.qml" line="130" />
       <source>A collection gathers sounds from different libraries, in your order. Then you can put it into a library for the instrument.</source>
       <translation>Una raccolta mette insieme suoni di librerie diverse, nel tuo ordine. Poi puoi metterla in una libreria per lo strumento.</translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/CatalogPage.qml" line="151" />
+      <location filename="../qml/CatalogPage.qml" line="152" />
       <source>%n sound(s)</source>
       <translation>
         <numerusform>%n suono</numerusform>
@@ -799,7 +873,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/CatalogPage.qml" line="151" />
+      <location filename="../qml/CatalogPage.qml" line="152" />
       <source>%n no longer in the catalogue</source>
       <translation>
         <numerusform>%n non è più nel catalogo</numerusform>
@@ -807,22 +881,22 @@
       </translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="158" />
+      <location filename="../qml/CatalogPage.qml" line="159" />
       <source>Rename</source>
       <translation>Rinomina</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="160" />
+      <location filename="../qml/CatalogPage.qml" line="161" />
       <source>Delete the collection (the sounds stay in the catalogue)</source>
       <translation>Elimina la raccolta (i suoni restano nel catalogo)</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="166" />
+      <location filename="../qml/CatalogPage.qml" line="167" />
       <source>Archive: %1</source>
       <translation>Archivio: %1</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="182" />
+      <location filename="../qml/CatalogPage.qml" line="183" />
       <source>Search name, comment, library, category…</source>
       <translation>Cerca nome, commento, libreria, categoria…</translation>
     </message>
@@ -831,48 +905,48 @@
       <translation>Tutte le categorie</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="793" />
+      <location filename="../qml/CatalogPage.qml" line="794" />
       <source>Favourites</source>
       <translation>Preferiti</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="194" />
+      <location filename="../qml/CatalogPage.qml" line="195" />
       <source>One row per sound</source>
       <translation>Una riga per suono</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="189" />
+      <location filename="../qml/CatalogPage.qml" line="190" />
       <source>Categories: all</source>
       <translation>Categorie: tutte</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="189" />
+      <location filename="../qml/CatalogPage.qml" line="190" />
       <source>Categories: %1 of %2</source>
       <translation>Categorie: %1 di %2</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="191" />
+      <location filename="../qml/CatalogPage.qml" line="192" />
       <source>Choose which categories to see</source>
       <translation>Scegli quali categorie vedere</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="196" />
+      <location filename="../qml/CatalogPage.qml" line="197" />
       <source>Copies of the same sound (same parameters, any name) appear as one row</source>
       <translation>Le copie dello stesso suono (stessi parametri, qualunque nome) appaiono in una riga sola</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="203" />
+      <location filename="../qml/CatalogPage.qml" line="204" />
       <source>%1 names, %2 sounds</source>
       <translation>%1 nomi, %2 suoni</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="209" />
+      <location filename="../qml/CatalogPage.qml" line="210" />
       <source>active filters: %1</source>
       <translation>filtri attivi: %1</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="213" />
-      <location filename="../qml/CatalogPage.qml" line="765" />
+      <location filename="../qml/CatalogPage.qml" line="214" />
+      <location filename="../qml/CatalogPage.qml" line="766" />
       <source>Clear all</source>
       <translation>Azzera tutto</translation>
     </message>
@@ -885,49 +959,49 @@
       <translation>Chiudi tutte</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="228" />
+      <location filename="../qml/CatalogPage.qml" line="229" />
       <source>Play the selected sound</source>
       <translation>Suona il suono selezionato</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="232" />
+      <location filename="../qml/CatalogPage.qml" line="233" />
       <source>Selecting a sound sends it to the instrument's edit buffer; nothing is stored</source>
       <translation>Selezionando un suono lo invii all'edit buffer dello strumento; non si memorizza nulla</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="294" />
+      <location filename="../qml/CatalogPage.qml" line="295" />
       <source>Name</source>
       <translation>Nome</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="294" />
+      <location filename="../qml/CatalogPage.qml" line="295" />
       <source>Category</source>
       <translation>Categoria</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="294" />
-      <location filename="../qml/CatalogPage.qml" line="811" />
+      <location filename="../qml/CatalogPage.qml" line="295" />
+      <location filename="../qml/CatalogPage.qml" line="812" />
       <source>Library</source>
       <translation>Libreria</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="295" />
+      <location filename="../qml/CatalogPage.qml" line="296" />
       <source>Position</source>
       <translation>Posizione</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="295" />
+      <location filename="../qml/CatalogPage.qml" line="296" />
       <source>Copies</source>
       <translation>Copie</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="295" />
-      <location filename="../qml/CatalogPage.qml" line="769" />
+      <location filename="../qml/CatalogPage.qml" line="296" />
+      <location filename="../qml/CatalogPage.qml" line="770" />
       <source>Origin</source>
       <translation>Origine</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="402" />
+      <location filename="../qml/CatalogPage.qml" line="403" />
       <source>%1 versions</source>
       <translation>%1 versioni</translation>
     </message>
@@ -936,17 +1010,17 @@
       <translation>Suoni con questo nome ma parametri diversi: apri per vedere in cosa differiscono</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="411" />
+      <location filename="../qml/CatalogPage.qml" line="412" />
       <source>reference version</source>
       <translation>versione di riferimento</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="436" />
+      <location filename="../qml/CatalogPage.qml" line="437" />
       <source>Copies of all the versions: click to see where they are</source>
       <translation>Copie di tutte le versioni: fai clic per vedere dove si trovano</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="436" />
+      <location filename="../qml/CatalogPage.qml" line="437" />
       <source>Identical copies: click to see where they are</source>
       <translation>Copie identiche: fai clic per vedere dove si trovano</translation>
     </message>
@@ -955,27 +1029,27 @@
       <translation>riferimento</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="440" />
+      <location filename="../qml/CatalogPage.qml" line="441" />
       <source>adapted</source>
       <translation>adattato</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="451" />
+      <location filename="../qml/CatalogPage.qml" line="452" />
       <source>The catalogue is empty. Use “Import a folder…” and choose the folder with your libraries: the application finds the sounds for the S90 ES, groups them by library and shows you a proposal before copying anything.</source>
       <translation>Il catalogo è vuoto. Usa «Importa una cartella…» e scegli la cartella con le tue librerie: l'applicazione trova i suoni per l'S90 ES, li raggruppa per libreria e ti mostra una proposta prima di copiare qualsiasi cosa.</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="452" />
+      <location filename="../qml/CatalogPage.qml" line="453" />
       <source>No sound matches the filters.</source>
       <translation>Nessun suono corrisponde ai filtri.</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="477" />
+      <location filename="../qml/CatalogPage.qml" line="478" />
       <source>Adapted from %1 for the S90 ES</source>
       <translation>Adattato da %1 per l'S90 ES</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="482" />
+      <location filename="../qml/CatalogPage.qml" line="483" />
       <source>Listen</source>
       <translation>Ascolta</translation>
     </message>
@@ -984,32 +1058,32 @@
       <translation>Invia il suono all'edit buffer: non si memorizza nulla</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="487" />
+      <location filename="../qml/CatalogPage.qml" line="488" />
       <source>Write to the instrument…</source>
       <translation>Scrivi nello strumento…</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="489" />
+      <location filename="../qml/CatalogPage.qml" line="490" />
       <source>Stores the sound in a USER position, after confirmation</source>
       <translation>Memorizza il suono in una posizione USER, dopo conferma</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="493" />
+      <location filename="../qml/CatalogPage.qml" line="494" />
       <source>Edit</source>
       <translation>Modifica</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="497" />
+      <location filename="../qml/CatalogPage.qml" line="498" />
       <source>Opens a copy in the Voice Editor: the catalogue does not change</source>
       <translation>Apre una copia nel Voice Editor: il catalogo non cambia</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="497" />
+      <location filename="../qml/CatalogPage.qml" line="498" />
       <source>Opens a copy in the Drum Kit Editor: the catalogue does not change</source>
       <translation>Apre una copia nel Drum Kit Editor: il catalogo non cambia</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="502" />
+      <location filename="../qml/CatalogPage.qml" line="503" />
       <source>Add to the library</source>
       <translation>Aggiungi alla libreria</translation>
     </message>
@@ -1018,18 +1092,18 @@
       <translation>Mette il suono nella prima posizione USER libera della libreria aperta nel Librarian</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="510" />
-      <location filename="../qml/CatalogPage.qml" line="777" />
+      <location filename="../qml/CatalogPage.qml" line="511" />
+      <location filename="../qml/CatalogPage.qml" line="778" />
       <source>Rating</source>
       <translation>Valutazione</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="521" />
+      <location filename="../qml/CatalogPage.qml" line="522" />
       <source>Favourite</source>
       <translation>Preferito</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="523" />
+      <location filename="../qml/CatalogPage.qml" line="524" />
       <source>Comment</source>
       <translation>Commento</translation>
     </message>
@@ -1038,18 +1112,18 @@
       <translation>Copie di questo suono: %1</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="222" />
+      <location filename="../qml/CatalogPage.qml" line="223" />
       <source>Collapse versions</source>
       <translation>Comprimi versioni</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="222" />
+      <location filename="../qml/CatalogPage.qml" line="223" />
       <source>Expand versions</source>
       <translation>Espandi versioni</translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/CatalogPage.qml" line="241" />
       <location filename="../qml/CatalogPage.qml" line="242" />
+      <location filename="../qml/CatalogPage.qml" line="243" />
       <source>%n chosen</source>
       <translation>
         <numerusform>%n scelto</numerusform>
@@ -1057,124 +1131,140 @@
       </translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="246" />
+      <location filename="../qml/CatalogPage.qml" line="247" />
       <source>Add to a library…</source>
       <translation>Aggiungi a una libreria…</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="248" />
+      <location filename="../qml/CatalogPage.qml" line="249" />
       <source>Puts the chosen sounds into a library open in the Librarian (or a new one)</source>
       <translation>Mette i suoni scelti in una libreria aperta nel Librarian (o in una nuova)</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="252" />
+      <location filename="../qml/CatalogPage.qml" line="253" />
       <source>Put in a collection ▾</source>
       <translation>Metti in una raccolta ▾</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="266" />
+      <location filename="../qml/CatalogPage.qml" line="267" />
       <source>New collection…</source>
       <translation>Nuova raccolta…</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="271" />
+      <location filename="../qml/CatalogPage.qml" line="272" />
       <source>Take out of the collection</source>
       <translation>Togli dalla raccolta</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="277" />
+      <location filename="../qml/CatalogPage.qml" line="278" />
       <source>Move up: the order of the collection is the order in the banks</source>
       <translation>Sposta su: l'ordine della raccolta è l'ordine nei banchi</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="285" />
+      <location filename="../qml/CatalogPage.qml" line="286" />
       <source>Ctrl+click, Shift+click or Ctrl+A to choose more; drag them onto a collection</source>
       <translation>Ctrl+clic, Maiusc+clic o Ctrl+A per sceglierne di più; trascinali su una raccolta</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="404" />
+      <location filename="../qml/CatalogPage.qml" line="405" />
       <source>Sounds with this name but different parameters. This row stands for the whole group; open it to see each version: the first is the reference version (native, with most copies), the others say how they differ from it.</source>
       <translation>Suoni con questo nome ma parametri diversi. Questa riga rappresenta tutto il gruppo; aprila per vedere ogni versione: la prima è la versione di riferimento (nativa, con più copie), le altre dicono in cosa differiscono da quella.</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="484" />
+      <location filename="../qml/CatalogPage.qml" line="485" />
       <source>Puts the sound in the edit buffer (nothing is stored) and plays a short phrase suited to its category</source>
       <translation>Mette il suono nell'edit buffer (niente viene memorizzato) e suona una breve frase adatta alla sua categoria</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="504" />
+      <location filename="../qml/CatalogPage.qml" line="505" />
       <source>Add “%1” to the library</source>
       <translation>Aggiungi «%1» alla libreria</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="505" />
+      <location filename="../qml/CatalogPage.qml" line="506" />
       <source>Choose the position in the library open in the Librarian (the first free one is proposed)</source>
       <translation>Scegli la posizione nella libreria aperta nel Librarian (viene proposta la prima libera)</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="535" />
+      <location filename="../qml/CatalogPage.qml" line="536" />
       <source>Only copy of this sound</source>
       <translation>Unica copia di questo suono</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="535" />
-      <location filename="../qml/CatalogPage.qml" line="714" />
+      <location filename="../qml/CatalogPage.qml" line="536" />
+      <location filename="../qml/CatalogPage.qml" line="715" />
       <source>Identical copies: %1</source>
       <translation>Copie identiche: %1</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="541" />
+      <location filename="../qml/CatalogPage.qml" line="542" />
       <source>The same sound, with the same parameters, in other libraries or positions.</source>
       <translation>Lo stesso suono, con gli stessi parametri, in altre librerie o posizioni.</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="554" />
-      <location filename="../qml/CatalogPage.qml" line="723" />
+      <location filename="../qml/CatalogPage.qml" line="555" />
+      <location filename="../qml/CatalogPage.qml" line="724" />
       <source>Other versions with this name: %1</source>
       <translation>Altre versioni con questo nome: %1</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="560" />
+      <location filename="../qml/CatalogPage.qml" line="561" />
       <source>Same name, different parameters. For each: how it differs from this sound.</source>
       <translation>Stesso nome, parametri diversi. Per ognuna: in cosa differisce da questo suono.</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="571" />
+      <location filename="../qml/CatalogPage.qml" line="572" />
       <source>Library documents</source>
       <translation>Documenti della libreria</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="586" />
+      <location filename="../qml/CatalogPage.qml" line="587" />
       <source>Choose a sound</source>
       <translation>Scegli un suono</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="604" />
+      <location filename="../qml/CatalogPage.qml" line="122" />
+      <location filename="../qml/CatalogPage.qml" line="605" />
       <source>New collection</source>
       <translation>Nuova raccolta</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="604" />
+      <location filename="../qml/CatalogPage.qml" line="160" />
+      <source>Delete</source>
+      <translation>Elimina</translation>
+    </message>
+    <message>
+      <location filename="../qml/CatalogPage.qml" line="277" />
+      <source>Move up</source>
+      <translation>Sposta su</translation>
+    </message>
+    <message>
+      <location filename="../qml/CatalogPage.qml" line="282" />
+      <source>Move down</source>
+      <translation>Sposta giù</translation>
+    </message>
+    <message>
+      <location filename="../qml/CatalogPage.qml" line="605" />
       <source>Rename the collection</source>
       <translation>Rinomina la raccolta</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="611" />
+      <location filename="../qml/CatalogPage.qml" line="612" />
       <source>Name, for example “Live 2027” or “Pads”</source>
       <translation>Nome, per esempio «Live 2027» o «Pad»</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="627" />
+      <location filename="../qml/CatalogPage.qml" line="628" />
       <source>Delete “%1”?</source>
       <translation>Eliminare «%1»?</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="629" />
+      <location filename="../qml/CatalogPage.qml" line="630" />
       <source>Only the collection is deleted: its sounds stay in the catalogue and in the libraries where you put them.</source>
       <translation>Si elimina solo la raccolta: i suoni restano nel catalogo e nelle librerie dove li hai messi.</translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/CatalogPage.qml" line="681" />
+      <location filename="../qml/CatalogPage.qml" line="682" />
       <source>Put %n sound(s) in “%1”</source>
       <translation>
         <numerusform>Metti %n suono in «%1»</numerusform>
@@ -1182,7 +1272,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/CatalogPage.qml" line="682" />
+      <location filename="../qml/CatalogPage.qml" line="683" />
       <source>Move %n sound(s)</source>
       <translation>
         <numerusform>Sposta %n suono</numerusform>
@@ -1190,7 +1280,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/CatalogPage.qml" line="683" />
+      <location filename="../qml/CatalogPage.qml" line="684" />
       <source>Drop %n sound(s) on a collection</source>
       <translation>
         <numerusform>Rilascia %n suono su una raccolta</numerusform>
@@ -1198,103 +1288,103 @@
       </translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="707" />
+      <location filename="../qml/CatalogPage.qml" line="708" />
       <source>Where “%1” is</source>
       <translation>Dove si trova «%1»</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="708" />
+      <location filename="../qml/CatalogPage.qml" line="709" />
       <source>Close</source>
       <translation>Chiudi</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="712" />
+      <location filename="../qml/CatalogPage.qml" line="713" />
       <source>A copy is the same sound with the same parameters in another library or position. A version has the same name but different parameters.</source>
       <translation>Una copia è lo stesso suono, con gli stessi parametri, in un'altra libreria o posizione. Una versione ha lo stesso nome ma parametri diversi.</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="743" />
+      <location filename="../qml/CatalogPage.qml" line="744" />
       <source>Clear this filter</source>
       <translation>Azzera questo filtro</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="764" />
+      <location filename="../qml/CatalogPage.qml" line="765" />
       <source>VIEW FILTERS</source>
       <translation>FILTRI DI VISUALIZZAZIONE</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="770" />
+      <location filename="../qml/CatalogPage.qml" line="771" />
       <source>All</source>
       <translation>Tutte</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="772" />
+      <location filename="../qml/CatalogPage.qml" line="773" />
       <source>Adapted</source>
       <translation>Adattati</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="787" />
+      <location filename="../qml/CatalogPage.qml" line="788" />
       <source>or more</source>
       <translation>o più</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="787" />
+      <location filename="../qml/CatalogPage.qml" line="788" />
       <source>any</source>
       <translation>qualsiasi</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="792" />
+      <location filename="../qml/CatalogPage.qml" line="793" />
       <source>Only</source>
       <translation>Solo</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="794" />
+      <location filename="../qml/CatalogPage.qml" line="795" />
       <source>Commented</source>
       <translation>Commentati</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="800" />
+      <location filename="../qml/CatalogPage.qml" line="801" />
       <source>Categories</source>
       <translation>Categorie</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="803" />
-      <location filename="../qml/CatalogPage.qml" line="815" />
+      <location filename="../qml/CatalogPage.qml" line="804" />
+      <location filename="../qml/CatalogPage.qml" line="816" />
       <source>all</source>
       <translation>tutte</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="803" />
+      <location filename="../qml/CatalogPage.qml" line="804" />
       <source>%1 of %2</source>
       <translation>%1 di %2</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="806" />
+      <location filename="../qml/CatalogPage.qml" line="807" />
       <source>Choose…</source>
       <translation>Scegli…</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="823" />
+      <location filename="../qml/CatalogPage.qml" line="824" />
       <source>Collection</source>
       <translation>Raccolta</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="832" />
+      <location filename="../qml/CatalogPage.qml" line="833" />
       <source>Search</source>
       <translation>Cerca</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="835" />
+      <location filename="../qml/CatalogPage.qml" line="836" />
       <source>none</source>
       <translation>nessuna</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="880" />
+      <location filename="../qml/CatalogPage.qml" line="881" />
       <source>Remove “%1”?</source>
       <translation>Togliere «%1»?</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="882" />
+      <location filename="../qml/CatalogPage.qml" line="883" />
       <source>The library's sounds and documents leave the catalogue and its copy in the archive is deleted. The original files in your folders are not touched.</source>
       <translation>Suoni e documenti della libreria escono dal catalogo e la sua copia nell'archivio viene cancellata. I file originali nelle tue cartelle non vengono toccati.</translation>
     </message>
@@ -1448,159 +1538,159 @@
   <context>
     <name>ConnectionDialog</name>
     <message>
-      <location filename="../qml/ConnectionDialog.qml" line="72" />
+      <location filename="../qml/ConnectionDialog.qml" line="73" />
       <source>MIDI connection</source>
       <translation>Collegamento MIDI</translation>
     </message>
     <message>
-      <location filename="../qml/ConnectionDialog.qml" line="90" />
+      <location filename="../qml/ConnectionDialog.qml" line="91" />
       <source>S90 ES instrument</source>
       <translation>Strumento S90 ES</translation>
     </message>
     <message>
-      <location filename="../qml/ConnectionDialog.qml" line="91" />
+      <location filename="../qml/ConnectionDialog.qml" line="92" />
       <source>From the S90 ES (MIDI IN)</source>
       <translation>Dall'S90 ES (MIDI IN)</translation>
     </message>
     <message>
-      <location filename="../qml/ConnectionDialog.qml" line="94" />
-      <location filename="../qml/ConnectionDialog.qml" line="101" />
+      <location filename="../qml/ConnectionDialog.qml" line="95" />
+      <location filename="../qml/ConnectionDialog.qml" line="102" />
       <source>— none —</source>
       <translation>— nessuna —</translation>
     </message>
     <message>
-      <location filename="../qml/ConnectionDialog.qml" line="98" />
+      <location filename="../qml/ConnectionDialog.qml" line="99" />
       <source>To the S90 ES (MIDI OUT)</source>
       <translation>Verso l'S90 ES (MIDI OUT)</translation>
     </message>
     <message>
-      <location filename="../qml/ConnectionDialog.qml" line="105" />
+      <location filename="../qml/ConnectionDialog.qml" line="106" />
       <source>Device Number</source>
       <translation>Device Number</translation>
     </message>
     <message>
-      <location filename="../qml/ConnectionDialog.qml" line="119" />
+      <location filename="../qml/ConnectionDialog.qml" line="120" />
       <source>Must match the instrument's: [UTILITY] → [F5] MIDI → [SF1] CH → DeviceNo.</source>
       <translation>Deve coincidere con quello dello strumento: [UTILITY] → [F5] MIDI → [SF1] CH → DeviceNo.</translation>
     </message>
     <message>
-      <location filename="../qml/ConnectionDialog.qml" line="127" />
+      <location filename="../qml/ConnectionDialog.qml" line="128" />
       <source>Searching…</source>
       <translation>Ricerca…</translation>
     </message>
     <message>
-      <location filename="../qml/ConnectionDialog.qml" line="127" />
+      <location filename="../qml/ConnectionDialog.qml" line="128" />
       <source>Find the S90 ES</source>
       <translation>Trova l'S90 ES</translation>
     </message>
     <message>
-      <location filename="../qml/ConnectionDialog.qml" line="128" />
+      <location filename="../qml/ConnectionDialog.qml" line="129" />
       <source>Test connection</source>
       <translation>Prova collegamento</translation>
     </message>
     <message>
-      <location filename="../qml/ConnectionDialog.qml" line="129" />
+      <location filename="../qml/ConnectionDialog.qml" line="130" />
       <source>Refresh list</source>
       <translation>Aggiorna elenco</translation>
     </message>
     <message>
-      <location filename="../qml/ConnectionDialog.qml" line="130" />
+      <location filename="../qml/ConnectionDialog.qml" line="131" />
       <source>Align with the instrument</source>
       <translation>Allinea allo strumento</translation>
     </message>
     <message>
-      <location filename="../qml/ConnectionDialog.qml" line="131" />
+      <location filename="../qml/ConnectionDialog.qml" line="132" />
       <source>Reads what is chosen on the instrument (mode, program) and shows it on the panel and in the editor</source>
       <translation>Legge che cosa è scelto sullo strumento (modo, programma) e lo mostra sul pannello e nell'editor</translation>
     </message>
     <message>
-      <location filename="../qml/ConnectionDialog.qml" line="143" />
+      <location filename="../qml/ConnectionDialog.qml" line="144" />
       <source>Channel</source>
       <translation>Canale</translation>
     </message>
     <message>
-      <location filename="../qml/ConnectionDialog.qml" line="144" />
+      <location filename="../qml/ConnectionDialog.qml" line="145" />
       <source>Keyboard and program channel</source>
       <translation>Canale di tastiera e programmi</translation>
     </message>
     <message>
-      <location filename="../qml/ConnectionDialog.qml" line="157" />
+      <location filename="../qml/ConnectionDialog.qml" line="158" />
       <source>In Voice and Performance the instrument listens on one channel (BasicRcvCh), in Multi on sixteen.</source>
       <translation>In Voice e Performance lo strumento ascolta un solo canale (BasicRcvCh), in Multi sedici.</translation>
     </message>
     <message>
-      <location filename="../qml/ConnectionDialog.qml" line="161" />
+      <location filename="../qml/ConnectionDialog.qml" line="162" />
       <source>External keyboard or controller (optional)</source>
       <translation>Tastiera o controller esterno (facoltativo)</translation>
     </message>
     <message>
-      <location filename="../qml/ConnectionDialog.qml" line="162" />
+      <location filename="../qml/ConnectionDialog.qml" line="163" />
       <source>Auxiliary input</source>
       <translation>Ingresso ausiliario</translation>
     </message>
     <message>
-      <location filename="../qml/ConnectionDialog.qml" line="166" />
-      <location filename="../qml/ConnectionDialog.qml" line="174" />
+      <location filename="../qml/ConnectionDialog.qml" line="167" />
+      <location filename="../qml/ConnectionDialog.qml" line="175" />
       <source>None</source>
       <translation>Nessuna</translation>
     </message>
     <message>
-      <location filename="../qml/ConnectionDialog.qml" line="170" />
+      <location filename="../qml/ConnectionDialog.qml" line="171" />
       <source>Auxiliary output</source>
       <translation>Uscita ausiliaria</translation>
     </message>
     <message>
-      <location filename="../qml/ConnectionDialog.qml" line="178" />
+      <location filename="../qml/ConnectionDialog.qml" line="179" />
       <source>Play the S90 ES on its channel with the external keyboard</source>
       <translation>Suona l'S90 ES sul suo canale con la tastiera esterna</translation>
     </message>
     <message>
-      <location filename="../qml/ConnectionDialog.qml" line="179" />
+      <location filename="../qml/ConnectionDialog.qml" line="180" />
       <source>Forward everything to the auxiliary output (MIDI Thru)</source>
       <translation>Inoltra tutto all'uscita ausiliaria (MIDI Thru)</translation>
     </message>
     <message>
-      <location filename="../qml/ConnectionDialog.qml" line="182" />
+      <location filename="../qml/ConnectionDialog.qml" line="183" />
       <source>Options</source>
       <translation>Opzioni</translation>
     </message>
     <message>
-      <location filename="../qml/ConnectionDialog.qml" line="183" />
+      <location filename="../qml/ConnectionDialog.qml" line="184" />
       <source>Reconnect when the application starts</source>
       <translation>Ricollega all'avvio dell'applicazione</translation>
     </message>
     <message>
-      <location filename="../qml/ConnectionDialog.qml" line="184" />
+      <location filename="../qml/ConnectionDialog.qml" line="185" />
       <source>Follow the instrument: programs and notes played show in the application</source>
       <translation>Segui lo strumento: programmi e note suonate si vedono nell'applicazione</translation>
     </message>
     <message>
-      <location filename="../qml/ConnectionDialog.qml" line="185" />
+      <location filename="../qml/ConnectionDialog.qml" line="186" />
       <source>Interval between SysEx messages</source>
       <translation>Intervallo tra messaggi SysEx</translation>
     </message>
     <message>
-      <location filename="../qml/ConnectionDialog.qml" line="195" />
+      <location filename="../qml/ConnectionDialog.qml" line="196" />
       <source>increase it if the instrument loses data</source>
       <translation>da aumentare se lo strumento perde dati</translation>
     </message>
     <message>
-      <location filename="../qml/ConnectionDialog.qml" line="201" />
+      <location filename="../qml/ConnectionDialog.qml" line="202" />
       <source>&lt;b&gt;USB cable&lt;/b&gt;: from the instrument's USB TO HOST socket to the computer. &lt;b&gt;MIDI interface&lt;/b&gt;: instrument MIDI OUT → interface input, interface output → instrument MIDI IN; the ports then carry the interface's name. The instrument uses one path at a time: [UTILITY] → [F5] MIDI → [SF4] OTHER → MIDI IN/OUT. Choose “S90 ES Simulator” to try the application without the instrument.</source>
       <translation>&lt;b&gt;Cavo USB&lt;/b&gt;: dalla presa USB TO HOST dello strumento al computer. &lt;b&gt;Interfaccia MIDI&lt;/b&gt;: MIDI OUT dello strumento → ingresso dell'interfaccia, uscita dell'interfaccia → MIDI IN dello strumento; le porte hanno allora il nome dell'interfaccia. Lo strumento usa una via alla volta: [UTILITY] → [F5] MIDI → [SF4] OTHER → MIDI IN/OUT. Scegli «S90 ES Simulator» per provare l'applicazione senza lo strumento.</translation>
     </message>
     <message>
-      <location filename="../qml/ConnectionDialog.qml" line="210" />
+      <location filename="../qml/ConnectionDialog.qml" line="211" />
       <source>Ports are remembered by name, even if Windows changes their order.</source>
       <translation>Le porte si ricordano per nome, anche se Windows ne cambia l'ordine.</translation>
     </message>
     <message>
-      <location filename="../qml/ConnectionDialog.qml" line="211" />
+      <location filename="../qml/ConnectionDialog.qml" line="212" />
       <source>Cancel</source>
       <translation>Annulla</translation>
     </message>
     <message>
-      <location filename="../qml/ConnectionDialog.qml" line="213" />
+      <location filename="../qml/ConnectionDialog.qml" line="214" />
       <source>OK</source>
       <translation>OK</translation>
     </message>
@@ -2743,12 +2833,12 @@
       <translation>Ricevuto dall'edit buffer in %1</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="1192" />
+      <location filename="../src/librarian_controller.cpp" line="1195" />
       <source>the copy matches the instrument</source>
       <translation>la copia corrisponde allo strumento</translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/librarian_controller.cpp" line="1193" />
+      <location filename="../src/librarian_controller.cpp" line="1196" />
       <source>%n position(s) changed on the instrument, updated in the copy</source>
       <translation>
         <numerusform>%n posizione cambiata sullo strumento, aggiornata nella copia</numerusform>
@@ -2756,62 +2846,62 @@
       </translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="1197" />
+      <location filename="../src/librarian_controller.cpp" line="1200" />
       <source>%1 stopped</source>
       <translation>%1 interrotta</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="1197" />
+      <location filename="../src/librarian_controller.cpp" line="1200" />
       <source>%1 finished</source>
       <translation>%1 terminata</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="1198" />
+      <location filename="../src/librarian_controller.cpp" line="1201" />
       <source>received: %1</source>
       <translation>ricevute: %1</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="1199" />
+      <location filename="../src/librarian_controller.cpp" line="1202" />
       <source>written and verified: %1</source>
       <translation>scritte e verificate: %1</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="1200" />
+      <location filename="../src/librarian_controller.cpp" line="1203" />
       <source>errors: %1 (%2)</source>
       <translation>errori: %1 (%2)</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="1221" />
+      <location filename="../src/librarian_controller.cpp" line="1224" />
       <source>Receiving banks</source>
       <translation>Ricezione dei banchi</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="1234" />
+      <location filename="../src/librarian_controller.cpp" line="1237" />
       <source>Transmitting banks</source>
       <translation>Trasmissione dei banchi</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="1256" />
+      <location filename="../src/librarian_controller.cpp" line="1259" />
       <source>Receiving</source>
       <translation>Ricezione</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="1275" />
+      <location filename="../src/librarian_controller.cpp" line="1278" />
       <source>Transmitting</source>
       <translation>Trasmissione</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="1321" />
+      <location filename="../src/librarian_controller.cpp" line="1324" />
       <source>The last library (%1) is no longer there: a new library is open.</source>
       <translation>L'ultima libreria (%1) non c'è più: è aperta una libreria nuova.</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="1418" />
+      <location filename="../src/librarian_controller.cpp" line="1421" />
       <source>Swapped %1 and %2</source>
       <translation>Scambiati %1 e %2</translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/librarian_controller.cpp" line="1455" />
+      <location filename="../src/librarian_controller.cpp" line="1458" />
       <source>%n duplicate(s) removed. The parts that used them now use the copy that was kept. Undo brings them back.</source>
       <translation>
         <numerusform>%n duplicato tolto. Le parti che lo usavano ora usano la copia tenuta. Annulla lo riporta.</numerusform>
@@ -2819,27 +2909,37 @@
       </translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="1465" />
-      <location filename="../src/librarian_controller.cpp" line="1496" />
+      <location filename="../src/librarian_controller.cpp" line="1468" />
+      <location filename="../src/librarian_controller.cpp" line="1499" />
       <source>Cannot write %1</source>
       <translation>Impossibile scrivere %1</translation>
+    </message>
+    <message>
+      <location filename="../src/librarian_controller.cpp" line="1815" />
+      <source>S90 ES copy %1</source>
+      <translation>Copia S90 ES %1</translation>
+    </message>
+    <message>
+      <location filename="../src/librarian_controller.cpp" line="1828" />
+      <source>Safety copy of the instrument saved: %1</source>
+      <translation>Copia di sicurezza dello strumento salvata: %1</translation>
     </message>
     <message>
       <source>Saved %1 for the instrument: on the S90 ES, FILE › LOAD, type %2</source>
       <translation>Salvato %1 per lo strumento: sull'S90 ES, FILE › LOAD, tipo %2</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="1488" />
+      <location filename="../src/librarian_controller.cpp" line="1491" />
       <source>Names exported to %1</source>
       <translation>Nomi esportati in %1</translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="1520" />
+      <location filename="../src/librarian_controller.cpp" line="1523" />
       <source>Instrument definition written to %1</source>
       <translation>Instrument definition scritta in %1</translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/librarian_controller.cpp" line="1662" />
+      <location filename="../src/librarian_controller.cpp" line="1665" />
       <source>“%1” has no room for %n patch(es) in this bank: open it and drop them on a position</source>
       <translation>
         <numerusform>«%1» non ha posto per %n patch in questo banco: aprila e rilasciala su una posizione</numerusform>
@@ -2847,7 +2947,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/librarian_controller.cpp" line="1671" />
+      <location filename="../src/librarian_controller.cpp" line="1674" />
       <source>Copied %n patch(es) into “%1”</source>
       <translation>
         <numerusform>Copiata %n patch in «%1»</numerusform>
@@ -2855,7 +2955,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/librarian_controller.cpp" line="1672" />
+      <location filename="../src/librarian_controller.cpp" line="1675" />
       <source>, with %n used voice(s)</source>
       <translation>
         <numerusform>, con %n voce usata</numerusform>
@@ -2863,12 +2963,12 @@
       </translation>
     </message>
     <message>
-      <location filename="../src/librarian_controller.cpp" line="1764" />
+      <location filename="../src/librarian_controller.cpp" line="1767" />
       <source>Reading the instrument's memory</source>
       <translation>Lettura della memoria dello strumento</translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/librarian_controller.cpp" line="1786" />
+      <location filename="../src/librarian_controller.cpp" line="1789" />
       <source>Copy of the instrument's memory opened (%n position(s)). To check it against the instrument: Check with the instrument.</source>
       <translation>
         <numerusform>Copia della memoria dello strumento aperta (%n posizione). Per confrontarla con lo strumento: Verifica con lo strumento.</numerusform>
@@ -2890,13 +2990,13 @@
       <translation>Apri una Total Library</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="189" />
+      <location filename="../qml/LibrarianPage.qml" line="190" />
       <source>ES Tools Total Library (*.all *.ALL)</source>
       <translation>Total Library di ES Tools (*.all *.ALL)</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="190" />
-      <location filename="../qml/LibrarianPage.qml" line="401" />
+      <location filename="../qml/LibrarianPage.qml" line="191" />
+      <location filename="../qml/LibrarianPage.qml" line="402" />
       <source>All files (*)</source>
       <translation>Tutti i file (*)</translation>
     </message>
@@ -2905,7 +3005,7 @@
       <translation>Salva la Total Library</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="202" />
+      <location filename="../qml/LibrarianPage.qml" line="203" />
       <source>ES Tools Total Library (*.all)</source>
       <translation>Total Library di ES Tools (*.all)</translation>
     </message>
@@ -2914,7 +3014,7 @@
       <translation>Importa voci da un file</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="401" />
+      <location filename="../qml/LibrarianPage.qml" line="402" />
       <source>Sound files (*.S7A *.S7V *.S7E *.W7A *.W7V *.W7E *.M7A *.w9e *.all *.syx *.mid)</source>
       <translation>File di suoni (*.S7A *.S7V *.S7E *.W7A *.W7V *.W7E *.M7A *.w9e *.all *.syx *.mid)</translation>
     </message>
@@ -2923,19 +3023,19 @@
       <translation>Nuova</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="557" />
+      <location filename="../qml/LibrarianPage.qml" line="558" />
       <source>Open…</source>
       <translation>Apri…</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="386" />
-      <location filename="../qml/LibrarianPage.qml" line="558" />
+      <location filename="../qml/LibrarianPage.qml" line="387" />
+      <location filename="../qml/LibrarianPage.qml" line="559" />
       <source>Save</source>
       <translation>Salva</translation>
     </message>
     <message>
       <location filename="../qml/LibrarianPage.qml" line="66" />
-      <location filename="../qml/LibrarianPage.qml" line="706" />
+      <location filename="../qml/LibrarianPage.qml" line="707" />
       <source>Swap %1 with…</source>
       <translation>Scambia %1 con…</translation>
     </message>
@@ -2968,44 +3068,44 @@
       <translation>Total Library S90 ES (*.all)</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="373" />
+      <location filename="../qml/LibrarianPage.qml" line="374" />
       <source>Unsaved changes</source>
       <translation>Modifiche non salvate</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="378" />
+      <location filename="../qml/LibrarianPage.qml" line="379" />
       <source>The library “%1” has changes that are not saved. Save them before continuing?</source>
       <translation>La libreria «%1» ha modifiche non salvate. Salvarle prima di continuare?</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="257" />
-      <location filename="../qml/LibrarianPage.qml" line="269" />
-      <location filename="../qml/LibrarianPage.qml" line="378" />
+      <location filename="../qml/LibrarianPage.qml" line="258" />
+      <location filename="../qml/LibrarianPage.qml" line="270" />
+      <location filename="../qml/LibrarianPage.qml" line="379" />
       <source>New library</source>
       <translation>Nuova libreria</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="238" />
-      <location filename="../qml/LibrarianPage.qml" line="292" />
-      <location filename="../qml/LibrarianPage.qml" line="346" />
-      <location filename="../qml/LibrarianPage.qml" line="383" />
-      <location filename="../qml/LibrarianPage.qml" line="1005" />
-      <location filename="../qml/LibrarianPage.qml" line="1086" />
+      <location filename="../qml/LibrarianPage.qml" line="239" />
+      <location filename="../qml/LibrarianPage.qml" line="293" />
+      <location filename="../qml/LibrarianPage.qml" line="347" />
+      <location filename="../qml/LibrarianPage.qml" line="384" />
+      <location filename="../qml/LibrarianPage.qml" line="1006" />
+      <location filename="../qml/LibrarianPage.qml" line="1087" />
       <source>Cancel</source>
       <translation>Annulla</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="384" />
+      <location filename="../qml/LibrarianPage.qml" line="385" />
       <source>Don't save</source>
       <translation>Non salvare</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="439" />
+      <location filename="../qml/LibrarianPage.qml" line="440" />
       <source>Close this library</source>
       <translation>Chiudi questa libreria</translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/LibrarianPage.qml" line="504" />
+      <location filename="../qml/LibrarianPage.qml" line="505" />
       <source>Copy %n patch(es) into “%1”</source>
       <translation>
         <numerusform>Copia %n patch in «%1»</numerusform>
@@ -3013,12 +3113,12 @@
       </translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="505" />
+      <location filename="../qml/LibrarianPage.qml" line="506" />
       <source>Sorted view: drop on another library's tab</source>
       <translation>Vista ordinata: rilascia sulla linguetta di un'altra libreria</translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/LibrarianPage.qml" line="506" />
+      <location filename="../qml/LibrarianPage.qml" line="507" />
       <source>Move %n patch(es)</source>
       <translation>
         <numerusform>Sposta %n patch</numerusform>
@@ -3026,17 +3126,17 @@
       </translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="544" />
+      <location filename="../qml/LibrarianPage.qml" line="545" />
       <source>The instrument's memory as last read (%1). Changes made on the instrument since then are not here until you check.</source>
       <translation>La memoria dello strumento com'era all'ultima lettura (%1). Le modifiche fatte sullo strumento da allora non ci sono finché non verifichi.</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="548" />
+      <location filename="../qml/LibrarianPage.qml" line="549" />
       <source>Check with the instrument</source>
       <translation>Verifica con lo strumento</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="550" />
+      <location filename="../qml/LibrarianPage.qml" line="551" />
       <source>Reads the instrument's memory again (about 3 minutes) and updates only the positions that changed</source>
       <translation>Rilegge la memoria dello strumento (circa 3 minuti) e aggiorna solo le posizioni cambiate</translation>
     </message>
@@ -3045,7 +3145,7 @@
       <translation>Apre una nuova libreria vuota accanto alle altre</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="559" />
+      <location filename="../qml/LibrarianPage.qml" line="560" />
       <source>Save as…</source>
       <translation>Salva con nome…</translation>
     </message>
@@ -3066,32 +3166,32 @@
       <translation>Le voci utente della libreria in un file che l'S90 ES carica da una penna USB (FILE › LOAD)</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="564" />
+      <location filename="../qml/LibrarianPage.qml" line="565" />
       <source>BANKS</source>
       <translation>BANCHI</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="578" />
+      <location filename="../qml/LibrarianPage.qml" line="579" />
       <source>needs the board</source>
       <translation>serve la scheda</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="582" />
+      <location filename="../qml/LibrarianPage.qml" line="583" />
       <source>Receive from the instrument…</source>
       <translation>Ricevi dallo strumento…</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="583" />
+      <location filename="../qml/LibrarianPage.qml" line="584" />
       <source>Transmit to the instrument…</source>
       <translation>Trasmetti allo strumento…</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="599" />
+      <location filename="../qml/LibrarianPage.qml" line="600" />
       <source>Find by name, category or comment (Ctrl+F)</source>
       <translation>Cerca per nome, categoria o commento (Ctrl+F)</translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/LibrarianPage.qml" line="615" />
+      <location filename="../qml/LibrarianPage.qml" line="616" />
       <source>%n result(s): double click or Enter to go there</source>
       <translation>
         <numerusform>%n risultato: doppio clic o Invio per andarci</numerusform>
@@ -3099,108 +3199,108 @@
       </translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="615" />
+      <location filename="../qml/LibrarianPage.qml" line="616" />
       <source>Nothing found</source>
       <translation>Nessun risultato</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="650" />
+      <location filename="../qml/LibrarianPage.qml" line="651" />
       <source>Export and options</source>
       <translation>Esportazioni e opzioni</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="646" />
+      <location filename="../qml/LibrarianPage.qml" line="647" />
       <source>Undo</source>
       <translation>Annulla</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="647" />
+      <location filename="../qml/LibrarianPage.qml" line="648" />
       <source>Redo</source>
       <translation>Ripeti</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="711" />
+      <location filename="../qml/LibrarianPage.qml" line="712" />
       <source>Move up</source>
       <translation>Sposta su</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="712" />
+      <location filename="../qml/LibrarianPage.qml" line="713" />
       <source>Move down</source>
       <translation>Sposta giù</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="700" />
+      <location filename="../qml/LibrarianPage.qml" line="701" />
       <source>Copy</source>
       <translation>Copia</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="701" />
+      <location filename="../qml/LibrarianPage.qml" line="702" />
       <source>Paste</source>
       <translation>Incolla</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="701" />
+      <location filename="../qml/LibrarianPage.qml" line="702" />
       <source>Overwrites from the selected position on</source>
       <translation>Sovrascrive dalla posizione selezionata in avanti</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="702" />
+      <location filename="../qml/LibrarianPage.qml" line="703" />
       <source>Empty</source>
       <translation>Svuota</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="704" />
+      <location filename="../qml/LibrarianPage.qml" line="705" />
       <source>Swap…</source>
       <translation>Scambia…</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="705" />
+      <location filename="../qml/LibrarianPage.qml" line="706" />
       <source>Swaps this position with another one, also in another bank of the same type. Performances and multis follow the voices</source>
       <translation>Scambia questa posizione con un'altra, anche in un altro banco dello stesso tipo. Performance e multi seguono le voci</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="715" />
+      <location filename="../qml/LibrarianPage.qml" line="716" />
       <source>Sort selection</source>
       <translation>Ordina la selezione</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="716" />
+      <location filename="../qml/LibrarianPage.qml" line="717" />
       <source>Reorders the selected positions in the library, by name, category or comment</source>
       <translation>Riordina nella libreria le posizioni scelte, per nome, categoria o commento</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="682" />
+      <location filename="../qml/LibrarianPage.qml" line="683" />
       <source>Select all</source>
       <translation>Seleziona tutto</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="682" />
+      <location filename="../qml/LibrarianPage.qml" line="683" />
       <source>Ctrl+A</source>
       <translation>Ctrl+A</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="684" />
+      <location filename="../qml/LibrarianPage.qml" line="685" />
       <source>Invert</source>
       <translation>Inverti</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="684" />
+      <location filename="../qml/LibrarianPage.qml" line="685" />
       <source>Invert the selection</source>
       <translation>Inverte la selezione</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="686" />
+      <location filename="../qml/LibrarianPage.qml" line="687" />
       <source>Duplicates…</source>
       <translation>Duplicati…</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="687" />
+      <location filename="../qml/LibrarianPage.qml" line="688" />
       <source>Finds patches with the same data in the whole library or in the selection</source>
       <translation>Trova le patch con gli stessi dati in tutta la libreria o nella selezione</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="663" />
-      <location filename="../qml/LibrarianPage.qml" line="668" />
+      <location filename="../qml/LibrarianPage.qml" line="664" />
+      <location filename="../qml/LibrarianPage.qml" line="669" />
       <source>Listen</source>
       <translation>Ascolta</translation>
     </message>
@@ -3209,155 +3309,155 @@
       <translation>Invia all'edit buffer: non si memorizza nulla</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="674" />
+      <location filename="../qml/LibrarianPage.qml" line="675" />
       <source>Select on the instrument</source>
       <translation>Seleziona sullo strumento</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="676" />
+      <location filename="../qml/LibrarianPage.qml" line="677" />
       <source>Program Change: the instrument recalls what is stored in this position of its memory, not the library's version</source>
       <translation>Program Change: lo strumento richiama ciò che ha in questa posizione della sua memoria, non la versione della libreria</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="692" />
+      <location filename="../qml/LibrarianPage.qml" line="693" />
       <source>Edit</source>
       <translation>Modifica</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="698" />
+      <location filename="../qml/LibrarianPage.qml" line="699" />
       <source>Opens the voice in the Voice Editor</source>
       <translation>Apre la voce nel Voice Editor</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="698" />
+      <location filename="../qml/LibrarianPage.qml" line="699" />
       <source>Opens the drum kit in the Drum Kit Editor</source>
       <translation>Apre il kit nel Drum Kit Editor</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="698" />
+      <location filename="../qml/LibrarianPage.qml" line="699" />
       <source>Opens the performance in the Performance Editor</source>
       <translation>Apre la performance nel Performance Editor</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="698" />
+      <location filename="../qml/LibrarianPage.qml" line="699" />
       <source>Opens the master in the Master Editor</source>
       <translation>Apre il master nel Master Editor</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="698" />
+      <location filename="../qml/LibrarianPage.qml" line="699" />
       <source>Opens the multi in the Multi Editor</source>
       <translation>Apre il multi nel Multi Editor</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="678" />
+      <location filename="../qml/LibrarianPage.qml" line="679" />
       <source>From edit buffer</source>
       <translation>Dall'edit buffer</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="678" />
+      <location filename="../qml/LibrarianPage.qml" line="679" />
       <source>Puts the instrument's edit buffer into the selected position of the library</source>
       <translation>Mette l'edit buffer dello strumento nella posizione selezionata della libreria</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="725" />
+      <location filename="../qml/LibrarianPage.qml" line="726" />
       <source>Position</source>
       <translation>Posizione</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="274" />
-      <location filename="../qml/LibrarianPage.qml" line="725" />
+      <location filename="../qml/LibrarianPage.qml" line="275" />
+      <location filename="../qml/LibrarianPage.qml" line="726" />
       <source>Name</source>
       <translation>Nome</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="725" />
+      <location filename="../qml/LibrarianPage.qml" line="726" />
       <source>Category</source>
       <translation>Categoria</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="725" />
-      <location filename="../qml/LibrarianPage.qml" line="854" />
+      <location filename="../qml/LibrarianPage.qml" line="726" />
+      <location filename="../qml/LibrarianPage.qml" line="855" />
       <source>Comment</source>
       <translation>Commento</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="745" />
+      <location filename="../qml/LibrarianPage.qml" line="746" />
       <source>Show the positions in the instrument's order</source>
       <translation>Mostra le posizioni nell'ordine dello strumento</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="745" />
+      <location filename="../qml/LibrarianPage.qml" line="746" />
       <source>Sort the view (the instrument's memory does not change)</source>
       <translation>Ordina la vista (la memoria dello strumento non cambia)</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="756" />
+      <location filename="../qml/LibrarianPage.qml" line="757" />
       <source>Sorted view: the positions in the instrument stay as they are. To really reorder them use “Sort selection”.</source>
       <translation>Vista ordinata: le posizioni nello strumento restano come sono. Per riordinarle davvero usa «Ordina la selezione».</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="832" />
+      <location filename="../qml/LibrarianPage.qml" line="833" />
       <source>uses</source>
       <translation>usa</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="833" />
+      <location filename="../qml/LibrarianPage.qml" line="834" />
       <source>used</source>
       <translation>usata</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="840" />
+      <location filename="../qml/LibrarianPage.qml" line="841" />
       <source>Click to select, Ctrl or Shift for several. Double click to rename. Enter listens. Moving a voice updates the performances and multis that use it.</source>
       <translation>Clic per selezionare, Ctrl o Maiusc per più posizioni. Doppio clic per rinominare. Invio per ascoltare. Spostando una voce si aggiornano le performance e i multi che la usano.</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="853" />
+      <location filename="../qml/LibrarianPage.qml" line="854" />
       <source>Empty position</source>
       <translation>Posizione vuota</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="864" />
+      <location filename="../qml/LibrarianPage.qml" line="865" />
       <source>Uses</source>
       <translation>Usa</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="866" />
+      <location filename="../qml/LibrarianPage.qml" line="867" />
       <source>Used by</source>
       <translation>Usata da</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="871" />
+      <location filename="../qml/LibrarianPage.qml" line="872" />
       <source>Selected: %1</source>
       <translation>Selezionate: %1</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="875" />
+      <location filename="../qml/LibrarianPage.qml" line="876" />
       <source>Transmit the selection…</source>
       <translation>Trasmetti la selezione…</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="881" />
+      <location filename="../qml/LibrarianPage.qml" line="882" />
       <source>Receive the selection</source>
       <translation>Ricevi la selezione</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="884" />
+      <location filename="../qml/LibrarianPage.qml" line="885" />
       <source>Also reads the user voices that the selected patches use</source>
       <translation>Legge anche le voci utente usate dalle patch scelte</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="887" />
+      <location filename="../qml/LibrarianPage.qml" line="888" />
       <source>Choose a position</source>
       <translation>Scegli una posizione</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="293" />
-      <location filename="../qml/LibrarianPage.qml" line="899" />
+      <location filename="../qml/LibrarianPage.qml" line="294" />
+      <location filename="../qml/LibrarianPage.qml" line="900" />
       <source>Rename</source>
       <translation>Rinomina</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="912" />
+      <location filename="../qml/LibrarianPage.qml" line="913" />
       <source>Up to 10 characters</source>
       <translation>Fino a 10 caratteri</translation>
     </message>
@@ -3398,320 +3498,320 @@
       <translation>File All Voice S90 ES (*.S7V)</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="932" />
+      <location filename="../qml/LibrarianPage.qml" line="933" />
       <source>By name, A → Z</source>
       <translation>Per nome, A → Z</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="933" />
+      <location filename="../qml/LibrarianPage.qml" line="934" />
       <source>By name, Z → A</source>
       <translation>Per nome, Z → A</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="934" />
+      <location filename="../qml/LibrarianPage.qml" line="935" />
       <source>By category</source>
       <translation>Per categoria</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="935" />
+      <location filename="../qml/LibrarianPage.qml" line="936" />
       <source>By comment</source>
       <translation>Per commento</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="940" />
+      <location filename="../qml/LibrarianPage.qml" line="941" />
       <source>Export the patch names</source>
       <translation>Esporta i nomi delle patch</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="942" />
+      <location filename="../qml/LibrarianPage.qml" line="943" />
       <source>Text files (*.txt)</source>
       <translation>File di testo (*.txt)</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="947" />
+      <location filename="../qml/LibrarianPage.qml" line="948" />
       <source>Export a Cakewalk instrument definition</source>
       <translation>Esporta una instrument definition di Cakewalk</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="949" />
+      <location filename="../qml/LibrarianPage.qml" line="950" />
       <source>Instrument definitions (*.ins)</source>
       <translation>Instrument definition (*.ins)</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="954" />
+      <location filename="../qml/LibrarianPage.qml" line="955" />
       <source>Check the library…</source>
       <translation>Controlla la libreria…</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="959" />
+      <location filename="../qml/LibrarianPage.qml" line="960" />
       <source>Copy of the instrument: not read yet</source>
       <translation>Copia dello strumento: non ancora letta</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="959" />
+      <location filename="../qml/LibrarianPage.qml" line="960" />
       <source>Copy of the instrument: %1 of %2 positions, updated %3</source>
       <translation>Copia dello strumento: %1 posizioni su %2, aggiornata %3</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="962" />
+      <location filename="../qml/LibrarianPage.qml" line="963" />
       <source>Open the copy of the instrument as a library</source>
       <translation>Apri la copia dello strumento come libreria</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="963" />
+      <location filename="../qml/LibrarianPage.qml" line="964" />
       <source>Update the copy: read the whole memory (about 3 minutes)</source>
       <translation>Aggiorna la copia: leggi tutta la memoria (circa 3 minuti)</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="965" />
+      <location filename="../qml/LibrarianPage.qml" line="966" />
       <source>Export the names (.txt)…</source>
       <translation>Esporta i nomi (.txt)…</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="966" />
+      <location filename="../qml/LibrarianPage.qml" line="967" />
       <source>Export a Cakewalk/SONAR instrument definition (.ins)…</source>
       <translation>Esporta una instrument definition Cakewalk/SONAR (.ins)…</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="969" />
+      <location filename="../qml/LibrarianPage.qml" line="970" />
       <source>At start-up</source>
       <translation>All'avvio</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="447" />
-      <location filename="../qml/LibrarianPage.qml" line="971" />
+      <location filename="../qml/LibrarianPage.qml" line="448" />
+      <location filename="../qml/LibrarianPage.qml" line="972" />
       <source>New empty library</source>
       <translation>Libreria nuova vuota</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="165" />
       <location filename="../qml/LibrarianPage.qml" line="166" />
+      <location filename="../qml/LibrarianPage.qml" line="167" />
       <source>Changes not saved yet</source>
       <translation>Modifiche non ancora salvate</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="186" />
-      <location filename="../qml/LibrarianPage.qml" line="308" />
+      <location filename="../qml/LibrarianPage.qml" line="187" />
+      <location filename="../qml/LibrarianPage.qml" line="309" />
       <source>Open a library</source>
       <translation>Apri una libreria</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="188" />
+      <location filename="../qml/LibrarianPage.qml" line="189" />
       <source>Libraries and instrument files (*.s90es *.all *.ALL *.S7A *.S7V *.S7E *.s7a *.s7v *.s7e)</source>
       <translation>Librerie e file dello strumento (*.s90es *.all *.ALL *.S7A *.S7V *.S7E *.s7a *.s7v *.s7e)</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="189" />
+      <location filename="../qml/LibrarianPage.qml" line="190" />
       <source>S90ES Architect library (*.s90es)</source>
       <translation>Libreria S90ES Architect (*.s90es)</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="190" />
+      <location filename="../qml/LibrarianPage.qml" line="191" />
       <source>S90 ES files for the USB stick (*.S7A *.S7V *.S7E *.s7a *.s7v *.s7e)</source>
       <translation>File S90 ES per la penna USB (*.S7A *.S7V *.S7E *.s7a *.s7v *.s7e)</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="195" />
+      <location filename="../qml/LibrarianPage.qml" line="196" />
       <source>Save the library</source>
       <translation>Salva la libreria</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="202" />
+      <location filename="../qml/LibrarianPage.qml" line="203" />
       <source>S90ES Architect library: everything, with comments (*.s90es)</source>
       <translation>Libreria S90ES Architect: tutto, con i commenti (*.s90es)</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="203" />
+      <location filename="../qml/LibrarianPage.qml" line="204" />
       <source>S90 ES All for the USB stick: everything except comments (*.S7A)</source>
       <translation>All S90 ES per la penna USB: tutto tranne i commenti (*.S7A)</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="204" />
+      <location filename="../qml/LibrarianPage.qml" line="205" />
       <source>S90 ES All Voice for the USB stick: voices only (*.S7V)</source>
       <translation>All Voice S90 ES per la penna USB: solo le voci (*.S7V)</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="204" />
+      <location filename="../qml/LibrarianPage.qml" line="205" />
       <source>Yamaha Voice Editor: voices only (*.S7E)</source>
       <translation>Voice Editor Yamaha: solo le voci (*.S7E)</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="228" />
+      <location filename="../qml/LibrarianPage.qml" line="229" />
       <source>All file of your instrument</source>
       <translation>File All del tuo strumento</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="233" />
+      <location filename="../qml/LibrarianPage.qml" line="234" />
       <source>An All file (.S7A) also holds the instrument's settings, user arpeggios and chain, which a library does not have. Choose an All file saved by your S90 ES (FILE › SAVE, type All, for example your backup): those parts are taken unchanged from it, the rest comes from the library.</source>
       <translation>Un file All (.S7A) contiene anche le impostazioni dello strumento, gli arpeggi utente e la catena, che una libreria non ha. Scegli un file All salvato dal tuo S90 ES (FILE › SAVE, tipo All, per esempio il tuo backup): quelle parti vengono prese da lì senza cambiarle, il resto viene dalla libreria.</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="239" />
+      <location filename="../qml/LibrarianPage.qml" line="240" />
       <source>Choose the All file…</source>
       <translation>Scegli il file All…</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="245" />
+      <location filename="../qml/LibrarianPage.qml" line="246" />
       <source>All file saved by the S90 ES</source>
       <translation>File All salvato dall'S90 ES</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="246" />
+      <location filename="../qml/LibrarianPage.qml" line="247" />
       <source>S90 ES All (*.S7A *.s7a)</source>
       <translation>All S90 ES (*.S7A *.s7a)</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="269" />
+      <location filename="../qml/LibrarianPage.qml" line="270" />
       <source>Rename the library</source>
       <translation>Rinomina la libreria</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="285" />
+      <location filename="../qml/LibrarianPage.qml" line="286" />
       <source>The file is renamed too, in the same folder.</source>
       <translation>Viene rinominato anche il file, nella stessa cartella.</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="286" />
+      <location filename="../qml/LibrarianPage.qml" line="287" />
       <source>It becomes the file name: Save puts it in %1.</source>
       <translation>Diventa il nome del file: Salva la mette in %1.</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="293" />
+      <location filename="../qml/LibrarianPage.qml" line="294" />
       <source>Create</source>
       <translation>Crea</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="317" />
+      <location filename="../qml/LibrarianPage.qml" line="318" />
       <source>No libraries in this folder yet. Libraries you save go here; use Browse… for files elsewhere.</source>
       <translation>Ancora nessuna libreria in questa cartella. Le librerie che salvi vanno qui; per i file altrove usa Sfoglia….</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="332" />
+      <location filename="../qml/LibrarianPage.qml" line="333" />
       <source>open</source>
       <translation>aperta</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="344" />
+      <location filename="../qml/LibrarianPage.qml" line="345" />
       <source>Browse…</source>
       <translation>Sfoglia…</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="400" />
+      <location filename="../qml/LibrarianPage.qml" line="401" />
       <source>Add voices from a file</source>
       <translation>Aggiungi voci da un file</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="528" />
+      <location filename="../qml/LibrarianPage.qml" line="529" />
       <source>Not saved yet</source>
       <translation>Non ancora salvata</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="556" />
+      <location filename="../qml/LibrarianPage.qml" line="557" />
       <source>New…</source>
       <translation>Nuova…</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="556" />
+      <location filename="../qml/LibrarianPage.qml" line="557" />
       <source>Opens a new empty library next to the others, with the name you choose</source>
       <translation>Apre una nuova libreria vuota accanto alle altre, con il nome che scegli</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="557" />
+      <location filename="../qml/LibrarianPage.qml" line="558" />
       <source>The libraries in your library folder, or any other file</source>
       <translation>Le librerie della tua cartella delle librerie, o qualsiasi altro file</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="558" />
+      <location filename="../qml/LibrarianPage.qml" line="559" />
       <source>A new library goes into your library folder with its name</source>
       <translation>Una libreria nuova va nella cartella delle librerie con il suo nome</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="560" />
+      <location filename="../qml/LibrarianPage.qml" line="561" />
       <source>Choose name and format: .s90es keeps everything with comments; .S7A, .S7V and .S7E go on a USB stick for the instrument (FILE › LOAD)</source>
       <translation>Scegli nome e formato: .s90es tiene tutto con i commenti; .S7A, .S7V e .S7E vanno su una penna USB per lo strumento (FILE › LOAD)</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="562" />
+      <location filename="../qml/LibrarianPage.qml" line="563" />
       <source>Add voices from a file…</source>
       <translation>Aggiungi voci da un file…</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="563" />
+      <location filename="../qml/LibrarianPage.qml" line="564" />
       <source>Adds to this library the voices of another file (S90 ES, Motif ES, MO, Rack ES, SysEx), from the selected USER position on. To open a file as a library of its own, use Open…</source>
       <translation>Aggiunge a questa libreria le voci di un altro file (S90 ES, Motif ES, MO, Rack ES, SysEx), dalla posizione USER selezionata in avanti. Per aprire un file come libreria a sé, usa Apri…</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="659" />
+      <location filename="../qml/LibrarianPage.qml" line="660" />
       <source>Sound and instrument</source>
       <translation>Suono e strumento</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="671" />
+      <location filename="../qml/LibrarianPage.qml" line="672" />
       <source>Puts the sound in the edit buffer (nothing is stored) and plays a short phrase suited to its category</source>
       <translation>Mette il suono nell'edit buffer (niente viene memorizzato) e suona una breve frase adatta alla sua categoria</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="681" />
+      <location filename="../qml/LibrarianPage.qml" line="682" />
       <source>Selection</source>
       <translation>Selezione</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="683" />
+      <location filename="../qml/LibrarianPage.qml" line="684" />
       <source>Deselect all</source>
       <translation>Deseleziona tutto</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="683" />
+      <location filename="../qml/LibrarianPage.qml" line="684" />
       <source>Keeps only the current position (Esc)</source>
       <translation>Lascia solo la posizione corrente (Esc)</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="694" />
+      <location filename="../qml/LibrarianPage.qml" line="695" />
       <source>Open in the editor</source>
       <translation>Apri nell'editor</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="710" />
+      <location filename="../qml/LibrarianPage.qml" line="711" />
       <source>Order</source>
       <translation>Ordine</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="970" />
+      <location filename="../qml/LibrarianPage.qml" line="971" />
       <source>The instrument as last read</source>
       <translation>Lo strumento all'ultima lettura</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="972" />
+      <location filename="../qml/LibrarianPage.qml" line="973" />
       <source>Reopen the last library</source>
       <translation>Riapri l'ultima libreria</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="975" />
+      <location filename="../qml/LibrarianPage.qml" line="976" />
       <source>Pasting a performance or multi</source>
       <translation>Incollando una performance o un multi</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="976" />
+      <location filename="../qml/LibrarianPage.qml" line="977" />
       <source>Ask whether to add the voices it uses</source>
       <translation>Chiedi se aggiungere le voci che usa</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="977" />
+      <location filename="../qml/LibrarianPage.qml" line="978" />
       <source>Always add the voices it uses</source>
       <translation>Aggiungi sempre le voci che usa</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="978" />
+      <location filename="../qml/LibrarianPage.qml" line="979" />
       <source>Never add them</source>
       <translation>Non aggiungerle mai</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="995" />
+      <location filename="../qml/LibrarianPage.qml" line="996" />
       <source>Voices used by the copied patches</source>
       <translation>Voci usate dalle patch copiate</translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/LibrarianPage.qml" line="1000" />
+      <location filename="../qml/LibrarianPage.qml" line="1001" />
       <source>The copied patches use %n user voice(s) that are not in the same position of this library. Add them? Voices already in the library elsewhere are reused; the others go into the first free positions, and the parts are pointed to them.</source>
       <translation>
         <numerusform>Le patch copiate usano %n voce utente che non è nella stessa posizione di questa libreria. Aggiungerla? Se è già nella libreria altrove si riusa; altrimenti va nella prima posizione libera, e le parti puntano lì.</numerusform>
@@ -3719,47 +3819,47 @@
       </translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="1006" />
+      <location filename="../qml/LibrarianPage.qml" line="1007" />
       <source>Only the patches</source>
       <translation>Solo le patch</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="1007" />
+      <location filename="../qml/LibrarianPage.qml" line="1008" />
       <source>Add the voices too</source>
       <translation>Aggiungi anche le voci</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="1048" />
+      <location filename="../qml/LibrarianPage.qml" line="1049" />
       <source>Duplicates</source>
       <translation>Duplicati</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="1051" />
+      <location filename="../qml/LibrarianPage.qml" line="1052" />
       <source>In the %1 selected positions.</source>
       <translation>Nelle %1 posizioni scelte.</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="1051" />
+      <location filename="../qml/LibrarianPage.qml" line="1052" />
       <source>In the whole library.</source>
       <translation>In tutta la libreria.</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="1052" />
+      <location filename="../qml/LibrarianPage.qml" line="1053" />
       <source>Same type and same data; the comment never counts. Ticked positions are emptied; the first unticked one of each group is kept, and the parts that used the others point to it.</source>
       <translation>Stesso tipo e stessi dati; il commento non conta mai. Le posizioni spuntate si svuotano; in ogni gruppo resta la prima non spuntata, e le parti che usavano le altre puntano a lei.</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="1054" />
+      <location filename="../qml/LibrarianPage.qml" line="1055" />
       <source>The name does not count</source>
       <translation>Il nome non conta</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="1068" />
+      <location filename="../qml/LibrarianPage.qml" line="1069" />
       <source>Group %1</source>
       <translation>Gruppo %1</translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/LibrarianPage.qml" line="1074" />
+      <location filename="../qml/LibrarianPage.qml" line="1075" />
       <source>used by %n</source>
       <translation>
         <numerusform>usata da %n</numerusform>
@@ -3767,12 +3867,12 @@
       </translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="1082" />
+      <location filename="../qml/LibrarianPage.qml" line="1083" />
       <source>No duplicates.</source>
       <translation>Nessun duplicato.</translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/LibrarianPage.qml" line="1085" />
+      <location filename="../qml/LibrarianPage.qml" line="1086" />
       <source>%n group(s)</source>
       <translation>
         <numerusform>%n gruppo</numerusform>
@@ -3780,7 +3880,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/LibrarianPage.qml" line="1085" />
+      <location filename="../qml/LibrarianPage.qml" line="1086" />
       <source>%n to empty</source>
       <translation>
         <numerusform>%n da svuotare</numerusform>
@@ -3788,14 +3888,14 @@
       </translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="1087" />
+      <location filename="../qml/LibrarianPage.qml" line="1088" />
       <source>Empty the ticked positions</source>
       <translation>Svuota le posizioni spuntate</translation>
     </message>
     <message>
-      <location filename="../qml/LibrarianPage.qml" line="664" />
-      <location filename="../qml/LibrarianPage.qml" line="668" />
-      <location filename="../qml/LibrarianPage.qml" line="1102" />
+      <location filename="../qml/LibrarianPage.qml" line="665" />
+      <location filename="../qml/LibrarianPage.qml" line="669" />
+      <location filename="../qml/LibrarianPage.qml" line="1103" />
       <source>Stop</source>
       <translation>Interrompi</translation>
     </message>
@@ -3911,22 +4011,28 @@
       <translation>Tutte</translation>
     </message>
     <message>
-      <location filename="../qml/ListPicker.qml" line="223" />
+      <location filename="../qml/ListPicker.qml" line="191" />
+      <source>(current)</source>
+      <translation>(attuale)</translation>
+    </message>
+    <message>
+      <location filename="../qml/ListPicker.qml" line="228" />
+      <location filename="../qml/ListPicker.qml" line="230" />
       <source>Listen without choosing</source>
       <translation>Ascolta senza scegliere</translation>
     </message>
     <message>
-      <location filename="../qml/ListPicker.qml" line="233" />
+      <location filename="../qml/ListPicker.qml" line="240" />
       <source>Nothing matches the search</source>
       <translation>Nessuna voce corrisponde alla ricerca</translation>
     </message>
     <message>
-      <location filename="../qml/ListPicker.qml" line="269" />
+      <location filename="../qml/ListPicker.qml" line="276" />
       <source>(Read from the name: to check.)</source>
       <translation>(Ricavato dal nome: da verificare.)</translation>
     </message>
     <message>
-      <location filename="../qml/ListPicker.qml" line="270" />
+      <location filename="../qml/ListPicker.qml" line="277" />
       <source>▶ plays the choice without closing; closing without choosing goes back to the previous one.</source>
       <translation>▶ fa sentire la voce senza chiudere; chiudendo senza scegliere si torna a quella di prima.</translation>
     </message>
@@ -4241,7 +4347,7 @@
       <translation>Riapri</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="707" />
+      <location filename="../qml/Main.qml" line="716" />
       <source>Choose a sound in the Catalogue and press Edit: it opens in the editor. Undo there goes back to the previous one.</source>
       <translation>Scegli un suono nel Catalogo e premi Modifica: si apre nell'editor. Lì Annulla torna a quello di prima.</translation>
     </message>
@@ -4270,7 +4376,7 @@
       <translation>Licenza</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="650" />
+      <location filename="../qml/Main.qml" line="659" />
       <source>The manual could not be opened</source>
       <translation>Non è stato possibile aprire il manuale</translation>
     </message>
@@ -4387,107 +4493,107 @@
       <translation>Collegato: risponde un S90 ES.</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="352" />
+      <location filename="../src/midi_controller.cpp" line="353" />
       <source>In: %1</source>
       <translation>In: %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="383" />
+      <location filename="../src/midi_controller.cpp" line="384" />
       <source>In: Mode Change %1</source>
       <translation>Ricevuto: Mode Change %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="424" />
+      <location filename="../src/midi_controller.cpp" line="425" />
       <source>Note On %1 · velocity %2 · Ch %3</source>
       <translation>Note On %1 · velocity %2 · Ch %3</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="429" />
+      <location filename="../src/midi_controller.cpp" line="430" />
       <source>Note Off %1 · Ch %2</source>
       <translation>Note Off %1 · Ch %2</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="434" />
+      <location filename="../src/midi_controller.cpp" line="435" />
       <source>Pitch Bend %1</source>
       <translation>Pitch Bend %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="438" />
+      <location filename="../src/midi_controller.cpp" line="439" />
       <source>Modulation %1</source>
       <translation>Modulation %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="446" />
+      <location filename="../src/midi_controller.cpp" line="447" />
       <source>Bank Select %1/%2 · Program Change %3 (%4)</source>
       <translation>Bank Select %1/%2 · Program Change %3 (%4)</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="465" />
+      <location filename="../src/midi_controller.cpp" line="466" />
       <source>Master Number Select %1 (%2)</source>
       <translation>Scelta del master %1 (%2)</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="474" />
+      <location filename="../src/midi_controller.cpp" line="475" />
       <source>Bank Select 63/%1 · Program Change %2 (%3)</source>
       <translation>Bank Select 63/%1 · Program Change %2 (%3)</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="479" />
+      <location filename="../src/midi_controller.cpp" line="480" />
       <source>Program Change %1 (%2)</source>
       <translation>Program Change %1 (%2)</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="490" />
+      <location filename="../src/midi_controller.cpp" line="491" />
       <source>Control Change %1 = %2</source>
       <translation>Control Change %1 = %2</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="498" />
+      <location filename="../src/midi_controller.cpp" line="499" />
       <source>Mode Change %1 (0A 00 01 = %2)</source>
       <translation>Mode Change %1 (0A 00 01 = %2)</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="510" />
+      <location filename="../src/midi_controller.cpp" line="511" />
       <source>Sent to the edit buffer: %1</source>
       <translation>Inviato all'edit buffer: %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="529" />
+      <location filename="../src/midi_controller.cpp" line="530" />
       <source>Written and verified: %1</source>
       <translation>Scritto e verificato: %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="624" />
+      <location filename="../src/midi_controller.cpp" line="628" />
       <source>Could not tell what is chosen on the instrument: %1</source>
       <translation>Non è stato possibile capire che cosa è scelto sullo strumento: %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="690" />
+      <location filename="../src/midi_controller.cpp" line="694" />
       <source>On the instrument: %1, %2 (%3)</source>
       <translation>Sullo strumento: %1, %2 (%3)</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="691" />
+      <location filename="../src/midi_controller.cpp" line="695" />
       <source>On the instrument: %1, %2</source>
       <translation>Sullo strumento: %1, %2</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="737" />
+      <location filename="../src/midi_controller.cpp" line="741" />
       <source>In MASTER mode the arpeggio belongs to the voice or performance the master recalls</source>
       <translation>In modo MASTER l'arpeggio è quello della voce o della performance richiamata dal master</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="737" />
+      <location filename="../src/midi_controller.cpp" line="741" />
       <source>The instrument has not been read yet</source>
       <translation>Lo strumento non è ancora stato letto</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="742" />
+      <location filename="../src/midi_controller.cpp" line="746" />
       <source>ARPEGGIO %1</source>
       <translation>ARPEGGIO %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="817" />
+      <location filename="../src/midi_controller.cpp" line="821" />
       <source>%1 %2 = %3</source>
       <translation>%1 %2 = %3</translation>
     </message>
@@ -4867,7 +4973,7 @@
     <message>
       <location filename="../src/patch_editor_controller.cpp" line="238" />
       <location filename="../src/patch_editor_controller.cpp" line="1299" />
-      <location filename="../src/patch_editor_controller.cpp" line="2135" />
+      <location filename="../src/patch_editor_controller.cpp" line="2167" />
       <source>Instrument edit buffer</source>
       <translation>Edit buffer dello strumento</translation>
     </message>
@@ -4967,7 +5073,7 @@
     <message>
       <location filename="../src/patch_editor_controller.cpp" line="238" />
       <location filename="../src/patch_editor_controller.cpp" line="1299" />
-      <location filename="../src/patch_editor_controller.cpp" line="2135" />
+      <location filename="../src/patch_editor_controller.cpp" line="2167" />
       <source>Simulator edit buffer</source>
       <translation>Edit buffer del simulatore</translation>
     </message>
@@ -5149,23 +5255,31 @@
       <source>Connect the instrument, or open in the Librarian the library with this position.</source>
       <translation>Collega lo strumento, oppure apri nel Librarian la libreria con questa posizione.</translation>
     </message>
+    <message numerus="yes">
+      <location filename="../src/patch_editor_controller.cpp" line="2127" />
+      <source>%n user voice(s) copied from the instrument into the library.</source>
+      <translation>
+        <numerusform>%n voce utente copiata dallo strumento nella libreria.</numerusform>
+        <numerusform>%n voci utente copiate dallo strumento nella libreria.</numerusform>
+      </translation>
+    </message>
     <message>
-      <location filename="../src/patch_editor_controller.cpp" line="2122" />
+      <location filename="../src/patch_editor_controller.cpp" line="2154" />
       <source>Reconnected: the instrument still has “%1” as in the application.</source>
       <translation>Ricollegato: lo strumento ha ancora «%1» come nell'applicazione.</translation>
     </message>
     <message>
-      <location filename="../src/patch_editor_controller.cpp" line="2136" />
+      <location filename="../src/patch_editor_controller.cpp" line="2168" />
       <source>Kept the instrument's version: “%1”.</source>
       <translation>Tenuta la versione dello strumento: «%1».</translation>
     </message>
     <message>
-      <location filename="../src/patch_editor_controller.cpp" line="2151" />
+      <location filename="../src/patch_editor_controller.cpp" line="2183" />
       <source>Restored on the instrument and checked.</source>
       <translation>Ripristinato sullo strumento e controllato.</translation>
     </message>
     <message>
-      <location filename="../src/patch_editor_controller.cpp" line="2151" />
+      <location filename="../src/patch_editor_controller.cpp" line="2183" />
       <source>Sent to the instrument, but the check read something different: try Send again.</source>
       <translation>Inviato allo strumento, ma il controllo ha letto qualcosa di diverso: riprova Invia.</translation>
     </message>
@@ -5417,38 +5531,38 @@
       <translation>La performance in %1 viene sostituita; poi viene riletta e controllata.</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="184" />
+      <location filename="../qml/PatchEditorPage.qml" line="185" />
       <source>Changes sent live to the instrument</source>
       <translation>Modifiche inviate dal vivo allo strumento</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="184" />
+      <location filename="../qml/PatchEditorPage.qml" line="185" />
       <source>Values confirmed by the instrument</source>
       <translation>Valori confermati dallo strumento</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="184" />
+      <location filename="../qml/PatchEditorPage.qml" line="185" />
       <source>Values of the application: not yet in the instrument</source>
       <translation>Valori dell'applicazione: non ancora nello strumento</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="184" />
+      <location filename="../qml/PatchEditorPage.qml" line="185" />
       <source>Offline: values of the application</source>
       <translation>Offline: valori dell'applicazione</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="203" />
+      <location filename="../qml/PatchEditorPage.qml" line="204" />
       <source>From scratch, from a preset, from the library or from the Sound catalogue; Undo goes back to the previous one</source>
       <translation>Da zero, da un preset, dalla libreria o dal Catalogo suoni; Annulla torna a quello di prima</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="213" />
-      <location filename="../qml/PatchEditorPage.qml" line="750" />
+      <location filename="../qml/PatchEditorPage.qml" line="214" />
+      <location filename="../qml/PatchEditorPage.qml" line="798" />
       <source>Read from the instrument</source>
       <translation>Leggi dallo strumento</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="214" />
+      <location filename="../qml/PatchEditorPage.qml" line="215" />
       <source>Send</source>
       <translation>Invia</translation>
     </message>
@@ -5457,22 +5571,22 @@
       <translation>Nuova</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="226" />
+      <location filename="../qml/PatchEditorPage.qml" line="227" />
       <source>From the library</source>
       <translation>Dalla libreria</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="227" />
+      <location filename="../qml/PatchEditorPage.qml" line="228" />
       <source>Back to the library</source>
       <translation>Rimetti nella libreria</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="236" />
+      <location filename="../qml/PatchEditorPage.qml" line="237" />
       <source>Undo</source>
       <translation>Annulla</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="237" />
+      <location filename="../qml/PatchEditorPage.qml" line="238" />
       <source>Redo</source>
       <translation>Ripeti</translation>
     </message>
@@ -5501,38 +5615,38 @@
       <translation>Togli la fotografia</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="291" />
+      <location filename="../qml/PatchEditorPage.qml" line="292" />
       <source>Reset</source>
       <translation>Reset</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="293" />
+      <location filename="../qml/PatchEditorPage.qml" line="294" />
       <source>Back to the starting values, as opened or last stored (Undo brings the changes back)</source>
       <translation>Torna ai valori di partenza, come all'apertura o all'ultimo Store (Annulla riporta le modifiche)</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="215" />
+      <location filename="../qml/PatchEditorPage.qml" line="216" />
       <source>Live</source>
       <translation>Dal vivo</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="215" />
+      <location filename="../qml/PatchEditorPage.qml" line="216" />
       <source>Every change is sent at once to the instrument (Parameter Change)</source>
       <translation>Ogni modifica va subito allo strumento (Parameter Change)</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="218" />
+      <location filename="../qml/PatchEditorPage.qml" line="219" />
       <source>%1 mode</source>
       <translation>Modo %1</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="220" />
+      <location filename="../qml/PatchEditorPage.qml" line="221" />
       <source>Switches the instrument to %1 mode, where the changes can be heard</source>
       <translation>Porta lo strumento nel modo %1, dove le modifiche si sentono</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="222" />
-      <location filename="../qml/PatchEditorPage.qml" line="1561" />
+      <location filename="../qml/PatchEditorPage.qml" line="223" />
+      <location filename="../qml/PatchEditorPage.qml" line="1714" />
       <source>Store…</source>
       <translation>Store…</translation>
     </message>
@@ -5541,22 +5655,22 @@
       <translation>Element %1</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="433" />
+      <location filename="../qml/PatchEditorPage.qml" line="481" />
       <source>Previous key</source>
       <translation>Tasto precedente</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="439" />
+      <location filename="../qml/PatchEditorPage.qml" line="487" />
       <source>Next key</source>
       <translation>Tasto successivo</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="443" />
+      <location filename="../qml/PatchEditorPage.qml" line="491" />
       <source>Follow played notes</source>
       <translation>Segui le note suonate</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="444" />
+      <location filename="../qml/PatchEditorPage.qml" line="492" />
       <source>The key played on the instrument or on the panel becomes the key being edited</source>
       <translation>Il tasto suonato sullo strumento o sul pannello diventa il tasto in modifica</translation>
     </message>
@@ -5565,32 +5679,32 @@
       <translation>«?» indica i parametri descritti da una sola fonte o con fonti in disaccordo: da verificare sullo strumento.</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="621" />
+      <location filename="../qml/PatchEditorPage.qml" line="669" />
       <source>Voice</source>
       <translation>Voice</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="621" />
+      <location filename="../qml/PatchEditorPage.qml" line="669" />
       <source>Drum Kit</source>
       <translation>Drum Kit</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="621" />
+      <location filename="../qml/PatchEditorPage.qml" line="669" />
       <source>Parts</source>
       <translation>Parti</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="621" />
+      <location filename="../qml/PatchEditorPage.qml" line="669" />
       <source>Master</source>
       <translation>Master</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="800" />
+      <location filename="../qml/PatchEditorPage.qml" line="848" />
       <source>Key %1</source>
       <translation>Tasto %1</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="800" />
+      <location filename="../qml/PatchEditorPage.qml" line="848" />
       <source>off</source>
       <translation>spento</translation>
     </message>
@@ -5603,7 +5717,7 @@
       <translation>una sola fonte</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1580" />
+      <location filename="../qml/PatchEditorPage.qml" line="1733" />
       <source>Store “%1”</source>
       <translation>Store di «%1»</translation>
     </message>
@@ -5618,86 +5732,86 @@
       <translation>La voce in %1 viene sostituita; poi viene riletta e controllata.</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="197" />
+      <location filename="../qml/PatchEditorPage.qml" line="198" />
       <source>Choose a kit…</source>
       <translation>Scegli un kit…</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="197" />
+      <location filename="../qml/PatchEditorPage.qml" line="198" />
       <source>Choose a voice…</source>
       <translation>Scegli una voce…</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="200" />
+      <location filename="../qml/PatchEditorPage.qml" line="201" />
       <source>Puts the instrument in VOICE mode on the chosen program and reads it into the editor</source>
       <translation>Mette lo strumento in modo VOICE sul programma scelto e lo legge nell'editor</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="206" />
-      <location filename="../qml/PatchEditorPage.qml" line="754" />
+      <location filename="../qml/PatchEditorPage.qml" line="207" />
+      <location filename="../qml/PatchEditorPage.qml" line="802" />
       <source>Close</source>
       <translation>Chiudi</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="207" />
-      <location filename="../qml/PatchEditorPage.qml" line="755" />
+      <location filename="../qml/PatchEditorPage.qml" line="208" />
+      <location filename="../qml/PatchEditorPage.qml" line="803" />
       <source>Closes the patch being edited; if there are changes you can save them first</source>
       <translation>Chiude la patch in modifica; se ci sono modifiche puoi salvarle prima</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="229" />
-      <location filename="../qml/PatchEditorPage.qml" line="1562" />
+      <location filename="../qml/PatchEditorPage.qml" line="230" />
+      <location filename="../qml/PatchEditorPage.qml" line="1715" />
       <source>Save in the library…</source>
       <translation>Salva nella libreria…</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="230" />
+      <location filename="../qml/PatchEditorPage.qml" line="231" />
       <source>Puts the patch in a position of your choice in the library open in the Librarian (works offline too)</source>
       <translation>Mette la patch in una posizione a scelta della libreria aperta nel Librarian (funziona anche offline)</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="258" />
-      <location filename="../qml/PatchEditorPage.qml" line="275" />
+      <location filename="../qml/PatchEditorPage.qml" line="259" />
+      <location filename="../qml/PatchEditorPage.qml" line="276" />
       <source>Snapshot %1</source>
       <translation>Fotografa %1</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="258" />
+      <location filename="../qml/PatchEditorPage.qml" line="259" />
       <source>(empty)</source>
       <translation>(vuota)</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="258" />
+      <location filename="../qml/PatchEditorPage.qml" line="259" />
       <source>(loaded)</source>
       <translation>(caricata)</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="260" />
+      <location filename="../qml/PatchEditorPage.qml" line="261" />
       <source>%1 is empty: select it, then press Snapshot</source>
       <translation>%1 è vuota: selezionala, poi premi Fotografa</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="261" />
+      <location filename="../qml/PatchEditorPage.qml" line="262" />
       <source>The current values are those of %1</source>
       <translation>I valori attuali sono quelli di %1</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="262" />
+      <location filename="../qml/PatchEditorPage.qml" line="263" />
       <source>Load the values of %1</source>
       <translation>Carica i valori di %1</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="279" />
+      <location filename="../qml/PatchEditorPage.qml" line="280" />
       <source>Puts the current values in %1</source>
       <translation>Mette i valori attuali in %1</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="284" />
+      <location filename="../qml/PatchEditorPage.qml" line="285" />
       <source>modified</source>
       <translation>modificato</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="285" />
+      <location filename="../qml/PatchEditorPage.qml" line="286" />
       <source>The current values are not in A nor in B</source>
       <translation>I valori attuali non sono né in A né in B</translation>
     </message>
@@ -5710,22 +5824,22 @@
       <translation>LISTA TASTI</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="416" />
+      <location filename="../qml/PatchEditorPage.qml" line="464" />
       <source>edited together</source>
       <translation>modificati insieme</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="426" />
+      <location filename="../qml/PatchEditorPage.qml" line="474" />
       <source>PLG part: supported from the documentation only, it could not be tested on an instrument with boards.</source>
       <translation>Parte PLG: supportata solo in base alla documentazione, non è stato possibile provarla su uno strumento con le schede.</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="452" />
+      <location filename="../qml/PatchEditorPage.qml" line="500" />
       <source>Copy</source>
       <translation>Copia</translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/PatchEditorPage.qml" line="453" />
+      <location filename="../qml/PatchEditorPage.qml" line="501" />
       <source>Copies the %n selected</source>
       <translation>
         <numerusform>Copia quello scelto</numerusform>
@@ -5733,123 +5847,172 @@
       </translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="453" />
+      <location filename="../qml/PatchEditorPage.qml" line="501" />
       <source>Copies %1 %2</source>
       <translation>Copia %1 %2</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="457" />
-      <location filename="../qml/PatchEditorPage.qml" line="1313" />
+      <location filename="../qml/PatchEditorPage.qml" line="505" />
+      <location filename="../qml/PatchEditorPage.qml" line="1433" />
       <source>Paste</source>
       <translation>Incolla</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="459" />
+      <location filename="../qml/PatchEditorPage.qml" line="507" />
       <source>Pastes %1 from %2 %3 on</source>
       <translation>Incolla %1 da %2 %3 in avanti</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="459" />
+      <location filename="../qml/PatchEditorPage.qml" line="507" />
       <source>Copy first</source>
       <translation>Prima copia</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="463" />
+      <location filename="../qml/PatchEditorPage.qml" line="511" />
       <source>Swap…</source>
       <translation>Scambia…</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="464" />
+      <location filename="../qml/PatchEditorPage.qml" line="512" />
       <source>Swaps %1 %2 with another one</source>
       <translation>Scambia %1 %2 con un altro</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="465" />
+      <location filename="../qml/PatchEditorPage.qml" line="513" />
       <source>Swap %1 %2 with…</source>
       <translation>Scambia %1 %2 con…</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="472" />
+      <location filename="../qml/PatchEditorPage.qml" line="520" />
       <source>Edited together: %1. Numbers change by the same amount, lists and switches take the same value.</source>
       <translation>Modificati insieme: %1. I numeri cambiano della stessa quantità, liste e interruttori prendono lo stesso valore.</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="415" />
+      <location filename="../qml/PatchEditorPage.qml" line="463" />
       <source>Ctrl+click or Shift+click to edit several together.</source>
       <translation>Ctrl+clic o Maiusc+clic per modificarne più insieme.</translation>
     </message>
+    <message numerus="yes">
+      <location filename="../qml/PatchEditorPage.qml" line="328" />
+      <source>Uses %n user voice(s): </source>
+      <translation>
+        <numerusform>Usa %n voce utente: </numerusform>
+        <numerusform>Usa %n voci utente: </numerusform>
+      </translation>
+    </message>
+    <message numerus="yes">
+      <location filename="../qml/PatchEditorPage.qml" line="329" />
+      <source>%n missing in the open library.</source>
+      <translation>
+        <numerusform>%n manca nella libreria aperta.</numerusform>
+        <numerusform>%n mancano nella libreria aperta.</numerusform>
+      </translation>
+    </message>
+    <message numerus="yes">
+      <location filename="../qml/PatchEditorPage.qml" line="330" />
+      <source>%n different from the instrument.</source>
+      <translation>
+        <numerusform>%n è diversa da quella dello strumento.</numerusform>
+        <numerusform>%n sono diverse da quelle dello strumento.</numerusform>
+      </translation>
+    </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="325" />
+      <location filename="../qml/PatchEditorPage.qml" line="333" />
+      <source>The instrument's memory has not been read: the library cannot be compared with it.</source>
+      <translation>La memoria dello strumento non è stata letta: non si può confrontare con la libreria.</translation>
+    </message>
+    <message>
+      <location filename="../qml/PatchEditorPage.qml" line="334" />
+      <source>The open library has the same voices as the instrument.</source>
+      <translation>La libreria aperta ha le stesse voci dello strumento.</translation>
+    </message>
+    <message>
+      <location filename="../qml/PatchEditorPage.qml" line="335" />
+      <source>Elsewhere it would sound different: keep the voices with it.</source>
+      <translation>Altrove suonerebbe diversa: tieni le voci insieme.</translation>
+    </message>
+    <message>
+      <location filename="../qml/PatchEditorPage.qml" line="341" />
+      <source>Copy the voices into the library</source>
+      <translation>Copia le voci nella libreria</translation>
+    </message>
+    <message>
+      <location filename="../qml/PatchEditorPage.qml" line="342" />
+      <source>Copies the missing or different voices from the instrument's copy into the open library (one Undo in the Librarian)</source>
+      <translation>Copia nella libreria aperta le voci mancanti o diverse, prese dalla copia dello strumento (un Annulla nel Librarian)</translation>
+    </message>
+    <message>
+      <location filename="../qml/PatchEditorPage.qml" line="373" />
       <source>Find a parameter…</source>
       <translation>Cerca un parametro…</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="328" />
+      <location filename="../qml/PatchEditorPage.qml" line="376" />
       <source>Find a parameter</source>
       <translation>Cerca un parametro</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="367" />
+      <location filename="../qml/PatchEditorPage.qml" line="415" />
       <source>No parameter with this name</source>
       <translation>Nessun parametro con questo nome</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="476" />
+      <location filename="../qml/PatchEditorPage.qml" line="524" />
       <source>Edit one at a time</source>
       <translation>Uno alla volta</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="481" />
+      <location filename="../qml/PatchEditorPage.qml" line="529" />
       <source>Clipboard: %1</source>
       <translation>Appunti: %1</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="539" />
+      <location filename="../qml/PatchEditorPage.qml" line="587" />
       <source>Editing %1 &lt;b&gt;%2&lt;/b&gt;</source>
       <translation>In modifica: %1 &lt;b&gt;%2&lt;/b&gt;</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="540" />
+      <location filename="../qml/PatchEditorPage.qml" line="588" />
       <source>ch %1</source>
       <translation>can. %1</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="545" />
+      <location filename="../qml/PatchEditorPage.qml" line="593" />
       <source>On the instrument, in Multi mode only Normal Voices of the parts can be edited (not Drum Kits nor Plug-in voices), and they are stored as User Voices.</source>
       <translation>Sullo strumento, in modo Multi si possono modificare solo le Normal Voice delle parti (non i Drum Kit né le voci Plug-in), e si memorizzano come User Voice.</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="573" />
+      <location filename="../qml/PatchEditorPage.qml" line="621" />
       <source>value %1</source>
       <translation>valore %1</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="574" />
+      <location filename="../qml/PatchEditorPage.qml" line="622" />
       <source>range %1 … %2</source>
       <translation>intervallo %1 … %2</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="575" />
+      <location filename="../qml/PatchEditorPage.qml" line="623" />
       <source>default %1</source>
       <translation>predefinito %1</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="580" />
+      <location filename="../qml/PatchEditorPage.qml" line="628" />
       <source>Choose a parameter to see what it does. Double-click a value to type it; the ⋯ button has default, starting value and centre.</source>
       <translation>Scegli un parametro per vedere che cosa fa. Doppio clic su un valore per scriverlo; il pulsante ⋯ offre predefinito, valore iniziale e centro.</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="581" />
+      <location filename="../qml/PatchEditorPage.qml" line="629" />
       <source>No description yet for this parameter.</source>
       <translation>Per questo parametro non c'è ancora una descrizione.</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="582" />
+      <location filename="../qml/PatchEditorPage.qml" line="630" />
       <source>“?”: only one source describes it or the sources disagree; to be checked on the instrument.</source>
       <translation>«?»: lo descrive una sola fonte o le fonti non concordano; da verificare sullo strumento.</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="702" />
+      <location filename="../qml/PatchEditorPage.qml" line="750" />
       <source>Copy and paste %1</source>
       <translation>Copia e incolla %1</translation>
     </message>
@@ -5858,227 +6021,272 @@
       <translation>Generali</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="857" />
+      <location filename="../qml/PatchEditorPage.qml" line="916" />
       <source>Arpeggio</source>
       <translation>Arpeggio</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="857" />
+      <location filename="../qml/PatchEditorPage.qml" line="916" />
       <source>Controllers</source>
       <translation>Controller</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="857" />
+      <location filename="../qml/PatchEditorPage.qml" line="916" />
       <source>Common LFO</source>
       <translation>LFO comune</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="857" />
+      <location filename="../qml/PatchEditorPage.qml" line="916" />
       <source>General page</source>
       <translation>Generale</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="858" />
-      <location filename="../qml/PatchEditorPage.qml" line="860" />
+      <location filename="../qml/PatchEditorPage.qml" line="917" />
+      <location filename="../qml/PatchEditorPage.qml" line="919" />
       <source>Effects</source>
       <translation>Effetti</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="858" />
-      <location filename="../qml/PatchEditorPage.qml" line="860" />
-      <location filename="../qml/PatchEditorPage.qml" line="861" />
-      <location filename="../qml/PatchEditorPage.qml" line="863" />
+      <location filename="../qml/PatchEditorPage.qml" line="917" />
+      <location filename="../qml/PatchEditorPage.qml" line="919" />
+      <location filename="../qml/PatchEditorPage.qml" line="920" />
+      <location filename="../qml/PatchEditorPage.qml" line="922" />
       <source>Other parameters</source>
       <translation>Altri parametri</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="858" />
+      <location filename="../qml/PatchEditorPage.qml" line="917" />
       <source>Master EQ</source>
       <translation>EQ master</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="858" />
+      <location filename="../qml/PatchEditorPage.qml" line="917" />
       <source>Audio input</source>
       <translation>Ingresso audio</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="859" />
+      <location filename="../qml/PatchEditorPage.qml" line="918" />
       <source>Wave and key range</source>
       <translation>Onda ed estensione</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="859" />
+      <location filename="../qml/PatchEditorPage.qml" line="918" />
       <source>Pitch</source>
       <translation>Intonazione</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="859" />
+      <location filename="../qml/PatchEditorPage.qml" line="918" />
       <source>Filter</source>
       <translation>Filtro</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="859" />
+      <location filename="../qml/PatchEditorPage.qml" line="918" />
       <source>Volume and envelope</source>
       <translation>Volume e inviluppo</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="860" />
+      <location filename="../qml/PatchEditorPage.qml" line="919" />
       <source>LFO</source>
       <translation>LFO</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="860" />
-      <location filename="../qml/PatchEditorPage.qml" line="862" />
+      <location filename="../qml/PatchEditorPage.qml" line="919" />
+      <location filename="../qml/PatchEditorPage.qml" line="921" />
       <source>Equalizer</source>
       <translation>Equalizzatore</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="861" />
+      <location filename="../qml/PatchEditorPage.qml" line="920" />
       <source>Voice and notes</source>
       <translation>Voce e note</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="861" />
+      <location filename="../qml/PatchEditorPage.qml" line="920" />
       <source>Volume and pan</source>
       <translation>Volume e pan</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="862" />
+      <location filename="../qml/PatchEditorPage.qml" line="921" />
       <source>Pitch and filter</source>
       <translation>Intonazione e filtro</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="862" />
+      <location filename="../qml/PatchEditorPage.qml" line="921" />
       <source>Received controllers</source>
       <translation>Controller ricevuti</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="863" />
+      <location filename="../qml/PatchEditorPage.qml" line="922" />
       <source>Zone</source>
       <translation>Zona</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="863" />
+      <location filename="../qml/PatchEditorPage.qml" line="922" />
       <source>Transmitted controllers</source>
       <translation>Controller trasmessi</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="893" />
+      <location filename="../qml/PatchEditorPage.qml" line="952" />
       <source>%1 — on the instrument: %2</source>
       <translation>%1 — sullo strumento: %2</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="927" />
+      <location filename="../qml/PatchEditorPage.qml" line="986" />
       <source>On the instrument: %1</source>
       <translation>Sullo strumento: %1</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="929" />
+      <location filename="../qml/PatchEditorPage.qml" line="988" />
       <source>Click to select; the description is in the strip at the bottom.</source>
       <translation>Clic per selezionarlo; la descrizione è nella striscia in basso.</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="930" />
+      <location filename="../qml/PatchEditorPage.qml" line="989" />
       <source>Sources disagree: to be checked</source>
       <translation>Le fonti non concordano: da verificare</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="930" />
+      <location filename="../qml/PatchEditorPage.qml" line="989" />
       <source>Single source</source>
       <translation>Una sola fonte</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="947" />
+      <location filename="../qml/PatchEditorPage.qml" line="1008" />
+      <source>Waiting for a key: play it, or press again to cancel</source>
+      <translation>In attesa di un tasto: suonalo, o premi di nuovo per annullare</translation>
+    </message>
+    <message>
+      <location filename="../qml/PatchEditorPage.qml" line="1008" />
+      <source>Set by playing a key</source>
+      <translation>Imposta suonando un tasto</translation>
+    </message>
+    <message>
+      <location filename="../qml/PatchEditorPage.qml" line="1008" />
+      <source>Set by the velocity of a key</source>
+      <translation>Imposta con la velocity di un tasto</translation>
+    </message>
+    <message>
+      <location filename="../qml/PatchEditorPage.qml" line="1010" />
+      <source>Play the first end of the range…</source>
+      <translation>Suona il primo estremo dell'intervallo…</translation>
+    </message>
+    <message>
+      <location filename="../qml/PatchEditorPage.qml" line="1010" />
+      <source>Now play the other end…</source>
+      <translation>Ora suona l'altro estremo…</translation>
+    </message>
+    <message>
+      <location filename="../qml/PatchEditorPage.qml" line="1010" />
+      <source>Play a key on the instrument or on the external keyboard…</source>
+      <translation>Suona un tasto sullo strumento o sulla tastiera esterna…</translation>
+    </message>
+    <message>
+      <location filename="../qml/PatchEditorPage.qml" line="1011" />
+      <source>Play a key: it becomes the value (a range takes two keys)</source>
+      <translation>Suona un tasto: diventa il valore (un intervallo vuole due tasti)</translation>
+    </message>
+    <message>
+      <location filename="../qml/PatchEditorPage.qml" line="1011" />
+      <source>Play a key: its velocity becomes the value (a range takes two keys)</source>
+      <translation>Suona un tasto: la sua velocity diventa il valore (un intervallo vuole due tasti)</translation>
+    </message>
+    <message>
+      <location filename="../qml/PatchEditorPage.qml" line="1021" />
       <source>Tap tempo</source>
       <translation>Tap tempo</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="949" />
+      <location filename="../qml/PatchEditorPage.qml" line="1023" />
       <source>Tap the beats (at least two); with the parameter chosen the space bar works too</source>
       <translation>Batti i quarti (almeno due); con il parametro scelto va bene anche la barra spaziatrice</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="973" />
+      <location filename="../qml/PatchEditorPage.qml" line="1047" />
       <source>Options of %1</source>
       <translation>Opzioni di %1</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1023" />
+      <location filename="../qml/PatchEditorPage.qml" line="1097" />
       <source>Edit</source>
       <translation>Modifica</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1024" />
+      <location filename="../qml/PatchEditorPage.qml" line="1098" />
       <source>Opens it in its editor; a bar there brings you back here</source>
       <translation>La apre nel suo editor; una barra lì ti riporta qui</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1035" />
+      <location filename="../qml/PatchEditorPage.qml" line="1109" />
       <source>Choose…</source>
       <translation>Scegli…</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1260" />
+      <location filename="../qml/PatchEditorPage.qml" line="1232" />
+      <source>Opens the list to choose from</source>
+      <translation>Apre l'elenco tra cui scegliere</translation>
+    </message>
+    <message>
+      <location filename="../qml/PatchEditorPage.qml" line="1380" />
       <source>Reconnected: the instrument has something different</source>
       <translation>Ricollegato: lo strumento ha qualcosa di diverso</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1274" />
+      <location filename="../qml/PatchEditorPage.qml" line="1394" />
       <source>While the connection was lost, the edit buffer of the instrument changed, and the application has changes that are not saved.</source>
       <translation>Mentre il collegamento era perso, l'edit buffer dello strumento è cambiato, e l'applicazione ha modifiche non salvate.</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1275" />
+      <location filename="../qml/PatchEditorPage.qml" line="1395" />
       <source>While the connection was lost, the edit buffer of the instrument changed.</source>
       <translation>Mentre il collegamento era perso, l'edit buffer dello strumento è cambiato.</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1276" />
+      <location filename="../qml/PatchEditorPage.qml" line="1396" />
       <source>Restore the application's version on the instrument, or keep the instrument's?</source>
       <translation>Ripristinare sullo strumento la versione dell'applicazione, o tenere quella dello strumento?</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1282" />
+      <location filename="../qml/PatchEditorPage.qml" line="1402" />
       <source>Keep the instrument's</source>
       <translation>Tieni quella dello strumento</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1283" />
+      <location filename="../qml/PatchEditorPage.qml" line="1403" />
       <source>Restore on the instrument</source>
       <translation>Ripristina sullo strumento</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1295" />
+      <location filename="../qml/PatchEditorPage.qml" line="1415" />
       <source>Element</source>
       <translation>Element</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1295" />
+      <location filename="../qml/PatchEditorPage.qml" line="1415" />
       <source>key</source>
       <translation>tasto</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1295" />
+      <location filename="../qml/PatchEditorPage.qml" line="1415" />
       <source>part</source>
       <translation>parte</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1295" />
+      <location filename="../qml/PatchEditorPage.qml" line="1415" />
       <source>zone</source>
       <translation>zona</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1311" />
+      <location filename="../qml/PatchEditorPage.qml" line="1431" />
       <source>Copy “%1”</source>
       <translation>Copia «%1»</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1313" />
+      <location filename="../qml/PatchEditorPage.qml" line="1433" />
       <source>Paste “%1” here</source>
       <translation>Incolla qui «%1»</translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/PatchEditorPage.qml" line="1319" />
+      <location filename="../qml/PatchEditorPage.qml" line="1439" />
       <source>Paste into the %n edited together</source>
       <translation>
         <numerusform>Incolla in quello modificato insieme</numerusform>
@@ -6086,190 +6294,215 @@
       </translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1325" />
+      <location filename="../qml/PatchEditorPage.qml" line="1445" />
       <source>Paste into all keys</source>
       <translation>Incolla in tutti i tasti</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1325" />
+      <location filename="../qml/PatchEditorPage.qml" line="1445" />
       <source>Paste into all Elements</source>
       <translation>Incolla in tutti gli Element</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1325" />
+      <location filename="../qml/PatchEditorPage.qml" line="1445" />
       <source>Paste into all zones</source>
       <translation>Incolla in tutte le zone</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1325" />
+      <location filename="../qml/PatchEditorPage.qml" line="1445" />
       <source>Paste into all parts</source>
       <translation>Incolla in tutte le parti</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1340" />
+      <location filename="../qml/PatchEditorPage.qml" line="1460" />
       <source>To listen, connect the instrument.</source>
       <translation>Per ascoltare, collega lo strumento.</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1340" />
+      <location filename="../qml/PatchEditorPage.qml" line="1460" />
       <source>To listen, turn on Live.</source>
       <translation>Per ascoltare, accendi «Dal vivo».</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1404" />
+      <location filename="../qml/PatchEditorPage.qml" line="1524" />
       <source>Not a valid value</source>
       <translation>Valore non valido</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1404" />
+      <location filename="../qml/PatchEditorPage.qml" line="1524" />
       <source>Enter to confirm, Esc to cancel</source>
       <translation>Invio per confermare, Esc per annullare</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1413" />
+      <location filename="../qml/PatchEditorPage.qml" line="1533" />
       <source>Type the value…</source>
       <translation>Scrivi il valore…</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1418" />
+      <location filename="../qml/PatchEditorPage.qml" line="1538" />
       <source>Default value (%1)</source>
       <translation>Valore predefinito (%1)</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1418" />
+      <location filename="../qml/PatchEditorPage.qml" line="1538" />
       <source>Default value (not known)</source>
       <translation>Valore predefinito (non noto)</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1423" />
+      <location filename="../qml/PatchEditorPage.qml" line="1543" />
       <source>Starting value (%1)</source>
       <translation>Valore iniziale (%1)</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1423" />
+      <location filename="../qml/PatchEditorPage.qml" line="1543" />
       <source>Starting value</source>
       <translation>Valore iniziale</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1430" />
+      <location filename="../qml/PatchEditorPage.qml" line="1550" />
       <source>Centre (0)</source>
       <translation>Centro (0)</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1437" />
+      <location filename="../qml/PatchEditorPage.qml" line="1557" />
       <source>Copy the SysEx (Parameter Change)</source>
       <translation>Copia il SysEx (Parameter Change)</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1479" />
+      <location filename="../qml/PatchEditorPage.qml" line="1599" />
       <source>Load %1?</source>
       <translation>Caricare %1?</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1479" />
+      <location filename="../qml/PatchEditorPage.qml" line="1599" />
       <source>Replace snapshot %1?</source>
       <translation>Sostituire la fotografia %1?</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1485" />
+      <location filename="../qml/PatchEditorPage.qml" line="1605" />
       <source>The current values are not in A nor in B: loading %1 replaces them (Undo brings them back).</source>
       <translation>I valori attuali non sono né in A né in B: caricando %1 vengono sostituiti (Annulla li riporta).</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1486" />
+      <location filename="../qml/PatchEditorPage.qml" line="1606" />
       <source>%1 already holds a snapshot: it will be replaced by the current values.</source>
       <translation>%1 contiene già una fotografia: verrà sostituita dai valori attuali.</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1493" />
+      <location filename="../qml/PatchEditorPage.qml" line="1613" />
       <source>Load</source>
       <translation>Carica</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1493" />
+      <location filename="../qml/PatchEditorPage.qml" line="1613" />
       <source>Replace</source>
       <translation>Sostituisci</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1503" />
+      <location filename="../qml/PatchEditorPage.qml" line="1623" />
       <source>From scratch (Init)</source>
       <translation>Da zero (Init)</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1506" />
+      <location filename="../qml/PatchEditorPage.qml" line="1626" />
       <source>From a kit of the instrument…</source>
       <translation>Da un kit dello strumento…</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1506" />
+      <location filename="../qml/PatchEditorPage.qml" line="1626" />
       <source>From a voice of the instrument…</source>
       <translation>Da una voce dello strumento…</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1511" />
+      <location filename="../qml/PatchEditorPage.qml" line="1631" />
       <source>From the position chosen in the Librarian</source>
       <translation>Dalla posizione scelta nel Librarian</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1515" />
+      <location filename="../qml/PatchEditorPage.qml" line="1635" />
       <source>From the Sound catalogue…</source>
       <translation>Dal Catalogo suoni…</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1517" />
+      <location filename="../qml/PatchEditorPage.qml" line="1637" />
       <source>Undo goes back to the previous one</source>
       <translation>Annulla torna a quello di prima</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1532" />
+      <location filename="../qml/PatchEditorPage.qml" line="1652" />
       <source>Save “%1” in the library</source>
       <translation>Salva «%1» nella libreria</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1549" />
+      <location filename="../qml/PatchEditorPage.qml" line="1672" />
+      <source>Keep the user voices with it?</source>
+      <translation>Tenere insieme le voci utente?</translation>
+    </message>
+    <message>
+      <location filename="../qml/PatchEditorPage.qml" line="1685" />
+      <source>“%1” uses user voices that are missing in this library or differ from the instrument (%2). The saved file does not contain them: copy them too, from the instrument's copy, into the same positions?</source>
+      <translation>«%1» usa voci utente che in questa libreria mancano o sono diverse da quelle dello strumento (%2). Il file salvato non le contiene: copiarle, dalla copia dello strumento, nelle stesse posizioni?</translation>
+    </message>
+    <message>
+      <location filename="../qml/PatchEditorPage.qml" line="1691" />
+      <source>Only the multi</source>
+      <translation>Solo il multi</translation>
+    </message>
+    <message>
+      <location filename="../qml/PatchEditorPage.qml" line="1691" />
+      <source>Only the performance</source>
+      <translation>Solo la performance</translation>
+    </message>
+    <message>
+      <location filename="../qml/PatchEditorPage.qml" line="1692" />
+      <source>Copy the voices too</source>
+      <translation>Copia anche le voci</translation>
+    </message>
+    <message>
+      <location filename="../qml/PatchEditorPage.qml" line="1702" />
       <source>Changes not saved</source>
       <translation>Modifiche non salvate</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1554" />
+      <location filename="../qml/PatchEditorPage.qml" line="1707" />
       <source>“%1” has not been stored in the instrument nor saved in the library. Save it before going on?</source>
       <translation>«%1» non è stato memorizzato nello strumento né salvato nella libreria. Salvarlo prima di continuare?</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1560" />
+      <location filename="../qml/PatchEditorPage.qml" line="1713" />
       <source>Don't save</source>
       <translation>Non salvare</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1590" />
+      <location filename="../qml/PatchEditorPage.qml" line="1743" />
       <source>The communication is unstable: write anyway, only this time</source>
       <translation>La comunicazione è instabile: scrivi lo stesso, solo questa volta</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1491" />
-      <location filename="../qml/PatchEditorPage.qml" line="1559" />
-      <location filename="../qml/PatchEditorPage.qml" line="1593" />
+      <location filename="../qml/PatchEditorPage.qml" line="1611" />
+      <location filename="../qml/PatchEditorPage.qml" line="1712" />
+      <location filename="../qml/PatchEditorPage.qml" line="1746" />
       <source>Cancel</source>
       <translation>Annulla</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="378" />
-      <location filename="../qml/PatchEditorPage.qml" line="819" />
+      <location filename="../qml/PatchEditorPage.qml" line="426" />
+      <location filename="../qml/PatchEditorPage.qml" line="867" />
       <source>Common</source>
       <translation>Comune</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="384" />
+      <location filename="../qml/PatchEditorPage.qml" line="432" />
       <source>Key list</source>
       <translation>Elenco dei tasti</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="384" />
+      <location filename="../qml/PatchEditorPage.qml" line="432" />
       <source>Mixer</source>
       <translation>Mixer</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="1594" />
+      <location filename="../qml/PatchEditorPage.qml" line="1747" />
       <source>Store</source>
       <translation>Store</translation>
     </message>
@@ -6513,6 +6746,11 @@
       <location filename="../qml/PlayerPage.qml" line="252" />
       <source>Set list</source>
       <translation>Scaletta</translation>
+    </message>
+    <message>
+      <location filename="../qml/PlayerPage.qml" line="253" />
+      <source>Set list options</source>
+      <translation>Opzioni della scaletta</translation>
     </message>
     <message>
       <location filename="../qml/PlayerPage.qml" line="256" />
@@ -6950,6 +7188,47 @@
     </message>
   </context>
   <context>
+    <name>RollbackPrompt</name>
+    <message>
+      <location filename="../qml/RollbackPrompt.qml" line="27" />
+      <source>Version %1 did not start properly</source>
+      <translation>La versione %1 non è partita bene</translation>
+    </message>
+    <message numerus="yes">
+      <location filename="../qml/RollbackPrompt.qml" line="32" />
+      <source>The last %n start(s) of this version did not finish. You can go back to version %1, which you used before the update: your libraries, catalogue and settings stay as they are.</source>
+      <translation>
+        <numerusform>L'ultimo avvio di questa versione non è arrivato in fondo. Puoi tornare alla versione %1, quella di prima dell'aggiornamento: librerie, catalogo e impostazioni restano come sono.</numerusform>
+        <numerusform>Gli ultimi %n avvii di questa versione non sono arrivati in fondo. Puoi tornare alla versione %1, quella di prima dell'aggiornamento: librerie, catalogo e impostazioni restano come sono.</numerusform>
+      </translation>
+    </message>
+    <message>
+      <location filename="../qml/RollbackPrompt.qml" line="38" />
+      <source>Downloading version %1… %2%</source>
+      <translation>Scaricamento della versione %1… %2%</translation>
+    </message>
+    <message>
+      <location filename="../qml/RollbackPrompt.qml" line="39" />
+      <source>Going back to version %1…</source>
+      <translation>Si torna alla versione %1…</translation>
+    </message>
+    <message>
+      <location filename="../qml/RollbackPrompt.qml" line="46" />
+      <source>Try this version again</source>
+      <translation>Riprova questa versione</translation>
+    </message>
+    <message>
+      <location filename="../qml/RollbackPrompt.qml" line="51" />
+      <source>Go back to %1</source>
+      <translation>Torna alla %1</translation>
+    </message>
+    <message>
+      <location filename="../qml/RollbackPrompt.qml" line="59" />
+      <source>If the problem comes back, ⚙ › Report a problem attaches the log.</source>
+      <translation>Se il problema si ripresenta, ⚙ › Segnala un problema allega il log.</translation>
+    </message>
+  </context>
+  <context>
     <name>SettingsDialog</name>
     <message>
       <location filename="../qml/SettingsDialog.qml" line="51" />
@@ -7302,82 +7581,103 @@
       <translation>Ultimo controllo: %1.</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="248" />
+      <location filename="../qml/SettingsDialog.qml" line="243" />
+      <source>Previous version</source>
+      <translation>Versione precedente</translation>
+    </message>
+    <message>
+      <location filename="../qml/SettingsDialog.qml" line="245" />
+      <source>Go back to %1…</source>
+      <translation>Torna alla %1…</translation>
+    </message>
+    <message>
+      <location filename="../qml/SettingsDialog.qml" line="265" />
+      <source>Close the app and go back to version %1? Libraries, catalogue and settings stay as they are. The app will not propose %2 again until a newer version comes out.</source>
+      <translation>Chiudere l'app e tornare alla versione %1? Librerie, catalogo e impostazioni restano come sono. L'app non riproporrà la %2 finché non esce una versione più nuova.</translation>
+    </message>
+    <message>
+      <location filename="../qml/SettingsDialog.qml" line="271" />
+      <source>Go back to %1</source>
+      <translation>Torna alla %1</translation>
+    </message>
+    <message>
+      <location filename="../qml/SettingsDialog.qml" line="277" />
       <source>Save today's log</source>
       <translation>Salva il log di oggi</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="250" />
+      <location filename="../qml/SettingsDialog.qml" line="279" />
       <source>Log (*.log)</source>
       <translation>Log (*.log)</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="251" />
+      <location filename="../qml/SettingsDialog.qml" line="280" />
       <source>Saved.</source>
       <translation>Salvato.</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="251" />
+      <location filename="../qml/SettingsDialog.qml" line="280" />
       <source>Could not save the log.</source>
       <translation>Non è stato possibile salvare il log.</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="255" />
+      <location filename="../qml/SettingsDialog.qml" line="284" />
       <source>Folder for the sound catalogue</source>
       <translation>Cartella del Catalogo Suoni</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="268" />
+      <location filename="../qml/SettingsDialog.qml" line="297" />
       <source>Sound catalogue folder</source>
       <translation>Cartella del Catalogo Suoni</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="286" />
+      <location filename="../qml/SettingsDialog.qml" line="315" />
       <source>The folder is empty. You can move the current catalogue here (it is copied, then removed from the old folder only if the copy is complete) or start an empty catalogue, leaving the current one where it is.</source>
       <translation>La cartella è vuota. Puoi spostarci il catalogo attuale (si copia, poi si toglie dalla vecchia cartella solo se la copia è completa) oppure iniziare un catalogo vuoto, lasciando quello attuale dov'è.</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="287" />
+      <location filename="../qml/SettingsDialog.qml" line="316" />
       <source>The folder already contains a sound catalogue: the application will use it. The current catalogue stays where it is and you can go back to it later.</source>
       <translation>La cartella contiene già un Catalogo Suoni: l'applicazione userà quello. Il catalogo attuale resta dov'è e ci puoi tornare in seguito.</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="288" />
+      <location filename="../qml/SettingsDialog.qml" line="317" />
       <source>This is already the catalogue folder.</source>
       <translation>È già la cartella del catalogo.</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="289" />
+      <location filename="../qml/SettingsDialog.qml" line="318" />
       <source>The folder is inside the current catalogue, or contains it: choose another one.</source>
       <translation>La cartella è dentro il catalogo attuale, o lo contiene: scegline un'altra.</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="291" />
+      <location filename="../qml/SettingsDialog.qml" line="320" />
       <source>The shared folder does not exist or you cannot write in it. An administrator has to create it once and give write permission to the users of the instrument, for example: sudo mkdir -p "%1" &amp;&amp; sudo chgrp users "%1" &amp;&amp; sudo chmod 2775 "%1"</source>
       <translation>La cartella condivisa non esiste o non puoi scriverci. Un amministratore deve crearla una volta e dare il permesso di scrittura agli utenti dello strumento, per esempio: sudo mkdir -p "%1" &amp;&amp; sudo chgrp users "%1" &amp;&amp; sudo chmod 2775 "%1"</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="292" />
+      <location filename="../qml/SettingsDialog.qml" line="321" />
       <source>The application cannot write in this folder: choose another one.</source>
       <translation>L'applicazione non può scrivere in questa cartella: scegline un'altra.</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="298" />
+      <location filename="../qml/SettingsDialog.qml" line="270" />
+      <location filename="../qml/SettingsDialog.qml" line="327" />
       <source>Cancel</source>
       <translation>Annulla</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="300" />
+      <location filename="../qml/SettingsDialog.qml" line="329" />
       <source>Start an empty catalogue</source>
       <translation>Inizia un catalogo vuoto</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="304" />
+      <location filename="../qml/SettingsDialog.qml" line="333" />
       <source>Use this catalogue</source>
       <translation>Usa questo catalogo</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="308" />
+      <location filename="../qml/SettingsDialog.qml" line="337" />
       <source>Move the catalogue here</source>
       <translation>Sposta qui il catalogo</translation>
     </message>
@@ -7608,9 +7908,13 @@
       <translation>Posizione</translation>
     </message>
     <message>
-      <location filename="../qml/StoreDialog.qml" line="51" />
       <source>The voice in %1 is replaced and cannot be recovered from the instrument. If you have not saved it, make a backup first (s90es-probe, step 7, saves the whole user memory). After writing, the application reads the position back and checks it.</source>
       <translation>La voce in %1 viene sostituita e non si recupera dallo strumento. Se non l'hai salvata, fai prima una copia di sicurezza (s90es-probe, passo 7, salva tutta la memoria utente). Dopo la scrittura l'applicazione rilegge la posizione e la controlla.</translation>
+    </message>
+    <message>
+      <location filename="../qml/StoreDialog.qml" line="51" />
+      <source>The voice in %1 is replaced and cannot be recovered from the instrument. If you have no safety copy yet, the application offers to make one first. After writing, the application reads the position back and checks it.</source>
+      <translation>La voce in %1 viene sostituita e non si recupera dallo strumento. Se non hai ancora una copia di sicurezza, l'applicazione propone di farla prima. Dopo la scrittura l'applicazione rilegge la posizione e la controlla.</translation>
     </message>
     <message>
       <location filename="../qml/StoreDialog.qml" line="56" />
@@ -7749,9 +8053,19 @@
       <translation>Impossibile preparare il file dell'aggiornamento %1.</translation>
     </message>
     <message>
-      <location filename="../src/update_controller.cpp" line="337" />
+      <location filename="../src/update_controller.cpp" line="340" />
       <source>Cannot replace %1: check that the folder is writable.</source>
       <translation>Impossibile sostituire %1: controlla che nella cartella si possa scrivere.</translation>
+    </message>
+    <message>
+      <location filename="../src/update_controller.cpp" line="421" />
+      <source>Could not reach GitHub to download version %1: %2</source>
+      <translation>GitHub non è raggiungibile per scaricare la versione %1: %2</translation>
+    </message>
+    <message>
+      <location filename="../src/update_controller.cpp" line="438" />
+      <source>Version %1 is no longer on GitHub.</source>
+      <translation>La versione %1 non è più su GitHub.</translation>
     </message>
   </context>
   <context>
@@ -7798,111 +8112,116 @@
     </message>
     <message>
       <location filename="../qml/UpdateDialog.qml" line="49" />
+      <source>Going back to version %1</source>
+      <translation>Ritorno alla versione %1</translation>
+    </message>
+    <message>
+      <location filename="../qml/UpdateDialog.qml" line="50" />
       <source>Version %1 is available</source>
       <translation>È disponibile la versione %1</translation>
     </message>
     <message>
-      <location filename="../qml/UpdateDialog.qml" line="54" />
+      <location filename="../qml/UpdateDialog.qml" line="55" />
       <source>You have version %1, the newest for the channel you chose (%2).</source>
       <translation>Hai la versione %1, la più recente per il canale che hai scelto (%2).</translation>
     </message>
     <message>
-      <location filename="../qml/UpdateDialog.qml" line="54" />
+      <location filename="../qml/UpdateDialog.qml" line="55" />
       <source>including betas</source>
       <translation>anche le beta</translation>
     </message>
     <message>
-      <location filename="../qml/UpdateDialog.qml" line="54" />
+      <location filename="../qml/UpdateDialog.qml" line="55" />
       <source>final versions only</source>
       <translation>solo versioni finali</translation>
     </message>
     <message>
-      <location filename="../qml/UpdateDialog.qml" line="56" />
+      <location filename="../qml/UpdateDialog.qml" line="57" />
       <source>The app only reads the list of releases on GitHub: it sends nothing about you or your computer.</source>
       <translation>L'app legge solo l'elenco delle versioni su GitHub: non invia nulla su di te o sul computer.</translation>
     </message>
     <message>
-      <location filename="../qml/UpdateDialog.qml" line="57" />
+      <location filename="../qml/UpdateDialog.qml" line="58" />
       <source>The update is downloaded and verified. It is installed when you close the app.</source>
       <translation>L'aggiornamento è scaricato e verificato. Si installa quando chiudi l'app.</translation>
     </message>
     <message>
-      <location filename="../qml/UpdateDialog.qml" line="57" />
+      <location filename="../qml/UpdateDialog.qml" line="58" />
       <source>The update is installed. It starts the next time you open the app.</source>
       <translation>L'aggiornamento è installato. Parte la prossima volta che apri l'app.</translation>
     </message>
     <message>
-      <location filename="../qml/UpdateDialog.qml" line="58" />
+      <location filename="../qml/UpdateDialog.qml" line="59" />
       <source>You have version %1.</source>
       <translation>Hai la versione %1.</translation>
     </message>
     <message>
-      <location filename="../qml/UpdateDialog.qml" line="58" />
+      <location filename="../qml/UpdateDialog.qml" line="59" />
       <source>Package: %1 (%2).</source>
       <translation>Pacchetto: %1 (%2).</translation>
     </message>
     <message>
-      <location filename="../qml/UpdateDialog.qml" line="72" />
+      <location filename="../qml/UpdateDialog.qml" line="73" />
       <source>No release notes.</source>
       <translation>Nessuna nota di rilascio.</translation>
     </message>
     <message>
-      <location filename="../qml/UpdateDialog.qml" line="87" />
+      <location filename="../qml/UpdateDialog.qml" line="88" />
       <source>On macOS the new version is downloaded by the browser: open the disk image and drag the app into Applications.</source>
       <translation>Su macOS la versione nuova si scarica con il browser: apri l'immagine disco e trascina l'app in Applicazioni.</translation>
     </message>
     <message>
-      <location filename="../qml/UpdateDialog.qml" line="88" />
+      <location filename="../qml/UpdateDialog.qml" line="89" />
       <source>This copy of the app is the portable version: the new one is downloaded by the browser. With the installer, the app can update itself.</source>
       <translation>Questa copia dell'app è la versione portabile: la nuova si scarica con il browser. Con il programma di installazione l'app si aggiorna da sola.</translation>
     </message>
     <message>
-      <location filename="../qml/UpdateDialog.qml" line="89" />
+      <location filename="../qml/UpdateDialog.qml" line="90" />
       <source>The new version is downloaded by the browser. With the AppImage, the app can update itself.</source>
       <translation>La versione nuova si scarica con il browser. Con l'AppImage l'app si aggiorna da sola.</translation>
     </message>
     <message>
-      <location filename="../qml/UpdateDialog.qml" line="93" />
+      <location filename="../qml/UpdateDialog.qml" line="94" />
       <source>From now on, update automatically (download now, install when the app closes)</source>
       <translation>Da ora aggiorna in automatico (scarica subito, installa alla chiusura dell'app)</translation>
     </message>
     <message>
-      <location filename="../qml/UpdateDialog.qml" line="99" />
+      <location filename="../qml/UpdateDialog.qml" line="100" />
       <source>Skip this version</source>
       <translation>Salta questa versione</translation>
     </message>
     <message>
-      <location filename="../qml/UpdateDialog.qml" line="100" />
+      <location filename="../qml/UpdateDialog.qml" line="101" />
       <source>Cancel</source>
       <translation>Annulla</translation>
     </message>
     <message>
-      <location filename="../qml/UpdateDialog.qml" line="101" />
+      <location filename="../qml/UpdateDialog.qml" line="102" />
       <source>Release page</source>
       <translation>Pagina della versione</translation>
     </message>
     <message>
-      <location filename="../qml/UpdateDialog.qml" line="106" />
+      <location filename="../qml/UpdateDialog.qml" line="107" />
       <source>Later</source>
       <translation>Più tardi</translation>
     </message>
     <message>
-      <location filename="../qml/UpdateDialog.qml" line="106" />
+      <location filename="../qml/UpdateDialog.qml" line="107" />
       <source>Close</source>
       <translation>Chiudi</translation>
     </message>
     <message>
-      <location filename="../qml/UpdateDialog.qml" line="113" />
+      <location filename="../qml/UpdateDialog.qml" line="114" />
       <source>Update now</source>
       <translation>Aggiorna ora</translation>
     </message>
     <message>
-      <location filename="../qml/UpdateDialog.qml" line="113" />
+      <location filename="../qml/UpdateDialog.qml" line="114" />
       <source>Download</source>
       <translation>Scarica</translation>
     </message>
     <message>
-      <location filename="../qml/UpdateDialog.qml" line="118" />
+      <location filename="../qml/UpdateDialog.qml" line="119" />
       <source>Close and install now</source>
       <translation>Chiudi e installa ora</translation>
     </message>
