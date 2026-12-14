@@ -1536,4 +1536,5 @@ IT = {
     'Data transfer with the instrument in progress: until it ends, the S90 ES may answer keys and notes with some delay.': "Trasferimento di dati con lo strumento in corso: finché non finisce, l'S90 ES può rispondere in ritardo a tasti e note.",
     'Writing to the instrument': 'Scrittura nello strumento',
     'Reading from the instrument': 'Lettura dallo strumento',
+    'Installed with pip: update from a terminal with “pipx upgrade s90es-architect” (or “pip install -U s90es-architect”).': 'Installata con pip: aggiornala da un terminale con «pipx upgrade s90es-architect» (o «pip install -U s90es-architect»).',
 }

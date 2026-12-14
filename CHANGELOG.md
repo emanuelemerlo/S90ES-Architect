@@ -12,6 +12,7 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 - Mixer: **S** on several parts plays only those; **M** still mutes a soloed part; **All audible** clears both.
 - Performance, Multi and Master editors: **Choose a performance… / multi… / master…** opens a user position without going through the instrument panel.
 - During long transfers with the instrument a small animated keyboard at the top shows that data is moving (and that the instrument may answer late until it ends).
+- **PyPI**: `pipx install s90es-architect` installs the same app as the releases (Windows, Linux, macOS); installed this way it does not update itself, pip does.
 - MIDI Player: the channels are in a full-height column next to the set list; clicking a row shows that channel on the keyboard.
 - Less MIDI traffic after a sound change: the app no longer reads other memories with the same name nor the edit buffer twice; a preset is not read at all, a user memory once; the ARPEGGIO switch is checked every 2 s and not during a change.
 

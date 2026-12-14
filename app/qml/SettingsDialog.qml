@@ -239,7 +239,7 @@ Popup {
             }
             // UPD-09: tornare alla versione usata prima dell'ultimo aggiornamento
             RowLayout {
-                visible: updater.previousVersion !== ""
+                visible: updater.previousVersion !== "" && !updater.viaPip
                 Label2 { text: qsTr("Previous version") }
                 Btn {
                     text: qsTr("Go back to %1…").arg(updater.previousVersion)

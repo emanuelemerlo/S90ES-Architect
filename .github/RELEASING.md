@@ -7,7 +7,7 @@
 | `ci.yml` | Every push to `main` or `develop` and every pull request | Core and tests on Windows and Linux; full app built with Qt on Windows and Linux; start-up smoke test (every tab opens without QML errors); Italian translations complete. |
 | `macos.yml` | 06:00 Italian time, only if a pull request had activity in the last 24 hours; or by hand (*Actions › macOS › Run workflow*) | The same checks on macOS (GitHub's macOS runners are few and slow). |
 | `manuale.yml` | Changes to the manual | Builds the manual (Italian and English) and, on `main` of the public repository, publishes it on GitHub Pages. |
-| `release.yml` | A tag `vX.Y.Z` or `vX.Y.Z-beta.N`; or by hand to try the packages | Windows installer (Inno Setup) and portable `.zip`, macOS `.dmg` (universal), Linux `.AppImage`, each with the offline manual; GitHub release (pre-release for `-beta`, `-rc`…) with the notes from `CHANGELOG.md`. |
+| `release.yml` | A tag `vX.Y.Z` or `vX.Y.Z-beta.N`; or by hand to try the packages | Windows installer (Inno Setup) and portable `.zip`, macOS `.dmg` (universal), Linux `.AppImage`, each with the offline manual; GitHub release (pre-release for `-beta`, `-rc`…) with the notes from `CHANGELOG.md`; the same builds as wheels on PyPI (with a tag) or TestPyPI (by hand). |
 | `stores.yml` | A final (non-beta) release is published; or by hand | Package managers and stores, each only if its secrets exist. |
 
 ## Branches
@@ -22,6 +22,27 @@ Day-to-day work goes to **`develop`** without pull requests: every push runs CI,
 4. Try the packages attached to the release, then announce it. GitHub often has no macOS runner free: the release is published anyway with Windows and Linux, and **Re-run failed jobs** on the run adds the `.dmg` later.
 
 The version shown by the app comes from the tag (`-DS90ES_VERSION`); local builds show `X.Y.Z-beta.1` from `CMakeLists.txt`.
+
+## PyPI
+
+`pip install s90es-architect` installs the same builds as the release: `tools/pypi_wheel.py` puts the portable Windows folder, the content of the AppImage and the macOS `.app` (as a tar, extracted on first start) into one wheel per platform, with a small launcher (`pypi/s90es_architect`). The launcher sets `S90ES_INSTALLED_BY=pip`: the app then does not update itself and tells the user to use pip.
+
+Publishing uses PyPI **Trusted Publishing** (no tokens). One-time setup, on the PyPI and TestPyPI websites (*Your account › Publishing › Add a new pending publisher*):
+
+| Field | PyPI | TestPyPI |
+| --- | --- | --- |
+| PyPI project name | `s90es-architect` | `s90es-architect` |
+| Owner | `emanuelemerlo` | `emanuelemerlo` |
+| Repository name | `S90ES-Architect` | `S90ES-Architect` |
+| Workflow name | `release.yml` | `release.yml` |
+| Environment name | `pypi` | `testpypi` |
+
+and on GitHub (*Settings › Environments*) the environments `pypi` and `testpypi`; for `pypi`, *Deployment branches and tags* limited to the tags `v*` is a good guard. Then:
+
+- **Release workflow run by hand** (*Actions › Release › Run workflow*): wheels with version `X.Y.Z.devN` go to TestPyPI. Try them with `pipx install --pip-args="--pre --index-url https://test.pypi.org/simple/" s90es-architect`.
+- **Tag `v…`**: the wheels go to PyPI (`1.0.0-beta.3` becomes `1.0.0b3`, installed only with `--pre`). The macOS wheel follows when the macOS job has finished (`pypi-macos`, like `publish-macos`).
+
+A version on PyPI can never be uploaded again, even after deleting it: a failed release gets a new tag.
 
 ## Signing
 

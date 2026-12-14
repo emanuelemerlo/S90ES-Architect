@@ -137,7 +137,7 @@ int main(int argc, char* argv[]) {
     engine.addImportPath(QStringLiteral("qrc:/qt/qml"));
     // UPD-09: questa versione (arrivata con un aggiornamento) non è partita le ultime due volte:
     // prima di tutto, una finestra a sé propone di tornare alla precedente
-    if ((startAttempt >= 3 && !updater.previousVersion().isEmpty() && qEnvironmentVariable("S90ES_UI_TEST").isEmpty())
+    if ((startAttempt >= 3 && !updater.previousVersion().isEmpty() && !UpdateController::viaPip() && qEnvironmentVariable("S90ES_UI_TEST").isEmpty())
         || qEnvironmentVariable("S90ES_UI_TEST") == QLatin1String("rollback")) {
         StartupChoice choice(std::max(2, startAttempt - 1));
         QQmlApplicationEngine prompt;

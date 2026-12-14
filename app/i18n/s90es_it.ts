@@ -8119,43 +8119,43 @@
       <translation>Non è stato possibile raggiungere GitHub per cercare aggiornamenti: %1</translation>
     </message>
     <message>
-      <location filename="../src/update_controller.cpp" line="226" />
-      <location filename="../src/update_controller.cpp" line="239" />
+      <location filename="../src/update_controller.cpp" line="227" />
+      <location filename="../src/update_controller.cpp" line="240" />
       <source>The release has no checksum for %1: download it from the release page.</source>
       <translation>La versione non ha l'impronta di %1: scaricalo dalla pagina della versione.</translation>
     </message>
     <message>
-      <location filename="../src/update_controller.cpp" line="258" />
+      <location filename="../src/update_controller.cpp" line="259" />
       <source>Cannot write the update to %1: %2</source>
       <translation>Impossibile scrivere l'aggiornamento in %1: %2</translation>
     </message>
     <message>
-      <location filename="../src/update_controller.cpp" line="310" />
+      <location filename="../src/update_controller.cpp" line="311" />
       <source>The download did not finish: %1</source>
       <translation>Lo scaricamento non è finito: %1</translation>
     </message>
     <message>
-      <location filename="../src/update_controller.cpp" line="316" />
+      <location filename="../src/update_controller.cpp" line="317" />
       <source>The downloaded file does not match the release checksum and was deleted.</source>
       <translation>Il file scaricato non corrisponde all'impronta della versione ed è stato cancellato.</translation>
     </message>
     <message>
-      <location filename="../src/update_controller.cpp" line="323" />
+      <location filename="../src/update_controller.cpp" line="324" />
       <source>Cannot prepare the update file %1.</source>
       <translation>Impossibile preparare il file dell'aggiornamento %1.</translation>
     </message>
     <message>
-      <location filename="../src/update_controller.cpp" line="340" />
+      <location filename="../src/update_controller.cpp" line="341" />
       <source>Cannot replace %1: check that the folder is writable.</source>
       <translation>Impossibile sostituire %1: controlla che nella cartella si possa scrivere.</translation>
     </message>
     <message>
-      <location filename="../src/update_controller.cpp" line="421" />
+      <location filename="../src/update_controller.cpp" line="422" />
       <source>Could not reach GitHub to download version %1: %2</source>
       <translation>GitHub non è raggiungibile per scaricare la versione %1: %2</translation>
     </message>
     <message>
-      <location filename="../src/update_controller.cpp" line="438" />
+      <location filename="../src/update_controller.cpp" line="439" />
       <source>Version %1 is no longer on GitHub.</source>
       <translation>La versione %1 non è più su GitHub.</translation>
     </message>
@@ -8259,61 +8259,66 @@
     </message>
     <message>
       <location filename="../qml/UpdateDialog.qml" line="88" />
+      <source>Installed with pip: update from a terminal with “pipx upgrade s90es-architect” (or “pip install -U s90es-architect”).</source>
+      <translation>Installata con pip: aggiornala da un terminale con «pipx upgrade s90es-architect» (o «pip install -U s90es-architect»).</translation>
+    </message>
+    <message>
+      <location filename="../qml/UpdateDialog.qml" line="89" />
       <source>On macOS the new version is downloaded by the browser: open the disk image and drag the app into Applications.</source>
       <translation>Su macOS la versione nuova si scarica con il browser: apri l'immagine disco e trascina l'app in Applicazioni.</translation>
     </message>
     <message>
-      <location filename="../qml/UpdateDialog.qml" line="89" />
+      <location filename="../qml/UpdateDialog.qml" line="90" />
       <source>This copy of the app is the portable version: the new one is downloaded by the browser. With the installer, the app can update itself.</source>
       <translation>Questa copia dell'app è la versione portabile: la nuova si scarica con il browser. Con il programma di installazione l'app si aggiorna da sola.</translation>
     </message>
     <message>
-      <location filename="../qml/UpdateDialog.qml" line="90" />
+      <location filename="../qml/UpdateDialog.qml" line="91" />
       <source>The new version is downloaded by the browser. With the AppImage, the app can update itself.</source>
       <translation>La versione nuova si scarica con il browser. Con l'AppImage l'app si aggiorna da sola.</translation>
     </message>
     <message>
-      <location filename="../qml/UpdateDialog.qml" line="94" />
+      <location filename="../qml/UpdateDialog.qml" line="95" />
       <source>From now on, update automatically (download now, install when the app closes)</source>
       <translation>Da ora aggiorna in automatico (scarica subito, installa alla chiusura dell'app)</translation>
     </message>
     <message>
-      <location filename="../qml/UpdateDialog.qml" line="100" />
+      <location filename="../qml/UpdateDialog.qml" line="101" />
       <source>Skip this version</source>
       <translation>Salta questa versione</translation>
     </message>
     <message>
-      <location filename="../qml/UpdateDialog.qml" line="101" />
+      <location filename="../qml/UpdateDialog.qml" line="102" />
       <source>Cancel</source>
       <translation>Annulla</translation>
     </message>
     <message>
-      <location filename="../qml/UpdateDialog.qml" line="102" />
+      <location filename="../qml/UpdateDialog.qml" line="103" />
       <source>Release page</source>
       <translation>Pagina della versione</translation>
     </message>
     <message>
-      <location filename="../qml/UpdateDialog.qml" line="107" />
+      <location filename="../qml/UpdateDialog.qml" line="108" />
       <source>Later</source>
       <translation>Più tardi</translation>
     </message>
     <message>
-      <location filename="../qml/UpdateDialog.qml" line="107" />
+      <location filename="../qml/UpdateDialog.qml" line="108" />
       <source>Close</source>
       <translation>Chiudi</translation>
     </message>
     <message>
-      <location filename="../qml/UpdateDialog.qml" line="114" />
+      <location filename="../qml/UpdateDialog.qml" line="115" />
       <source>Update now</source>
       <translation>Aggiorna ora</translation>
     </message>
     <message>
-      <location filename="../qml/UpdateDialog.qml" line="114" />
+      <location filename="../qml/UpdateDialog.qml" line="115" />
       <source>Download</source>
       <translation>Scarica</translation>
     </message>
     <message>
-      <location filename="../qml/UpdateDialog.qml" line="119" />
+      <location filename="../qml/UpdateDialog.qml" line="120" />
       <source>Close and install now</source>
       <translation>Chiudi e installa ora</translation>
     </message>
