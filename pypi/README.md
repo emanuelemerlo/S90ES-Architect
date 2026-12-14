@@ -18,7 +18,7 @@ s90es-architect
 
 Beta versions are installed with `pipx install --pip-args=--pre s90es-architect` (or `pip install --pre s90es-architect`).
 
-Packages are available for Windows (x64), Linux (x86_64, glibc 2.35 or later, with a desktop: X11 or Wayland) and macOS 12 or later (Apple silicon and Intel). On macOS the app is extracted into `~/Library/Caches/S90ES Architect` the first time it starts.
+Packages are available for Windows (x64), Linux (x86_64, glibc 2.35 or later, with a desktop: X11 or Wayland and OpenGL, which every desktop installation has) and macOS 12 or later (Apple silicon and Intel). On macOS the app is extracted into `~/Library/Caches/S90ES Architect` the first time it starts.
 
 ## Update
 

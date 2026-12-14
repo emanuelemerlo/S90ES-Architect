@@ -274,7 +274,7 @@ jobs:
         with: { path: pkg, merge-multiple: true, pattern: "{windows,linux}" }
       - name: Wheels
         run: |
-          sudo apt-get update && sudo apt-get install -y libfuse2 libxkbcommon-x11-0 libxcb-cursor0 libgl1 libegl1 libfontconfig1
+          sudo apt-get update && sudo apt-get install -y libfuse2 libxkbcommon-x11-0 libxcb-cursor0 libgl1 libegl1 libopengl0 libfontconfig1   # come su un desktop: OpenGL e X11 non sono nella wheel
           python3 tools/pypi_wheel.py --platform windows --source pkg/S90ES-Architect-*-windows-x64.zip --version "$VERSION" --out dist
           chmod +x pkg/*.AppImage
           python3 tools/pypi_wheel.py --platform linux --source pkg/S90ES-Architect-*.AppImage --version "$VERSION" --out dist
