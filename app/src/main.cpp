@@ -1,6 +1,7 @@
 // S90ES Architect: avvio dell'applicazione.
 #include "app_log.hpp"
 #include "app_settings.hpp"
+#include "probe_controller.hpp"
 #include "update_controller.hpp"
 #include "option_help.hpp"
 #include "log_viewer.hpp"
@@ -108,11 +109,31 @@ int main(int argc, char* argv[]) {
     PatchEditorController masterEditor(PatchEditorController::Kind::Master, &midi, &librarian, &catalog);
     PatchEditorController multiEditor(PatchEditorController::Kind::Multi, &midi, &librarian, &catalog);
     PlayerController player(&midi);
+    // Multi com'era prima del brano (MPL-21): l'editor Multi se lavora sull'edit buffer dello strumento
+    // ed è lo stesso multi che lo strumento ha scelto; altrimenti l'ultimo letto dallo strumento
+    player.setRestoreReference([&midi, &multiEditor](std::set<int>& silent, QString& source) -> std::optional<s90es::Patch> {
+        const auto& cur = midi.currentPatch();
+        const bool curMulti = cur && cur->kind() == s90es::PatchKind::Multi;
+        std::set<int> mutedHere;
+        if (auto p = multiEditor.instrumentState(mutedHere); p && p->kind() == s90es::PatchKind::Multi &&
+                                                         (!curMulti || p->name() == cur->name())) {
+            silent = std::move(mutedHere);
+            source = QStringLiteral("editor");
+            return p;
+        }
+        if (curMulti) {
+            source = QStringLiteral("instrument");
+            return cur;
+        }
+        return std::nullopt;
+    });
     InstrumentSettings instrumentSettings(&midi);
     QObject::connect(&midi, &MidiController::systemBlock, &instrumentSettings, &InstrumentSettings::systemBlock);
     qInfo("startup.phase controllers %lld ms", startup.elapsed());
 
     UpdateController updater;   // aggiornamenti (specifica 13); prima del motore QML, che lo usa
+    ProbeController probe(&midi);   // prove con lo strumento (EDC-58, modalità sviluppatore); prima del motore QML
+    probe.setEditors(&voiceEditor, &librarian);
     OptionHelp optionHelp(&settings);   // spiegazioni delle voci delle liste dell'editor
     LogViewer logViewer;           // visualizzatore dei log (EDC-59)
     QQmlApplicationEngine engine;
@@ -130,6 +151,7 @@ int main(int argc, char* argv[]) {
     engine.rootContext()->setContextProperty(QStringLiteral("multiEditor"), &multiEditor);
     engine.rootContext()->setContextProperty(QStringLiteral("presets"), &presets);
     engine.rootContext()->setContextProperty(QStringLiteral("midi"), &midi);
+    engine.rootContext()->setContextProperty(QStringLiteral("probe"), &probe);
     engine.rootContext()->setContextProperty(QStringLiteral("instrumentSettings"), &instrumentSettings);
     engine.rootContext()->setContextProperty(QStringLiteral("player"), &player);
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); },
@@ -137,7 +159,7 @@ int main(int argc, char* argv[]) {
     engine.addImportPath(QStringLiteral("qrc:/qt/qml"));
     // UPD-09: questa versione (arrivata con un aggiornamento) non è partita le ultime due volte:
     // prima di tutto, una finestra a sé propone di tornare alla precedente
-    if ((startAttempt >= 3 && !updater.previousVersion().isEmpty() && qEnvironmentVariable("S90ES_UI_TEST").isEmpty())
+    if ((startAttempt >= 3 && !updater.previousVersion().isEmpty() && !UpdateController::viaPip() && qEnvironmentVariable("S90ES_UI_TEST").isEmpty())
         || qEnvironmentVariable("S90ES_UI_TEST") == QLatin1String("rollback")) {
         StartupChoice choice(std::max(2, startAttempt - 1));
         QQmlApplicationEngine prompt;

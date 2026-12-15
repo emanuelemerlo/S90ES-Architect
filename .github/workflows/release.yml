@@ -150,6 +150,10 @@ jobs:
           hdiutil create -volname "S90ES Architect" -srcfolder dmg -ov -format UDZO "S90ES-Architect-$VERSION-macos.dmg"
       - uses: actions/upload-artifact@v4
         with: { name: macos, path: "S90ES-Architect-*-macos.dmg" }
+      - name: Wheel for PyPI
+        run: python3 tools/pypi_wheel.py --platform macos --source "build/ninja-release/app/S90ES Architect.app" --version "$VERSION" --out wheel
+      - uses: actions/upload-artifact@v4
+        with: { name: wheel-macos, path: "wheel/*.whl" }
 
   linux:
     needs: [version, manual]
@@ -248,3 +252,58 @@ jobs:
           (cd dist && sha256sum -- *.dmg) >> sums/SHA256SUMS.txt
           sort -u -k2 sums/SHA256SUMS.txt -o sums/SHA256SUMS.txt
           gh release upload "${GITHUB_REF_NAME}" dist/*.dmg sums/SHA256SUMS.txt --clobber -R "${{ github.repository }}"
+
+  # ---- PyPI (pip install s90es-architect) ----
+  # Le wheel contengono le stesse build della release (tools/pypi_wheel.py), nessuna nuova compilazione.
+  # Pubblicazione con Trusted Publishing (nessun token): con un tag su PyPI (environment "pypi"),
+  # avviando il workflow a mano su TestPyPI (environment "testpypi", versione 1.0.0.devN).
+  # Come la release, macOS va a parte: il dmg arriva spesso dopo.
+  pypi:
+    needs: [version, windows, linux]
+    runs-on: ubuntu-22.04
+    environment:
+      name: ${{ github.ref_type == 'tag' && 'pypi' || 'testpypi' }}
+      url: ${{ github.ref_type == 'tag' && 'https://pypi.org/p/s90es-architect' || 'https://test.pypi.org/p/s90es-architect' }}
+    permissions:
+      id-token: write   # Trusted Publishing
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: pkg, merge-multiple: true, pattern: "{windows,linux}" }
+      - name: Wheels
+        run: |
+          sudo apt-get update && sudo apt-get install -y libfuse2 libxkbcommon-x11-0 libxcb-cursor0 libgl1 libegl1 libopengl0 libfontconfig1   # come su un desktop: OpenGL e X11 non sono nella wheel
+          python3 tools/pypi_wheel.py --platform windows --source pkg/S90ES-Architect-*-windows-x64.zip --version "$VERSION" --out dist
+          chmod +x pkg/*.AppImage
+          python3 tools/pypi_wheel.py --platform linux --source pkg/S90ES-Architect-*.AppImage --version "$VERSION" --out dist
+          python3 -m pip install --quiet twine
+          python3 -m twine check --strict dist/*
+      - name: The Linux wheel installs and starts
+        run: |
+          python3 -m venv venv
+          venv/bin/pip install --quiet dist/*manylinux*.whl
+          tools/ci/smoke.sh "$PWD/venv/bin/s90es-architect" smoke
+      - name: Publish
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: ${{ github.ref_type == 'tag' && 'https://upload.pypi.org/legacy/' || 'https://test.pypi.org/legacy/' }}
+          skip-existing: true   # job rilanciato: le wheel già caricate restano
+
+  pypi-macos:
+    needs: [version, pypi, macos]
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ github.ref_type == 'tag' && 'pypi' || 'testpypi' }}
+      url: ${{ github.ref_type == 'tag' && 'https://pypi.org/p/s90es-architect' || 'https://test.pypi.org/p/s90es-architect' }}
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: wheel-macos, path: dist }
+      - name: Publish
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: ${{ github.ref_type == 'tag' && 'https://upload.pypi.org/legacy/' || 'https://test.pypi.org/legacy/' }}
+          skip-existing: true

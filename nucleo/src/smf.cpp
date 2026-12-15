@@ -503,7 +503,10 @@ std::vector<Player::Out> Player::silence() {
 
 std::vector<Player::Out> Player::panic() {
     std::vector<Out> out;
+    // All Sound Off taglia anche le code di riverbero e delay (Data List 3-2-1); All Notes Off per
+    // chi non lo riceve; Reset All Controllers rimette pedali, pitch bend, modulazione, espressione
     for (int ch = 0; ch < 16; ++ch) {
+        out.push_back({{std::uint8_t(0xB0 | ch), 120, 0}, -1, 0});
         out.push_back({{std::uint8_t(0xB0 | ch), 123, 0}, -1, 0});
         out.push_back({{std::uint8_t(0xB0 | ch), 121, 0}, -1, 0});
     }

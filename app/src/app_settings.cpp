@@ -57,6 +57,7 @@ AppSettings::AppSettings(QObject* parent) : QObject(parent) {
                      ? QStringLiteral("list") : QStringLiteral("grid");
     logDays_ = qBound(0, st.value(QStringLiteral("log/days"), 14).toInt(), 365);
     logMidi_ = st.value(QStringLiteral("log/midi"), true).toBool();
+    developerMode_ = st.value(QStringLiteral("dev/enabled"), false).toBool();
     favorites_ = st.value(QStringLiteral("sounds/favorites")).toStringList();
     theme_ = st.value(QStringLiteral("ui/theme"), QStringLiteral("dark")).toString();
     if (qEnvironmentVariableIsSet("S90ES_THEME")) theme_ = qEnvironmentVariable("S90ES_THEME");   // prove e schermate
@@ -164,6 +165,13 @@ void AppSettings::setLogMidi(bool on) {
     logMidi_ = on;
     QSettings().setValue(QStringLiteral("log/midi"), on);
     AppLog::setMidiTraffic(on);
+    emit otherChanged();
+}
+
+void AppSettings::setDeveloperMode(bool on) {
+    if (on == developerMode_) return;
+    developerMode_ = on;
+    QSettings().setValue(QStringLiteral("dev/enabled"), on);
     emit otherChanged();
 }
 

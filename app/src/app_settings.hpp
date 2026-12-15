@@ -45,6 +45,8 @@ class AppSettings : public QObject {
     // Log su file: giorni di conservazione (0 = sempre) e traffico MIDI
     Q_PROPERTY(int logDays READ logDays WRITE setLogDays NOTIFY otherChanged)
     Q_PROPERTY(bool logMidi READ logMidi WRITE setLogMidi NOTIFY otherChanged)
+    // Modalità sviluppatore (EDC-58): mostra nel menu ⚙ le prove con lo strumento
+    Q_PROPERTY(bool developerMode READ developerMode WRITE setDeveloperMode NOTIFY otherChanged)
     Q_PROPERTY(QString logFolder READ logFolder CONSTANT)
     // Suoni preferiti: chiavi "BANCO:numero" (per esempio "PRE1:5")
     Q_PROPERTY(QStringList favorites READ favorites NOTIFY favoritesChanged)
@@ -109,6 +111,8 @@ public:
     void setLogDays(int d);
     bool logMidi() const { return logMidi_; }
     void setLogMidi(bool on);
+    bool developerMode() const { return developerMode_; }
+    void setDeveloperMode(bool on);
     QString logFolder() const;
     Q_INVOKABLE void openLogFolder() const;
     // LOG-07: il log di oggi negli appunti (per incollarlo in una segnalazione) o in un file
@@ -145,6 +149,7 @@ private:
     QString dialOpens_ = QStringLiteral("grid");
     int logDays_ = 14;
     bool logMidi_ = true;
+    bool developerMode_ = false;
     QStringList favorites_;
     QTranslator translator_;
     bool installed_ = false;

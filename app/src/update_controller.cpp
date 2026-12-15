@@ -180,6 +180,7 @@ void UpdateController::pickAsset(const QJsonArray& assets) {
         if (digest.startsWith(QLatin1String("sha256:"))) expectedSha_ = digest.mid(7).toLower();
     }
     if (assetUrl_.isEmpty()) inPlace_ = false;   // nessun pacchetto per questa piattaforma: si apre la pagina
+    if (viaPip()) inPlace_ = false;              // con pip si aggiorna con pip, non sovrascrivendo i file
 }
 
 void UpdateController::skipVersion() {
@@ -387,7 +388,7 @@ int UpdateController::failedStarts() {
 
 void UpdateController::rollback() {
     const QString prev = previousVersion();
-    if (prev.isEmpty()) return;
+    if (prev.isEmpty() || viaPip()) return;   // con pip: pip install s90es-architect==<versione>
     log(AppLog::Level::Info, "rollback", {{QStringLiteral("from"), currentVersion()}, {QStringLiteral("to"), prev}});
     QSettings().setValue(key("skipped"), currentVersion());   // non riproporre subito la versione lasciata
 #if defined(Q_OS_LINUX)

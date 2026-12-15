@@ -125,6 +125,7 @@ public:
     // prefer: il tipo del modo appena scelto dall'app, provato subito dopo il master. In MULTI lo
     // strumento risponde anche all'edit buffer della voce (la voce della parte): senza questa
     // indicazione l'app credeva di essere in VOICE (log dell'8/12/2026, player in GM).
+    // Legge l'edit buffer di ciò che è scelto. prefer: il tipo atteso, chiesto per primo
     Message read_current(PatchCallback cb, Clock now, std::optional<PatchKind> prefer = std::nullopt);
     // Scrive nella memoria utente e poi rilegge per verificare. force: scrive anche con la
     // comunicazione instabile (OFF-08), solo per questa operazione.

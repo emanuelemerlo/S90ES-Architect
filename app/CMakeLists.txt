@@ -55,6 +55,7 @@ qt_add_executable(s90es-architect
   src/catalog_controller.cpp src/catalog_controller.hpp src/category_names.hpp
   src/app_settings.cpp src/app_settings.hpp
   src/update_controller.cpp src/update_controller.hpp
+  src/probe_controller.cpp src/probe_controller.hpp
   src/option_help.cpp src/log_viewer.cpp src/option_help.hpp
   src/librarian_controller.cpp src/librarian_controller.hpp
   src/patch_editor_controller.cpp src/patch_editor_controller.hpp
@@ -66,7 +67,7 @@ qt_add_executable(s90es-architect
 set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 # I file QML stanno in qml/ ma nel modulo sono alla radice, accanto al qmldir.
-set(S90ES_QML Main Theme ModeIndicator ConnectionDialog FullPanel Keyboard Wheel DataDial Check CatalogPage ImportDialog StoreDialog LibrarianPage TransferDialog PatchEditorPage Magnifier Envelope SettingsDialog SoundGrid ListPicker EffectChain CategoryFilter SlotPicker CategorySearch PartMixer RangeKeyboard DrumKeyList ResponseCurve MidiMonitor AddToLibraryDialog Splash PlayerPage IconText BrandWord LazyPage NumSpin InstrumentSettingsDialog BugReportDialog LicenseDialog DialogFrame AboutDialog UpdateDialog OptionIcon LfoGraph LogDialog BackupGate TransferBadge RollbackPrompt)
+set(S90ES_QML Main Theme ModeIndicator ConnectionDialog FullPanel Keyboard Wheel DataDial Check CatalogPage ImportDialog StoreDialog LibrarianPage TransferDialog PatchEditorPage Magnifier Envelope SettingsDialog SoundGrid ListPicker EffectChain CategoryFilter SlotPicker CategorySearch PartMixer RangeKeyboard DrumKeyList ResponseCurve MidiMonitor AddToLibraryDialog Splash PlayerPage IconText BrandWord LazyPage NumSpin InstrumentSettingsDialog BugReportDialog LicenseDialog DialogFrame AboutDialog UpdateDialog OptionIcon LfoGraph LogDialog BackupGate TransferBadge ProbeDialog RollbackPrompt)
 foreach(f IN LISTS S90ES_QML)
   set_source_files_properties(qml/${f}.qml PROPERTIES QT_RESOURCE_ALIAS ${f}.qml)
 endforeach()
@@ -118,7 +119,7 @@ qt_add_qml_module(s90es-architect
     qml/DialogFrame.qml
     qml/AboutDialog.qml
     qml/UpdateDialog.qml
-    qml/OptionIcon.qml qml/LfoGraph.qml qml/LogDialog.qml qml/BackupGate.qml qml/TransferBadge.qml qml/RollbackPrompt.qml
+    qml/OptionIcon.qml qml/LfoGraph.qml qml/LogDialog.qml qml/BackupGate.qml qml/TransferBadge.qml qml/ProbeDialog.qml qml/RollbackPrompt.qml
   RESOURCES
     resources/s90es_logo.svg
     resources/s90es_presets.json

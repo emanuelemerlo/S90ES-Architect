@@ -163,6 +163,14 @@ public:
     void trackActivity(const std::uint8_t* m, std::size_t n);
 public:
     bool transferring() const { return transferring_; }
+    // Prove con lo strumento (EDC-58): setProbing sospende le letture automatiche (rilettura, ARPEGGIO,
+    // master) e i messaggi SysEx non richiesti; riaccendendo ci si riallinea (resync). L'aggancio riceve
+    // ogni messaggio inviato e ricevuto, con il tempo, finché non lo si toglie.
+    void setProbing(bool on, bool resync = true);
+    void setProbeTap(std::function<void(bool, s90es::ByteView, qint64)> tap);
+    bool probing() const { return probing_; }
+    int currentBank() const { return currentBank_; }      // posizione di ciò che è scelto (-1 se non nota)
+    int currentNumber() const { return currentNumber_; }
     QString transferKind() const { return transferKind_; }
     int transferBytes() const { return int(shownBytes_); }
 private:
@@ -171,6 +179,9 @@ private:
     qint64 lastBulkIn_ = -100000, lastBulkOut_ = -100000, transferSince_ = -1, lastTransferEmit_ = 0;
     qint64 transferBytes_ = 0, shownBytes_ = 0;
     bool transferring_ = false;
+    bool probing_ = false;
+    std::function<void(bool, s90es::ByteView, qint64)> probeTap_;
+    int currentBank_ = -1, currentNumber_ = -1;
     QString transferKind_ = QStringLiteral("read");
 
 signals:
@@ -281,5 +292,8 @@ private:
     qint64 lastOn_[16] = {};
     int activeMask_ = 0;
     void updateActivity(qint64 now);
-    int syncPrefer_ = 0;  // 0 nessuno, 1 Performance, 2 Multi, 3 Master: modo appena scelto dall'app
+    // Tipo atteso dalla prossima rilettura (read_current lo chiede per primo): dal modo scelto dall'app o
+    // dall'evento dello strumento; vale per una lettura. voiceModeSure_: l'app ha appena messo VOICE
+    std::optional<s90es::PatchKind> syncExpect_;
+    bool voiceModeSure_ = false;
 };

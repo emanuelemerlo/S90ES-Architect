@@ -30,6 +30,18 @@ I pacchetti sono nella pagina **Releases** del [repository GitHub](https://githu
 
     Scarica `S90ES-Architect-<versione>-x86_64.AppImage`, rendilo eseguibile (`chmod +x`, oppure **Proprietà › Consenti l'esecuzione**) e avvialo. Per usare le porte MIDI il tuo utente deve poter usare ALSA (nella maggior parte delle distribuzioni è già così).
 
+=== "Con pip (tutti i sistemi)"
+
+    Se hai Python 3, l'app si installa anche da [PyPI](https://pypi.org/project/s90es-architect/), lo stesso programma delle release in un pacchetto per pip:
+
+    ```
+    pipx install s90es-architect
+    ```
+
+    (oppure `pip install s90es-architect` in un ambiente virtuale; per una beta aggiungi `--pip-args=--pre` a pipx o `--pre` a pip). Poi si avvia con il comando `s90es-architect`. Funziona su Windows x64, su Linux x86_64 con glibc 2.35 o successiva e su macOS 12 o successivo; su macOS al primo avvio l'app si estrae in `~/Library/Caches/S90ES Architect`.
+
+    Installata così, l'app non si aggiorna da sola: quando esce una nuova versione lo dice e basta, e si aggiorna con `pipx upgrade s90es-architect` (o `pip install -U s90es-architect`).
+
 !!! note "Dal codice sorgente"
     L'app si può anche compilare dal repository: le istruzioni sono in `README.md`.
 

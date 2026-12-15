@@ -80,6 +80,29 @@ The app writes **one log file a day** in its data folder (subfolder `logs`); tho
 
 To report a problem: **Settings › Copy today's log** (and paste it into the report) or **Save today's log…**, better with **Write every MIDI message in the log** on while you repeat the operation. See also [Reporting a problem](problemi.md#reporting-a-problem).
 
+## Instrument tests (developer mode)
+
+In **⚙ › Application settings › Developer** you can turn on **developer mode**: **Instrument tests…** appears in the ⚙ menu, a complete session of tests to send to the developer.
+
+Choose the tests (all, the automatic ones only, or one by one) and press **Start the tests**:
+
+| Group | What it tests |
+| --- | --- |
+| A Connection | preparation (how it is connected, DeviceNo and channel on the instrument), ports, identity and times, Device Number |
+| B Reading | edit buffer of each type, Model ID 7F 00, one position per bank, safety copy of the user memory, ARPEGGIO switch |
+| C Current program | the edit buffer and the app follow the voice or kit chosen on the instrument (with the app's time), Program Change from the computer in the four modes |
+| D Factory data | 176 preset programs compared with the catalogue ranges |
+| E Panel | what the instrument transmits from its keys, sliders and modes; Bulk Dump started on the instrument |
+| F Writes | Parameter Change, Send and Store on a test position, always put back |
+| H Settings | reading the UTILITY settings and one change put back |
+| N Non-regression | choices made in the app (panel, editor, modes) align the app with a single reading, in the expected time |
+| P Performance | which edit buffers answer in each mode, response times, reading speed and app responsiveness |
+| G Checks in the app | fifteen checks to do in the app (editors, mixer, Librarian, indicator…): the window gets small and you record the result |
+
+Guided tests (✋) ask you to do something on the instrument or in the app; listening ones (👂) record what the instrument transmits until you press **Done**. Writes (✎) happen only with **Allow the writes**, and each one asks again before it starts. At the start what is chosen on the instrument is read, and at the end it is put back, including the edit buffer with any unsaved changes. **Stop** ends the current test and puts back the initial state.
+
+At the end the window shows the results and **what follows** for the app. Everything goes into a `tests-<date>-<time>` folder in the log folder and into a **zip to send**: full report, summary, results in JSON, MIDI traffic with the time of each byte, the data read and the app logs of the last three days. **Copy the summary** puts it on the clipboard.
+
 ## Updates
 
 Once a day, shortly after starting, the app looks on GitHub for a new version. It only reads the list of releases: it sends nothing about you, your computer or how you use the app. Without a network it says nothing and tries again the next day. To check at once: **⚙ › Check for updates…**, or **Check now** in Settings or in **About**.

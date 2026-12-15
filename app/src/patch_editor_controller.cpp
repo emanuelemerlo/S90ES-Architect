@@ -229,6 +229,13 @@ PatchEditorController::PatchEditorController(Kind kind, MidiController* midi, Li
     connect(midi_, &MidiController::currentPatchRead, this, [this] {
         const auto& p = midi_->currentPatch();
         if (!p || p->kind() != def(kind_).patch) return;
+        // Posizione scelta dall'editor (Scegli una voce…, una performance…): la rilettura del controller
+        // MIDI è anche quella dell'editor, senza una seconda lettura dello stesso edit buffer
+        if (awaitInstrument_) {
+            awaitInstrument_ = false;
+            takeFromInstrument(*p);
+            return;
+        }
         if (patch_ && (modified() || libSlot_ >= 0)) return;
         load(*p, midi_->simulated() ? tr("Simulator edit buffer") : tr("Instrument edit buffer"), true);
     });
@@ -1284,41 +1291,46 @@ void PatchEditorController::receive() {
                 emit message(coreText(err));
             return;
         }
-        libSlot_ = -1;
-        // Parti zittite dall'app (Mute e Solo del mixer): sullo strumento hanno il volume a 0, ma è solo
-        // un ascolto. Rileggendo la stessa patch quello 0 non diventa il volume vero: si tiene quello di
-        // prima e le parti restano mute (prove dell'8/12/2026, «Samba Man»)
-        const auto prevMuted = muted_;
-        const auto prevSolo = soloed_;
-        std::set<int> prevSilent;
-        for (int index : partIndexes()) if (isSilent(index)) prevSilent.insert(index);
-        const auto prevPatch = patch_;
-        load(*p, midi_->simulated() ? tr("Simulator edit buffer") : tr("Instrument edit buffer"), true);
-        if (!prevSilent.empty() && prevPatch && prevPatch->kind() == patch_->kind() && prevPatch->name() == patch_->name()) {
-            if (const auto* vol = pr::find(kind_ == Kind::Performance ? "31xx0D" : "37xx0D")) {
-                for (int index : prevSilent) {
-                    const int i = instanceAt(index);
-                    if (!pr::offset(*vol, i) || pr::get(*patch_, *vol, i) != 0) continue;
-                    const int real = pr::get(*prevPatch, *vol, i);
-                    for (auto* q : {&*patch_, &*original_, &*reference_}) pr::set(*q, *vol, i, real);
-                }
-                muted_ = prevMuted;
-                soloed_ = prevSolo;
-                touched();
-            }
-        }
-        // Dati non plausibili (molti valori fuori intervallo): edit buffer non inizializzato o strumento in un altro modo
-        std::vector<std::string> ex;
-        const int bad = s90es::params::count_out_of_range(*p, &ex, 3);
-        AppLog::event(bad > 3 ? AppLog::Level::Warning : AppLog::Level::Info, QStringLiteral("editor"), QStringLiteral("edit_buffer.read"),
-                      {{QStringLiteral("patch_name"), name()}, {QStringLiteral("out_of_range"), bad},
-                       {QStringLiteral("simulated"), midi_->simulated()}, {QStringLiteral("examples"), QString::fromStdString(ex.empty() ? std::string() : ex.front())}});
-        if (bad > 3)
-            emit message(tr("Read “%1”, but %n value(s) are outside their range: the edit buffer does not look like a real voice. Is the instrument in the right mode (VOICE for voices and kits)?", "", bad).arg(name()));
-        else
-            emit message(text(Text::Read).arg(name()));
+        takeFromInstrument(*p);
     }, midi_->now());
     if (!e.empty()) emit message(coreText(e));
+}
+
+void PatchEditorController::takeFromInstrument(const s90es::Patch& read) {
+    const auto* p = &read;
+    libSlot_ = -1;
+    // Parti zittite dall'app (Mute e Solo del mixer): sullo strumento hanno il volume a 0, ma è solo
+    // un ascolto. Rileggendo la stessa patch quello 0 non diventa il volume vero: si tiene quello di
+    // prima e le parti restano mute (prove dell'8/12/2026, «Samba Man»)
+    const auto prevMuted = muted_;
+    const auto prevSolo = soloed_;
+    std::set<int> prevSilent;
+    for (int index : partIndexes()) if (isSilent(index)) prevSilent.insert(index);
+    const auto prevPatch = patch_;
+    load(*p, midi_->simulated() ? tr("Simulator edit buffer") : tr("Instrument edit buffer"), true);
+    if (!prevSilent.empty() && prevPatch && prevPatch->kind() == patch_->kind() && prevPatch->name() == patch_->name()) {
+        if (const auto* vol = pr::find(kind_ == Kind::Performance ? "31xx0D" : "37xx0D")) {
+            for (int index : prevSilent) {
+                const int i = instanceAt(index);
+                if (!pr::offset(*vol, i) || pr::get(*patch_, *vol, i) != 0) continue;
+                const int real = pr::get(*prevPatch, *vol, i);
+                for (auto* q : {&*patch_, &*original_, &*reference_}) pr::set(*q, *vol, i, real);
+            }
+            muted_ = prevMuted;
+            soloed_ = prevSolo;
+            touched();
+        }
+    }
+    // Dati non plausibili (molti valori fuori intervallo): edit buffer non inizializzato o strumento in un altro modo
+    std::vector<std::string> ex;
+    const int bad = s90es::params::count_out_of_range(*p, &ex, 3);
+    AppLog::event(bad > 3 ? AppLog::Level::Warning : AppLog::Level::Info, QStringLiteral("editor"), QStringLiteral("edit_buffer.read"),
+                  {{QStringLiteral("patch_name"), name()}, {QStringLiteral("out_of_range"), bad},
+                   {QStringLiteral("simulated"), midi_->simulated()}, {QStringLiteral("examples"), QString::fromStdString(ex.empty() ? std::string() : ex.front())}});
+    if (bad > 3)
+        emit message(tr("Read “%1”, but %n value(s) are outside their range: the edit buffer does not look like a real voice. Is the instrument in the right mode (VOICE for voices and kits)?", "", bad).arg(name()));
+    else
+        emit message(text(Text::Read).arg(name()));
 }
 
 void PatchEditorController::send() {
@@ -2056,6 +2068,15 @@ void PatchEditorController::setMute(int index, bool on) {
 
 bool PatchEditorController::isSolo(int index) const { return soloed_.count(index) > 0; }
 
+std::optional<s90es::Patch> PatchEditorController::instrumentState(std::set<int>& silent) const {
+    // Come per la rete di sicurezza alla riconnessione: l'editor lavora sull'edit buffer dello strumento
+    // e i valori sono confermati dallo strumento (letti, o inviati e poi modificati dal vivo)
+    if (!patch_ || !live_ || !confirmed_ || !midi_->online() || libSlot_ >= 0 || comparing_) return std::nullopt;
+    for (int i : partIndexes())
+        if (isSilent(i)) silent.insert(instanceAt(i));
+    return patch_;
+}
+
 void PatchEditorController::solo(int index) {
     // Come in un mixer: S su più parti le fa ascoltare insieme, togliendo l'ultima S si sentono tutte
     std::set<int> before;
@@ -2078,7 +2099,23 @@ void PatchEditorController::pickAndRead(int bank, int number) {
     midi_->modeChange(QStringLiteral("VOICE"));
     midi_->selectProgram(bank, number, QStringLiteral("editor"));
     libSlot_ = -1;
-    QTimer::singleShot(450, this, [this] { if (midi_->online()) receive(); });
+    awaitFromInstrument();
+}
+
+void PatchEditorController::awaitFromInstrument() {
+    // La patch arriva con la rilettura che il controller MIDI fa dopo ogni scelta (currentPatchRead).
+    // Se dopo 5 s non è arrivata (lettura fallita o strumento in un altro modo) la si chiede qui, che
+    // spiega anche che cosa non va.
+    awaitInstrument_ = true;
+    const int round = ++awaitRound_;
+    QTimer::singleShot(5000, this, [this, round] {
+        if (!awaitInstrument_ || round != awaitRound_ || !midi_->online()) return;
+        if (midi_->transferBusy()) { QTimer::singleShot(1500, this, [this, round] {
+            if (awaitInstrument_ && round == awaitRound_ && midi_->online()) { awaitInstrument_ = false; receive(); } });
+            return; }
+        awaitInstrument_ = false;
+        receive();
+    });
 }
 
 QString PatchEditorController::openPatch(int bank, int number) {
@@ -2098,14 +2135,7 @@ QString PatchEditorController::openPatch(int bank, int number) {
             else midi_->selectModeProgram(mode, number, QStringLiteral("USER %1").arg(number + 1, 3, 10, QLatin1Char('0')));
         });
         libSlot_ = -1;
-        // La rilettura aspetta che lo strumento abbia cambiato modo e programma (e la sua rilettura automatica)
-        auto attempt = std::make_shared<std::function<void(int)>>();
-        *attempt = [this, attempt](int left) {
-            if (!midi_->online()) return;
-            if (midi_->transferBusy() && left > 0) { QTimer::singleShot(300, this, [attempt, left] { (*attempt)(left - 1); }); return; }
-            receive();
-        };
-        QTimer::singleShot(900, this, [attempt] { (*attempt)(8); });
+        awaitFromInstrument();
         return {};
     }
     if (code >= 0 && lib_) {

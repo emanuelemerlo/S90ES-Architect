@@ -25,6 +25,9 @@ class UpdateController : public QObject {
     Q_PROPERTY(QString assetName READ assetName NOTIFY stateChanged)
     Q_PROPERTY(qint64 assetSize READ assetSize NOTIFY stateChanged)
     Q_PROPERTY(bool inPlace READ inPlace NOTIFY stateChanged)           // l'app sa installarla da sé
+    // Installata con pip o pipx (il lanciatore della wheel mette S90ES_INSTALLED_BY=pip): gli
+    // aggiornamenti li fa pip, l'app avvisa soltanto
+    Q_PROPERTY(bool viaPip READ viaPip CONSTANT)
     Q_PROPERTY(double progress READ progress NOTIFY progressChanged)
     Q_PROPERTY(bool installOnExit READ installOnExit NOTIFY stateChanged)
     // "ask" (predefinito), "auto", "off"
@@ -51,6 +54,7 @@ public:
     QString assetName() const { return assetName_; }
     qint64 assetSize() const { return assetSize_; }
     bool inPlace() const { return inPlace_; }
+    static bool viaPip() { return qEnvironmentVariable("S90ES_INSTALLED_BY") == QLatin1String("pip"); }
     double progress() const { return progress_; }
     bool installOnExit() const { return !pendingInstaller_.isEmpty() || restartAfterExit_; }
     QString mode() const;

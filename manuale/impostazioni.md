@@ -80,6 +80,29 @@ L'app scrive un **file di log al giorno** nella sua cartella dei dati (sottocart
 
 Per segnalare un problema: **Impostazioni › Copia il log di oggi** (e incollalo nella segnalazione) o **Salva il log di oggi…**, meglio con **Scrivi nel log ogni messaggio MIDI** acceso mentre ripeti l'operazione. Vedi anche [Segnalare un problema](problemi.md#segnalare-un-problema).
 
+## Prove con lo strumento (modalità sviluppatore)
+
+In **⚙ › Impostazioni dell'applicazione › Sviluppatore** si accende la **modalità sviluppatore**: nel menu ⚙ compare **Prove con lo strumento…**, una sessione completa di prove da mandare allo sviluppatore.
+
+Si scelgono le prove (tutte, solo le automatiche, o una per una) e si preme **Avvia le prove**:
+
+| Gruppo | Che cosa prova |
+| --- | --- |
+| A Collegamento | preparazione (come è collegato, DeviceNo e canale sullo strumento), porte, identità e tempi, Device Number |
+| B Lettura | edit buffer di ogni tipo, Model ID 7F 00, una posizione per banco, copia di sicurezza della memoria utente, tasto ARPEGGIO |
+| C Programma corrente | l'edit buffer e l'app seguono la voce o il kit scelti sullo strumento (con il tempo dell'app), Program Change dal computer nei quattro modi |
+| D Dati di fabbrica | 176 programmi preset confrontati con gli intervalli del catalogo |
+| E Pannello | che cosa trasmette lo strumento dai tasti, dagli slider e dai modi; Bulk Dump avviato dallo strumento |
+| F Scritture | Parameter Change, Invia e Store su una posizione di prova, sempre rimessi com'erano |
+| H Impostazioni | lettura delle impostazioni di UTILITY e una modifica rimessa com'era |
+| N Non regressione | le scelte fatte nell'app (pannello, editor, modi) allineano l'app con una sola lettura, nel tempo previsto |
+| P Prestazioni | quali edit buffer rispondono in ogni modo, tempi di risposta, velocità di lettura e reattività dell'app |
+| G Prove nell'app | quindici controlli da fare nell'app (editor, mixer, Librarian, indicatore…): la finestra si fa piccola e registri l'esito |
+
+Le prove guidate (✋) ti chiedono un'azione sullo strumento o nell'app; quelle in ascolto (👂) registrano ciò che lo strumento trasmette finché premi **Fatto**. Le scritture (✎) si fanno solo con **Consenti le scritture**, e ognuna chiede di nuovo prima di cominciare. All'inizio si legge ciò che è scelto sullo strumento e alla fine lo si rimette, compreso l'edit buffer con eventuali modifiche non memorizzate. **Interrompi** finisce la prova in corso e rimette lo stato iniziale.
+
+Alla fine la finestra mostra gli esiti e **che cosa ne segue** per l'app. Tutto va in una cartella `tests-<data>-<ora>` nella cartella dei log e in uno **zip da mandare**: rapporto completo, riepilogo, risultati in JSON, traffico MIDI con i tempi di ogni byte, i dati letti e i log dell'app degli ultimi tre giorni. **Copia il riepilogo** lo mette negli appunti.
+
 ## Aggiornamenti
 
 Una volta al giorno, poco dopo l'avvio, l'app guarda su GitHub se è uscita una versione nuova. Legge solo l'elenco delle versioni: non invia nulla su di te, sul computer o su come usi l'app. Senza rete non dice nulla e riprova il giorno dopo. Per cercare subito: **⚙ › Cerca aggiornamenti…**, oppure **Controlla ora** nelle Impostazioni o nelle **Informazioni**.

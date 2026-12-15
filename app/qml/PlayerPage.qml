@@ -477,7 +477,7 @@ Item {
                             Text { text: player.loaded ? qsTr("%1 BPM").arg(player.bpm.toFixed(1)) : ""; color: Theme.textDim; font.pixelSize: 12 }
                         }
                         Item { Layout.fillWidth: true }
-                        Btn { text: qsTr("Panic"); onClicked: player.panic(); ToolTip.text: qsTr("All Notes Off and Reset All Controllers on the 16 channels") }
+                        Btn { text: qsTr("Panic"); onClicked: player.panic(); ToolTip.text: qsTr("Silences everything: All Sound Off, All Notes Off and Reset All Controllers on the 16 channels (%1)").arg(win.keyText("Ctrl+.")) }
                     }
                     Ruler { Layout.fillWidth: true }
                     Flow {
@@ -577,6 +577,10 @@ Item {
                                 ToolTip.visible: hovered; ToolTip.delay: 500; ToolTip.text: qsTr("Bank Select and Program Change of the file are not sent: the parts keep the Multi's voices") }
                         Check { text: qsTr("Ignore the file's volume, pan and effect sends"); checked: player.filterMixer; onToggled: player.filterMixer = checked
                                 ToolTip.visible: hovered; ToolTip.delay: 500; ToolTip.text: qsTr("CC 7, 10, 71–74, 91, 93 and 94 are not sent: the Multi's mix stays as it is") }
+                        Check { text: qsTr("At Stop, put the instrument back as before the song"); checked: player.restoreOnStop; onToggled: player.restoreOnStop = checked
+                                enabled: !player.outputAux; opacity: enabled ? 1 : 0.5
+                                ToolTip.visible: hovered; ToolTip.delay: 500
+                                ToolTip.text: qsTr("At Stop and at the end of the song, the volume, pan, effect sends, filter and voices that the song changed go back to the Multi's values; the whole Multi if the song sent SysEx. Pause keeps everything.") }
                     }
                     Text {
                         Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textDim; font.pixelSize: 12

@@ -76,6 +76,18 @@ ApplicationWindow {
                 ToolTip.text: qsTr("Nothing is sent to the instrument, even when it is connected.")
             }
             ModeIndicator { onClicked: conn.openWithCurrent() }
+            // Panic sempre a portata (MPL-21): note appese, code di effetti, controller rimasti dal brano
+            AbstractButton {
+                id: panicBtn
+                implicitWidth: 34; implicitHeight: 34
+                contentItem: Text { text: "!"; color: Theme.bad; font.pixelSize: 18; font.bold: true; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                background: Rectangle { radius: 6; color: panicBtn.pressed ? Theme.surface2 : panicBtn.hovered ? Theme.surface2 : "transparent"; border.color: Theme.bad; border.width: 1; opacity: panicBtn.hovered ? 1 : 0.6 }
+                Accessible.name: qsTr("Panic")
+                Accessible.description: qsTr("Silences everything on the 16 channels")
+                ToolTip.visible: hovered; ToolTip.delay: 400
+                ToolTip.text: qsTr("Panic: silences everything on the 16 channels (%1)").arg(win.keyText("Ctrl+."))
+                onClicked: player.panic()
+            }
             AbstractButton {
                 id: menuBtn
                 implicitWidth: 34; implicitHeight: 34
@@ -99,10 +111,12 @@ ApplicationWindow {
                     MenuEntry { text: qsTr("Application settings…"); keys: win.keyText("Ctrl+,"); onTriggered: settingsDlg.open() }
                     MenuEntry { text: qsTr("Instrument settings (UTILITY)…"); keys: win.keyText("Ctrl+U"); onTriggered: instrDlg.open() }
                     MenuEntry { text: qsTr("MIDI connection…"); keys: win.keyText("Ctrl+Shift+M"); onTriggered: conn.openWithCurrent() }
+                    MenuEntry { text: qsTr("Panic"); keys: win.keyText("Ctrl+."); onTriggered: player.panic() }
                     MenuSeparator { contentItem: Rectangle { implicitHeight: 1; color: Theme.border } }
                     MenuEntry { text: qsTr("Check for updates…"); onTriggered: updateDlg.showCheck() }
                     MenuEntry { text: qsTr("Report a problem…"); onTriggered: bugReport.open() }
                     // EDC-59: con il numero di avvisi ed errori di oggi, se ce ne sono
+                    MenuEntry { text: qsTr("Instrument tests…"); visible: appSettings.developerMode; height: visible ? implicitHeight : 0; onTriggered: probeDlg.open() }
                     MenuEntry { text: win.problemsToday > 0 ? qsTr("Log (%n warning(s) today)…", "", win.problemsToday) : qsTr("Log…"); onTriggered: logDlg.openProblems() }
                     MenuEntry { text: qsTr("Project on GitHub"); onTriggered: Qt.openUrlExternally(appSettings.repositoryUrl) }
                     MenuEntry { text: qsTr("About S90ES Architect"); onTriggered: about.open() }
@@ -447,6 +461,9 @@ ApplicationWindow {
         function onOpened() { pages.currentIndex = pages.tabEditor; editorStack.currentIndex = 1 }
     }
     Timer { id: catalogImport; interval: 4000; onTriggered: { catalog.runImport(); console.log("CATALOG import started") } }
+    Timer { id: playerStart; interval: 2500; property int stopAfter: 3000
+            onTriggered: { player.play(); playerStop.interval = stopAfter; playerStop.start(); playerPanic.start() } }
+    Timer { id: playerPanic; interval: playerStart.stopAfter + 1500; onTriggered: { player.panic(); console.log("PLAYER panic done") } }
     Timer { id: playerStop; onTriggered: { console.log("PLAYER", player.positionText, player.timeText, player.state, "chain", player.chainIndex, player.setupKind); player.stop(); console.log("PLAYER stopped", player.state) } }
     Timer {
         id: instrUndoTest; interval: 1500
@@ -459,7 +476,7 @@ ApplicationWindow {
     }
     // Immagini della documentazione: S90ES_UI_TEST="librarian|<file .all>"
     Timer {
-        interval: 200; running: appSettings.uiTest.indexOf("librarian") === 0 || appSettings.uiTest.indexOf("editor") === 0 || appSettings.uiTest.indexOf("drum") === 0 || appSettings.uiTest.indexOf("perf") === 0 || appSettings.uiTest.indexOf("panel-edit") === 0 || appSettings.uiTest.indexOf("panel-mute") === 0 || appSettings.uiTest.indexOf("panel-act") === 0 || appSettings.uiTest.indexOf("instr") === 0 || appSettings.uiTest.indexOf("mirror") === 0 || appSettings.uiTest.indexOf("conn") === 0 || appSettings.uiTest.indexOf("lens") === 0 || appSettings.uiTest.indexOf("ab") === 0 || appSettings.uiTest.indexOf("settings") === 0 || appSettings.uiTest.indexOf("grid") === 0 || appSettings.uiTest.indexOf("gridcat") === 0 || appSettings.uiTest.indexOf("partvoice") === 0 || appSettings.uiTest.indexOf("master-new") === 0 || appSettings.uiTest.indexOf("multi-new") === 0 || appSettings.uiTest.indexOf("voice-new") === 0 || appSettings.uiTest.indexOf("catsearch") === 0 || appSettings.uiTest.indexOf("about") === 0 || appSettings.uiTest.indexOf("menu") === 0 || appSettings.uiTest.indexOf("editops") === 0 || appSettings.uiTest.indexOf("monitor") === 0 || appSettings.uiTest.indexOf("player") === 0 || appSettings.uiTest.indexOf("page") === 0 || appSettings.uiTest.indexOf("catalog-import") === 0 || appSettings.uiTest.indexOf("log") === 0 || appSettings.uiTest.indexOf("backup") === 0
+        interval: 200; running: appSettings.uiTest.indexOf("librarian") === 0 || appSettings.uiTest.indexOf("editor") === 0 || appSettings.uiTest.indexOf("drum") === 0 || appSettings.uiTest.indexOf("perf") === 0 || appSettings.uiTest.indexOf("panel-edit") === 0 || appSettings.uiTest.indexOf("panel-mute") === 0 || appSettings.uiTest.indexOf("panel-act") === 0 || appSettings.uiTest.indexOf("instr") === 0 || appSettings.uiTest.indexOf("mirror") === 0 || appSettings.uiTest.indexOf("conn") === 0 || appSettings.uiTest.indexOf("lens") === 0 || appSettings.uiTest.indexOf("ab") === 0 || appSettings.uiTest.indexOf("settings") === 0 || appSettings.uiTest.indexOf("grid") === 0 || appSettings.uiTest.indexOf("gridcat") === 0 || appSettings.uiTest.indexOf("partvoice") === 0 || appSettings.uiTest.indexOf("master-new") === 0 || appSettings.uiTest.indexOf("multi-new") === 0 || appSettings.uiTest.indexOf("voice-new") === 0 || appSettings.uiTest.indexOf("catsearch") === 0 || appSettings.uiTest.indexOf("about") === 0 || appSettings.uiTest.indexOf("menu") === 0 || appSettings.uiTest.indexOf("editops") === 0 || appSettings.uiTest.indexOf("monitor") === 0 || appSettings.uiTest.indexOf("player") === 0 || appSettings.uiTest.indexOf("page") === 0 || appSettings.uiTest.indexOf("catalog-import") === 0 || appSettings.uiTest.indexOf("log") === 0 || appSettings.uiTest.indexOf("backup") === 0 || appSettings.uiTest.indexOf("probe") === 0
         onTriggered: {
             var t = appSettings.uiTest.split("|")
             // MIDI Player: "player|<file .mid>|play|<ms>" apre il brano, suona per <ms> e si ferma
@@ -472,6 +489,8 @@ ApplicationWindow {
                     playerStop.interval = Number(t[3] || 9000); playerStop.start()
                 }
                 if (t[2] === "play") { player.setLoop(2, 4); player.loopOn = true; player.setMute(9, true); player.play(); playerStop.interval = Number(t[3] || 3000); playerStop.start() }
+                // Ripristino allo Stop (MPL-21): GM, lettura del multi, Play, Stop, poi Panic da fermo
+                if (t[2] === "setupplay") { player.setSetup("gm", 0); player.applySetup(); playerStart.stopAfter = Number(t[3] || 3000); playerStart.start() }
             }
             // Schermate del manuale: "page|<scheda>" apre una scheda; "catalog-import|<cartella>" riempie il Catalogo
             if (t[0] === "page") pages.currentIndex = Number(t[1] || 0)
@@ -619,7 +638,8 @@ ApplicationWindow {
                 if (t[2] === "help") instrDlg.pages.forEach(function(pg) { pg.rows.forEach(function(r) { console.log("HELP", r.id, r.name, "|", instrumentSettings.help(r.id, "it") !== "" ? "ok" : "MANCA") }) })
             }
             // Azioni del pannello in fila: "panel-act|mode:UTILITY|app:EDIT"
-            if (t[0] === "panel-act") { pages.currentIndex = pages.tabPanel; for (var ai = 1; ai < t.length; ai++) panel.act(t[ai], t[ai].replace("app:", "")) }
+            if (t[0] === "probe") { appSettings.developerMode = true; probeDlg.autoAnswer = true; probeDlg.test(t[1] ? t[1].split(",") : []) }
+            if (t[0] === "panel-act") { pages.currentIndex = pages.tabPanel; panelActs.todo = t.slice(1); panelActs.next() }
             if (t[0] === "panel-edit") {
                 // Pannello in modo EDIT sulla voce aperta dal Librarian
                 librarian.open("file://" + t[1]); voiceEditor.editLibrarySlot(0)
@@ -668,6 +688,7 @@ ApplicationWindow {
     Shortcut { sequence: "Ctrl+,"; context: Qt.ApplicationShortcut; onActivated: settingsDlg.open() }
     Shortcut { sequence: "Ctrl+U"; context: Qt.ApplicationShortcut; onActivated: instrDlg.open() }
     Shortcut { sequence: "Ctrl+Shift+M"; context: Qt.ApplicationShortcut; onActivated: conn.openWithCurrent() }
+    Shortcut { sequence: "Ctrl+."; context: Qt.ApplicationShortcut; onActivated: player.panic() }
     Repeater {
         model: 5
         delegate: Item {
@@ -691,6 +712,7 @@ ApplicationWindow {
     }
     SettingsDialog { id: settingsDlg }
     BugReportDialog { id: bugReport }
+    ProbeDialog { id: probeDlg }
     LicenseDialog { id: licenseDlg }
     // Aggiornamenti (specifica 13): controllo all'avvio, al più una volta al giorno, in background
     UpdateDialog { id: updateDlg }
@@ -714,6 +736,19 @@ ApplicationWindow {
         pg.wanted = true
         if (pg.item) pg.item.guardClose(go); else go()
     }
+    // Azioni del pannello in fila per le prove; "wait:5000" aspetta prima della successiva
+    QtObject {
+        id: panelActs
+        property var todo: []
+        function next() {
+            while (todo.length > 0) {
+                var a = todo.shift()
+                if (a.indexOf("wait:") === 0) { panelActsTimer.interval = Number(a.substring(5)); panelActsTimer.start(); return }
+                panel.act(a, a.replace("app:", ""))
+            }
+        }
+    }
+    Timer { id: panelActsTimer; onTriggered: panelActs.next() }
     Timer { id: chooseMemoryTest; interval: 3000; onTriggered: { perfEditor.newVoice(); perfEditor.saveToLibrary(0x40, 3); perfPageL.item.testChooseMemory() } }
     Timer { id: openPartTest; interval: 1200; onTriggered: win.openPatchFrom(perfEditor, "voice", 0, 0, "Part 1 · " + presets.name(0, 0)) }
     // Nuovo suono › Dal Catalogo suoni (EDC-19): il Catalogo, dove «Modifica» apre il suono nell'editor

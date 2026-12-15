@@ -85,7 +85,8 @@ Popup {
         Text {
             visible: dlg.st === "available" && !updater.inPlace
             Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textDim; font.pixelSize: 12
-            text: Qt.platform.os === "osx" ? qsTr("On macOS the new version is downloaded by the browser: open the disk image and drag the app into Applications.")
+            text: updater.viaPip ? qsTr("Installed with pip: update from a terminal with “pipx upgrade s90es-architect” (or “pip install -U s90es-architect”).")
+                : Qt.platform.os === "osx" ? qsTr("On macOS the new version is downloaded by the browser: open the disk image and drag the app into Applications.")
                 : Qt.platform.os === "windows" ? qsTr("This copy of the app is the portable version: the new one is downloaded by the browser. With the installer, the app can update itself.")
                 : qsTr("The new version is downloaded by the browser. With the AppImage, the app can update itself.")
         }
@@ -108,7 +109,7 @@ Popup {
                 onClicked: dlg.close()
             }
             Btn {
-                visible: dlg.st === "available" && !dlg.whatsNew
+                visible: dlg.st === "available" && !dlg.whatsNew && !updater.viaPip
                 enabled: dlg.blocker === ""
                 primary: true
                 text: updater.inPlace ? qsTr("Update now") : qsTr("Download")

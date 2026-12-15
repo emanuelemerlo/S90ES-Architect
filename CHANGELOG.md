@@ -4,6 +4,8 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 ## Unreleased
 
+- MIDI Player: at Stop and at the end of the song the instrument goes back as it was before the song (volume, pan, effect sends, filter, voices; the whole multi if the song sent SysEx). Pause keeps everything. Option in Sounds of the song, on by default.
+- **Panic** also sends All Sound Off (it cuts reverb and delay tails) and is reachable from every page: **!** at the top right, ⚙ menu, ++ctrl+period++.
 - Safety copy: before the first write to the instrument the app reads its memory and saves it as a library file that does not change; it can be skipped.
 - Performance and Multi: the parts' user voices are listed, with whether the open library misses them or has different ones; they can be copied from the instrument's copy, also when saving to the library.
 - Editors: 🎹 next to note and velocity fields sets the value from a key played on the instrument or an external keyboard (two keys for a range).
@@ -12,7 +14,10 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 - Mixer: **S** on several parts plays only those; **M** still mutes a soloed part; **All audible** clears both.
 - Performance, Multi and Master editors: **Choose a performance… / multi… / master…** opens a user position without going through the instrument panel.
 - During long transfers with the instrument a small animated keyboard at the top shows that data is moving (and that the instrument may answer late until it ends).
+- **PyPI**: `pipx install s90es-architect` installs the same app as the releases (Windows, Linux, macOS); installed this way it does not update itself, pip does.
 - MIDI Player: the channels are in a full-height column next to the set list; clicking a row shows that channel on the keyboard.
+- Developer mode (⚙ › Application settings › Developer): **Instrument tests…** is a complete session of tests with the instrument (connection, readings, selection, panel, writes with restore, settings, non-regression of the app, performance, checks in the app), automatic where possible; it puts back what was chosen and writes a report and a zip to send.
+- Faster alignment after a sound change: the app asks first for the edit buffer of the mode it expects (no 1.6 s of unanswered requests), a recalled user memory is no longer read a second time, and an editor choosing a position uses the app's own reading instead of reading the edit buffer again.
 - Less MIDI traffic after a sound change: the app no longer reads other memories with the same name nor the edit buffer twice; a preset is not read at all, a user memory once; the ARPEGGIO switch is checked every 2 s and not during a change.
 
 ## 1.0.0-beta.2 — 11 December 2026
