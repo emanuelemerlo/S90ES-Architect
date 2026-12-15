@@ -8,6 +8,9 @@
 
 #include "app_log.hpp"
 
+#include <QDate>
+#include <QLocale>
+#include <QDateTime>
 #include <QDesktopServices>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -260,6 +263,7 @@ bool CatalogController::openArchive(const QString& dir) {
     try {
         cat_ = cat::Catalog::open(cat::from_utf8(QDir::cleanPath(dir).toStdString()));
         if (cat_.needs_rekey()) QMetaObject::invokeMethod(this, [this] { rekey(); }, Qt::QueuedConnection);
+        purgeTrash();
         if (cat_.recovered()) {
             lastResult_ = tr("The catalogue index was missing and has been restored from its backup copy.");
             AppLog::event(AppLog::Level::Warning, QStringLiteral("catalog"), QStringLiteral("index.recovered_from_backup"),
@@ -1378,4 +1382,134 @@ QString CatalogController::originOf(int row) const {
 bool CatalogController::convertedAt(int row) const {
     const int i = model_.soundAt(row);
     return i >= 0 && cat_.sounds()[std::size_t(i)].converted;
+}
+
+// ---- Consolidamento e cestino (ARC-45, 15/12/2026) ----
+
+int CatalogController::trashDays() const { return std::clamp(QSettings().value(QStringLiteral("catalog/trashDays"), 60).toInt(), 1, 3650); }
+
+void CatalogController::setTrashDays(int days) {
+    days = std::clamp(days, 1, 3650);
+    if (days == trashDays()) return;
+    QSettings().setValue(QStringLiteral("catalog/trashDays"), days);
+    purgeTrash();
+    emit trashChanged();
+}
+
+int CatalogController::trashCount() const { return int(cat_.trash().size()); }
+
+void CatalogController::purgeTrash() {
+    const int n = cat_.purge_trash(trashDays(), QDate::currentDate().toString(Qt::ISODate).toStdString());
+    if (n > 0)
+        AppLog::event(AppLog::Level::Info, QStringLiteral("catalog"), QStringLiteral("trash.purged"),
+                      {{QStringLiteral("batches"), n}, {QStringLiteral("days"), trashDays()}});
+}
+
+QVariantList CatalogController::redundantGroups(const QString& key) const {
+    QVariantList out;
+    if (importing_) return out;
+    const std::string k = key.toStdString();
+    for (const auto& g : cat_.redundant()) {
+        if (!k.empty()) {
+            const bool has = std::any_of(cat_.sounds().begin(), cat_.sounds().end(), [&](const cat::SoundRec& s) {
+                return s.key == k && std::find(g.files.begin(), g.files.end(), s.file) != g.files.end();
+            });
+            if (!has) continue;
+        }
+        QVariantList files;
+        QString name;
+        qint64 size = 0;
+        for (int id : g.files) {
+            const auto* f = cat_.file(id);
+            if (!f) continue;
+            const auto* p = cat_.package(f->package);
+            if (name.isEmpty()) name = QFileInfo(q(f->archived)).fileName();
+            size = qint64(f->size);
+            files << QVariantMap{{"id", id}, {"package", p ? q(p->name) : QString()}, {"path", q(f->archived)},
+                                 {"original", q(f->original)}, {"keep", id == g.keep}};
+        }
+        out << QVariantMap{{"hash", q(g.hash)}, {"name", name}, {"size", size}, {"files", files}};
+    }
+    return out;
+}
+
+QVariantMap CatalogController::consolidate(const QVariantList& fileIds) {
+    QVariantMap res;
+    if (busy_ || importing_ || fileIds.isEmpty()) return res;
+    std::vector<int> ids;
+    for (const auto& v : fileIds) ids.push_back(v.toInt());
+    // Di ogni gruppo deve restare almeno un file: se la scelta li prende tutti, si tiene quello proposto
+    for (const auto& g : cat_.redundant())
+        if (std::all_of(g.files.begin(), g.files.end(), [&](int id) { return std::find(ids.begin(), ids.end(), id) != ids.end(); }))
+            std::erase(ids, g.keep);
+    const auto trace = AppLog::begin(QStringLiteral("catalog"), QStringLiteral("consolidate"), {{QStringLiteral("files"), int(ids.size())}});
+    try {
+        const auto r = cat_.consolidate(ids, QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd HH:mm:ss")).toStdString());
+        QStringList folders, errors;
+        for (const auto& f : r.folders) folders << q(f);
+        for (const auto& e : r.errors) errors << q(e);
+        res = {{"files", r.files}, {"sounds", r.sounds}, {"packages", r.packages}, {"moved", r.moved},
+               {"folders", folders}, {"errors", errors}, {"batch", q(r.batch)}};
+        if (package_ && !cat_.package(package_)) package_ = 0;
+        lastResult_ = tr("%n file(s) taken out of the catalogue and put in its bin", "", r.files) +
+                      (r.packages ? tr("; %n package(s) left empty removed", "", r.packages) : QString()) +
+                      (folders.isEmpty() ? QString() : tr("; empty folders: %1").arg(folders.join(QStringLiteral(", ")))) + QLatin1Char('.');
+        AppLog::end(trace, QStringLiteral("catalog"), QStringLiteral("consolidate"), errors.isEmpty(), errors.isEmpty() ? QString() : QStringLiteral("catalog.consolidate_partial"));
+        AppLog::event(AppLog::Level::Info, QStringLiteral("catalog"), QStringLiteral("consolidate.result"),
+                      {{QStringLiteral("files"), r.files}, {QStringLiteral("sounds"), r.sounds}, {QStringLiteral("packages"), r.packages},
+                       {QStringLiteral("moved"), r.moved}, {QStringLiteral("folders"), int(folders.size())}, {QStringLiteral("batch"), q(r.batch)}});
+    } catch (const std::exception&) {
+        lastResult_ = tr("The catalogue could not be consolidated.");
+        AppLog::end(trace, QStringLiteral("catalog"), QStringLiteral("consolidate"), false, QStringLiteral("catalog.consolidate_failed"));
+    }
+    rebuild();
+    emit resultChanged();
+    emit message(lastResult_);
+    emit trashChanged();
+    return res;
+}
+
+QVariantList CatalogController::trashBatches() const {
+    QVariantList out;
+    for (const auto& b : cat_.trash()) {
+        const QDate d = QDate::fromString(q(b.date), Qt::ISODate);
+        QStringList paths;
+        for (const auto& p : b.paths) paths << q(p);
+        out << QVariantMap{{"id", q(b.id)}, {"date", d.isValid() ? QLocale().toString(d, QLocale::ShortFormat) : q(b.date)},
+                           {"expires", d.isValid() ? QLocale().toString(d.addDays(trashDays()), QLocale::ShortFormat) : QString()},
+                           {"files", b.files}, {"sounds", b.sounds}, {"packages", b.packages}, {"size", double(b.bytes)}, {"paths", paths}};
+    }
+    return out;
+}
+
+void CatalogController::restoreTrash(const QString& id) {
+    if (busy_ || importing_) return;
+    try {
+        const auto r = cat_.restore(id.toStdString());
+        if (r.errors.empty()) {
+            lastResult_ = tr("%n file(s) are back in the catalogue.", "", r.files);
+        } else {
+            QStringList e;
+            for (const auto& x : r.errors) e << q(x);
+            lastResult_ = tr("Some files could not go back, because a different file is now in their place: %1. They stay in the bin.").arg(e.join(QStringLiteral(", ")));
+        }
+        AppLog::event(r.errors.empty() ? AppLog::Level::Info : AppLog::Level::Warning, QStringLiteral("catalog"), QStringLiteral("trash.restored"),
+                      {{QStringLiteral("batch"), id}, {QStringLiteral("files"), r.files}, {QStringLiteral("errors"), int(r.errors.size())}});
+    } catch (const std::exception&) {
+        lastResult_ = tr("The files could not be put back.");
+    }
+    rebuild();
+    emit resultChanged();
+    emit message(lastResult_);
+    emit trashChanged();
+}
+
+void CatalogController::emptyTrash() {
+    if (busy_) return;
+    cat_.empty_trash();
+    AppLog::event(AppLog::Level::Info, QStringLiteral("catalog"), QStringLiteral("trash.emptied"), {});
+    lastResult_ = tr("The catalogue bin is empty.");
+    emit resultChanged();
+    emit message(lastResult_);
+    emit trashChanged();
 }

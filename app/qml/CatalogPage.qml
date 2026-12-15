@@ -113,6 +113,23 @@ Item {
                         }
                     }
                 }
+                // ---- Consolidamento e cestino (ARC-45) ----
+                RowLayout {
+                    Layout.fillWidth: true; spacing: 6
+                    Btn {
+                        Layout.fillWidth: true; implicitHeight: 28; text: qsTr("Consolidate…"); enabled: !catalog.busy
+                        onClicked: consolidateDlg.openFor("", "")
+                        ToolTip.visible: hovered; ToolTip.delay: 500
+                        ToolTip.text: qsTr("Files imported more than once, identical byte for byte: choose which ones to take out")
+                    }
+                    Btn {
+                        Layout.fillWidth: true; implicitHeight: 28; enabled: !catalog.busy
+                        text: catalog.trashCount > 0 ? qsTr("Bin (%1)…").arg(catalog.trashCount) : qsTr("Bin…")
+                        onClicked: trashDlg.open()
+                        ToolTip.visible: hovered; ToolTip.delay: 500
+                        ToolTip.text: qsTr("Files taken out when consolidating: they can be put back for %n day(s)", "", catalog.trashDays)
+                    }
+                }
                 // ---- Raccolte (ARC-61) ----
                 RowLayout {
                     Layout.fillWidth: true; Layout.topMargin: 4
@@ -689,6 +706,15 @@ Item {
         onAccepted: function(code, index) { librarian.addCatalogSoundAt(page.current, code, index) }
     }
 
+    ConsolidateDialog { id: consolidateDlg }
+    // Agganci di prova (Main.qml, "consolidate", "trash", "consolidate-apply")
+    function testDialog(which) {
+        if (which === "trash") { trashDlg.open(); return }
+        consolidateDlg.openFor("", "")
+        if (which === "consolidate-apply") { consolidateDlg.apply(); console.log("CONSOLIDATE", JSON.stringify(consolidateDlg.result)) }
+    }
+    TrashDialog { id: trashDlg }
+
     // Dove si trova il suono: copie identiche e altre versioni con lo stesso nome (bug 11)
     Popup {
         id: occurrences
@@ -712,7 +738,18 @@ Item {
                     Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textDim; font.pixelSize: 12
                     text: qsTr("A copy is the same sound with the same parameters in another library or position. A version has the same name but different parameters.")
                 }
-                Text { text: qsTr("Identical copies: %1").arg(page.info.copyCount || 0); color: Theme.textSoft; font.bold: true; topPadding: 8 }
+                RowLayout {
+                    Layout.fillWidth: true; Layout.topMargin: 8
+                    readonly property int groups: occurrences.visible ? catalog.redundantGroups(page.info.key || "").length : 0
+                    Text { Layout.fillWidth: true; text: qsTr("Identical copies: %1").arg(page.info.copyCount || 0); color: Theme.textSoft; font.bold: true }
+                    Btn {
+                        visible: parent.groups > 0; implicitHeight: 28
+                        text: qsTr("Consolidate…")
+                        onClicked: { occurrences.close(); consolidateDlg.openFor(page.info.key, page.info.name) }
+                        ToolTip.visible: hovered; ToolTip.delay: 400
+                        ToolTip.text: qsTr("Some copies come from files imported more than once, identical byte for byte")
+                    }
+                }
                 Repeater {
                     model: page.info.copies || []
                     delegate: Text {

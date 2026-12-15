@@ -396,6 +396,59 @@ constexpr const char* kLegacyHeaderV1 = "S90ES-STUDIO-CATALOG\t1";
 constexpr const char* kLegacyHeaderV2 = "S90ES-STUDIO-CATALOG\t2";
 constexpr const char* kLegacyHeaderV3 = "S90ES-STUDIO-CATALOG\t3";
 
+// Un record P, F o S dell'indice (anche nel file del cestino). Vero se la riga è uno di questi.
+bool parse_record(const std::vector<std::string>& v, std::vector<PackageRec>& packages, std::vector<FileRec>& files,
+                  std::vector<SoundRec>& sounds) {
+    if (v[0] == "P" && v.size() >= 6) {
+        if (!safe_archive_path(v[3])) throw std::invalid_argument("unsafe package path");
+        packages.push_back({std::stoi(v[1]), v[2], v[3], v[4], v[5]});
+        return true;
+    }
+    if (v[0] == "F" && v.size() >= 10) {
+        FileRec f;
+        f.id = std::stoi(v[1]);
+        f.package = std::stoi(v[2]);
+        f.archived = v[3];
+        if (!safe_archive_path(f.archived)) throw std::invalid_argument("unsafe file path");
+        f.original = v[4];
+        f.hash = v[5];
+        f.size = std::stoull(v[6]);
+        f.role = Role(std::stoi(v[7]));
+        f.compat = Compatibility(std::stoi(v[8]));
+        f.model = v[9];
+        files.push_back(f);
+        return true;
+    }
+    if (v[0] == "S" && v.size() >= 12) {
+        SoundRec s;
+        s.file = std::stoi(v[1]);
+        s.index = std::stoi(v[2]);
+        s.where = v[3];
+        s.name = v[4];
+        s.main = std::uint8_t(std::stoi(v[5]));
+        s.sub = std::uint8_t(std::stoi(v[6]));
+        s.key = v[7];
+        s.exact = v[8];
+        s.converted = v[9] == "1";
+        s.empty = v[10] == "1";
+        sounds.push_back(s);
+        return true;
+    }
+    return false;
+}
+
+void write_package(std::ostream& o, const PackageRec& p) {
+    o << "P\t" << p.id << "\t" << esc(p.name) << "\t" << esc(p.folder) << "\t" << esc(p.source) << "\t" << p.added << "\n";
+}
+void write_file(std::ostream& o, const FileRec& f) {
+    o << "F\t" << f.id << "\t" << f.package << "\t" << esc(f.archived) << "\t" << esc(f.original) << "\t" << f.hash << "\t"
+      << f.size << "\t" << int(f.role) << "\t" << int(f.compat) << "\t" << esc(f.model) << "\n";
+}
+void write_sound(std::ostream& o, const SoundRec& s) {
+    o << "S\t" << s.file << "\t" << s.index << "\t" << esc(s.where) << "\t" << esc(s.name) << "\t" << int(s.main) << "\t"
+      << int(s.sub) << "\t" << s.key << "\t" << s.exact << "\t" << (s.converted ? 1 : 0) << "\t" << (s.empty ? 1 : 0) << "\t\n";
+}
+
 }  // namespace
 
 Catalog Catalog::open(const fs::path& root) {
@@ -430,38 +483,14 @@ Catalog Catalog::open(const fs::path& root) {
         if (line.empty()) continue;
         auto v = split_tabs(line);
         try {
-            if (v[0] == "P" && v.size() >= 6) {
-                if (!safe_archive_path(v[3])) throw std::invalid_argument("unsafe package path");
-                c.packages_.push_back({std::stoi(v[1]), v[2], v[3], v[4], v[5]});
-                c.next_package_ = std::max(c.next_package_, c.packages_.back().id + 1);
-            } else if (v[0] == "F" && v.size() >= 10) {
-                FileRec f;
-                f.id = std::stoi(v[1]);
-                f.package = std::stoi(v[2]);
-                f.archived = v[3];
-                if (!safe_archive_path(f.archived)) throw std::invalid_argument("unsafe file path");
-                f.original = v[4];
-                f.hash = v[5];
-                f.size = std::stoull(v[6]);
-                f.role = Role(std::stoi(v[7]));
-                f.compat = Compatibility(std::stoi(v[8]));
-                f.model = v[9];
-                c.next_file_ = std::max(c.next_file_, f.id + 1);
-                c.files_.push_back(f);
-            } else if (v[0] == "S" && v.size() >= 12) {
-                SoundRec s;
-                s.file = std::stoi(v[1]);
-                s.index = std::stoi(v[2]);
-                s.where = v[3];
-                s.name = v[4];
-                s.main = std::uint8_t(std::stoi(v[5]));
-                s.sub = std::uint8_t(std::stoi(v[6]));
-                s.key = v[7];
-                s.exact = v[8];
-                s.converted = v[9] == "1";
-                s.empty = v[10] == "1";
-                c.sounds_.push_back(s);
-                if (!s.empty) ++c.copies_[s.key];
+            if (parse_record(v, c.packages_, c.files_, c.sounds_)) {
+                if (v[0] == "P") c.next_package_ = std::max(c.next_package_, c.packages_.back().id + 1);
+                if (v[0] == "F") c.next_file_ = std::max(c.next_file_, c.files_.back().id + 1);
+                if (v[0] == "S" && !c.sounds_.back().empty) ++c.copies_[c.sounds_.back().key];
+            } else if (v[0] == "N" && v.size() >= 3) {
+                // Numeri già usati: non si riusano dopo una rimozione (il cestino può riportarli)
+                c.next_package_ = std::max(c.next_package_, std::stoi(v[1]));
+                c.next_file_ = std::max(c.next_file_, std::stoi(v[2]));
             } else if (v[0] == "M" && v.size() >= 5) {
                 c.meta_[v[1]] = {v[2] == "1", std::stoi(v[3]), v[4]};
             }
@@ -475,15 +504,10 @@ Catalog Catalog::open(const fs::path& root) {
 void Catalog::save() const {
     std::ostringstream o;
     o << kHeader << "\n";
-    for (const auto& p : packages_)
-        o << "P\t" << p.id << "\t" << esc(p.name) << "\t" << esc(p.folder) << "\t" << esc(p.source) << "\t" << p.added << "\n";
-    for (const auto& f : files_)
-        o << "F\t" << f.id << "\t" << f.package << "\t" << esc(f.archived) << "\t" << esc(f.original) << "\t" << f.hash << "\t"
-          << f.size << "\t" << int(f.role) << "\t" << int(f.compat) << "\t" << esc(f.model) << "\n";
-    for (const auto& s : sounds_)
-        o << "S\t" << s.file << "\t" << s.index << "\t" << esc(s.where) << "\t" << esc(s.name) << "\t" << int(s.main) << "\t"
-          << int(s.sub) << "\t" << s.key << "\t" << s.exact << "\t" << (s.converted ? 1 : 0) << "\t" << (s.empty ? 1 : 0)
-          << "\t\n";
+    o << "N\t" << next_package_ << "\t" << next_file_ << "\n";
+    for (const auto& p : packages_) write_package(o, p);
+    for (const auto& f : files_) write_file(o, f);
+    for (const auto& s : sounds_) write_sound(o, s);
     for (const auto& [k, m] : meta_)
         if (!m.empty()) o << "M\t" << k << "\t" << (m.favorite ? 1 : 0) << "\t" << m.rating << "\t" << esc(m.comment) << "\n";
     const auto text = o.str();
@@ -747,6 +771,312 @@ void Catalog::set_meta(const std::string& key, const Meta& m) {
     if (m.empty()) meta_.erase(key);
     else meta_[key] = m;
     save();
+}
+
+
+// ---- Consolidamento e cestino (ARC-45, 15/12/2026) ----
+
+namespace {
+
+constexpr const char* kTrash = ".trash";
+constexpr const char* kTrashIndex = "trash.idx";
+constexpr const char* kTrashHeader = "S90ES-ARCHITECT-TRASH\t1";
+
+// Giorni dall'epoca di una data AAAA-MM-GG (vuoto se non valida)
+std::optional<int> day_number(const std::string& d) {
+    int y = 0, m = 0, g = 0;
+    if (std::sscanf(d.c_str(), "%d-%d-%d", &y, &m, &g) != 3) return std::nullopt;
+    const std::chrono::year_month_day ymd{std::chrono::year{y}, std::chrono::month{unsigned(m)}, std::chrono::day{unsigned(g)}};
+    if (!ymd.ok()) return std::nullopt;
+    return int(std::chrono::sys_days{ymd}.time_since_epoch().count());
+}
+
+// Sposta un file creando le cartelle; se rename non riesce (altro disco) copia e cancella
+bool move_file(const fs::path& from, const fs::path& to) {
+    std::error_code ec;
+    fs::create_directories(to.parent_path(), ec);
+    fs::rename(from, to, ec);
+    if (!ec) return true;
+    ec.clear();
+    fs::copy_file(from, to, fs::copy_options::overwrite_existing, ec);
+    if (ec) return false;
+    fs::remove(from, ec);
+    return true;
+}
+
+// Toglie le cartelle rimaste vuote risalendo fino alla radice (esclusa); restituisce quelle tolte
+std::vector<std::string> prune_empty(const fs::path& root, fs::path dir) {
+    std::vector<std::string> gone;
+    std::error_code ec;
+    while (!dir.empty() && dir != root && dir.lexically_relative(root).native().find(fs::path("..").native()) != 0) {
+        if (!fs::is_directory(dir, ec) || !fs::is_empty(dir, ec) || ec) break;
+        fs::remove(dir, ec);
+        if (ec) break;
+        auto rel = utf8(dir.lexically_relative(root));
+        std::replace(rel.begin(), rel.end(), '\\', '/');
+        gone.push_back(std::move(rel));
+        dir = dir.parent_path();
+    }
+    return gone;
+}
+
+}  // namespace
+
+std::vector<RedundantGroup> Catalog::redundant() const {
+    std::map<std::string, std::vector<const FileRec*>> by;
+    for (const auto& f : files_)
+        if (f.role != Role::Document && !f.hash.empty()) by[f.hash].push_back(&f);
+    auto docs = [&](int pkg) { return int(documents(pkg).size()); };
+    auto added = [&](int pkg) { const auto* p = package(pkg); return p ? p->added : std::string(); };
+    std::vector<RedundantGroup> out;
+    for (auto& [hash, v] : by) {
+        if (v.size() < 2) continue;
+        // Si tiene: il pacchetto con più documenti, poi quello importato prima, poi il primo nell'indice
+        std::stable_sort(v.begin(), v.end(), [&](const FileRec* a, const FileRec* b) {
+            if (docs(a->package) != docs(b->package)) return docs(a->package) > docs(b->package);
+            if (added(a->package) != added(b->package)) return added(a->package) < added(b->package);
+            return a->id < b->id;
+        });
+        RedundantGroup g;
+        g.hash = hash;
+        g.keep = v.front()->id;
+        for (const auto* f : v) g.files.push_back(f->id);
+        out.push_back(std::move(g));
+    }
+    return out;
+}
+
+TrashResult Catalog::consolidate(const std::vector<int>& file_ids, const std::string& now) {
+    TrashResult r;
+    std::set<int> gone(file_ids.begin(), file_ids.end());
+    std::erase_if(gone, [&](int id) { return !file(id); });
+    if (gone.empty()) return r;
+    // Documenti di un pacchetto che resta senza altri file: lo seguono se un documento identico resta altrove
+    std::set<int> touched;
+    for (int id : gone) touched.insert(file(id)->package);
+    for (int pkg : touched) {
+        const bool onlyDocs = std::none_of(files_.begin(), files_.end(), [&](const FileRec& f) {
+            return f.package == pkg && f.role != Role::Document && !gone.count(f.id);
+        });
+        if (!onlyDocs) continue;
+        for (const auto& d : files_) {
+            if (d.package != pkg || d.role != Role::Document || gone.count(d.id)) continue;
+            const bool elsewhere = std::any_of(files_.begin(), files_.end(), [&](const FileRec& f) {
+                return f.package != pkg && f.hash == d.hash && !gone.count(f.id);
+            });
+            if (elsewhere) gone.insert(d.id);
+        }
+    }
+    // Cartella del cestino: data e ora, unica
+    std::string id = now;
+    for (char& ch : id)
+        if (ch == ' ' || ch == ':') ch = ch == ' ' ? '_' : '-';
+    std::error_code ec;
+    fs::path batch = root_ / kTrash / id;
+    for (int n = 2; fs::exists(batch, ec); ++n) batch = root_ / kTrash / (id + "_" + std::to_string(n));
+    fs::create_directories(batch / "files", ec);
+    if (ec) {
+        r.errors.push_back(utf8(batch) + ": " + ec.message());
+        return r;
+    }
+    r.batch = utf8(batch.filename());
+    std::ostringstream o;
+    o << kTrashHeader << "\n" << "D\t" << now.substr(0, 10) << "\n";
+    // File fisici: si spostano solo quelli che nessun'altra voce dell'indice usa
+    std::set<std::string> moved;
+    std::set<fs::path> dirs;
+    for (const auto& f : files_) {
+        if (!gone.count(f.id)) continue;
+        write_file(o, f);
+        ++r.files;
+        const bool used = std::any_of(files_.begin(), files_.end(), [&](const FileRec& g) { return !gone.count(g.id) && g.archived == f.archived; });
+        if (used || moved.count(f.archived)) continue;
+        const auto from = root_ / from_utf8(f.archived);
+        if (!fs::exists(from, ec)) continue;
+        if (move_file(from, batch / "files" / from_utf8(f.archived))) {
+            moved.insert(f.archived);
+            o << "R\t" << esc(f.archived) << "\n";
+            dirs.insert(from.parent_path());
+            ++r.moved;
+        } else {
+            r.errors.push_back(f.archived);
+        }
+    }
+    for (const auto& s : sounds_)
+        if (gone.count(s.file)) {
+            write_sound(o, s);
+            ++r.sounds;
+        }
+    std::erase_if(sounds_, [&](const SoundRec& s) { return gone.count(s.file) > 0; });
+    std::erase_if(files_, [&](const FileRec& f) { return gone.count(f.id) > 0; });
+    // Pacchetti rimasti senza file
+    for (int pkg : touched) {
+        const bool empty = std::none_of(files_.begin(), files_.end(), [&](const FileRec& f) { return f.package == pkg; });
+        if (!empty) continue;
+        if (const auto* p = package(pkg)) {
+            write_package(o, *p);
+            dirs.insert(root_ / from_utf8(p->folder));
+            ++r.packages;
+        }
+        std::erase_if(packages_, [&](const PackageRec& p) { return p.id == pkg; });
+    }
+    for (const auto& d : dirs)
+        for (auto& g : prune_empty(root_, d)) r.folders.push_back(std::move(g));
+    std::sort(r.folders.begin(), r.folders.end());
+    r.folders.erase(std::unique(r.folders.begin(), r.folders.end()), r.folders.end());
+    for (const auto& g : r.folders) o << "G\t" << esc(g) << "\n";
+    const auto text = o.str();
+    write_atomic(batch / kTrashIndex, ByteView(reinterpret_cast<const std::uint8_t*>(text.data()), text.size()), false);
+    copies_.clear();
+    for (const auto& s : sounds_)
+        if (!s.empty) ++copies_[s.key];
+    save();
+    return r;
+}
+
+std::vector<TrashBatch> Catalog::trash() const {
+    std::vector<TrashBatch> out;
+    std::error_code ec;
+    const auto dir = root_ / kTrash;
+    if (!fs::is_directory(dir, ec)) return out;
+    for (const auto& e : fs::directory_iterator(dir, ec)) {
+        if (!e.is_directory(ec)) continue;
+        std::ifstream in(e.path() / kTrashIndex, std::ios::binary);
+        std::string line;
+        if (!in || !std::getline(in, line)) continue;
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (line != kTrashHeader) continue;
+        TrashBatch b;
+        b.id = utf8(e.path().filename());
+        std::vector<PackageRec> pk;
+        std::vector<FileRec> fl;
+        std::vector<SoundRec> sn;
+        while (std::getline(in, line)) {
+            if (!line.empty() && line.back() == '\r') line.pop_back();
+            if (line.empty()) continue;
+            const auto v = split_tabs(line);
+            try {
+                if (v[0] == "D" && v.size() >= 2) b.date = v[1];
+                else if (v[0] == "R" && v.size() >= 2) b.paths.push_back(v[1]);
+                else parse_record(v, pk, fl, sn);
+            } catch (const std::exception&) {
+            }
+        }
+        b.files = int(fl.size());
+        b.sounds = int(sn.size());
+        b.packages = int(pk.size());
+        if (b.paths.empty())
+            for (const auto& f : fl) b.paths.push_back(f.archived);
+        for (const auto& f : fs::recursive_directory_iterator(e.path() / "files", ec))
+            if (f.is_regular_file(ec)) b.bytes += f.file_size(ec);
+        out.push_back(std::move(b));
+    }
+    std::sort(out.begin(), out.end(), [](const TrashBatch& a, const TrashBatch& b) { return a.id > b.id; });
+    return out;
+}
+
+TrashResult Catalog::restore(const std::string& batchId) {
+    TrashResult r;
+    r.batch = batchId;
+    if (batchId.empty() || batchId.find('/') != std::string::npos || batchId.find('\\') != std::string::npos || batchId == ".." || batchId == ".")
+        return r;
+    const auto batch = root_ / kTrash / from_utf8(batchId);
+    std::ifstream in(batch / kTrashIndex, std::ios::binary);
+    std::string line;
+    if (!in || !std::getline(in, line)) {
+        r.errors.push_back(batchId);
+        return r;
+    }
+    std::vector<PackageRec> pk;
+    std::vector<FileRec> fl;
+    std::vector<SoundRec> sn;
+    std::vector<std::string> paths;
+    while (std::getline(in, line)) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (line.empty()) continue;
+        const auto v = split_tabs(line);
+        try {
+            if (v[0] == "R" && v.size() >= 2) {
+                if (safe_archive_path(v[1])) paths.push_back(v[1]);
+            } else {
+                parse_record(v, pk, fl, sn);
+            }
+        } catch (const std::exception&) {
+        }
+    }
+    // I file tornano al loro posto (le cartelle si ricreano); un file diverso già lì non si sovrascrive
+    std::error_code ec;
+    for (const auto& rel : paths) {
+        const auto from = batch / "files" / from_utf8(rel), to = root_ / from_utf8(rel);
+        if (fs::exists(to, ec)) {
+            if (content_hash(read_path(to)) != content_hash(read_path(from))) r.errors.push_back(rel);
+            continue;
+        }
+        if (move_file(from, to)) ++r.moved;
+        else r.errors.push_back(rel);
+    }
+    if (!r.errors.empty()) {
+        save();
+        return r;  // il lotto resta nel cestino: si può riprovare
+    }
+    // Pacchetti: lo stesso (stessa cartella) se c'è ancora, altrimenti di nuovo, con un numero libero
+    std::map<int, int> pkgMap, fileMap;
+    for (const auto& p : pk) {
+        const auto it = std::find_if(packages_.begin(), packages_.end(), [&](const PackageRec& q) { return q.folder == p.folder; });
+        if (it != packages_.end()) {
+            pkgMap[p.id] = it->id;
+            continue;
+        }
+        PackageRec q = p;
+        if (package(q.id)) q.id = next_package_;
+        next_package_ = std::max(next_package_, q.id + 1);
+        pkgMap[p.id] = q.id;
+        packages_.push_back(q);
+        ++r.packages;
+    }
+    for (const auto& f : fl) {
+        FileRec g = f;
+        if (auto it = pkgMap.find(g.package); it != pkgMap.end()) g.package = it->second;
+        if (!package(g.package)) continue;  // pacchetto non più presente e non nel lotto
+        if (file(g.id)) g.id = next_file_;
+        next_file_ = std::max(next_file_, g.id + 1);
+        fileMap[f.id] = g.id;
+        files_.push_back(g);
+        ++r.files;
+    }
+    for (const auto& s : sn) {
+        auto it = fileMap.find(s.file);
+        if (it == fileMap.end()) continue;
+        SoundRec t = s;
+        t.file = it->second;
+        sounds_.push_back(t);
+        ++r.sounds;
+    }
+    copies_.clear();
+    for (const auto& s : sounds_)
+        if (!s.empty) ++copies_[s.key];
+    save();
+    fs::remove_all(batch, ec);
+    return r;
+}
+
+int Catalog::purge_trash(int days, const std::string& today) {
+    const auto now = day_number(today);
+    if (!now || days < 1) return 0;
+    int n = 0;
+    std::error_code ec;
+    for (const auto& b : trash()) {
+        const auto d = day_number(b.date);
+        if (!d || *now - *d < days) continue;
+        fs::remove_all(root_ / kTrash / from_utf8(b.id), ec);
+        if (!ec) ++n;
+    }
+    return n;
+}
+
+void Catalog::empty_trash() {
+    std::error_code ec;
+    fs::remove_all(root_ / kTrash, ec);
 }
 
 }  // namespace s90es::catalog

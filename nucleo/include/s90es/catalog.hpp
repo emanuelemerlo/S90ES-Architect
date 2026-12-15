@@ -130,6 +130,34 @@ struct Meta {
     bool empty() const { return !favorite && rating == 0 && comment.empty(); }
 };
 
+// ---- Consolidamento e cestino (ARC-45, 15/12/2026) ----
+
+// File identici byte per byte (stessa impronta del file) presenti più volte nell'indice: copie dello
+// stesso pacchetto in più cartelle. `keep` è quello proposto da tenere; gli altri si possono togliere.
+struct RedundantGroup {
+    std::string hash;
+    std::vector<int> files;  // FileRec::id, il primo è `keep`
+    int keep = 0;
+};
+
+struct TrashResult {
+    std::string batch;   // cartella del cestino usata
+    int files = 0;       // file tolti dall'indice
+    int sounds = 0;      // copie di suoni tolte
+    int packages = 0;    // pacchetti rimasti vuoti e tolti
+    int moved = 0;       // file spostati nel cestino (quelli non più usati da altre voci dell'indice)
+    std::vector<std::string> folders;  // cartelle rimaste vuote, ora solo nel cestino
+    std::vector<std::string> errors;
+};
+
+struct TrashBatch {
+    std::string id;      // nome della cartella in .trash
+    std::string date;    // AAAA-MM-GG
+    int files = 0, sounds = 0, packages = 0;
+    std::uintmax_t bytes = 0;
+    std::vector<std::string> paths;  // percorsi dei file tolti, relativi all'archivio
+};
+
 struct ImportResult {
     int packages = 0, files = 0, sounds = 0, documents = 0, duplicates = 0, excluded = 0;
     std::vector<Message> errors;
@@ -161,6 +189,19 @@ public:
     ImportResult import(const Proposal& p, const Progress& progress = {});
     // Toglie un pacchetto e i suoi file non condivisi (ARC-78). Salva l'indice.
     void remove_package(int id);
+
+    // File identici presenti più volte (solo suoni, MIDI, audio e altro; i documenti seguono i loro file)
+    std::vector<RedundantGroup> redundant() const;
+    // Toglie dall'indice i file indicati e i loro suoni; i documenti di un pacchetto che resta senza
+    // file, identici a un documento che resta altrove, li seguono. I file fisici non più usati e le
+    // cartelle rimaste vuote vanno nel cestino (.trash/<data-ora>), da cui si possono ripristinare.
+    // `now` è "AAAA-MM-GG HH:MM:SS". Salva l'indice.
+    TrashResult consolidate(const std::vector<int>& file_ids, const std::string& now);
+    std::vector<TrashBatch> trash() const;
+    TrashResult restore(const std::string& batch);   // salva l'indice
+    // Cancella le cartelle del cestino più vecchie di `days` giorni rispetto a `today` (AAAA-MM-GG)
+    int purge_trash(int days, const std::string& today);
+    void empty_trash();
 
     // Voce S90 ES del suono, letta dal file nell'archivio (per l'ascolto e l'invio).
     std::optional<Patch> sound_patch(const SoundRec& s) const;

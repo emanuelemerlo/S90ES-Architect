@@ -461,6 +461,7 @@ ApplicationWindow {
         function onOpened() { pages.currentIndex = pages.tabEditor; editorStack.currentIndex = 1 }
     }
     Timer { id: catalogImport; interval: 4000; onTriggered: { catalog.runImport(); console.log("CATALOG import started") } }
+    Timer { id: catalogDialogs; interval: 1500; property string which: ""; onTriggered: if (catalogPageL.item) catalogPageL.item.testDialog(which) }
     Timer { id: playerStart; interval: 2500; property int stopAfter: 3000
             onTriggered: { player.play(); playerStop.interval = stopAfter; playerStop.start(); playerPanic.start() } }
     Timer { id: playerPanic; interval: playerStart.stopAfter + 1500; onTriggered: { player.panic(); console.log("PLAYER panic done") } }
@@ -476,7 +477,7 @@ ApplicationWindow {
     }
     // Immagini della documentazione: S90ES_UI_TEST="librarian|<file .all>"
     Timer {
-        interval: 200; running: appSettings.uiTest.indexOf("librarian") === 0 || appSettings.uiTest.indexOf("editor") === 0 || appSettings.uiTest.indexOf("drum") === 0 || appSettings.uiTest.indexOf("perf") === 0 || appSettings.uiTest.indexOf("panel-edit") === 0 || appSettings.uiTest.indexOf("panel-mute") === 0 || appSettings.uiTest.indexOf("panel-act") === 0 || appSettings.uiTest.indexOf("instr") === 0 || appSettings.uiTest.indexOf("mirror") === 0 || appSettings.uiTest.indexOf("conn") === 0 || appSettings.uiTest.indexOf("lens") === 0 || appSettings.uiTest.indexOf("ab") === 0 || appSettings.uiTest.indexOf("settings") === 0 || appSettings.uiTest.indexOf("grid") === 0 || appSettings.uiTest.indexOf("gridcat") === 0 || appSettings.uiTest.indexOf("partvoice") === 0 || appSettings.uiTest.indexOf("master-new") === 0 || appSettings.uiTest.indexOf("multi-new") === 0 || appSettings.uiTest.indexOf("voice-new") === 0 || appSettings.uiTest.indexOf("catsearch") === 0 || appSettings.uiTest.indexOf("about") === 0 || appSettings.uiTest.indexOf("menu") === 0 || appSettings.uiTest.indexOf("editops") === 0 || appSettings.uiTest.indexOf("monitor") === 0 || appSettings.uiTest.indexOf("player") === 0 || appSettings.uiTest.indexOf("page") === 0 || appSettings.uiTest.indexOf("catalog-import") === 0 || appSettings.uiTest.indexOf("log") === 0 || appSettings.uiTest.indexOf("backup") === 0 || appSettings.uiTest.indexOf("probe") === 0
+        interval: 200; running: appSettings.uiTest.indexOf("librarian") === 0 || appSettings.uiTest.indexOf("consolidate") === 0 || appSettings.uiTest.indexOf("trash") === 0 || appSettings.uiTest.indexOf("editor") === 0 || appSettings.uiTest.indexOf("drum") === 0 || appSettings.uiTest.indexOf("perf") === 0 || appSettings.uiTest.indexOf("panel-edit") === 0 || appSettings.uiTest.indexOf("panel-mute") === 0 || appSettings.uiTest.indexOf("panel-act") === 0 || appSettings.uiTest.indexOf("instr") === 0 || appSettings.uiTest.indexOf("mirror") === 0 || appSettings.uiTest.indexOf("conn") === 0 || appSettings.uiTest.indexOf("lens") === 0 || appSettings.uiTest.indexOf("ab") === 0 || appSettings.uiTest.indexOf("settings") === 0 || appSettings.uiTest.indexOf("grid") === 0 || appSettings.uiTest.indexOf("gridcat") === 0 || appSettings.uiTest.indexOf("partvoice") === 0 || appSettings.uiTest.indexOf("master-new") === 0 || appSettings.uiTest.indexOf("multi-new") === 0 || appSettings.uiTest.indexOf("voice-new") === 0 || appSettings.uiTest.indexOf("catsearch") === 0 || appSettings.uiTest.indexOf("about") === 0 || appSettings.uiTest.indexOf("menu") === 0 || appSettings.uiTest.indexOf("editops") === 0 || appSettings.uiTest.indexOf("monitor") === 0 || appSettings.uiTest.indexOf("player") === 0 || appSettings.uiTest.indexOf("page") === 0 || appSettings.uiTest.indexOf("catalog-import") === 0 || appSettings.uiTest.indexOf("log") === 0 || appSettings.uiTest.indexOf("backup") === 0 || appSettings.uiTest.indexOf("probe") === 0
         onTriggered: {
             var t = appSettings.uiTest.split("|")
             // MIDI Player: "player|<file .mid>|play|<ms>" apre il brano, suona per <ms> e si ferma
@@ -501,6 +502,8 @@ ApplicationWindow {
                 if (t[1] === "read") { backupGate.reading = true; librarian.refreshMirror() }
             }
             if (t[0] === "log") { logDlg.openProblems(); if (t[1] === "day") logDlg.problemsView = false }
+            // Consolidamento e cestino del catalogo: "consolidate" | "trash" | "consolidate-apply" (applica la scelta proposta)
+            if (t[0] === "consolidate" || t[0] === "trash" || t[0] === "consolidate-apply") { pages.currentIndex = pages.tabCatalog; catalogDialogs.which = t[0]; catalogDialogs.start() }
             if (t[0] === "catalog-import") { pages.currentIndex = pages.tabCatalog; catalog.scanFolder("file://" + t[1]); catalogImport.start() }
             if (t[0] === "librarian" && t[1]) librarian.open("file://" + t[1])
             if (t[0] === "librarian-receive") librarian.receiveBanks([8, 64])

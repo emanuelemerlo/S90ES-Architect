@@ -194,6 +194,17 @@ Popup {
                 Btn { text: qsTr("Open folder"); onClicked: catalog.openArchiveFolder() }
             }
             Hint { visible: catalog.busy && catalog.progressText !== ""; text: catalog.progressText; color: Theme.warn }
+            RowLayout {
+                Label2 { text: qsTr("Bin") }
+                Combo {
+                    readonly property var values: [30, 60, 90, 180]
+                    model: [qsTr("30 days"), qsTr("60 days"), qsTr("90 days"), qsTr("180 days")]
+                    currentIndex: Math.max(0, values.indexOf(catalog.trashDays))
+                    onActivated: function(i) { catalog.trashDays = values[i] }
+                    Accessible.name: qsTr("Keep the files taken out of the catalogue for")
+                }
+            }
+            Hint { text: qsTr("Files taken out when consolidating the catalogue stay in its bin for this long, then they are deleted. The bin can be emptied before from the catalogue page.") }
 
             Section { text: qsTr("Log file") }
             RowLayout {

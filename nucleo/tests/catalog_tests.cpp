@@ -5,6 +5,7 @@
 #include "s90es/params.hpp"
 #include "s90es/ysfc.hpp"
 
+#include <algorithm>
 #include <fstream>
 
 #include <iostream>
@@ -110,6 +111,108 @@ int synthetic(const fs::path& work) {
     return failures ? 1 : 0;
 }
 
+// Consolidamento e cestino (ARC-45, 15/12/2026)
+void consolidation(const fs::path& work) {
+    std::error_code ec;
+    fs::remove_all(work, ec);
+    const fs::path src = work / "sorgente";
+    write_bytes(src / "Pack A" / "LIBA.S7V", voice_file(1, 4));
+    write_bytes(src / "Pack A" / "Note.txt", Bytes{'n', 'o', 't', 'a'});
+    write_bytes(src / "Pack A copia" / "LIBA.S7V", voice_file(1, 4));  // identico
+    write_bytes(src / "Pack A copia" / "Note.txt", Bytes{'n', 'o', 't', 'a'});
+    write_bytes(src / "Pack B" / "LIBB.S7V", voice_file(2, 3));
+    write_bytes(src / "Pack B" / "Unico.txt", Bytes{'u'});
+    write_bytes(src / "Pack C" / "LIBC1.S7V", voice_file(3, 2));
+    write_bytes(src / "Pack C" / "Sub" / "LIBC2.S7V", voice_file(4, 2));
+    const fs::path arch = work / "archivio";
+    Catalog cat = Catalog::open(arch);
+    Proposal p = scan(src);
+    cat.mark_known(p);
+    for (auto& pk : p.packages) pk.include = true;
+    for (auto& f : p.files) f.include = true;
+    CHECK(cat.import(p).errors.empty());
+    CHECK(cat.packages().size() == 4);
+    auto pkgId = [&](const Catalog& c, const std::string& name) {
+        for (const auto& pk : c.packages())
+            if (pk.name == name) return pk.id;
+        return -1;
+    };
+    auto fileIn = [&](const Catalog& c, int pkg, const std::string& ext) {
+        for (const auto& f : c.files())
+            if (f.package == pkg && f.archived.size() >= ext.size() && f.archived.compare(f.archived.size() - ext.size(), ext.size(), ext) == 0) return f.id;
+        return -1;
+    };
+    const int A = pkgId(cat, "Pack A"), copy = pkgId(cat, "Pack A copia");
+    CHECK(A > 0 && copy > 0);
+
+    // Gruppo dei file identici: si propone di tenere quello di Pack A (importato per primo)
+    const auto groups = cat.redundant();
+    CHECK(groups.size() == 1);
+    CHECK(groups.size() == 1 && groups[0].files.size() == 2 && groups[0].keep == fileIn(cat, A, ".S7V"));
+    const std::string key = cat.sounds().front().key;
+    CHECK(cat.copies(key) == 2);
+    const auto soundsBefore = cat.sounds().size();
+
+    // Via la copia: il suo documento identico la segue, il pacchetto resta vuoto e si toglie
+    const auto r = cat.consolidate({fileIn(cat, copy, ".S7V")}, "2026-12-15 23:30:00");
+    CHECK(r.errors.empty());
+    CHECK(r.files == 2 && r.sounds == 4 && r.packages == 1);
+    CHECK(cat.package(copy) == nullptr && cat.copies(key) == 1);
+    CHECK(cat.sounds().size() == soundsBefore - 4);
+    CHECK(cat.redundant().empty());
+    CHECK(fs::exists(arch / from_utf8(cat.file(fileIn(cat, A, ".S7V"))->archived)));  // il file di Pack A resta
+    {
+        Catalog reopened = Catalog::open(arch);
+        CHECK(reopened.package(copy) == nullptr && reopened.copies(key) == 1);
+        const auto t = reopened.trash();
+        CHECK(t.size() == 1 && t[0].files == 2 && t[0].sounds == 4 && t[0].packages == 1 && t[0].date == "2026-12-15");
+    }
+
+    // Ripristino: torna tutto, il cestino si svuota
+    const auto back = cat.restore(cat.trash().front().id);
+    CHECK(back.errors.empty() && back.files == 2 && back.sounds == 4 && back.packages == 1);
+    CHECK(cat.copies(key) == 2 && cat.sounds().size() == soundsBefore && cat.trash().empty());
+    CHECK(cat.redundant().size() == 1);
+
+    // Scadenza: 60 giorni
+    const int copy2 = pkgId(cat, "Pack A copia");
+    cat.consolidate({fileIn(cat, copy2, ".S7V")}, "2026-12-15 23:31:00");
+    CHECK(cat.purge_trash(60, "2027-02-12") == 0);  // 59 giorni
+    CHECK(cat.purge_trash(60, "2027-02-13") == 1);  // 60 giorni
+    CHECK(cat.trash().empty());
+
+    // File non condiviso: va fisicamente nel cestino con le cartelle rimaste vuote, e torna
+    const int C = pkgId(cat, "Pack C");
+    std::vector<int> cIds;
+    std::string cFile;
+    for (const auto& f : cat.files())
+        if (f.package == C && f.role == Role::Sounds) {
+            cIds.push_back(f.id);
+            if (f.archived.find("/Sub/") != std::string::npos) cFile = f.archived;
+        }
+    CHECK(cIds.size() == 2 && !cFile.empty());
+    const auto rc = cat.consolidate(cIds, "2026-12-16 08:00:00");
+    CHECK(rc.moved == 2 && rc.packages == 1);
+    CHECK(!fs::exists(arch / from_utf8(cFile)));
+    CHECK(fs::exists(arch / ".trash" / from_utf8(rc.batch) / "files" / from_utf8(cFile)));
+    CHECK(std::find(rc.folders.begin(), rc.folders.end(), "packages/Pack C") != rc.folders.end());
+    CHECK(std::find(rc.folders.begin(), rc.folders.end(), "packages/Pack C/Sub") != rc.folders.end());
+    CHECK(!fs::exists(arch / "packages" / "Pack C"));
+    const auto rcBack = cat.restore(rc.batch);
+    CHECK(rcBack.errors.empty() && rcBack.moved == 2 && fs::exists(arch / from_utf8(cFile)));
+    CHECK(pkgId(cat, "Pack C") > 0);
+
+    // Un documento unico non segue: Pack B resta con Unico.txt
+    const int B = pkgId(cat, "Pack B");
+    const auto rb = cat.consolidate({fileIn(cat, B, ".S7V")}, "2026-12-16 08:01:00");
+    CHECK(rb.files == 1 && rb.packages == 0 && cat.package(B) != nullptr);
+
+    // Svuota il cestino
+    cat.empty_trash();
+    CHECK(cat.trash().empty() && !fs::exists(arch / ".trash"));
+    fs::remove_all(work, ec);
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -117,6 +220,7 @@ int main(int argc, char** argv) {
     const fs::path work = fs::temp_directory_path() / "s90es_catalog_test";
     std::error_code ec;
     fs::remove_all(work, ec);
+    consolidation(work);
     if (!fs::is_directory(examples)) return synthetic(work);
 
     // Categorie e impronte

@@ -99,6 +99,20 @@ sequenceDiagram
 
 A **collection** is your own choice of sounds from different libraries, with no limit and in the order you like, for example "Live 2027" or "Pads". You create it with **New collection…** and fill it with **Put in a collection ▾** or by dragging sounds onto the collection. The order of the collection is the order they will have in the banks when you put it into a library. Deleting a collection does not delete the sounds.
 
+## Consolidating the catalogue
+
+The same file imported from more than one folder (for example a package copied twice) multiplies the copies of its sounds without adding anything. **Consolidate…**, under the list of libraries, shows the files **identical byte for byte** that are present more than once, in groups; the same command appears in the **Where … is** window when some copies of the sound come from such files.
+
+- Of each group one is proposed to stay (the package with more documents, then the one imported first) and the others to be taken out; change the choice with the boxes, but at least one file of each group stays. **Proposed choice** and **Keep all** reset the choice.
+- Each row says which folder the file was imported from; hover it to see where it is in the catalogue.
+- Files that only share some sounds are never touched: only identical files.
+- **Move to the bin** takes them out of the catalogue. If a package is left without files, its documents identical to ones that stay elsewhere follow it, and the package leaves the list; folders left empty go to the bin with the files.
+- Favourites, ratings, comments and collections are not lost: the sounds are the same as in the copy that stays.
+
+### The bin
+
+**Bin…** lists every consolidation with its date, how many files and sounds it took out and when it will be deleted. **Put back** brings back files, folders and packages as they were; **Empty the bin** deletes everything at once, after confirmation. Left alone, the bin empties itself after **60 days**: the time is chosen in **Settings › Sound catalogue › Bin** (30, 60, 90 or 180 days).
+
 ## Removing a library
 
 The **Remove the library from the catalogue** button, on the library's row on the left, removes it with its sounds and documents from the archive. Your original files are not touched.

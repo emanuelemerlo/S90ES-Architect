@@ -89,6 +89,9 @@ class CatalogController : public QObject {
     Q_PROPERTY(QVariantList collections READ collections NOTIFY collectionsChanged)  // {name, count, missing}
     Q_PROPERTY(int collectionFilter READ collectionFilter WRITE setCollectionFilter NOTIFY filterChanged)  // -1 = nessuna
     // Lavori in corso
+    // Cestino del consolidamento (ARC-45): giorni prima della cancellazione, lotti presenti
+    Q_PROPERTY(int trashDays READ trashDays WRITE setTrashDays NOTIFY trashChanged)
+    Q_PROPERTY(int trashCount READ trashCount NOTIFY trashChanged)
     Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
     Q_PROPERTY(double progress READ progress NOTIFY progressChanged)
     Q_PROPERTY(QString progressText READ progressText NOTIFY progressChanged)
@@ -177,6 +180,16 @@ public:
     Q_INVOKABLE void discardProposal();
     Q_INVOKABLE void cancel();
     Q_INVOKABLE void removePackage(int id);
+    // Consolidamento (ARC-45): file identici byte per byte presenti più volte. key: solo i gruppi con
+    // quel suono. Ogni gruppo: {hash, name, size, files: [{id, package, path, original, keep}]}
+    Q_INVOKABLE QVariantList redundantGroups(const QString& key = QString()) const;
+    Q_INVOKABLE QVariantMap consolidate(const QVariantList& fileIds);  // {files, sounds, packages, folders, errors}
+    Q_INVOKABLE QVariantList trashBatches() const;  // {id, date, expires, files, sounds, packages, size, paths}
+    Q_INVOKABLE void restoreTrash(const QString& id);
+    Q_INVOKABLE void emptyTrash();
+    int trashDays() const;
+    void setTrashDays(int days);
+    int trashCount() const;
 
     // Suono selezionato
     Q_INVOKABLE QVariantMap details(int row) const;
@@ -208,6 +221,7 @@ public:
 
 signals:
     void catalogChanged();
+    void trashChanged();
     void filterChanged();
     void busyChanged();
     void progressChanged();
@@ -228,6 +242,7 @@ private:
     void loadCollections();
     void saveCollections();
     int resolve(const CollItem& it) const;  // indice del suono, -1 se manca
+    void purgeTrash();                       // lotti del cestino scaduti (trashDays)
     std::vector<Collection> colls_;
     int collection_ = -1;
     bool openArchive(const QString& dir);
