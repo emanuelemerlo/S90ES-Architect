@@ -154,6 +154,12 @@ Popup {
                 Label2 { text: qsTr("Editors") }
                 Check { text: qsTr("Show the SysEx address of the parameters (debug)"); checked: appSettings.showAddresses; onToggled: appSettings.showAddresses = checked }
             }
+
+            // Modalità sviluppatore (EDC-58): nella colonna di sinistra, che ha spazio; a destra
+            // la finestra non bastava più e compariva lo scorrimento
+            Section { text: qsTr("Developer") }
+            Check { text: qsTr("Developer mode: instrument tests in the ⚙ menu"); checked: appSettings.developerMode; onToggled: appSettings.developerMode = checked }
+            Hint { text: qsTr("Tests that measure how the instrument answers, with a report to send to the developer. They change mode and program for a couple of minutes, then put back what was chosen.") }
         }
         ColumnLayout {
             Layout.fillWidth: true; Layout.alignment: Qt.AlignTop
@@ -218,10 +224,6 @@ Popup {
                 Text { id: logNote; color: Theme.textDim; font.pixelSize: 12; Layout.fillWidth: true; elide: Text.ElideRight }
             }
 
-            // Modalità sviluppatore (EDC-58)
-            Section { text: qsTr("Developer") }
-            Check { text: qsTr("Developer mode: instrument tests in the ⚙ menu"); checked: appSettings.developerMode; onToggled: appSettings.developerMode = checked }
-            Hint { text: qsTr("Tests that measure how the instrument answers, with a report to send to the developer. They change mode and program for a couple of minutes, then put back what was chosen.") }
 
             // Aggiornamenti (specifica 13, UPD-03, UPD-04, UPD-10)
             Section { text: qsTr("Updates") }

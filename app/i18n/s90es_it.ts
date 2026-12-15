@@ -4368,7 +4368,7 @@
       <translation>Riapri</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="752" />
+      <location filename="../qml/Main.qml" line="757" />
       <source>Choose a sound in the Catalogue and press Edit: it opens in the editor. Undo there goes back to the previous one.</source>
       <translation>Scegli un suono nel Catalogo e premi Modifica: si apre nell'editor. Lì Annulla torna a quello di prima.</translation>
     </message>
@@ -4397,7 +4397,7 @@
       <translation>Licenza</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="679" />
+      <location filename="../qml/Main.qml" line="684" />
       <source>The manual could not be opened</source>
       <translation>Non è stato possibile aprire il manuale</translation>
     </message>
@@ -5003,7 +5003,7 @@
     <message>
       <location filename="../src/patch_editor_controller.cpp" line="240" />
       <location filename="../src/patch_editor_controller.cpp" line="1310" />
-      <location filename="../src/patch_editor_controller.cpp" line="2233" />
+      <location filename="../src/patch_editor_controller.cpp" line="2234" />
       <source>Instrument edit buffer</source>
       <translation>Edit buffer dello strumento</translation>
     </message>
@@ -5103,7 +5103,7 @@
     <message>
       <location filename="../src/patch_editor_controller.cpp" line="240" />
       <location filename="../src/patch_editor_controller.cpp" line="1310" />
-      <location filename="../src/patch_editor_controller.cpp" line="2233" />
+      <location filename="../src/patch_editor_controller.cpp" line="2234" />
       <source>Simulator edit buffer</source>
       <translation>Edit buffer del simulatore</translation>
     </message>
@@ -5276,17 +5276,17 @@
       <translation>Zittita solo nell'app: lo strumento la sente quando è collegato e Live è acceso.</translation>
     </message>
     <message>
-      <location filename="../src/patch_editor_controller.cpp" line="2144" />
+      <location filename="../src/patch_editor_controller.cpp" line="2145" />
       <source>A preset opens only with the instrument connected: it is read from the instrument.</source>
       <translation>Un preset si apre solo con lo strumento collegato: si legge dallo strumento.</translation>
     </message>
     <message>
-      <location filename="../src/patch_editor_controller.cpp" line="2145" />
+      <location filename="../src/patch_editor_controller.cpp" line="2146" />
       <source>Connect the instrument, or open in the Librarian the library with this position.</source>
       <translation>Collega lo strumento, oppure apri nel Librarian la libreria con questa posizione.</translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/patch_editor_controller.cpp" line="2193" />
+      <location filename="../src/patch_editor_controller.cpp" line="2194" />
       <source>%n user voice(s) copied from the instrument into the library.</source>
       <translation>
         <numerusform>%n voce utente copiata dallo strumento nella libreria.</numerusform>
@@ -5294,22 +5294,22 @@
       </translation>
     </message>
     <message>
-      <location filename="../src/patch_editor_controller.cpp" line="2220" />
+      <location filename="../src/patch_editor_controller.cpp" line="2221" />
       <source>Reconnected: the instrument still has “%1” as in the application.</source>
       <translation>Ricollegato: lo strumento ha ancora «%1» come nell'applicazione.</translation>
     </message>
     <message>
-      <location filename="../src/patch_editor_controller.cpp" line="2234" />
+      <location filename="../src/patch_editor_controller.cpp" line="2235" />
       <source>Kept the instrument's version: “%1”.</source>
       <translation>Tenuta la versione dello strumento: «%1».</translation>
     </message>
     <message>
-      <location filename="../src/patch_editor_controller.cpp" line="2249" />
+      <location filename="../src/patch_editor_controller.cpp" line="2250" />
       <source>Restored on the instrument and checked.</source>
       <translation>Ripristinato sullo strumento e controllato.</translation>
     </message>
     <message>
-      <location filename="../src/patch_editor_controller.cpp" line="2249" />
+      <location filename="../src/patch_editor_controller.cpp" line="2250" />
       <source>Sent to the instrument, but the check read something different: try Send again.</source>
       <translation>Inviato allo strumento, ma il controllo ha letto qualcosa di diverso: riprova Invia.</translation>
     </message>
@@ -8574,12 +8574,12 @@ Poi scrivi il nome che vedi sul display e premi Leggi.</translation>
       <translation>Mostra l'indirizzo SysEx dei parametri (debug)</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="163" />
+      <location filename="../qml/SettingsDialog.qml" line="169" />
       <source>Sound catalogue</source>
       <translation>Catalogo Suoni</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="164" />
+      <location filename="../qml/SettingsDialog.qml" line="170" />
       <source>Imported libraries are copied into this folder, with your favourites, ratings and comments; the original files are not touched.</source>
       <translation>Le librerie importate si copiano in questa cartella, con preferiti, valutazioni e commenti; i file originali non si toccano.</translation>
     </message>
@@ -8661,289 +8661,289 @@ Poi scrivi il nome che vedi sul display e premi Leggi.</translation>
       <translation>Il pannello dello strumento resta com'è, come l'S90 ES.</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="166" />
+      <location filename="../qml/SettingsDialog.qml" line="172" />
       <source>Who can use it</source>
       <translation>Chi lo usa</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="168" />
+      <location filename="../qml/SettingsDialog.qml" line="174" />
       <source>Only me</source>
       <translation>Solo io</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="174" />
+      <location filename="../qml/SettingsDialog.qml" line="180" />
       <source>All users</source>
       <translation>Tutti gli utenti</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="178" />
+      <location filename="../qml/SettingsDialog.qml" line="184" />
       <source>Other folder…</source>
       <translation>Altra cartella…</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="181" />
+      <location filename="../qml/SettingsDialog.qml" line="187" />
       <source>In your Documents: only your user account sees it (default).</source>
       <translation>Nei tuoi Documenti: lo vede solo il tuo utente (predefinito).</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="182" />
+      <location filename="../qml/SettingsDialog.qml" line="188" />
       <source>In the computer's shared folder: every user of the computer works on the same catalogue.</source>
       <translation>Nella cartella condivisa del computer: tutti gli utenti del computer lavorano sullo stesso catalogo.</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="183" />
+      <location filename="../qml/SettingsDialog.qml" line="189" />
       <source>A folder you chose.</source>
       <translation>Una cartella scelta da te.</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="192" />
+      <location filename="../qml/SettingsDialog.qml" line="198" />
       <source>Log file</source>
       <translation>Log su file</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="194" />
+      <location filename="../qml/SettingsDialog.qml" line="200" />
       <source>Keep log files for</source>
       <translation>Conserva i log per</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="197" />
+      <location filename="../qml/SettingsDialog.qml" line="203" />
       <source>7 days</source>
       <translation>7 giorni</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="197" />
+      <location filename="../qml/SettingsDialog.qml" line="203" />
       <source>14 days</source>
       <translation>14 giorni</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="197" />
+      <location filename="../qml/SettingsDialog.qml" line="203" />
       <source>30 days</source>
       <translation>30 giorni</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="197" />
+      <location filename="../qml/SettingsDialog.qml" line="203" />
       <source>90 days</source>
       <translation>90 giorni</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="197" />
+      <location filename="../qml/SettingsDialog.qml" line="203" />
       <source>Always</source>
       <translation>Sempre</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="203" />
+      <location filename="../qml/SettingsDialog.qml" line="209" />
       <source>MIDI traffic</source>
       <translation>Traffico MIDI</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="204" />
+      <location filename="../qml/SettingsDialog.qml" line="210" />
       <source>Write every MIDI message in the log</source>
       <translation>Scrivi nel log ogni messaggio MIDI</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="206" />
+      <location filename="../qml/SettingsDialog.qml" line="212" />
       <source>One file a day; older files are deleted when the application starts. Long SysEx messages are shortened to their first bytes.</source>
       <translation>Un file al giorno; quelli più vecchi si cancellano all'avvio dell'applicazione. I SysEx lunghi si accorciano ai primi byte.</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="210" />
+      <location filename="../qml/SettingsDialog.qml" line="216" />
       <source>Show the log…</source>
       <translation>Mostra il log…</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="216" />
+      <location filename="../qml/SettingsDialog.qml" line="222" />
       <source>Copy today's log</source>
       <translation>Copia il log di oggi</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="216" />
+      <location filename="../qml/SettingsDialog.qml" line="222" />
       <source>Copied: paste it into your report.</source>
       <translation>Copiato: incollalo nella tua segnalazione.</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="216" />
+      <location filename="../qml/SettingsDialog.qml" line="222" />
       <source>There is no log for today yet.</source>
       <translation>Non c'è ancora un log di oggi.</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="217" />
+      <location filename="../qml/SettingsDialog.qml" line="223" />
       <source>Save today's log…</source>
       <translation>Salva il log di oggi…</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="222" />
+      <location filename="../qml/SettingsDialog.qml" line="160" />
       <source>Developer</source>
       <translation>Sviluppatore</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="223" />
+      <location filename="../qml/SettingsDialog.qml" line="161" />
       <source>Developer mode: instrument tests in the ⚙ menu</source>
       <translation>Modalità sviluppatore: prove con lo strumento nel menu ⚙</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="224" />
+      <location filename="../qml/SettingsDialog.qml" line="162" />
       <source>Tests that measure how the instrument answers, with a report to send to the developer. They change mode and program for a couple of minutes, then put back what was chosen.</source>
       <translation>Prove che misurano come risponde lo strumento, con un rapporto da mandare allo sviluppatore. Per un paio di minuti cambiano modo e programma, poi rimettono ciò che era scelto.</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="227" />
+      <location filename="../qml/SettingsDialog.qml" line="229" />
       <source>Updates</source>
       <translation>Aggiornamenti</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="229" />
+      <location filename="../qml/SettingsDialog.qml" line="231" />
       <source>New versions</source>
       <translation>Versioni nuove</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="230" />
+      <location filename="../qml/SettingsDialog.qml" line="232" />
       <source>Ask</source>
       <translation>Chiedi</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="231" />
+      <location filename="../qml/SettingsDialog.qml" line="233" />
       <source>Automatic</source>
       <translation>Automatico</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="232" />
+      <location filename="../qml/SettingsDialog.qml" line="234" />
       <source>Don't check</source>
       <translation>Non controllare</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="235" />
+      <location filename="../qml/SettingsDialog.qml" line="237" />
       <source>Channel</source>
       <translation>Canale</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="236" />
+      <location filename="../qml/SettingsDialog.qml" line="238" />
       <source>Final versions</source>
       <translation>Versioni finali</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="237" />
+      <location filename="../qml/SettingsDialog.qml" line="239" />
       <source>Also betas</source>
       <translation>Anche le beta</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="239" />
+      <location filename="../qml/SettingsDialog.qml" line="241" />
       <source>Check now</source>
       <translation>Controlla ora</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="242" />
+      <location filename="../qml/SettingsDialog.qml" line="244" />
       <source>Once a day the app reads the list of releases on GitHub; it sends nothing about you, your computer or how you use it.</source>
       <translation>Una volta al giorno l'app legge l'elenco delle versioni su GitHub; non invia nulla su di te, sul computer o su come la usi.</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="243" />
+      <location filename="../qml/SettingsDialog.qml" line="245" />
       <source>Last check: %1.</source>
       <translation>Ultimo controllo: %1.</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="248" />
+      <location filename="../qml/SettingsDialog.qml" line="250" />
       <source>Previous version</source>
       <translation>Versione precedente</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="250" />
+      <location filename="../qml/SettingsDialog.qml" line="252" />
       <source>Go back to %1…</source>
       <translation>Torna alla %1…</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="270" />
+      <location filename="../qml/SettingsDialog.qml" line="272" />
       <source>Close the app and go back to version %1? Libraries, catalogue and settings stay as they are. The app will not propose %2 again until a newer version comes out.</source>
       <translation>Chiudere l'app e tornare alla versione %1? Librerie, catalogo e impostazioni restano come sono. L'app non riproporrà la %2 finché non esce una versione più nuova.</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="276" />
+      <location filename="../qml/SettingsDialog.qml" line="278" />
       <source>Go back to %1</source>
       <translation>Torna alla %1</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="282" />
+      <location filename="../qml/SettingsDialog.qml" line="284" />
       <source>Save today's log</source>
       <translation>Salva il log di oggi</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="284" />
+      <location filename="../qml/SettingsDialog.qml" line="286" />
       <source>Log (*.log)</source>
       <translation>Log (*.log)</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="285" />
+      <location filename="../qml/SettingsDialog.qml" line="287" />
       <source>Saved.</source>
       <translation>Salvato.</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="285" />
+      <location filename="../qml/SettingsDialog.qml" line="287" />
       <source>Could not save the log.</source>
       <translation>Non è stato possibile salvare il log.</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="289" />
+      <location filename="../qml/SettingsDialog.qml" line="291" />
       <source>Folder for the sound catalogue</source>
       <translation>Cartella del Catalogo Suoni</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="302" />
+      <location filename="../qml/SettingsDialog.qml" line="304" />
       <source>Sound catalogue folder</source>
       <translation>Cartella del Catalogo Suoni</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="320" />
+      <location filename="../qml/SettingsDialog.qml" line="322" />
       <source>The folder is empty. You can move the current catalogue here (it is copied, then removed from the old folder only if the copy is complete) or start an empty catalogue, leaving the current one where it is.</source>
       <translation>La cartella è vuota. Puoi spostarci il catalogo attuale (si copia, poi si toglie dalla vecchia cartella solo se la copia è completa) oppure iniziare un catalogo vuoto, lasciando quello attuale dov'è.</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="321" />
+      <location filename="../qml/SettingsDialog.qml" line="323" />
       <source>The folder already contains a sound catalogue: the application will use it. The current catalogue stays where it is and you can go back to it later.</source>
       <translation>La cartella contiene già un Catalogo Suoni: l'applicazione userà quello. Il catalogo attuale resta dov'è e ci puoi tornare in seguito.</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="322" />
+      <location filename="../qml/SettingsDialog.qml" line="324" />
       <source>This is already the catalogue folder.</source>
       <translation>È già la cartella del catalogo.</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="323" />
+      <location filename="../qml/SettingsDialog.qml" line="325" />
       <source>The folder is inside the current catalogue, or contains it: choose another one.</source>
       <translation>La cartella è dentro il catalogo attuale, o lo contiene: scegline un'altra.</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="325" />
+      <location filename="../qml/SettingsDialog.qml" line="327" />
       <source>The shared folder does not exist or you cannot write in it. An administrator has to create it once and give write permission to the users of the instrument, for example: sudo mkdir -p "%1" &amp;&amp; sudo chgrp users "%1" &amp;&amp; sudo chmod 2775 "%1"</source>
       <translation>La cartella condivisa non esiste o non puoi scriverci. Un amministratore deve crearla una volta e dare il permesso di scrittura agli utenti dello strumento, per esempio: sudo mkdir -p "%1" &amp;&amp; sudo chgrp users "%1" &amp;&amp; sudo chmod 2775 "%1"</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="326" />
+      <location filename="../qml/SettingsDialog.qml" line="328" />
       <source>The application cannot write in this folder: choose another one.</source>
       <translation>L'applicazione non può scrivere in questa cartella: scegline un'altra.</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="275" />
-      <location filename="../qml/SettingsDialog.qml" line="332" />
+      <location filename="../qml/SettingsDialog.qml" line="277" />
+      <location filename="../qml/SettingsDialog.qml" line="334" />
       <source>Cancel</source>
       <translation>Annulla</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="334" />
+      <location filename="../qml/SettingsDialog.qml" line="336" />
       <source>Start an empty catalogue</source>
       <translation>Inizia un catalogo vuoto</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="338" />
+      <location filename="../qml/SettingsDialog.qml" line="340" />
       <source>Use this catalogue</source>
       <translation>Usa questo catalogo</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="342" />
+      <location filename="../qml/SettingsDialog.qml" line="344" />
       <source>Move the catalogue here</source>
       <translation>Sposta qui il catalogo</translation>
     </message>
     <message>
-      <location filename="../qml/SettingsDialog.qml" line="188" />
-      <location filename="../qml/SettingsDialog.qml" line="211" />
+      <location filename="../qml/SettingsDialog.qml" line="194" />
+      <location filename="../qml/SettingsDialog.qml" line="217" />
       <source>Open folder</source>
       <translation>Apri la cartella</translation>
     </message>
@@ -9195,57 +9195,57 @@ Poi scrivi il nome che vedi sul display e premi Leggi.</translation>
   <context>
     <name>TransferBadge</name>
     <message>
-      <location filename="../qml/TransferBadge.qml" line="13" />
+      <location filename="../qml/TransferBadge.qml" line="14" />
       <source>Teaching the S90 ES something new…</source>
       <translation>Sto insegnando qualcosa di nuovo all'S90 ES…</translation>
     </message>
     <message>
-      <location filename="../qml/TransferBadge.qml" line="13" />
+      <location filename="../qml/TransferBadge.qml" line="14" />
       <source>Bytes on their way to the S90 ES…</source>
       <translation>Byte in viaggio verso l'S90 ES…</translation>
     </message>
     <message>
-      <location filename="../qml/TransferBadge.qml" line="13" />
+      <location filename="../qml/TransferBadge.qml" line="14" />
       <source>Shh, the S90 ES is listening…</source>
       <translation>Sst, l'S90 ES sta ascoltando…</translation>
     </message>
     <message>
-      <location filename="../qml/TransferBadge.qml" line="14" />
+      <location filename="../qml/TransferBadge.qml" line="15" />
       <source>The S90 ES is telling its secrets…</source>
       <translation>L'S90 ES sta raccontando i suoi segreti…</translation>
     </message>
     <message>
-      <location filename="../qml/TransferBadge.qml" line="14" />
+      <location filename="../qml/TransferBadge.qml" line="15" />
       <source>Bytes coming down the MIDI cable…</source>
       <translation>Byte in arrivo lungo il cavo MIDI…</translation>
     </message>
     <message>
-      <location filename="../qml/TransferBadge.qml" line="14" />
+      <location filename="../qml/TransferBadge.qml" line="15" />
       <source>31,250 bits per second, as fast as 1983 allows…</source>
       <translation>31.250 bit al secondo, veloce come il 1983 permette…</translation>
     </message>
     <message>
-      <location filename="../qml/TransferBadge.qml" line="33" />
+      <location filename="../qml/TransferBadge.qml" line="30" />
       <source>%1 bytes</source>
       <translation>%1 byte</translation>
     </message>
     <message>
-      <location filename="../qml/TransferBadge.qml" line="33" />
+      <location filename="../qml/TransferBadge.qml" line="30" />
       <source>%1 KB</source>
       <translation>%1 KB</translation>
     </message>
     <message>
-      <location filename="../qml/TransferBadge.qml" line="41" />
+      <location filename="../qml/TransferBadge.qml" line="39" />
       <source>Data transfer with the instrument in progress: until it ends, the S90 ES may answer keys and notes with some delay.</source>
       <translation>Trasferimento di dati con lo strumento in corso: finché non finisce, l'S90 ES può rispondere in ritardo a tasti e note.</translation>
     </message>
     <message>
-      <location filename="../qml/TransferBadge.qml" line="45" />
+      <location filename="../qml/TransferBadge.qml" line="43" />
       <source>Writing to the instrument</source>
       <translation>Scrittura nello strumento</translation>
     </message>
     <message>
-      <location filename="../qml/TransferBadge.qml" line="45" />
+      <location filename="../qml/TransferBadge.qml" line="43" />
       <source>Reading from the instrument</source>
       <translation>Lettura dallo strumento</translation>
     </message>
