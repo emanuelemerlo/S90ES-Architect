@@ -408,13 +408,14 @@ void MidiController::sendShort(std::initializer_list<int> bytes, const QString& 
     if (service_.send_short(b).empty()) { setLast(text); trackActivity(b.data(), b.size()); }
 }
 
-void MidiController::setProbing(bool on, std::function<void(bool, s90es::ByteView, qint64)> tap) {
+void MidiController::setProbing(bool on, bool resync) {
+    if (on == probing_) return;
     probing_ = on;
-    probeTap_ = on ? std::move(tap) : nullptr;
     syncDue_ = 0;
-    syncPending_ = false;
-    if (!on) syncPending_ = true;  // finite le prove: ci si riallinea con lo strumento
+    syncPending_ = !on && resync;  // finite le prove: ci si riallinea con lo strumento
 }
+
+void MidiController::setProbeTap(std::function<void(bool, s90es::ByteView, qint64)> tap) { probeTap_ = std::move(tap); }
 
 void MidiController::noteBulk(bool out, std::size_t n) {
     (out ? lastBulkOut_ : lastBulkIn_) = clock_.elapsed();

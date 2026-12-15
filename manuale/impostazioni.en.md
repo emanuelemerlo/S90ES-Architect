@@ -82,16 +82,26 @@ To report a problem: **Settings › Copy today's log** (and paste it into the re
 
 ## Instrument tests (developer mode)
 
-In **⚙ › Application settings › Developer** you can turn on **developer mode**: **Instrument tests…** appears in the ⚙ menu. The tests measure how the instrument answers, and their results can be sent to the developer.
+In **⚙ › Application settings › Developer** you can turn on **developer mode**: **Instrument tests…** appears in the ⚙ menu, a complete session of tests to send to the developer.
 
-**Start the tests** does everything by itself in about two minutes; meanwhile do not touch the instrument:
+Choose the tests (all, the automatic ones only, or one by one) and press **Start the tests**:
 
-- **R1 – Answers in each mode**: in VOICE (with a voice and with a kit), PERFORM, MULTI and MASTER, which edit buffers answer the app's request;
-- **R2 – Response times**: how long the answer takes with the instrument idle and right after a program change.
+| Group | What it tests |
+| --- | --- |
+| A Connection | preparation (how it is connected, DeviceNo and channel on the instrument), ports, identity and times, Device Number |
+| B Reading | edit buffer of each type, Model ID 7F 00, one position per bank, safety copy of the user memory, ARPEGGIO switch |
+| C Current program | the edit buffer and the app follow the voice or kit chosen on the instrument (with the app's time), Program Change from the computer in the four modes |
+| D Factory data | 176 preset programs compared with the catalogue ranges |
+| E Panel | what the instrument transmits from its keys, sliders and modes; Bulk Dump started on the instrument |
+| F Writes | Parameter Change, Send and Store on a test position, always put back |
+| H Settings | reading the UTILITY settings and one change put back |
+| N Non-regression | choices made in the app (panel, editor, modes) align the app with a single reading, in the expected time |
+| P Performance | which edit buffers answer in each mode, response times, reading speed and app responsiveness |
+| G Checks in the app | fifteen checks to do in the app (editors, mixer, Librarian, indicator…): the window gets small and you record the result |
 
-The tests write nothing in the instrument's memory: they change mode and program and at the end put back what was chosen, including the edit buffer with any unsaved changes. While they run the app makes no automatic readings. **Stop** jumps to the final operations that put back the initial state.
+Guided tests (✋) ask you to do something on the instrument or in the app; listening ones (👂) record what the instrument transmits until you press **Done**. Writes (✎) happen only with **Allow the writes**, and each one asks again before it starts. At the start what is chosen on the instrument is read, and at the end it is put back, including the edit buffer with any unsaved changes. **Stop** ends the current test and puts back the initial state.
 
-At the end the window shows the results and **what follows** for the app; the full report (with the tables of times) is a file in the log folder: **Open the report**, or **Copy the report** to paste it into a message.
+At the end the window shows the results and **what follows** for the app. Everything goes into a `tests-<date>-<time>` folder in the log folder and into a **zip to send**: full report, summary, results in JSON, MIDI traffic with the time of each byte, the data read and the app logs of the last three days. **Copy the summary** puts it on the clipboard.
 
 ## Updates
 

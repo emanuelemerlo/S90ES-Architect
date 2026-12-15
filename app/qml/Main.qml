@@ -620,7 +620,7 @@ ApplicationWindow {
                 if (t[2] === "help") instrDlg.pages.forEach(function(pg) { pg.rows.forEach(function(r) { console.log("HELP", r.id, r.name, "|", instrumentSettings.help(r.id, "it") !== "" ? "ok" : "MANCA") }) })
             }
             // Azioni del pannello in fila: "panel-act|mode:UTILITY|app:EDIT"
-            if (t[0] === "probe") { appSettings.developerMode = true; probeDlg.test() }
+            if (t[0] === "probe") { appSettings.developerMode = true; probeDlg.autoAnswer = true; probeDlg.test(t[1] ? t[1].split(",") : []) }
             if (t[0] === "panel-act") { pages.currentIndex = pages.tabPanel; panelActs.todo = t.slice(1); panelActs.next() }
             if (t[0] === "panel-edit") {
                 // Pannello in modo EDIT sulla voce aperta dal Librarian

@@ -163,9 +163,11 @@ public:
     void trackActivity(const std::uint8_t* m, std::size_t n);
 public:
     bool transferring() const { return transferring_; }
-    // Prove con lo strumento (EDC-58): niente letture automatiche (rilettura, ARPEGGIO, master) e ogni
-    // messaggio passa all'aggancio con il tempo; spegnendo ci si riallinea con lo strumento
-    void setProbing(bool on, std::function<void(bool, s90es::ByteView, qint64)> tap = nullptr);
+    // Prove con lo strumento (EDC-58): setProbing sospende le letture automatiche (rilettura, ARPEGGIO,
+    // master) e i messaggi SysEx non richiesti; riaccendendo ci si riallinea (resync). L'aggancio riceve
+    // ogni messaggio inviato e ricevuto, con il tempo, finché non lo si toglie.
+    void setProbing(bool on, bool resync = true);
+    void setProbeTap(std::function<void(bool, s90es::ByteView, qint64)> tap);
     bool probing() const { return probing_; }
     int currentBank() const { return currentBank_; }      // posizione di ciò che è scelto (-1 se non nota)
     int currentNumber() const { return currentNumber_; }

@@ -115,6 +115,7 @@ int main(int argc, char* argv[]) {
 
     UpdateController updater;   // aggiornamenti (specifica 13); prima del motore QML, che lo usa
     ProbeController probe(&midi);   // prove con lo strumento (EDC-58, modalità sviluppatore); prima del motore QML
+    probe.setEditors(&voiceEditor, &librarian);
     OptionHelp optionHelp(&settings);   // spiegazioni delle voci delle liste dell'editor
     LogViewer logViewer;           // visualizzatore dei log (EDC-59)
     QQmlApplicationEngine engine;
