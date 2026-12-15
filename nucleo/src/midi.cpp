@@ -380,22 +380,25 @@ Message Service::read_current(PatchCallback cb, Clock now, std::optional<PatchKi
     if (playback_) return msg("midi.playback");
     if (job_) return msg("midi.busy");
     Job j;
-    // Prima il master: in MASTER lo strumento potrebbe rispondere anche per la voce o la performance
-    // che il master richiama (da verificare), mentre negli altri modi il master non risponde mai
-    j.expect = PatchKind::Master;
-    j.request = make_dump_request(s_.device, {0x0E, edit_buffer_bank(PatchKind::Master), 0});
+    // Risponde solo l'edit buffer del modo in cui si trova lo strumento (prove del 4/12/2026), con
+    // un'eccezione: in MULTI risponde anche la voce (della parte). Ogni richiesta senza risposta costa
+    // un'attesa di 0,8 s (l'intestazione arriva in circa 100 ms).
+    // Senza indicazioni: prima il master, poi il multi prima della voce (prove B1 dell'8/12/2026).
+    // Con il tipo atteso (il modo è noto all'app, vedi MidiController) si chiede quello per primo:
+    // se il modo è un altro non risponde, e si prosegue con il master e gli altri.
+    std::vector<PatchKind> order{PatchKind::Master, PatchKind::Multi, PatchKind::NormalVoice, PatchKind::DrumKit, PatchKind::Performance};
+    if (prefer) {
+        std::erase(order, *prefer);
+        order.insert(order.begin(), *prefer);
+    }
+    j.expect = order.front();
+    j.request = make_dump_request(s_.device, {0x0E, edit_buffer_bank(order.front()), 0});
     j.out.push_back(j.request);
     j.retries = 0;
-    j.timeout_ms = std::min(s_.timeout_ms, 800);  // l'intestazione arriva in circa 100 ms
+    j.timeout_ms = std::min(s_.timeout_ms, 800);
     j.quiet = true;
-    // Multi prima della voce: in MULTI risponde anche l'edit buffer della voce (la voce della parte),
-    // mentre in VOICE il multi non risponde (prove B1 dell'8/12/2026)
-    j.next = {PatchKind::Multi, PatchKind::NormalVoice, PatchKind::DrumKit, PatchKind::Performance};
-    if (prefer && *prefer != PatchKind::Master) {
-        std::erase(j.next, *prefer);
-        j.next.insert(j.next.begin(), *prefer);
-    }
-    j.total = int(layout(PatchKind::Master).size());
+    j.next.assign(order.begin() + 1, order.end());
+    j.total = int(layout(order.front()).size());
     j.next_send = now;
     j.on_patch = std::move(cb);
     job_ = std::move(j);

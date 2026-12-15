@@ -14,6 +14,8 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 - During long transfers with the instrument a small animated keyboard at the top shows that data is moving (and that the instrument may answer late until it ends).
 - **PyPI**: `pipx install s90es-architect` installs the same app as the releases (Windows, Linux, macOS); installed this way it does not update itself, pip does.
 - MIDI Player: the channels are in a full-height column next to the set list; clicking a row shows that channel on the keyboard.
+- Developer mode (⚙ › Application settings › Developer): **Instrument tests…** measures which edit buffer answers in each mode and how long the answers take, then puts back what was chosen and writes a report.
+- Faster alignment after a sound change: the app asks first for the edit buffer of the mode it expects (no 1.6 s of unanswered requests), a recalled user memory is no longer read a second time, and an editor choosing a position uses the app's own reading instead of reading the edit buffer again.
 - Less MIDI traffic after a sound change: the app no longer reads other memories with the same name nor the edit buffer twice; a preset is not read at all, a user memory once; the ARPEGGIO switch is checked every 2 s and not during a change.
 
 ## 1.0.0-beta.2 — 11 December 2026

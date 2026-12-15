@@ -80,6 +80,19 @@ The app writes **one log file a day** in its data folder (subfolder `logs`); tho
 
 To report a problem: **Settings › Copy today's log** (and paste it into the report) or **Save today's log…**, better with **Write every MIDI message in the log** on while you repeat the operation. See also [Reporting a problem](problemi.md#reporting-a-problem).
 
+## Instrument tests (developer mode)
+
+In **⚙ › Application settings › Developer** you can turn on **developer mode**: **Instrument tests…** appears in the ⚙ menu. The tests measure how the instrument answers, and their results can be sent to the developer.
+
+**Start the tests** does everything by itself in about two minutes; meanwhile do not touch the instrument:
+
+- **R1 – Answers in each mode**: in VOICE (with a voice and with a kit), PERFORM, MULTI and MASTER, which edit buffers answer the app's request;
+- **R2 – Response times**: how long the answer takes with the instrument idle and right after a program change.
+
+The tests write nothing in the instrument's memory: they change mode and program and at the end put back what was chosen, including the edit buffer with any unsaved changes. While they run the app makes no automatic readings. **Stop** jumps to the final operations that put back the initial state.
+
+At the end the window shows the results and **what follows** for the app; the full report (with the tables of times) is a file in the log folder: **Open the report**, or **Copy the report** to paste it into a message.
+
 ## Updates
 
 Once a day, shortly after starting, the app looks on GitHub for a new version. It only reads the list of releases: it sends nothing about you, your computer or how you use the app. Without a network it says nothing and tries again the next day. To check at once: **⚙ › Check for updates…**, or **Check now** in Settings or in **About**.

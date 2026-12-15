@@ -209,6 +209,11 @@ void test_requests() {
         r.svc.read_current([&](auto p, auto& m) { cur = p; e = m; }, r.now);
         r.run(8000);
         CHECK(cur && cur->kind() == PatchKind::Master && r.svc.state() == State::Online);
+        // In MASTER la voce attesa non risponde: si passa al master
+        cur.reset();
+        r.svc.read_current([&](auto p, auto& m) { cur = p; e = m; }, r.now, PatchKind::NormalVoice);
+        r.run(8000);
+        CHECK(cur && cur->kind() == PatchKind::Master);
         // MULTI: risponde anche l'edit buffer della voce; con il modo indicato si legge il multi
         r.svc.parameter_change({0x0A, 0x00, 0x01}, Bytes{3});
         r.run(100);
@@ -220,6 +225,11 @@ void test_requests() {
         r.svc.read_current([&](auto p, auto& m) { cur = p; e = m; }, r.now, PatchKind::Multi);
         r.run(8000);
         CHECK(cur && cur->kind() == PatchKind::Multi && r.svc.state() == State::Online);
+        // Tipo atteso sbagliato (performance in MULTI): non risponde, si prosegue e si trova il multi
+        cur.reset();
+        r.svc.read_current([&](auto p, auto& m) { cur = p; e = m; }, r.now, PatchKind::Performance);
+        r.run(8000);
+        CHECK(cur && cur->kind() == PatchKind::Multi);
         r.svc.parameter_change({0x0A, 0x00, 0x01}, Bytes{4});
         r.run(100);
         // Interfaccia bloccata (log 4/12/2026): la richiesta parte con l'ora dell'ultimo ciclo, poi il

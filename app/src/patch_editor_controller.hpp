@@ -146,6 +146,8 @@ public:
 
     // Strumento e altri moduli
     Q_INVOKABLE void receive();                   // legge l'edit buffer
+    void takeFromInstrument(const s90es::Patch& read);  // l'edit buffer letto entra nell'editor
+    void awaitFromInstrument();                   // la prossima rilettura del controller MIDI entra qui
     Q_INVOKABLE void send();                      // invia tutto all'edit buffer
     Q_INVOKABLE void store(int bank, int number, bool force);  // bank: indice in storeBanks
     Q_INVOKABLE bool libraryHasMine(int index) const;  // la posizione del Librarian contiene il tipo di questo editor
@@ -314,6 +316,8 @@ private:
     std::set<int> muted_;
     std::optional<s90es::Patch> fromInstrument_;  // letta alla riconnessione, in attesa di una scelta
     std::set<int> soloed_;
+    bool awaitInstrument_ = false;
+    int awaitRound_ = 0;
     bool isSilent(int index) const { return muted_.count(index) || (!soloed_.empty() && !soloed_.count(index)); }
     std::set<int> partIndexes() const;
     void applySilence(const std::set<int>& before);  // manda il volume alle parti che hanno cambiato stato

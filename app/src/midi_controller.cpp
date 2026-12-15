@@ -33,6 +33,7 @@ MidiController::MidiController(Presets* presets, QObject* parent) : QObject(pare
     transport_.tap = [this](bool out, s90es::ByteView m) {
         monitor_.add(out ? QStringLiteral("out") : QStringLiteral("in"), m);
         if (m.size() >= 24 && m[0] == 0xF0) noteBulk(out, m.size());   // blocchi di Bulk Dump, non i Parameter Change
+        if (probeTap_) probeTap_(out, m, clock_.elapsed());
     };
     if (!auxIn.isEmpty() || !auxOut.isEmpty()) setAux(auxIn, auxOut, auxThru, auxTo);
     else { auxThru_ = auxThru; auxToInstrument_ = auxTo; }
@@ -247,15 +248,15 @@ void MidiController::tick() {
     // poll() può emettere segnali che bloccano l'interfaccia a lungo: le richieste seguenti usano l'ora
     // aggiornata, altrimenti partono con una scadenza già passata
     const qint64 now = clock_.elapsed();
-    if (syncDue_ && now >= syncDue_ && service_.online()) {
+    if (syncDue_ && now >= syncDue_ && service_.online() && !probing_) {
         syncDue_ = 0;
         syncPending_ = true;
     }
-    if (syncPending_ && !playback_ && service_.online() && !service_.busy()) syncWithInstrument();
-    if (!playback_) pollMaster(now);
+    if (syncPending_ && !playback_ && !probing_ && service_.online() && !service_.busy()) syncWithInstrument();
+    if (!playback_ && !probing_) pollMaster(now);
     // Interruttore ARPEGGIO (il tasto dello strumento non trasmette): non durante un cambio di programma,
     // perché la rilettura che segue porta già il suo stato
-    if (const auto a = arpAddress(); a && follow_ && !playback_ && !syncDue_ && !syncPending_ && service_.online() && !service_.busy() && now >= nextArpPoll_) {
+    if (const auto a = arpAddress(); a && follow_ && !playback_ && !probing_ && !syncDue_ && !syncPending_ && service_.online() && !service_.busy() && now >= nextArpPoll_) {
         nextArpPoll_ = now + 2000;
         service_.parameter_request(*a);
     }
@@ -346,7 +347,7 @@ void MidiController::short_message(s90es::ByteView m) {
         // Lo strumento non dice il modo: scegliendo un master trasmette il programma che il master richiama,
         // uguale a una scelta in VOICE o PERFORM. Poco dopo l'ultimo cambio si rilegge che cosa è scelto
         // (l'edit buffer risponde solo per il modo corrente) e il pannello si allinea.
-        syncDue_ = clock_.elapsed() + 700;
+        if (!probing_) syncDue_ = clock_.elapsed() + 700;
         // Prove del 4/12/2026: i tasti dei modi non trasmettono il Mode Change; in PERFORM lo strumento
         // manda Bank Select 63/64 e il Program Change della performance. Così il pannello segue il modo.
         if (bankMsb_ == 63 && (bankLsb_ == 64 || bankLsb_ == 65)) {
@@ -370,6 +371,7 @@ void MidiController::short_message(s90es::ByteView m) {
 // SysEx che il servizio non gestisce: si annotano tutti nel log (servono a capire che cosa trasmette
 // lo strumento premendo i suoi tasti) e si riconosce il cambio di modo
 void MidiController::other_sysex(s90es::ByteView m) {
+    if (probing_) return;  // le risposte alle prove le legge ProbeController dal suo aggancio
     // Impostazioni dello strumento (area System): Bulk Dump 00 mid 00, chiesto da InstrumentSettings
     if (auto d = s90es::parse_bulk_dump(m); d && d->addr.hi == 0x00 && d->addr.lo == 0x00) {
         emit systemBlock(d->addr.mid, QByteArray(reinterpret_cast<const char*>(d->data.data()), qsizetype(d->data.size())));
@@ -404,6 +406,14 @@ void MidiController::sendShort(std::initializer_list<int> bytes, const QString& 
     s90es::Bytes b;
     for (int x : bytes) b.push_back(std::uint8_t(x));
     if (service_.send_short(b).empty()) { setLast(text); trackActivity(b.data(), b.size()); }
+}
+
+void MidiController::setProbing(bool on, std::function<void(bool, s90es::ByteView, qint64)> tap) {
+    probing_ = on;
+    probeTap_ = on ? std::move(tap) : nullptr;
+    syncDue_ = 0;
+    syncPending_ = false;
+    if (!on) syncPending_ = true;  // finite le prove: ci si riallinea con lo strumento
 }
 
 void MidiController::noteBulk(bool out, std::size_t n) {
@@ -517,11 +527,9 @@ void MidiController::selectModeProgram(const QString& mode, int number, const QS
             setLast(tr("Master Number Select %1 (%2)").arg(number).arg(label));
         noteProgram(s90es::PatchKind::Master, 0x7F, number, -1);
         syncDue_ = clock_.elapsed() + 700;
-        syncPrefer_ = 3;
         return;
     }
     const int lsb = mode == QStringLiteral("MULTI/SEQPLAY") ? 65 : 64;
-    syncPrefer_ = lsb == 65 ? 2 : 1;
     noteProgram(lsb == 65 ? s90es::PatchKind::Multi : s90es::PatchKind::Performance, lsb == 65 ? 0x41 : 0x40, number, -1);
     sendShort({ch, 0, 63}, {});
     sendShort({ch, 32, lsb}, {});
@@ -552,7 +560,9 @@ void MidiController::modeChange(const QString& mode) {
     if (service_.parameter_change({0x0A, 0x00, 0x01}, d).empty()) setLast(tr("Mode Change %1 (0A 00 01 = %2)").arg(mode).arg(v));
     syncDue_ = clock_.elapsed() + 500;  // si rilegge che cosa è scelto: slider, ARPEGGIO e nomi seguono il nuovo modo
     // La rilettura prova per primo l'edit buffer di questo modo (vedi Service::read_current)
-    syncPrefer_ = v == 1 ? 1 : v == 3 ? 2 : v == 4 ? 3 : 0;
+    syncExpect_ = v == 1 ? s90es::PatchKind::Performance : v == 3 ? s90es::PatchKind::Multi
+                : v == 4 ? s90es::PatchKind::Master : s90es::PatchKind::NormalVoice;
+    voiceModeSure_ = v == 0;
 }
 
 QString MidiController::sendEditBuffer(const s90es::Patch& p, const QString& what, std::function<void()> then) {
@@ -663,9 +673,7 @@ void MidiController::syncWithInstrument() {
     syncPending_ = false;
     const auto trace = AppLog::begin(QStringLiteral("midi"), QStringLiteral("sync_with_instrument"), {});
     std::optional<s90es::PatchKind> prefer;
-    if (syncPrefer_ == 1) prefer = s90es::PatchKind::Performance;
-    else if (syncPrefer_ == 2) prefer = s90es::PatchKind::Multi;
-    else if (syncPrefer_ == 3) prefer = s90es::PatchKind::Master;
+    prefer = syncExpect_;
     const qint64 readAt = clock_.elapsed();
     auto e = service_.read_current([this, trace, readAt](std::optional<s90es::Patch> p, const s90es::Message& err) {
         AppLog::end(trace, QStringLiteral("midi"), QStringLiteral("sync_with_instrument"), bool(p), QString::fromStdString(err.key));
@@ -685,7 +693,10 @@ void MidiController::syncWithInstrument() {
         timed("currentPatchRead", [&] { emit currentPatchRead(); });
         locateCurrent(readAt);
     }, clock_.elapsed(), prefer);
-    if (e.empty()) syncPrefer_ = 0;  // vale per una lettura: poi il modo può cambiare dallo strumento
+    if (e.empty()) {  // vale per una lettura: poi il modo può cambiare dallo strumento
+        syncExpect_.reset();
+        voiceModeSure_ = false;
+    }
     if (!e.empty()) syncPending_ = e.key == "midi.busy";  // riprova appena il servizio è libero
 }
 
@@ -709,6 +720,15 @@ void MidiController::locateCurrent(qint64 readAt) {
     if (fresh) lastProgram_.reset();
     if (exact && exact->panelBank >= 0 && !isUserMemory(exact->memory)
         && bare(presets_->name(exact->panelBank, exact->number)).compare(name, Qt::CaseInsensitive) == 0) {
+        announceCurrent(exact->panelBank, exact->number);
+        return;
+    }
+    // Memoria utente appena richiamata: l'edit buffer appena letto è il contenuto della memoria, quindi
+    // aggiorna anche la copia dello strumento, senza una seconda lettura (prima: un Bulk in più a ogni
+    // suono utente, 8 KB per un drum kit; analisi del 15/12/2026)
+    if (exact && (exact->panelBank < 0 || isUserMemory(exact->memory))) {
+        const s90es::Patch mem = p;
+        timed("memoryKnown", [&] { emit memoryKnown(exact->memory, exact->number, mem); });
         announceCurrent(exact->panelBank, exact->number);
         return;
     }
@@ -757,6 +777,8 @@ void MidiController::verifyNext(QList<Candidate> left) {
 
 void MidiController::announceCurrent(int panelBank, int number) {
     if (!current_) return;
+    currentBank_ = panelBank;
+    currentNumber_ = number;
     const QString mode = modeOf(current_->kind());
     const QString name = QString::fromStdString(current_->name()).trimmed();
     AppLog::event(AppLog::Level::Info, QStringLiteral("midi"), QStringLiteral("instrument.current"),
@@ -768,6 +790,18 @@ void MidiController::announceCurrent(int panelBank, int number) {
 
 void MidiController::noteProgram(s90es::PatchKind k, int memory, int number, int panelBank) {
     lastProgram_ = LastProgram{k, memory, number, panelBank, clock_.elapsed()};
+    // Che cosa chiedere per primo alla rilettura. Performance, multi e master: il modo è quello.
+    // Voce o kit: lo strumento è in VOICE se l'app l'ha appena messo o se l'ultima lettura era una voce
+    // o un kit (passare a PERFORM o MULTI dal pannello trasmette 63/64 o 63/65 + Program Change). Da un
+    // multi è la voce della parte (il multi risponde); da un master il programma richiamato (risponde
+    // il master). Negli altri casi nessuna attesa: l'ordine prudente di read_current.
+    using K = s90es::PatchKind;
+    if (k != K::NormalVoice && k != K::DrumKit) syncExpect_ = k;
+    else if (voiceModeSure_) syncExpect_ = k;
+    else if (!current_) syncExpect_.reset();
+    else if (current_->kind() == K::NormalVoice || current_->kind() == K::DrumKit) syncExpect_ = k;
+    else if (current_->kind() == K::Multi || current_->kind() == K::Master) syncExpect_ = current_->kind();
+    else syncExpect_.reset();
 }
 
 void MidiController::pollMaster(qint64 now) {

@@ -1,6 +1,7 @@
 // S90ES Architect: avvio dell'applicazione.
 #include "app_log.hpp"
 #include "app_settings.hpp"
+#include "probe_controller.hpp"
 #include "update_controller.hpp"
 #include "option_help.hpp"
 #include "log_viewer.hpp"
@@ -113,6 +114,7 @@ int main(int argc, char* argv[]) {
     qInfo("startup.phase controllers %lld ms", startup.elapsed());
 
     UpdateController updater;   // aggiornamenti (specifica 13); prima del motore QML, che lo usa
+    ProbeController probe(&midi);   // prove con lo strumento (EDC-58, modalità sviluppatore); prima del motore QML
     OptionHelp optionHelp(&settings);   // spiegazioni delle voci delle liste dell'editor
     LogViewer logViewer;           // visualizzatore dei log (EDC-59)
     QQmlApplicationEngine engine;
@@ -130,6 +132,7 @@ int main(int argc, char* argv[]) {
     engine.rootContext()->setContextProperty(QStringLiteral("multiEditor"), &multiEditor);
     engine.rootContext()->setContextProperty(QStringLiteral("presets"), &presets);
     engine.rootContext()->setContextProperty(QStringLiteral("midi"), &midi);
+    engine.rootContext()->setContextProperty(QStringLiteral("probe"), &probe);
     engine.rootContext()->setContextProperty(QStringLiteral("instrumentSettings"), &instrumentSettings);
     engine.rootContext()->setContextProperty(QStringLiteral("player"), &player);
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); },

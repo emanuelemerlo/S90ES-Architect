@@ -80,6 +80,19 @@ L'app scrive un **file di log al giorno** nella sua cartella dei dati (sottocart
 
 Per segnalare un problema: **Impostazioni › Copia il log di oggi** (e incollalo nella segnalazione) o **Salva il log di oggi…**, meglio con **Scrivi nel log ogni messaggio MIDI** acceso mentre ripeti l'operazione. Vedi anche [Segnalare un problema](problemi.md#segnalare-un-problema).
 
+## Prove con lo strumento (modalità sviluppatore)
+
+In **⚙ › Impostazioni dell'applicazione › Sviluppatore** si accende la **modalità sviluppatore**: nel menu ⚙ compare **Prove con lo strumento…**. Servono a misurare come risponde lo strumento e a mandare i risultati allo sviluppatore.
+
+**Avvia le prove** fa tutto da sola, in circa due minuti; intanto non toccare lo strumento:
+
+- **R1 – Risposte per modo**: in VOICE (con una voce e con un kit), PERFORM, MULTI e MASTER, quali edit buffer rispondono alla richiesta dell'app;
+- **R2 – Tempi di risposta**: quanto tarda la risposta a strumento fermo e subito dopo un cambio di programma.
+
+Le prove non scrivono nulla nella memoria dello strumento: cambiano modo e programma e alla fine rimettono ciò che era scelto, compreso l'edit buffer con eventuali modifiche non memorizzate. Mentre girano l'app non fa le sue letture automatiche. **Interrompi** salta alle operazioni finali che rimettono lo stato iniziale.
+
+Alla fine la finestra mostra gli esiti e **che cosa ne segue** per l'app; il rapporto completo (con le tabelle dei tempi) è un file nella cartella dei log: **Apri il rapporto**, oppure **Copia il rapporto** per incollarlo in un messaggio.
+
 ## Aggiornamenti
 
 Una volta al giorno, poco dopo l'avvio, l'app guarda su GitHub se è uscita una versione nuova. Legge solo l'elenco delle versioni: non invia nulla su di te, sul computer o su come usi l'app. Senza rete non dice nulla e riprova il giorno dopo. Per cercare subito: **⚙ › Cerca aggiornamenti…**, oppure **Controlla ora** nelle Impostazioni o nelle **Informazioni**.
