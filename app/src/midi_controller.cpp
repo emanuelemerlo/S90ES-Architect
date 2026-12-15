@@ -1,6 +1,7 @@
 #include "midi_controller.hpp"
 
 #include <QElapsedTimer>
+#include <QGuiApplication>
 
 #include "s90es/simulator.hpp"
 
@@ -331,6 +332,8 @@ void MidiController::short_message(s90es::ByteView m) {
     const int status = m[0] & 0xF0;
     const auto src = QStringLiteral("instrument");
     trackActivity(m.data(), m.size());
+    // Si suona: la lettura periodica del master aspetta (non deve rallentare lo strumento)
+    if (status >= 0x80 && status <= 0xE0 && status != 0xC0) lastPlayed_ = clock_.elapsed();
     if (status == 0x90 && m.size() >= 3) {
         emit noteEvent(m[1], m[2] > 0, src);
         if (m[2] > 0) emit noteIn(m[1], m[2], src);
@@ -821,7 +824,16 @@ void MidiController::noteProgram(s90es::PatchKind k, int memory, int number, int
 void MidiController::pollMaster(qint64 now) {
     if (!current_ || current_->kind() != s90es::PatchKind::Master || !follow_ || !service_.online() || service_.busy()) return;
     if (syncPending_ || syncDue_ || now < nextMasterPoll_) return;
-    nextMasterPoll_ = now + 1500;
+    // In MASTER un cambio di master sullo strumento può non trasmettere niente: si rilegge il master.
+    // Ogni lettura è un Bulk che lo strumento deve preparare (LED, piccoli ritardi), quindi solo quando
+    // serve (15/12/2026): con l'app in primo piano (tornando in primo piano si rilegge subito), non
+    // mentre si suona (note, controller, pitch bend negli ultimi 3 s), ogni 3 s
+    if (QGuiApplication::applicationState() != Qt::ApplicationActive) {
+        nextMasterPoll_ = 0;
+        return;
+    }
+    if (lastPlayed_ && now - lastPlayed_ < 3000) return;
+    nextMasterPoll_ = now + 3000;
     service_.read_current([this, now](std::optional<s90es::Patch> p, const s90es::Message&) {
         if (!p || !current_) return;
         if (p->kind() == current_->kind() && p->data() == current_->data()) return;  // niente di nuovo
