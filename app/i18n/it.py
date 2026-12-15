@@ -1329,7 +1329,7 @@ IT = {
     "Compatibility": "Compatibilità",
     "Yamaha S90 ES over MIDI and SysEx (Bulk Dump and Parameter Change). Libraries .s90es and ES Tools .all; instrument files .S7A, .S7V, .S7E; voices from Yamaha Motif ES, MO and Motif Rack ES adapted where possible. Plug-in boards: from the documentation, not verified.": "Yamaha S90 ES via MIDI e SysEx (Bulk Dump e Parameter Change). Librerie .s90es e .all di ES Tools; file dello strumento .S7A, .S7V, .S7E; voci di Yamaha Motif ES, MO e Motif Rack ES adattate dove possibile. Schede plug-in: dalla documentazione, non verificate.",
     "Credits": "Riconoscimenti",
-    "Qt (LGPL), libremidi (BSD); fonts Roboto Condensed (Apache), VT323, Mr Dafoe and Montserrat (OFL). Parameter tables from the Yamaha S90 ES Data List.": "Qt (LGPL), libremidi (BSD); font Roboto Condensed (Apache), VT323, Mr Dafoe e Montserrat (OFL). Tabelle dei parametri dalla Data List Yamaha S90 ES.",
+    "Qt (LGPL), libremidi (BSD), Monocypher (BSD); fonts Roboto Condensed (Apache), VT323, Mr Dafoe and Montserrat (OFL). Parameter tables from the Yamaha S90 ES Data List.": "Qt (LGPL), libremidi (BSD), Monocypher (BSD); font Roboto Condensed (Apache), VT323, Mr Dafoe e Montserrat (OFL). Tabelle dei parametri dalla Data List Yamaha S90 ES.",
     "Editor · librarian for the Yamaha S90 ES": "Editor · librarian per Yamaha S90 ES",
     "non-commercial": "uso non commerciale",
     'Display: %1': 'Display: %1',
@@ -1769,4 +1769,6 @@ IT = {
     "Changes mode on the instrument and sends what is in the editor again (changing mode reloads from the memory)": "Cambia il modo dello strumento e rimanda quello che c'è nell'editor (cambiando modo lo strumento ricarica dalla memoria)",
     "The slowest header arrived after %1 ms: the 400 ms wait for an unanswered request is enough.": "La risposta più lenta è arrivata dopo %1 ms: l'attesa di 400 ms per una richiesta senza risposta basta.",
     "The slowest header arrived after %1 ms: the 400 ms wait for an unanswered request is too short, it should be %2 ms.": "La risposta più lenta è arrivata dopo %1 ms: l'attesa di 400 ms per una richiesta senza risposta è troppo breve, servirebbero %2 ms.",
+    "The release %1 is not signed: it is not installed. Download it from the release page only if you trust it.": "La versione %1 non è firmata: non si installa. Scaricala dalla pagina della release solo se ti fidi.",
+    "The signature of the release %1 does not match: the update is not installed.": "La firma della versione %1 non corrisponde: l'aggiornamento non si installa.",
 }

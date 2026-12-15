@@ -1,8 +1,9 @@
 cmake_minimum_required(VERSION 3.20)
-project(s90es_core VERSION 0.1.0 LANGUAGES CXX)
+project(s90es_core VERSION 0.1.0 LANGUAGES C CXX)
 
 # Nucleo di S90ES Architect: dominio, protocollo, formati e conversioni.
 # Solo libreria standard C++20, nessuna dipendenza da Qt o dal sistema operativo.
+# Monocypher (C99, BSD 2-Clause o CC0) per la verifica delle firme Ed25519 degli aggiornamenti.
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -31,8 +32,19 @@ add_library(s90es_core
   src/esall.cpp
   src/convert.cpp
   src/detect.cpp
-  src/version.cpp)
+  src/version.cpp
+  src/signature.cpp)
 target_include_directories(s90es_core PUBLIC include)
+
+add_library(monocypher STATIC third_party/monocypher/monocypher.c third_party/monocypher/monocypher-ed25519.c)
+target_include_directories(monocypher PUBLIC third_party/monocypher)
+set_target_properties(monocypher PROPERTIES C_STANDARD 99 POSITION_INDEPENDENT_CODE ON)
+if(MSVC)
+  target_compile_options(monocypher PRIVATE /W0)
+else()
+  target_compile_options(monocypher PRIVATE -w)
+endif()
+target_link_libraries(s90es_core PRIVATE monocypher)
 
 add_executable(s90es-tool tools/s90es_tool.cpp)
 target_link_libraries(s90es-tool PRIVATE s90es_core)
@@ -61,6 +73,9 @@ if(S90ES_BUILD_TESTS)
   add_executable(s90es_version_tests tests/version_tests.cpp)
   target_link_libraries(s90es_version_tests PRIVATE s90es_core)
   add_test(NAME s90es_version_tests COMMAND s90es_version_tests)
+  add_executable(s90es_signature_tests tests/signature_tests.cpp)
+  target_link_libraries(s90es_signature_tests PRIVATE s90es_core)
+  add_test(NAME s90es_signature_tests COMMAND s90es_signature_tests)
   add_executable(s90es_smf_tests tests/smf_tests.cpp)
   target_link_libraries(s90es_smf_tests PRIVATE s90es_core)
   add_test(NAME s90es_smf_tests COMMAND s90es_smf_tests "${S90ES_EXAMPLES}")

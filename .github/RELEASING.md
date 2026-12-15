@@ -46,6 +46,8 @@ A version on PyPI can never be uploaded again, even after deleting it: a failed 
 
 ## Signing
 
+**Update signature (UPD-06).** `release.yml` signs `SHA256SUMS.txt` with Ed25519 (`tools/ci/firma.sh`, OpenSSL) using the secret `FIRMA_PRIVATE_KEY` (the private key in PEM), attaches `SHA256SUMS.txt.sig` (64 bytes) and checks it against the public key built into the app (`nucleo/src/signature.cpp`): a wrong or missing key stops the release. `publish-macos` signs again after adding the dmg. The app verifies the signature before installing an update and requires it from 1.0.0. The private key is never in the repository; to replace it, create a new pair, update the secret and the public key in the app, and release: versions with the old key accept only releases signed with the old key.
+
 Unsigned packages work but show warnings (SmartScreen on Windows, Gatekeeper on macOS); the manual explains how to open them.
 
 - **macOS**: with an Apple Developer account (99 USD/year) add the secrets `MACOS_CERTIFICATE` (Developer ID Application certificate, `.p12` in base64), `MACOS_CERTIFICATE_PASSWORD`, `MACOS_SIGN_IDENTITY`, `APPLE_ID`, `APPLE_TEAM_ID`, `APPLE_APP_PASSWORD` (app-specific password). `release.yml` then signs, notarizes and staples the app.

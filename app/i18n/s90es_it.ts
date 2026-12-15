@@ -24,9 +24,13 @@
       <translation>Riconoscimenti</translation>
     </message>
     <message>
-      <location filename="../qml/AboutDialog.qml" line="87" />
       <source>Qt (LGPL), libremidi (BSD); fonts Roboto Condensed (Apache), VT323, Mr Dafoe and Montserrat (OFL). Parameter tables from the Yamaha S90 ES Data List.</source>
-      <translation>Qt (LGPL), libremidi (BSD); font Roboto Condensed (Apache), VT323, Mr Dafoe e Montserrat (OFL). Tabelle dei parametri dalla Data List Yamaha S90 ES.</translation>
+      <translation type="vanished">Qt (LGPL), libremidi (BSD); font Roboto Condensed (Apache), VT323, Mr Dafoe e Montserrat (OFL). Tabelle dei parametri dalla Data List Yamaha S90 ES.</translation>
+    </message>
+    <message>
+      <location filename="../qml/AboutDialog.qml" line="87" />
+      <source>Qt (LGPL), libremidi (BSD), Monocypher (BSD); fonts Roboto Condensed (Apache), VT323, Mr Dafoe and Montserrat (OFL). Parameter tables from the Yamaha S90 ES Data List.</source>
+      <translation>Qt (LGPL), libremidi (BSD), Monocypher (BSD); font Roboto Condensed (Apache), VT323, Mr Dafoe e Montserrat (OFL). Tabelle dei parametri dalla Data List Yamaha S90 ES.</translation>
     </message>
     <message>
       <location filename="../qml/AboutDialog.qml" line="90" />
@@ -9383,48 +9387,60 @@ Poi scrivi il nome che vedi sul display e premi Leggi.</translation>
   <context>
     <name>UpdateController</name>
     <message>
-      <location filename="../src/update_controller.cpp" line="114" />
+      <location filename="../src/update_controller.cpp" line="115" />
       <source>Could not reach GitHub to check for updates: %1</source>
       <translation>Non è stato possibile raggiungere GitHub per cercare aggiornamenti: %1</translation>
     </message>
     <message>
-      <location filename="../src/update_controller.cpp" line="227" />
-      <location filename="../src/update_controller.cpp" line="240" />
+      <location filename="../src/update_controller.cpp" line="282" />
+      <location filename="../src/update_controller.cpp" line="295" />
       <source>The release has no checksum for %1: download it from the release page.</source>
       <translation>La versione non ha l'impronta di %1: scaricalo dalla pagina della versione.</translation>
     </message>
     <message>
-      <location filename="../src/update_controller.cpp" line="259" />
+      <location filename="../src/update_controller.cpp" line="314" />
       <source>Cannot write the update to %1: %2</source>
       <translation>Impossibile scrivere l'aggiornamento in %1: %2</translation>
     </message>
     <message>
-      <location filename="../src/update_controller.cpp" line="311" />
+      <location filename="../src/update_controller.cpp" line="244" />
+      <location filename="../src/update_controller.cpp" line="366" />
       <source>The download did not finish: %1</source>
       <translation>Lo scaricamento non è finito: %1</translation>
     </message>
     <message>
-      <location filename="../src/update_controller.cpp" line="317" />
+      <location filename="../src/update_controller.cpp" line="235" />
+      <source>The release %1 is not signed: it is not installed. Download it from the release page only if you trust it.</source>
+      <translation>La versione %1 non è firmata: non si installa. Scaricala dalla pagina della release solo se ti fidi.</translation>
+    </message>
+    <message>
+      <location filename="../src/update_controller.cpp" line="257" />
+      <location filename="../src/update_controller.cpp" line="268" />
+      <source>The signature of the release %1 does not match: the update is not installed.</source>
+      <translation>La firma della versione %1 non corrisponde: l'aggiornamento non si installa.</translation>
+    </message>
+    <message>
+      <location filename="../src/update_controller.cpp" line="372" />
       <source>The downloaded file does not match the release checksum and was deleted.</source>
       <translation>Il file scaricato non corrisponde all'impronta della versione ed è stato cancellato.</translation>
     </message>
     <message>
-      <location filename="../src/update_controller.cpp" line="324" />
+      <location filename="../src/update_controller.cpp" line="379" />
       <source>Cannot prepare the update file %1.</source>
       <translation>Impossibile preparare il file dell'aggiornamento %1.</translation>
     </message>
     <message>
-      <location filename="../src/update_controller.cpp" line="341" />
+      <location filename="../src/update_controller.cpp" line="396" />
       <source>Cannot replace %1: check that the folder is writable.</source>
       <translation>Impossibile sostituire %1: controlla che nella cartella si possa scrivere.</translation>
     </message>
     <message>
-      <location filename="../src/update_controller.cpp" line="422" />
+      <location filename="../src/update_controller.cpp" line="477" />
       <source>Could not reach GitHub to download version %1: %2</source>
       <translation>GitHub non è raggiungibile per scaricare la versione %1: %2</translation>
     </message>
     <message>
-      <location filename="../src/update_controller.cpp" line="439" />
+      <location filename="../src/update_controller.cpp" line="494" />
       <source>Version %1 is no longer on GitHub.</source>
       <translation>La versione %1 non è più su GitHub.</translation>
     </message>

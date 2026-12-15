@@ -102,6 +102,10 @@ private:
     void onRollbackRelease(QNetworkReply* reply);
     void pickAsset(const QJsonArray& assets);
     void fetchExpectedHash();
+    // UPD-06: SHA256SUMS.txt firmato (SHA256SUMS.txt.sig, Ed25519) dà l'impronta del pacchetto.
+    // Obbligatorio dalla 1.0.0; le beta precedenti, senza firma, usano l'impronta di GitHub
+    void fetchSigned();
+    bool signatureRequired() const;
     void startDownload();
     void downloadFinished();
     bool installNowOrLater();
@@ -110,7 +114,7 @@ private:
     QNetworkAccessManager* net_;
     QString state_ = QStringLiteral("idle");
     QString error_;
-    QString latest_, notes_, page_, assetName_, assetUrl_, sumsUrl_, expectedSha_;
+    QString latest_, notes_, page_, assetName_, assetUrl_, sumsUrl_, sigUrl_, expectedSha_;
     qint64 assetSize_ = 0;
     bool inPlace_ = false;
     bool nowAfterDownload_ = false;

@@ -4,6 +4,7 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 ## Unreleased
 
+- Updates are signed: the release signs its list of checksums (Ed25519) and the app checks the signature before installing; from 1.0.0 an unsigned update is not installed.
 - Faster: after a sound change the app no longer freezes for up to 3 seconds (the editor recalculated its page list on every access). Alignment waits 400 ms instead of 800 for an edit buffer that does not answer.
 - Editors: when the instrument is in another mode (for example VOICE while editing a performance) a notice says the changes are not heard and offers **Switch the instrument to …**.
 - Panel: the ASSIGN sliders use the control numbers set in [UTILITY] (factory 18, 19, 16, 17); EQ sliders work in VOICE mode too.

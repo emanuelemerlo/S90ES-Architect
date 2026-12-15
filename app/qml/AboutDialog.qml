@@ -84,7 +84,7 @@ Popup {
             spacing: 6
             Caption { text: qsTr("Credits").toUpperCase() }
             Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textSoft; font.pixelSize: 13; lineHeight: 1.15
-                   text: qsTr("Qt (LGPL), libremidi (BSD); fonts Roboto Condensed (Apache), VT323, Mr Dafoe and Montserrat (OFL). Parameter tables from the Yamaha S90 ES Data List.") }
+                   text: qsTr("Qt (LGPL), libremidi (BSD), Monocypher (BSD); fonts Roboto Condensed (Apache), VT323, Mr Dafoe and Montserrat (OFL). Parameter tables from the Yamaha S90 ES Data List.") }
         }
         Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textDim; font.pixelSize: 11; lineHeight: 1.15
                text: qsTr("Yamaha and S90 ES are trademarks of Yamaha Corporation; this application is not affiliated with Yamaha.") }

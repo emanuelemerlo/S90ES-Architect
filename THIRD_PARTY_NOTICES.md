@@ -6,6 +6,7 @@ S90ES Architect uses the following components. Their license texts are included 
 | --- | --- | --- |
 | [Qt 6](https://www.qt.io/) | Application framework (Core, Gui, Qml, Quick, Quick Controls, Svg) | GNU LGPL v3. Qt is linked dynamically: the Qt libraries in the packages can be replaced with compatible builds. The Qt source code is available at <https://download.qt.io/official_releases/qt/>. |
 | [libremidi](https://github.com/celtera/libremidi) | MIDI input and output | BSD 2-Clause (parts derived from RtMidi, MIT, and ModernMidi, BSD 2-Clause) |
+| [Monocypher](https://monocypher.org/) 4.0.2 | Checking the Ed25519 signature of updates | BSD 2-Clause (dual-licensed with CC0 1.0) |
 | [Roboto Condensed](https://fonts.google.com/specimen/Roboto+Condensed) | Interface font | Apache License 2.0 |
 | [VT323](https://fonts.google.com/specimen/VT323) | Display font | SIL Open Font License 1.1 |
 | [Montserrat](https://fonts.google.com/specimen/Montserrat) | Brand font | SIL Open Font License 1.1 |
