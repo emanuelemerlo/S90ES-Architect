@@ -4,6 +4,9 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 ## Unreleased
 
+- Faster: after a sound change the app no longer freezes for up to 3 seconds (the editor recalculated its page list on every access). Alignment waits 400 ms instead of 800 for an edit buffer that does not answer.
+- Editors: when the instrument is in another mode (for example VOICE while editing a performance) a notice says the changes are not heard and offers **Switch the instrument to …**.
+- Panel: the ASSIGN sliders use the control numbers set in [UTILITY] (factory 18, 19, 16, 17); EQ sliders work in VOICE mode too.
 - MIDI Player: at Stop and at the end of the song the instrument goes back as it was before the song (volume, pan, effect sends, filter, voices; the whole multi if the song sent SysEx). Pause keeps everything. Option in Sounds of the song, on by default.
 - **Panic** also sends All Sound Off (it cuts reverb and delay tails) and is reachable from every page: **!** at the top right, ⚙ menu, ++ctrl+period++.
 - Safety copy: before the first write to the instrument the app reads its memory and saves it as a library file that does not change; it can be skipped.

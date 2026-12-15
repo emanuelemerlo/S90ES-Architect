@@ -4,8 +4,9 @@ import QtQuick.Layouts
 
 // Trasferimento lungo in corso con lo strumento (Bulk Dump in lettura o in scrittura): finché dura,
 // lo strumento può rispondere in ritardo a tasti e note. Una tastierina con un'onda di tasti che corre
-// verso lo strumento (scrittura) o verso l'app (lettura), una frase che cambia e i byte passati.
-// Compare solo dopo un secondo di traffico (MidiController::updateTransfer).
+// verso lo strumento (scrittura) o verso l'app (lettura). La frase che cambia e i byte passati stanno
+// nel suggerimento: nell'intestazione, troncate, perdevano senso, e in vista richiamavano troppo
+// l'attenzione (15 dicembre). Compare solo dopo un secondo di traffico (MidiController::updateTransfer).
 Rectangle {
     id: badge
     readonly property bool writing: midi.transferKind === "write"
@@ -17,14 +18,10 @@ Rectangle {
     readonly property int keys: 9
 
     visible: midi.transferring
-    // Larghezza fissa: la frase che cambia e i byte che crescono non devono spostare i comandi
-    // accanto; se manca spazio si accorcia la frase (resta almeno la tastierina)
-    implicitWidth: 360
+    // Larghezza fissa e piccola: non sposta i comandi accanto
+    implicitWidth: 74
     implicitHeight: 34
-    Layout.preferredWidth: 360
-    Layout.maximumWidth: 360
-    Layout.minimumWidth: 74
-    Layout.fillWidth: true   // senza fillWidth il layout non la stringe e spinge fuori i comandi
+    Layout.preferredWidth: 74
     radius: height / 2
     color: Theme.surface2
     border.color: writing ? Theme.orange : Theme.accent
@@ -38,25 +35,20 @@ Rectangle {
 
     ToolTip.visible: hover.hovered
     ToolTip.delay: 300
-    ToolTip.text: qsTr("Data transfer with the instrument in progress: until it ends, the S90 ES may answer keys and notes with some delay.")
+    ToolTip.text: phrases[phrase % phrases.length] + "  " + kb(midi.transferBytes) + "\n"
+                  + qsTr("Data transfer with the instrument in progress: until it ends, the S90 ES may answer keys and notes with some delay.")
     HoverHandler { id: hover }
 
     Accessible.role: Accessible.StaticText
     Accessible.name: (writing ? qsTr("Writing to the instrument") : qsTr("Reading from the instrument")) + ", " + kb(midi.transferBytes)
 
-    TextMetrics { id: bytesWidth; font.pixelSize: 11; text: "9999.9 KB" }
-
-    RowLayout {
+    Item {
         id: row
         anchors.fill: parent
-        anchors.leftMargin: 10
-        anchors.rightMargin: 12
-        spacing: 8
-        clip: true
         // La tastierina: i tasti si accendono uno dopo l'altro nella direzione del trasferimento
         Rectangle {
-            implicitWidth: badge.keys * 6 + 4; implicitHeight: 18
-            Layout.minimumWidth: implicitWidth; Layout.preferredWidth: implicitWidth
+            width: badge.keys * 6 + 4; height: 18
+            anchors.centerIn: parent
             radius: 3; color: Theme.surface; border.color: Theme.borderStrong
             Row {
                 anchors.fill: parent; anchors.margins: 2; spacing: 1
@@ -85,17 +77,6 @@ Rectangle {
                     }
                 }
             }
-        }
-        Text {
-            text: badge.phrases[badge.phrase % badge.phrases.length]
-            Layout.fillWidth: true; elide: Text.ElideRight
-            color: Theme.text; font.pixelSize: 12
-        }
-        Text {
-            text: badge.kb(midi.transferBytes)
-            visible: badge.width > 200
-            Layout.preferredWidth: bytesWidth.width; horizontalAlignment: Text.AlignRight
-            color: Theme.textDim; font.pixelSize: 11
         }
     }
 }

@@ -307,6 +307,36 @@ Item {
             }
         }
 
+        // Lo strumento è in un altro modo: le modifiche vanno all'edit buffer giusto ma non si sentono
+        // (prove del 15/12/2026, G4 e G6: mixer e GM Reset in VOICE). Cambiare modo da soli ricaricherebbe
+        // dalla memoria: lo fa il pulsante, che poi rimanda il contenuto dell'editor.
+        Rectangle {
+            id: modeBar
+            Layout.fillWidth: true
+            readonly property string here: midi.instrumentMode
+            // In MULTI e in MASTER la voce della parte o della zona si sente anche dall'editor Voice
+            visible: midi.online && editor.live && editor.hasVoice && here !== "" && here !== editor.mode
+                     && !((editor.kind === "voice" || editor.kind === "drum") && (here === "MULTI/SEQPLAY" || here === "MASTER"))
+            implicitHeight: modeRow.implicitHeight + 12
+            radius: 6; color: Theme.warnBg; border.color: Theme.warnEdge
+            RowLayout {
+                id: modeRow
+                anchors.fill: parent; anchors.margins: 6; anchors.leftMargin: 10
+                spacing: 10
+                Text {
+                    Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.text; font.pixelSize: 12
+                    text: qsTr("The instrument is in %1 mode: what you change here goes to its %2 but is not heard until the instrument is in %3.")
+                          .arg(modeBar.here).arg(editor.kind === "performance" ? qsTr("performance") : editor.kind === "multi" ? qsTr("multi")
+                                                   : editor.kind === "master" ? qsTr("master") : qsTr("voice")).arg(editor.mode)
+                }
+                Btn {
+                    text: qsTr("Switch the instrument to %1").arg(editor.mode)
+                    onClicked: editor.resumeOnInstrument()
+                    tip: qsTr("Changes mode on the instrument and sends what is in the editor again (changing mode reloads from the memory)")
+                }
+            }
+        }
+
         // PRF-11: voci utente usate dalle parti. Il file della performance (o del multi) non le contiene:
         // se nella libreria mancano o sono diverse da quelle dello strumento, altrove suonerebbe diversa
         Rectangle {

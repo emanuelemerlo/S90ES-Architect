@@ -92,7 +92,7 @@ La pagina **LFO** ha un **disegno** in testa a ogni riquadro: per l'LFO dell'Ele
 | --- | --- |
 | **Dal vivo** | Ogni modifica va subito allo strumento (Parameter Change). Spento, le modifiche restano nell'app finché non premi **Invia**. |
 | **Invia** | Manda tutto il suono all'edit buffer. Non si memorizza nulla. |
-| **Modo …** | Porta lo strumento nel modo del suono aperto (per esempio PERFORM per una performance), dove le modifiche si sentono. |
+| **Modo …** | Porta lo strumento nel modo del suono aperto (per esempio PERFORM per una performance), dove le modifiche si sentono. Quando lo strumento è in un altro modo, sotto i comandi compare un avviso con **Porta lo strumento in …**, che cambia modo e rimanda il suono dell'editor (cambiando modo lo strumento ricarica dalla memoria). |
 | **A** / **B**, **Fotografa** | Due fotografie del suono. **Fotografa A** salva i valori attuali in A; poi modifichi, **Fotografa B**; passando tra A e B senti la differenza. L'app chiede conferma prima di sostituire valori che non sono in nessuna delle due. |
 | **Reset** | Torna ai valori di partenza, come all'apertura o all'ultimo Store. **Annulla** riporta le modifiche. |
 | **Annulla** / **Ripeti** | Ogni modifica si può annullare. |

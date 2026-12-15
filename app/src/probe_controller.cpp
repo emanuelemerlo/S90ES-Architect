@@ -499,9 +499,11 @@ void ProbeController::finish(bool cancelled, const QString& why) {
     qint64 worst = -1;
     for (const auto& t : timings_) worst = std::max(worst, t.header);
     if (worst >= 0) {
-        const qint64 proposal = std::clamp<qint64>((worst * 2 + 49) / 50 * 50, 250, 800);
-        conclusions_ << (proposal < 800 ? tr("The slowest header arrived after %1 ms: the wait for an unanswered request can go from 800 to %2 ms.").arg(worst).arg(proposal)
-                                        : tr("The slowest header arrived after %1 ms: keep the wait at 800 ms.").arg(worst));
+        // L'app aspetta 400 ms una risposta che può non arrivare (midi.cpp, read_current): basta se la
+        // più lenta arriva entro la metà
+        conclusions_ << (worst * 2 <= 400 ? tr("The slowest header arrived after %1 ms: the 400 ms wait for an unanswered request is enough.").arg(worst)
+                                          : tr("The slowest header arrived after %1 ms: the 400 ms wait for an unanswered request is too short, it should be %2 ms.")
+                                                .arg(worst).arg((worst * 2 + 49) / 50 * 50));
     }
     int ko = 0, partial = 0;
     for (const auto& r : results_) {
