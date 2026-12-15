@@ -5,6 +5,7 @@
 
 #include <atomic>
 
+#include <array>
 #include <functional>
 #include "s90es/params.hpp"
 #include <optional>
@@ -138,6 +139,8 @@ public:
     // strumento non trasmette niente (prove del 4/12/2026): lo stato si legge con la patch e con un
     // Parameter Request ogni 1,5 s quando il servizio è libero.
     Q_PROPERTY(bool arpeggio READ arpeggio NOTIFY arpeggioChanged)
+    // Modo dello strumento secondo l'ultima lettura ("VOICE", "PERFORM", "MULTI/SEQPLAY", "MASTER"); vuoto se non si sa
+    Q_PROPERTY(QString instrumentMode READ instrumentMode NOTIFY currentPatchRead)
     // Trasferimento lungo in corso (Bulk Dump che entrano o escono, o un'attesa di risposta lunga):
     // l'indicatore in alto avvisa che lo strumento può rispondere in ritardo finché non finisce
     Q_PROPERTY(bool transferring READ transferring NOTIFY transferChanged)
@@ -152,6 +155,7 @@ public:
     Q_INVOKABLE void moveSlider(const QString& group, int index, int value);  // value 0-127
     Q_INVOKABLE int sliderValue(const QString& group, int index) const;      // dalla patch, -1 se non si sa
     const std::optional<s90es::Patch>& currentPatch() const { return current_; }
+    QString instrumentMode() const;
     // Posizioni della libreria aperta con un certo nome (performance, multi, master: nomi solo da lì)
     void setSlotFinder(std::function<QList<int>(int bankCode, const QString& name)> f) { slotFinder_ = std::move(f); }
     Presets* presets() const { return presets_; }
@@ -180,6 +184,7 @@ private:
     qint64 transferBytes_ = 0, shownBytes_ = 0;
     bool transferring_ = false;
     bool probing_ = false;
+    std::array<int, 4> assignCc_{18, 19, 16, 17};  // ASSIGN A, B, 1, 2 (System 00 00 2D, 2E, 36, 37)
     std::function<void(bool, s90es::ByteView, qint64)> probeTap_;
     int currentBank_ = -1, currentNumber_ = -1;
     QString transferKind_ = QStringLiteral("read");

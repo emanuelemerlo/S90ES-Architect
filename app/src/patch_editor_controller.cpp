@@ -295,7 +295,11 @@ bool PatchEditorController::instanceVerifiable(int index) const { return instanc
 s90es::PatchKind PatchEditorController::patchKind() const { return def(kind_).patch; }
 
 QVariantList PatchEditorController::pages() const {
-    QVariantList l;
+    // Costante: si calcola una volta. QML rilegge l'intera proprietà a ogni pages[i], e ricalcolarla
+    // scorrendo tutto il catalogo dei parametri teneva ferma l'interfaccia fino a 3 s a ogni cambio di
+    // suono (prove del 15/12/2026, ui.slow_handler su currentPatchRead)
+    if (!pagesCache_.isEmpty()) return pagesCache_;
+    QVariantList& l = pagesCache_;
     // Solo le pagine che hanno parametri (OTHER resta vuota quando la Data List non aggiunge niente)
     const auto& ed = def(kind_);
     std::set<const PageDef*> used;

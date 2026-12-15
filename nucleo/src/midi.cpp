@@ -395,7 +395,8 @@ Message Service::read_current(PatchCallback cb, Clock now, std::optional<PatchKi
     j.request = make_dump_request(s_.device, {0x0E, edit_buffer_bank(order.front()), 0});
     j.out.push_back(j.request);
     j.retries = 0;
-    j.timeout_ms = std::min(s_.timeout_ms, 800);
+    // Silenzio atteso: la risposta più lenta è arrivata dopo 181 ms (prove del 15/12/2026, P2), 400 ms bastano
+    j.timeout_ms = std::min(s_.timeout_ms, 400);
     j.quiet = true;
     j.next.assign(order.begin() + 1, order.end());
     j.total = int(layout(order.front()).size());

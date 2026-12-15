@@ -1760,4 +1760,13 @@ IT = {
     "Silences everything: All Sound Off, All Notes Off and Reset All Controllers on the 16 channels (%1)": "Zittisce tutto: All Sound Off, All Notes Off e Reset All Controllers sui 16 canali (%1)",
     "Silences everything on the 16 channels": "Zittisce tutto sui 16 canali",
     "Panic: silences everything on the 16 channels (%1)": "Panic: zittisce tutto sui 16 canali (%1)",
+    "The instrument is in %1 mode: what you change here goes to its %2 but is not heard until the instrument is in %3.": "Lo strumento è in modo %1: quello che cambi qui va nel suo edit buffer (%2), ma non si sente finché lo strumento non è in %3.",
+    "performance": "performance",
+    "multi": "multi",
+    "master": "master",
+    "voice": "voce",
+    "Switch the instrument to %1": "Porta lo strumento in %1",
+    "Changes mode on the instrument and sends what is in the editor again (changing mode reloads from the memory)": "Cambia il modo dello strumento e rimanda quello che c'è nell'editor (cambiando modo lo strumento ricarica dalla memoria)",
+    "The slowest header arrived after %1 ms: the 400 ms wait for an unanswered request is enough.": "La risposta più lenta è arrivata dopo %1 ms: l'attesa di 400 ms per una richiesta senza risposta basta.",
+    "The slowest header arrived after %1 ms: the 400 ms wait for an unanswered request is too short, it should be %2 ms.": "La risposta più lenta è arrivata dopo %1 ms: l'attesa di 400 ms per una richiesta senza risposta è troppo breve, servirebbero %2 ms.",
 }

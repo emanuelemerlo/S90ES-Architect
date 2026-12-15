@@ -740,7 +740,7 @@ Item {
             readonly property bool master: index === 0
             readonly property int value: { root.slidersVersion; return master ? 100 : root.sliders[root.group][index - 1] }
             // Messaggio dello slider nel modo scelto sullo strumento: {cc}, {id, label} o {} se non ne ha
-            readonly property var target: { root.slidersVersion; root.mode; return master ? ({}) : (midi.sliderMap(root.group)[index - 1] || ({})) }
+            readonly property var target: { root.slidersVersion; root.mode; midi.deviceNumber /* settingsChanged: numeri ASSIGN dalle impostazioni */; return master ? ({}) : (midi.sliderMap(root.group)[index - 1] || ({})) }
             readonly property bool sends: target.cc !== undefined || target.id !== undefined
             // MASTER VOLUME non si sa mai (non trasmette niente); gli altri finché non arriva un valore
             readonly property bool known: { root.slidersVersion; return !master && root.sliderKnown[root.group + (index - 1)] === true }

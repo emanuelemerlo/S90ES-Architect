@@ -96,6 +96,7 @@ public:
     QString kindKey() const;
     QString mode() const;
     QVariantList pages() const;
+    mutable QVariantList pagesCache_;
     QStringList instanceLabels() const;
     int firstNote() const { return kind_ == Kind::Drum ? 24 : -1; }
     QVariantList instanceSwitches() const;

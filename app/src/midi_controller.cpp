@@ -374,6 +374,14 @@ void MidiController::other_sysex(s90es::ByteView m) {
     if (probing_) return;  // le risposte alle prove le legge ProbeController dal suo aggancio
     // Impostazioni dello strumento (area System): Bulk Dump 00 mid 00, chiesto da InstrumentSettings
     if (auto d = s90es::parse_bulk_dump(m); d && d->addr.hi == 0x00 && d->addr.lo == 0x00) {
+        // Numeri di controller degli slider ASSIGN (System Common)
+        if (d->addr.mid == 0x00 && d->data.size() > 0x37) {
+            const std::array<int, 4> a{d->data[0x2D], d->data[0x2E], d->data[0x36], d->data[0x37]};
+            if (a != assignCc_) {
+                assignCc_ = a;
+                emit settingsChanged();  // il pannello rilegge sliderMap
+            }
+        }
         emit systemBlock(d->addr.mid, QByteArray(reinterpret_cast<const char*>(d->data.data()), qsizetype(d->data.size())));
         return;
     }
@@ -663,6 +671,11 @@ QString modeOf(s90es::PatchKind k) {
         default: return QStringLiteral("VOICE");
     }
 }
+}  // namespace
+
+QString MidiController::instrumentMode() const { return current_ ? modeOf(current_->kind()) : QString(); }
+
+namespace {
 bool isUserMemory(int mem) { return mem == 8 || mem == 9 || mem == 0x28; }  // USER1-2, DR USER: si possono cambiare
 QString bare(const QString& n) {  // "Ap:Natural S" -> "Natural S"
     const int c = n.indexOf(QLatin1Char(':'));
@@ -860,10 +873,12 @@ const QStringList kGroups = {QStringLiteral("PAN/SEND"), QStringLiteral("TONE"),
 MidiController::SliderTarget MidiController::sliderTarget(const QString& g, int i) const {
     SliderTarget t;
     if (i < 0 || i > 3) return t;
-    // Control Change: uguali in ogni modo (PAN/SEND 1-3, TONE, ASSIGN)
-    static const QHash<QString, QList<int>> cc = {{QStringLiteral("PAN/SEND"), {10, 91, 93, -1}}, {QStringLiteral("TONE"), {74, 71, 73, 72}},
-                                                  {QStringLiteral("ASSIGN"), {16, 17, 18, 19}}};
+    // Control Change: uguali in ogni modo (PAN/SEND 1-3, TONE)
+    static const QHash<QString, QList<int>> cc = {{QStringLiteral("PAN/SEND"), {10, 91, 93, -1}}, {QStringLiteral("TONE"), {74, 71, 73, 72}}};
     if (cc.contains(g) && cc[g][i] >= 0) { t.cc = cc[g][i]; return t; }
+    // ASSIGN A, B, 1, 2: i numeri scelti in [UTILITY] (System 00 00 2D, 2E, 36, 37); di fabbrica 18, 19,
+    // 16, 17 (prove del 15/12/2026: gli slider mossi in ordine hanno mandato CC 18, 19, 16, 17)
+    if (g == QLatin1String("ASSIGN")) { t.cc = assignCc_[std::size_t(i)]; return t; }
     if (!current_) return t;
     const auto k = current_->kind();
     // Common dei modi: voce 40 70, kit 46 70, performance 30 00, multi 36 00 (stessi indirizzi bassi)
@@ -873,7 +888,9 @@ MidiController::SliderTarget MidiController::sliderTarget(const QString& g, int 
     QString id;
     if (g == QLatin1String("PAN/SEND") && i == 3) id = base + QStringLiteral("28");  // Tempo
     else if (g == QLatin1String("ARP FX")) id = base + QStringList{QStringLiteral("26"), QStringLiteral("24"), QStringLiteral("22"), QStringLiteral("18")}[i];
-    else if (g == QLatin1String("EQ") && (k == s90es::PatchKind::Performance || k == s90es::PatchKind::Multi))
+    // EQ: guadagni Low, Low Mid, High Mid, High del Common (in VOICE 40 70 41-44, prove del 15/12/2026;
+    // il drum kit 46 70 41-44 è da verificare)
+    else if (g == QLatin1String("EQ"))
         id = base + QStringList{QStringLiteral("41"), QStringLiteral("42"), QStringLiteral("43"), QStringLiteral("44")}[i];
     else if (g == QLatin1String("VOLUME")) {
         // Volume delle parti 1-4 (performance, multi) o livello degli Element 1-4 (voce)

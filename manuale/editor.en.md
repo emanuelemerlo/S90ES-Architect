@@ -92,7 +92,7 @@ The **LFO** page has a **picture** at the top of each box: for the element LFO i
 | --- | --- |
 | **Live** | Every change goes to the instrument at once (Parameter Change). Off, changes stay in the app until you press **Send**. |
 | **Send** | Sends the whole sound to the edit buffer. Nothing is stored. |
-| **… mode** | Puts the instrument in the mode of the open sound (for example PERFORM for a performance), where the changes can be heard. |
+| **… mode** | Puts the instrument in the mode of the open sound (for example PERFORM for a performance), where the changes can be heard. When the instrument is in another mode, a notice under the commands offers **Switch the instrument to …**, which changes mode and sends the editor's sound again (changing mode reloads from the memory). |
 | **A** / **B**, **Snapshot** | Two snapshots of the sound. **Snapshot A** saves the current values in A; then you edit, **Snapshot B**; switching between A and B you hear the difference. The app asks for confirmation before replacing values that are in neither of the two. |
 | **Reset** | Back to the starting values, as opened or at the last Store. **Undo** brings the changes back. |
 | **Undo** / **Redo** | Every change can be undone. |
