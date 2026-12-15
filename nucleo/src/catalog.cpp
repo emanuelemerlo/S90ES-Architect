@@ -1004,6 +1004,7 @@ TrashResult Catalog::restore(const std::string& batchId) {
         } catch (const std::exception&) {
         }
     }
+    in.close();  // su Windows un file aperto non si cancella: il lotto deve poter sparire alla fine
     // I file tornano al loro posto (le cartelle si ricreano); un file diverso già lì non si sovrascrive
     std::error_code ec;
     for (const auto& rel : paths) {
