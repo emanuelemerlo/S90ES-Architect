@@ -244,6 +244,9 @@ public:
     Q_INVOKABLE void setMute(int index, bool on);
     Q_INVOKABLE void solo(int index);         // accende o spegne S sulla parte; più parti insieme
     Q_INVOKABLE bool isSolo(int index) const;
+    // Il multi o la performance sull'edit buffer dello strumento come lo conosce l'editor (MPL-21):
+    // solo con Dal vivo, in linea e non dalla libreria. silent: le istanze zittite nel mixer.
+    std::optional<s90es::Patch> instrumentState(std::set<int>& silent) const;
     Q_INVOKABLE void allAudible();            // toglie tutti gli M e gli S
 
 signals:

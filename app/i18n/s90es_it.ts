@@ -4192,8 +4192,8 @@
       <translation>Non si invia nulla allo strumento, anche se è collegato.</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="84" />
-      <location filename="../qml/Main.qml" line="85" />
+      <location filename="../qml/Main.qml" line="96" />
+      <location filename="../qml/Main.qml" line="97" />
       <source>Settings</source>
       <translation>Impostazioni</translation>
     </message>
@@ -4206,12 +4206,12 @@
       <translation>Lente d'ingrandimento sul pannello</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="99" />
+      <location filename="../qml/Main.qml" line="111" />
       <source>Application settings…</source>
       <translation>Impostazioni dell'applicazione…</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="101" />
+      <location filename="../qml/Main.qml" line="113" />
       <source>MIDI connection…</source>
       <translation>Collegamento MIDI…</translation>
     </message>
@@ -4224,37 +4224,53 @@
       <translation>&lt;b&gt;Compatibilità&lt;/b&gt;: Yamaha S90 ES (MIDI e SysEx, Bulk Dump e Parameter Change). I file Total Library (.all) e i file di Yamaha Motif ES, MO e Motif Rack ES vengono letti e adattati dove possibile. Schede plug-in: dalla documentazione, non verificate.</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="109" />
+      <location filename="../qml/Main.qml" line="122" />
       <source>About S90ES Architect</source>
       <translation>Informazioni su S90ES Architect</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="97" />
+      <location filename="../qml/Main.qml" line="109" />
       <source>Manual</source>
       <translation>Manuale</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="100" />
+      <location filename="../qml/Main.qml" line="85" />
+      <location filename="../qml/Main.qml" line="114" />
+      <source>Panic</source>
+      <translation>Panic</translation>
+    </message>
+    <message>
+      <location filename="../qml/Main.qml" line="86" />
+      <source>Silences everything on the 16 channels</source>
+      <translation>Zittisce tutto sui 16 canali</translation>
+    </message>
+    <message>
+      <location filename="../qml/Main.qml" line="88" />
+      <source>Panic: silences everything on the 16 channels (%1)</source>
+      <translation>Panic: zittisce tutto sui 16 canali (%1)</translation>
+    </message>
+    <message>
+      <location filename="../qml/Main.qml" line="112" />
       <source>Instrument settings (UTILITY)…</source>
       <translation>Impostazioni dello strumento (UTILITY)…</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="103" />
+      <location filename="../qml/Main.qml" line="116" />
       <source>Check for updates…</source>
       <translation>Cerca aggiornamenti…</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="104" />
+      <location filename="../qml/Main.qml" line="117" />
       <source>Report a problem…</source>
       <translation>Segnala un problema…</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="106" />
+      <location filename="../qml/Main.qml" line="119" />
       <source>Instrument tests…</source>
       <translation>Prove con lo strumento…</translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/Main.qml" line="107" />
+      <location filename="../qml/Main.qml" line="120" />
       <source>Log (%n warning(s) today)…</source>
       <translation>
         <numerusform>Log (%n avviso oggi)…</numerusform>
@@ -4262,97 +4278,97 @@
       </translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="107" />
+      <location filename="../qml/Main.qml" line="120" />
       <source>Log…</source>
       <translation>Log…</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="108" />
+      <location filename="../qml/Main.qml" line="121" />
       <source>Project on GitHub</source>
       <translation>Progetto su GitHub</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="132" />
+      <location filename="../qml/Main.qml" line="145" />
       <source>Offline: the keys light up but do not play. %1</source>
       <translation>Offline: i tasti si accendono ma non suonano. %1</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="132" />
+      <location filename="../qml/Main.qml" line="145" />
       <source>Offline: you can import and organise sounds; to listen and write you need the instrument. %1</source>
       <translation>Offline: puoi importare e organizzare i suoni; per ascoltarli e scriverli serve lo strumento. %1</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="138" />
+      <location filename="../qml/Main.qml" line="151" />
       <source>To connect, click the status indicator at the top right.</source>
       <translation>Per collegarti fai clic sull'indicatore di stato in alto a destra.</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="241" />
+      <location filename="../qml/Main.qml" line="254" />
       <source>You are editing what %1 «%2» uses (%3). Store it to keep it, then go back.</source>
       <translation>Stai modificando ciò che usa %1 «%2» (%3). Memorizzalo per tenerlo, poi torna indietro.</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="242" />
+      <location filename="../qml/Main.qml" line="255" />
       <source>You are editing what the %1 uses (%2). Store it to keep it, then go back.</source>
       <translation>Stai modificando ciò che usa %1 (%2). Memorizzalo per tenerlo, poi torna indietro.</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="246" />
+      <location filename="../qml/Main.qml" line="259" />
       <source>Back to %1</source>
       <translation>Torna a %1</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="282" />
+      <location filename="../qml/Main.qml" line="295" />
       <source>Open the MIDI monitor</source>
       <translation>Apri il monitor MIDI</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="287" />
+      <location filename="../qml/Main.qml" line="300" />
       <source>Downloading version %1… %2%</source>
       <translation>Scaricamento della versione %1… %2%</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="288" />
+      <location filename="../qml/Main.qml" line="301" />
       <source>Version %1 is ready: it is installed when you close the app</source>
       <translation>Versione %1 pronta: si installa quando chiudi l'app</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="349" />
+      <location filename="../qml/Main.qml" line="362" />
       <source>The library “%1” has changes that are not saved: if you close without saving, they are lost. Save them before closing?</source>
       <translation>La libreria «%1» ha modifiche non salvate: chiudendo senza salvare vanno perse. Salvarle prima di chiudere?</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="360" />
+      <location filename="../qml/Main.qml" line="373" />
       <source>“%1” could not be saved here: use Save as… in the Librarian, then close again.</source>
       <translation>Non è stato possibile salvare «%1» qui: usa Salva con nome… nel Librarian, poi chiudi di nuovo.</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="374" />
+      <location filename="../qml/Main.qml" line="387" />
       <source>Recover unsaved libraries</source>
       <translation>Recupera le librerie non salvate</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="382" />
+      <location filename="../qml/Main.qml" line="395" />
       <source>The app did not close normally last time. These libraries had changes that were not saved:</source>
       <translation>L'ultima volta l'app non si è chiusa normalmente. Queste librerie avevano modifiche non salvate:</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="389" />
+      <location filename="../qml/Main.qml" line="402" />
       <source>copy of %1</source>
       <translation>copia delle %1</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="396" />
+      <location filename="../qml/Main.qml" line="409" />
       <source>Discard</source>
       <translation>Scarta</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="397" />
+      <location filename="../qml/Main.qml" line="410" />
       <source>Reopen</source>
       <translation>Riapri</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="738" />
+      <location filename="../qml/Main.qml" line="752" />
       <source>Choose a sound in the Catalogue and press Edit: it opens in the editor. Undo there goes back to the previous one.</source>
       <translation>Scegli un suono nel Catalogo e premi Modifica: si apre nell'editor. Lì Annulla torna a quello di prima.</translation>
     </message>
@@ -4381,7 +4397,7 @@
       <translation>Licenza</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="666" />
+      <location filename="../qml/Main.qml" line="679" />
       <source>The manual could not be opened</source>
       <translation>Non è stato possibile aprire il manuale</translation>
     </message>
@@ -4414,22 +4430,22 @@
       <translation>Collega…</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="182" />
+      <location filename="../qml/Main.qml" line="195" />
       <source>Magnifying glass</source>
       <translation>Lente d'ingrandimento</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="184" />
+      <location filename="../qml/Main.qml" line="197" />
       <source>Enlarges the buttons and writings under the mouse</source>
       <translation>Ingrandisce i pulsanti e le scritte sotto il mouse</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="194" />
+      <location filename="../qml/Main.qml" line="207" />
       <source>Magnification %1×</source>
       <translation>Ingrandimento %1×</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="342" />
+      <location filename="../qml/Main.qml" line="355" />
       <source>Unsaved changes</source>
       <translation>Modifiche non salvate</translation>
     </message>
@@ -4442,17 +4458,17 @@
       <translation>Nuova libreria</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="354" />
+      <location filename="../qml/Main.qml" line="367" />
       <source>Cancel</source>
       <translation>Annulla</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="355" />
+      <location filename="../qml/Main.qml" line="368" />
       <source>Close without saving</source>
       <translation>Chiudi senza salvare</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="357" />
+      <location filename="../qml/Main.qml" line="370" />
       <source>Save</source>
       <translation>Salva</translation>
     </message>
@@ -4465,7 +4481,7 @@
       <translation>MIDI Player e Catalogo Suoni: i prossimi passi</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="296" />
+      <location filename="../qml/Main.qml" line="309" />
       <source>Channel %1</source>
       <translation>Canale %1</translation>
     </message>
@@ -4987,7 +5003,7 @@
     <message>
       <location filename="../src/patch_editor_controller.cpp" line="240" />
       <location filename="../src/patch_editor_controller.cpp" line="1310" />
-      <location filename="../src/patch_editor_controller.cpp" line="2225" />
+      <location filename="../src/patch_editor_controller.cpp" line="2233" />
       <source>Instrument edit buffer</source>
       <translation>Edit buffer dello strumento</translation>
     </message>
@@ -5087,7 +5103,7 @@
     <message>
       <location filename="../src/patch_editor_controller.cpp" line="240" />
       <location filename="../src/patch_editor_controller.cpp" line="1310" />
-      <location filename="../src/patch_editor_controller.cpp" line="2225" />
+      <location filename="../src/patch_editor_controller.cpp" line="2233" />
       <source>Simulator edit buffer</source>
       <translation>Edit buffer del simulatore</translation>
     </message>
@@ -5260,17 +5276,17 @@
       <translation>Zittita solo nell'app: lo strumento la sente quando è collegato e Live è acceso.</translation>
     </message>
     <message>
-      <location filename="../src/patch_editor_controller.cpp" line="2136" />
+      <location filename="../src/patch_editor_controller.cpp" line="2144" />
       <source>A preset opens only with the instrument connected: it is read from the instrument.</source>
       <translation>Un preset si apre solo con lo strumento collegato: si legge dallo strumento.</translation>
     </message>
     <message>
-      <location filename="../src/patch_editor_controller.cpp" line="2137" />
+      <location filename="../src/patch_editor_controller.cpp" line="2145" />
       <source>Connect the instrument, or open in the Librarian the library with this position.</source>
       <translation>Collega lo strumento, oppure apri nel Librarian la libreria con questa posizione.</translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/patch_editor_controller.cpp" line="2185" />
+      <location filename="../src/patch_editor_controller.cpp" line="2193" />
       <source>%n user voice(s) copied from the instrument into the library.</source>
       <translation>
         <numerusform>%n voce utente copiata dallo strumento nella libreria.</numerusform>
@@ -5278,22 +5294,22 @@
       </translation>
     </message>
     <message>
-      <location filename="../src/patch_editor_controller.cpp" line="2212" />
+      <location filename="../src/patch_editor_controller.cpp" line="2220" />
       <source>Reconnected: the instrument still has “%1” as in the application.</source>
       <translation>Ricollegato: lo strumento ha ancora «%1» come nell'applicazione.</translation>
     </message>
     <message>
-      <location filename="../src/patch_editor_controller.cpp" line="2226" />
+      <location filename="../src/patch_editor_controller.cpp" line="2234" />
       <source>Kept the instrument's version: “%1”.</source>
       <translation>Tenuta la versione dello strumento: «%1».</translation>
     </message>
     <message>
-      <location filename="../src/patch_editor_controller.cpp" line="2241" />
+      <location filename="../src/patch_editor_controller.cpp" line="2249" />
       <source>Restored on the instrument and checked.</source>
       <translation>Ripristinato sullo strumento e controllato.</translation>
     </message>
     <message>
-      <location filename="../src/patch_editor_controller.cpp" line="2241" />
+      <location filename="../src/patch_editor_controller.cpp" line="2249" />
       <source>Sent to the instrument, but the check read something different: try Send again.</source>
       <translation>Inviato allo strumento, ma il controllo ha letto qualcosa di diverso: riprova Invia.</translation>
     </message>
@@ -6549,22 +6565,22 @@
   <context>
     <name>PlayerController</name>
     <message>
-      <location filename="../src/player_controller.cpp" line="184" />
+      <location filename="../src/player_controller.cpp" line="192" />
       <source>Cannot open %1.</source>
       <translation>Impossibile aprire %1.</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="192" />
+      <location filename="../src/player_controller.cpp" line="200" />
       <source>%1 is not a MIDI file that can be played: %2</source>
       <translation>%1 non è un file MIDI che si può suonare: %2</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="239" />
+      <location filename="../src/player_controller.cpp" line="248" />
       <source>Format %1 · %2 · %3 · %4 BPM</source>
       <translation>Format %1 · %2 · %3 · %4 BPM</translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/player_controller.cpp" line="241" />
+      <location filename="../src/player_controller.cpp" line="250" />
       <source>%n track(s)</source>
       <translation>
         <numerusform>%n traccia</numerusform>
@@ -6572,7 +6588,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/player_controller.cpp" line="243" />
+      <location filename="../src/player_controller.cpp" line="252" />
       <source>%n note(s)</source>
       <translation>
         <numerusform>%n nota</numerusform>
@@ -6580,17 +6596,17 @@
       </translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="282" />
+      <location filename="../src/player_controller.cpp" line="291" />
       <source>Drums (GM convention)</source>
       <translation>Batteria (convenzione GM)</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="284" />
+      <location filename="../src/player_controller.cpp" line="293" />
       <source>Bank %1/%2 · Program %3</source>
       <translation>Banco %1/%2 · Programma %3</translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/player_controller.cpp" line="303" />
+      <location filename="../src/player_controller.cpp" line="312" />
       <source>%n message(s) for the S90 ES</source>
       <translation>
         <numerusform>%n messaggio per l'S90 ES</numerusform>
@@ -6598,7 +6614,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/player_controller.cpp" line="304" />
+      <location filename="../src/player_controller.cpp" line="313" />
       <source> (%n write(s) to user memory)</source>
       <translation>
         <numerusform> (%n scrive nella memoria utente)</numerusform>
@@ -6606,7 +6622,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/player_controller.cpp" line="307" />
+      <location filename="../src/player_controller.cpp" line="316" />
       <source>%n universal (GM On, Master Volume), sent</source>
       <translation>
         <numerusform>%n universale (GM On, Master Volume), inviato</numerusform>
@@ -6614,7 +6630,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/player_controller.cpp" line="313" />
+      <location filename="../src/player_controller.cpp" line="322" />
       <source>%n for other instruments, not sent</source>
       <translation>
         <numerusform>%n per altri strumenti, non inviato</numerusform>
@@ -6622,7 +6638,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/player_controller.cpp" line="314" />
+      <location filename="../src/player_controller.cpp" line="323" />
       <source>%n for other instruments (%1), not sent</source>
       <translation>
         <numerusform>%n per altri strumenti (%1), non inviato</numerusform>
@@ -6630,89 +6646,108 @@
       </translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="316" />
+      <location filename="../src/player_controller.cpp" line="325" />
       <source>SysEx in the file: %1.</source>
       <translation>SysEx nel file: %1.</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="340" />
+      <location filename="../src/player_controller.cpp" line="349" />
       <source>No song is open.</source>
       <translation>Nessun brano aperto.</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="349" />
+      <location filename="../src/player_controller.cpp" line="358" />
       <source>Cannot write %1.</source>
       <translation>Impossibile scrivere %1.</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="353" />
+      <location filename="../src/player_controller.cpp" line="362" />
       <source>Saved %1 in Format 0: copy it to a USB stick and play it in the instrument's Sequence Play mode.</source>
       <translation>%1 salvato in Format 0: copialo su una penna USB e suonalo nel modo Sequence Play dello strumento.</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="370" />
+      <location filename="../src/player_controller.cpp" line="379" />
       <source>No other output is chosen (MIDI connection › auxiliary output): playback runs, but nothing is heard.</source>
       <translation>Nessun'altra uscita scelta (Collegamento MIDI › uscita ausiliaria): la riproduzione va avanti, ma non si sente niente.</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="623" />
+      <location filename="../src/player_controller.cpp" line="475" />
+      <source>Panic: All Sound Off, All Notes Off and Reset All Controllers sent on the 16 channels.</source>
+      <translation>Panic: All Sound Off, All Notes Off e Reset All Controllers inviati sui 16 canali.</translation>
+    </message>
+    <message>
+      <location filename="../src/player_controller.cpp" line="644" />
       <source>A MIDI operation is in progress. Wait until it finishes.</source>
       <translation>È in corso un'operazione MIDI: aspetta che finisca.</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="371" />
+      <location filename="../src/player_controller.cpp" line="1136" />
+      <source>the multi as it was before the song</source>
+      <translation>il multi com'era prima del brano</translation>
+    </message>
+    <message>
+      <location filename="../src/player_controller.cpp" line="1148" />
+      <source>The multi as it was before the song could not be sent back: %1</source>
+      <translation>Non è stato possibile rimandare il multi com'era prima del brano: %1</translation>
+    </message>
+    <message>
+      <location filename="../src/player_controller.cpp" line="1150" />
+      <source>Controllers reset. Volume, pan, effect sends and voices of the parts could not be put back: the instrument's multi has not been read yet.</source>
+      <translation>Controller rimessi a riposo. Volume, pan, mandate agli effetti e voci delle parti non si possono rimettere: il multi dello strumento non è ancora stato letto.</translation>
+    </message>
+    <message>
+      <location filename="../src/player_controller.cpp" line="380" />
       <source>The instrument is not connected: playback runs, but nothing is heard.</source>
       <translation>Lo strumento non è collegato: la riproduzione va avanti, ma non si sente nulla.</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="159" />
+      <location filename="../src/player_controller.cpp" line="167" />
       <source>MIDI output failed; playback stopped.</source>
       <translation>Invio MIDI non riuscito: riproduzione interrotta.</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="464" />
       <source>Panic: All Notes Off and Reset All Controllers sent on the 16 channels.</source>
       <translation>Panic: All Notes Off e Reset All Controllers inviati sui 16 canali.</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="696" />
+      <location filename="../src/player_controller.cpp" line="717" />
       <source>GM: Multi mode and GM System On (parts 1–16 on channels 1–16)</source>
       <translation>GM: modo Multi e GM System On (parti 1–16 sui canali 1–16)</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="697" />
-      <location filename="../src/player_controller.cpp" line="750" />
-      <location filename="../src/player_controller.cpp" line="775" />
+      <location filename="../src/player_controller.cpp" line="718" />
+      <location filename="../src/player_controller.cpp" line="772" />
+      <location filename="../src/player_controller.cpp" line="797" />
       <source>Multi USER %1</source>
       <translation>Multi USER %1</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="698" />
+      <location filename="../src/player_controller.cpp" line="719" />
       <source>Leave the instrument as it is</source>
       <translation>Lascia lo strumento com'è</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="731" />
+      <location filename="../src/player_controller.cpp" line="752" />
       <source>The instrument is not connected: the song's sounds were not set.</source>
       <translation>Lo strumento non è collegato: i suoni del brano non sono stati impostati.</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="746" />
+      <location filename="../src/player_controller.cpp" line="768" />
       <source>Instrument set: Multi mode and GM System On.</source>
       <translation>Strumento impostato: modo Multi e GM System On.</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="752" />
+      <location filename="../src/player_controller.cpp" line="774" />
       <source>Instrument set: Multi USER %1.</source>
       <translation>Strumento impostato: Multi USER %1.</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="887" />
+      <location filename="../src/player_controller.cpp" line="910" />
       <source>Cannot save the set list to %1.</source>
       <translation>Impossibile salvare la scaletta in %1.</translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/player_controller.cpp" line="948" />
+      <location filename="../src/player_controller.cpp" line="971" />
       <source>%n song(s)</source>
       <translation>
         <numerusform>%n brano</numerusform>
@@ -6720,12 +6755,12 @@
       </translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="973" />
+      <location filename="../src/player_controller.cpp" line="996" />
       <source>Song %1 of %2 · %3 / %4</source>
       <translation>Brano %1 di %2 · %3 / %4</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="1046" />
+      <location filename="../src/player_controller.cpp" line="1069" />
       <source>Only MIDI files (.mid) and set lists (.s90chain) can be dropped here.</source>
       <translation>Qui si possono rilasciare solo file MIDI (.mid) e scalette (.s90chain).</translation>
     </message>
@@ -6852,6 +6887,11 @@
       <translation>Alla fine, passa al brano successivo</translation>
     </message>
     <message>
+      <location filename="../qml/PlayerPage.qml" line="480" />
+      <source>Silences everything: All Sound Off, All Notes Off and Reset All Controllers on the 16 channels (%1)</source>
+      <translation>Zittisce tutto: All Sound Off, All Notes Off e Reset All Controllers sui 16 canali (%1)</translation>
+    </message>
+    <message>
       <location filename="../qml/PlayerPage.qml" line="487" />
       <source>A here</source>
       <translation>A qui</translation>
@@ -6973,7 +7013,6 @@
       <translation>Panic</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="480" />
       <source>All Notes Off and Reset All Controllers on the 16 channels</source>
       <translation>All Notes Off e Reset All Controllers sui 16 canali</translation>
     </message>
@@ -7132,7 +7171,17 @@
       <translation>I CC 7, 10, 71–74, 91, 93 e 94 non partono: il mix del Multi resta com'è</translation>
     </message>
     <message>
+      <location filename="../qml/PlayerPage.qml" line="580" />
+      <source>At Stop, put the instrument back as before the song</source>
+      <translation>Allo Stop rimetti lo strumento com'era prima del brano</translation>
+    </message>
+    <message>
       <location filename="../qml/PlayerPage.qml" line="583" />
+      <source>At Stop and at the end of the song, the volume, pan, effect sends, filter and voices that the song changed go back to the Multi's values; the whole Multi if the song sent SysEx. Pause keeps everything.</source>
+      <translation>Allo Stop e a fine brano volume, pan, mandate agli effetti, filtro e voci cambiati dal brano tornano ai valori del Multi; il Multi intero se il brano ha inviato SysEx. La Pausa lascia tutto com'è.</translation>
+    </message>
+    <message>
+      <location filename="../qml/PlayerPage.qml" line="587" />
       <source>Like each step of the instrument's Chain: the song plays on a Multi. To change the sound of a part, edit the Multi in the Editor (Multi). The settings are sent when you ask, never at every Play.</source>
       <translation>Come ogni passo della Chain dello strumento: il brano suona su un Multi. Per cambiare il suono di una parte, modifica il Multi nell'Editor (Multi). L'impostazione parte quando lo chiedi, mai a ogni Play.</translation>
     </message>

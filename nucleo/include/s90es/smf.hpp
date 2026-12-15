@@ -106,7 +106,7 @@ public:
     // Dimentica cosa è stato inviato (Stop, o lo strumento cambiato da fuori): il chase successivo
     // manda di nuovo tutto lo stato dei canali.
     void forget();
-    static std::vector<Out> panic();  // All Notes Off e Reset All Controllers su 16 canali
+    static std::vector<Out> panic();  // All Sound Off, All Notes Off e Reset All Controllers su 16 canali
 
     std::uint32_t tick() const { return tick_; }
     bool finished() const { return next_ >= song_.events.size() && !loop_; }

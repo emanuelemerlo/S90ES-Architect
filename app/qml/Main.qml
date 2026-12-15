@@ -76,6 +76,18 @@ ApplicationWindow {
                 ToolTip.text: qsTr("Nothing is sent to the instrument, even when it is connected.")
             }
             ModeIndicator { onClicked: conn.openWithCurrent() }
+            // Panic sempre a portata (MPL-21): note appese, code di effetti, controller rimasti dal brano
+            AbstractButton {
+                id: panicBtn
+                implicitWidth: 34; implicitHeight: 34
+                contentItem: Text { text: "!"; color: Theme.bad; font.pixelSize: 18; font.bold: true; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                background: Rectangle { radius: 6; color: panicBtn.pressed ? Theme.surface2 : panicBtn.hovered ? Theme.surface2 : "transparent"; border.color: Theme.bad; border.width: 1; opacity: panicBtn.hovered ? 1 : 0.6 }
+                Accessible.name: qsTr("Panic")
+                Accessible.description: qsTr("Silences everything on the 16 channels")
+                ToolTip.visible: hovered; ToolTip.delay: 400
+                ToolTip.text: qsTr("Panic: silences everything on the 16 channels (%1)").arg(win.keyText("Ctrl+."))
+                onClicked: player.panic()
+            }
             AbstractButton {
                 id: menuBtn
                 implicitWidth: 34; implicitHeight: 34
@@ -99,6 +111,7 @@ ApplicationWindow {
                     MenuEntry { text: qsTr("Application settings…"); keys: win.keyText("Ctrl+,"); onTriggered: settingsDlg.open() }
                     MenuEntry { text: qsTr("Instrument settings (UTILITY)…"); keys: win.keyText("Ctrl+U"); onTriggered: instrDlg.open() }
                     MenuEntry { text: qsTr("MIDI connection…"); keys: win.keyText("Ctrl+Shift+M"); onTriggered: conn.openWithCurrent() }
+                    MenuEntry { text: qsTr("Panic"); keys: win.keyText("Ctrl+."); onTriggered: player.panic() }
                     MenuSeparator { contentItem: Rectangle { implicitHeight: 1; color: Theme.border } }
                     MenuEntry { text: qsTr("Check for updates…"); onTriggered: updateDlg.showCheck() }
                     MenuEntry { text: qsTr("Report a problem…"); onTriggered: bugReport.open() }
@@ -448,6 +461,9 @@ ApplicationWindow {
         function onOpened() { pages.currentIndex = pages.tabEditor; editorStack.currentIndex = 1 }
     }
     Timer { id: catalogImport; interval: 4000; onTriggered: { catalog.runImport(); console.log("CATALOG import started") } }
+    Timer { id: playerStart; interval: 2500; property int stopAfter: 3000
+            onTriggered: { player.play(); playerStop.interval = stopAfter; playerStop.start(); playerPanic.start() } }
+    Timer { id: playerPanic; interval: playerStart.stopAfter + 1500; onTriggered: { player.panic(); console.log("PLAYER panic done") } }
     Timer { id: playerStop; onTriggered: { console.log("PLAYER", player.positionText, player.timeText, player.state, "chain", player.chainIndex, player.setupKind); player.stop(); console.log("PLAYER stopped", player.state) } }
     Timer {
         id: instrUndoTest; interval: 1500
@@ -473,6 +489,8 @@ ApplicationWindow {
                     playerStop.interval = Number(t[3] || 9000); playerStop.start()
                 }
                 if (t[2] === "play") { player.setLoop(2, 4); player.loopOn = true; player.setMute(9, true); player.play(); playerStop.interval = Number(t[3] || 3000); playerStop.start() }
+                // Ripristino allo Stop (MPL-21): GM, lettura del multi, Play, Stop, poi Panic da fermo
+                if (t[2] === "setupplay") { player.setSetup("gm", 0); player.applySetup(); playerStart.stopAfter = Number(t[3] || 3000); playerStart.start() }
             }
             // Schermate del manuale: "page|<scheda>" apre una scheda; "catalog-import|<cartella>" riempie il Catalogo
             if (t[0] === "page") pages.currentIndex = Number(t[1] || 0)
@@ -670,6 +688,7 @@ ApplicationWindow {
     Shortcut { sequence: "Ctrl+,"; context: Qt.ApplicationShortcut; onActivated: settingsDlg.open() }
     Shortcut { sequence: "Ctrl+U"; context: Qt.ApplicationShortcut; onActivated: instrDlg.open() }
     Shortcut { sequence: "Ctrl+Shift+M"; context: Qt.ApplicationShortcut; onActivated: conn.openWithCurrent() }
+    Shortcut { sequence: "Ctrl+."; context: Qt.ApplicationShortcut; onActivated: player.panic() }
     Repeater {
         model: 5
         delegate: Item {

@@ -350,7 +350,7 @@ void test_player() {
     }
     {
         auto pn = Player::panic();
-        CHECK(pn.size() == 32 && pn[0].data == (Bytes{0xB0, 123, 0}));
+        CHECK(pn.size() == 48 && pn[0].data == (Bytes{0xB0, 120, 0}) && pn[1].data == (Bytes{0xB0, 123, 0}));
     }
 }
 

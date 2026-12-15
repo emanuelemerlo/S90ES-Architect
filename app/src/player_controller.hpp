@@ -5,6 +5,7 @@
 // prossimo evento e li invia (MPL-10). Tutto ciò che tocca il Player passa dal lucchetto m_.
 #pragma once
 
+#include "s90es/restore.hpp"
 #include "s90es/smf.hpp"
 
 #include <QObject>
@@ -16,8 +17,11 @@
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
+#include <functional>
 #include <memory>
 #include <mutex>
+#include <optional>
+#include <set>
 #include <thread>
 
 class MidiController;
@@ -66,10 +70,20 @@ class PlayerController : public QObject {
     Q_PROPERTY(QString message READ message NOTIFY messageChanged)
     // Uscita su un'altra porta (OFF-09): l'uscita ausiliaria del Collegamento MIDI; semplice player
     Q_PROPERTY(bool outputAux READ outputAux WRITE setOutputAux NOTIFY settingsChanged)
+    // MPL-21: allo Stop e a fine brano lo strumento torna com'era prima del brano (volume, pan,
+    // mandate agli effetti, filtro, voci delle parti; il multi intero se il brano ha mandato SysEx)
+    Q_PROPERTY(bool restoreOnStop READ restoreOnStop WRITE setRestoreOnStop NOTIFY settingsChanged)
 
 public:
     bool outputAux() const { return outputAux_; }
     void setOutputAux(bool on);
+    bool restoreOnStop() const { return restoreOnStop_; }
+    void setRestoreOnStop(bool on);
+    // Il multi com'era prima del brano (MPL-21): l'editor Multi se lavora sull'edit buffer dello
+    // strumento (con le parti zittite in silent), altrimenti l'ultimo letto dallo strumento.
+    // source: da dove viene, per il log ("editor", "instrument")
+    using Reference = std::function<std::optional<s90es::Patch>(std::set<int>& silent, QString& source)>;
+    void setRestoreReference(Reference r) { reference_ = std::move(r); }
     explicit PlayerController(MidiController* midi, QObject* parent = nullptr);
     ~PlayerController() override;
 
@@ -181,6 +195,9 @@ private:
 
     void run();                                                    // thread di riproduzione
     bool send(const std::vector<s90es::smf::Player::Out>& out);    // con m_ preso
+    bool sendSong(const std::vector<s90es::smf::Player::Out>& out); // con m_ preso: annota (MPL-21)
+    void restoreInstrument(const QString& why);                     // senza m_
+    void dropFootprint(const QString& why);                         // senza m_: lo strumento si reimposta da sé
     bool sendMessage(s90es::ByteView message);
     void reportSendFailure();
     double songMsNow() const;                                      // con m_ preso
@@ -225,6 +242,9 @@ private:
     bool setupOnOpen_ = true, autoNext_ = true;
     bool filterPrograms_ = false, filterMixer_ = false, clockOut_ = false, shuffle_ = false;
     std::atomic<bool> outputAux_{false};
+    bool restoreOnStop_ = true;
+    s90es::smf::Footprint footprint_;  // con m_: che cosa il brano ha cambiato sullo strumento
+    Reference reference_;
     int keyboardChannel_ = -1;
     std::vector<Entry> chain_;
     int chainIndex_ = -1;

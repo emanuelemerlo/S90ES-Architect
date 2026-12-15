@@ -109,6 +109,24 @@ int main(int argc, char* argv[]) {
     PatchEditorController masterEditor(PatchEditorController::Kind::Master, &midi, &librarian, &catalog);
     PatchEditorController multiEditor(PatchEditorController::Kind::Multi, &midi, &librarian, &catalog);
     PlayerController player(&midi);
+    // Multi com'era prima del brano (MPL-21): l'editor Multi se lavora sull'edit buffer dello strumento
+    // ed è lo stesso multi che lo strumento ha scelto; altrimenti l'ultimo letto dallo strumento
+    player.setRestoreReference([&midi, &multiEditor](std::set<int>& silent, QString& source) -> std::optional<s90es::Patch> {
+        const auto& cur = midi.currentPatch();
+        const bool curMulti = cur && cur->kind() == s90es::PatchKind::Multi;
+        std::set<int> mutedHere;
+        if (auto p = multiEditor.instrumentState(mutedHere); p && p->kind() == s90es::PatchKind::Multi &&
+                                                         (!curMulti || p->name() == cur->name())) {
+            silent = std::move(mutedHere);
+            source = QStringLiteral("editor");
+            return p;
+        }
+        if (curMulti) {
+            source = QStringLiteral("instrument");
+            return cur;
+        }
+        return std::nullopt;
+    });
     InstrumentSettings instrumentSettings(&midi);
     QObject::connect(&midi, &MidiController::systemBlock, &instrumentSettings, &InstrumentSettings::systemBlock);
     qInfo("startup.phase controllers %lld ms", startup.elapsed());

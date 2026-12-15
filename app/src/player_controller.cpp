@@ -43,6 +43,7 @@ PlayerController::PlayerController(MidiController* midi, QObject* parent) : QObj
     autoNext_ = st.value(QStringLiteral("player/autoNext"), true).toBool();
     clockOut_ = st.value(QStringLiteral("player/clock"), false).toBool();
     outputAux_ = st.value(QStringLiteral("player/outputAux"), false).toBool();
+    restoreOnStop_ = st.value(QStringLiteral("player/restoreOnStop"), true).toBool();
     chainPath_ = st.value(QStringLiteral("player/chainPath")).toString();
     loadChainAuto();
     thread_ = std::thread([this] { run(); });
@@ -95,7 +96,7 @@ void PlayerController::run() {
             baseWall_ += std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double, std::milli>((b - baseSong_) / rate_));
             baseSong_ = *jump;
         }
-        if (!send(events)) {
+        if (!sendSong(events)) {
             parked_ = tickNow();
             run_ = Run::Stopped;
             player_->forget();
@@ -123,6 +124,13 @@ bool PlayerController::send(const std::vector<Player::Out>& out) {
     for (const auto& o : out)
         if (!sendMessage(ByteView(o.data.data(), o.data.size()))) return false;
     return true;
+}
+
+bool PlayerController::sendSong(const std::vector<Player::Out>& out) {
+    // Solo verso lo strumento: l'uscita ausiliaria non tocca l'S90 ES
+    if (!outputAux_)
+        for (const auto& o : out) footprint_.note(ByteView(o.data.data(), o.data.size()));
+    return send(out);
 }
 
 bool PlayerController::sendMessage(ByteView message) {
@@ -219,6 +227,7 @@ bool PlayerController::open(const QUrl& file) {
     path_ = path;
     chainIndex_ = -1;  // openChainEntry() lo rimette se il brano viene dalla scaletta
     midi_->setPlayback(false);
+    restoreInstrument(QStringLiteral("open"));
     AppLog::event(AppLog::Level::Info, QStringLiteral("player"), QStringLiteral("player.opened"),
                   {{QStringLiteral("file_path"), path}, {QStringLiteral("events"), qint64(song_->events.size())}});
     emit songChanged();
@@ -374,7 +383,7 @@ void PlayerController::play() {
         if (run_ == Run::Playing) return;
         if (parked_ >= song_->length_ticks) parked_ = 0;
         applySysexPolicy();
-        send(player_->seek(parked_));  // stato dei canali in quel punto (MPL-09)
+        sendSong(player_->seek(parked_));  // stato dei canali in quel punto (MPL-09)
         if (clockOut_) sendClock(parked_ == 0 ? 0xFA : 0xFB, parked_);
         baseSong_ = song_->tick_to_ms(parked_);
         baseWall_ = Clock::now();
@@ -417,6 +426,7 @@ void PlayerController::stop() {
     midi_->setPlayback(false);
     setRun(Run::Stopped);
     emit positionChanged();
+    restoreInstrument(QStringLiteral("stop"));
 }
 
 void PlayerController::toStart() { seekTick(loopOn_ && song_ ? song_->tick_of_bar(loopA_) : 0); }
@@ -443,7 +453,7 @@ void PlayerController::seekTick(std::uint32_t tick) {
         tick = std::min(tick, song_->length_ticks);
         if (run_ == Run::Playing) {
             if (clockOut_) sendClock(0xFC, 0);
-            send(player_->seek(tick));
+            sendSong(player_->seek(tick));
             if (clockOut_) sendClock(0xFB, tick);
             baseSong_ = song_->tick_to_ms(tick);
             baseWall_ = Clock::now();
@@ -461,7 +471,16 @@ void PlayerController::panic() {
         if (player_) send(player_->silence());
         send(Player::panic());
     }
-    say(tr("Panic: All Notes Off and Reset All Controllers sent on the 16 channels."));
+    AppLog::event(AppLog::Level::Info, QStringLiteral("player"), QStringLiteral("panic"), {{QStringLiteral("aux"), bool(outputAux_)}});
+    say(tr("Panic: All Sound Off, All Notes Off and Reset All Controllers sent on the 16 channels."));
+    // Fermo: rimette anche ciò che il brano ha cambiato. In riproduzione il brano continua e lo
+    // rifarebbe subito: il ripristino avviene allo Stop.
+    bool playing;
+    {
+        std::lock_guard l(m_);
+        playing = run_ == Run::Playing;
+    }
+    if (!playing) restoreInstrument(QStringLiteral("panic"));
 }
 
 void PlayerController::setMute(int ch, bool on) {
@@ -609,10 +628,12 @@ void PlayerController::onTimer() {
         midi_->setPlayback(false);
         setRun(Run::Stopped);
         emit positionChanged();
-        if (autoNext_ && chainIndex_ >= 0) {
-            if (const int n = nextEntry(); n >= 0 && openChainEntry(n))
-                startAfterSetup_ = 36;  // circa 1,2 s: l'impostazione arriva prima delle note
-        }
+        const int n = autoNext_ && chainIndex_ >= 0 ? nextEntry() : -1;
+        // Il brano successivo che imposta lo strumento da sé (GM, Multi USER) rimette tutto: il
+        // ripristino sarebbe inutile e si sovrapporrebbe al cambio di modo
+        if (n >= 0 && setupOnOpen_ && chain_[std::size_t(n)].setup != QStringLiteral("none")) dropFootprint(QStringLiteral("next_setup"));
+        else restoreInstrument(QStringLiteral("end"));
+        if (n >= 0 && openChainEntry(n)) startAfterSetup_ = 36;  // circa 1,2 s: l'impostazione arriva prima delle note
     }
     if (startAfterSetup_ > 0 && --startAfterSetup_ == 0) play();
     if (playWait_ > 0) {
@@ -672,7 +693,7 @@ void PlayerController::setOutputAux(bool on) {
         if (player_ && run_ == Run::Playing) send(player_->silence());
         outputAux_ = on;
         if (player_) player_->forget();
-        if (player_ && run_ == Run::Playing) send(player_->seek(tickNow()));
+        if (player_ && run_ == Run::Playing) sendSong(player_->seek(tickNow()));
     }
     QSettings().setValue(QStringLiteral("player/outputAux"), on);
     AppLog::event(AppLog::Level::Info, QStringLiteral("player"), QStringLiteral("output"), {{QStringLiteral("aux"), on}});
@@ -736,6 +757,7 @@ QString PlayerController::applySetup() {
         std::lock_guard l(m_);
         if (player_) player_->forget();  // lo strumento cambia: il chase successivo manda tutto
     }
+    dropFootprint(QStringLiteral("setup"));  // multi scelto o GM System On: nulla da rimettere
     midi_->modeChange(QStringLiteral("MULTI/SEQPLAY"));
     // Dopo il cambio di modo lo strumento ha bisogno di un attimo prima della scelta del multi
     if (setupKind_ == QStringLiteral("gm")) {
@@ -820,6 +842,7 @@ void PlayerController::moveInChain(int i, int delta) {
 bool PlayerController::openChainEntry(int i) {
     if (i < 0 || i >= int(chain_.size())) return false;
     const Entry e = chain_[std::size_t(i)];
+    if (setupOnOpen_ && e.setup != QStringLiteral("none")) dropFootprint(QStringLiteral("next_setup"));
     if (!open(QUrl::fromLocalFile(e.path))) return false;
     chainIndex_ = i;
     chain_[std::size_t(i)].played = true;
@@ -1054,4 +1077,75 @@ void PlayerController::say(const QString& m) {
     if (m == message_) return;
     message_ = m;
     emit messageChanged();
+}
+
+// ---- Ripristino dopo il brano (MPL-21) ----
+
+void PlayerController::setRestoreOnStop(bool on) {
+    if (on == restoreOnStop_) return;
+    restoreOnStop_ = on;
+    QSettings().setValue(QStringLiteral("player/restoreOnStop"), on);
+    emit settingsChanged();
+}
+
+void PlayerController::dropFootprint(const QString& why) {
+    s90es::smf::Footprint f;
+    {
+        std::lock_guard l(m_);
+        f = footprint_;
+        footprint_.clear();
+    }
+    if (f.empty()) return;
+    AppLog::event(AppLog::Level::Info, QStringLiteral("player"), QStringLiteral("restore"),
+                  {{QStringLiteral("reason"), why}, {QStringLiteral("skipped"), QStringLiteral("instrument_set_anew")},
+                   {QStringLiteral("channels"), f.channels()}, {QStringLiteral("sysex"), f.sysex()}});
+}
+
+void PlayerController::restoreInstrument(const QString& why) {
+    s90es::smf::Footprint f;
+    {
+        std::lock_guard l(m_);
+        if (run_ == Run::Playing) return;  // il brano suona ancora: lo rifarebbe
+        f = footprint_;
+        footprint_.clear();
+    }
+    if (f.empty()) return;
+    QJsonObject fields{{QStringLiteral("reason"), why}, {QStringLiteral("channels"), f.channels()}, {QStringLiteral("sysex"), f.sysex()}};
+    QString skipped;
+    if (!restoreOnStop_) skipped = QStringLiteral("off");
+    else if (outputAux_) skipped = QStringLiteral("aux_output");
+    else if (!midi_->online()) skipped = QStringLiteral("offline");
+    if (!skipped.isEmpty()) {
+        fields.insert(QStringLiteral("skipped"), skipped);
+        AppLog::event(AppLog::Level::Info, QStringLiteral("player"), QStringLiteral("restore"), fields);
+        return;
+    }
+    std::set<int> silent;
+    QString source = QStringLiteral("none");
+    const std::optional<s90es::Patch> ref = reference_ ? reference_(silent, source) : std::nullopt;
+    const auto plan = s90es::smf::restore_plan(f, ref ? &*ref : nullptr, silent);
+    for (const auto& m : plan.channel) midi_->sendFromPlayer(ByteView(m.data(), m.size()));
+    auto params = std::make_shared<std::vector<std::pair<s90es::Address, s90es::Bytes>>>(plan.params);
+    auto sendParams = [this, params] {
+        int failed = 0;
+        for (const auto& [a, d] : *params)
+            if (!midi_->service().parameter_change(a, ByteView(d.data(), d.size())).empty()) ++failed;
+        if (failed) AppLog::event(AppLog::Level::Warning, QStringLiteral("player"), QStringLiteral("restore.params_failed"), {{QStringLiteral("failed"), failed}});
+    };
+    QString error;
+    if (plan.full) error = midi_->sendEditBuffer(*ref, tr("the multi as it was before the song"), sendParams);
+    else sendParams();
+    fields.insert(QStringLiteral("source"), source);
+    fields.insert(QStringLiteral("reset_channels"), int(plan.channel.size()));
+    fields.insert(QStringLiteral("parts"), plan.parts);
+    fields.insert(QStringLiteral("params"), int(plan.params.size()));
+    fields.insert(QStringLiteral("full"), plan.full);
+    fields.insert(QStringLiteral("missing"), plan.missing);
+    fields.insert(QStringLiteral("silent"), int(silent.size()));
+    if (!error.isEmpty()) fields.insert(QStringLiteral("error"), error);
+    AppLog::event(error.isEmpty() && !plan.missing ? AppLog::Level::Info : AppLog::Level::Warning, QStringLiteral("player"), QStringLiteral("restore"), fields);
+    if (!error.isEmpty())
+        say(tr("The multi as it was before the song could not be sent back: %1").arg(error));
+    else if (plan.missing)
+        say(tr("Controllers reset. Volume, pan, effect sends and voices of the parts could not be put back: the instrument's multi has not been read yet."));
 }

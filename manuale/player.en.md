@@ -14,10 +14,16 @@ The S90 ES has its own **Sequence Play** mode, which plays Format 0 MIDI files f
 | Command | Effect |
 | --- | --- |
 | To the start, previous bar, **Play/Pause** (++space++), **Stop**, next bar | The transport. Stop goes back to the start, or to the start of the loop if it is on. |
-| **Panic** | All Notes Off and Reset All Controllers on the 16 channels. |
+| **Panic** | Silences everything: All Sound Off (it also cuts reverb and delay tails), All Notes Off and Reset All Controllers on the 16 channels. When stopped it also puts back what the song changed. It is also at the top right (**!**), in the ⚙ menu and on ++ctrl+period++, from every page. |
 | Position | Bar and beat (large, in green), elapsed and total time, BPM. |
 
 Starting from any point, the player first sends the state of the channels at that point (bank, program, controllers), so the song plays as if it had started from the beginning. Stop and Pause switch off every note and release the pedals: no note is left hanging.
+
+### At Stop the instrument goes back as it was
+
+A song changes volume, pan, reverb and chorus sends, filter and the parts' voices, and the instrument keeps them after the end. With **At Stop, put the instrument back as before the song** (in **Sounds of the song**, on by default), at Stop and at the end of the song the app puts back only what the song changed, with the values of the multi from before: usually a few dozen messages, which go unnoticed. If the song sent SysEx it sends the whole multi back (about a second; the small keyboard appears at the top). Parts muted in the mixer stay muted. **Pause** keeps everything, so the song resumes exactly as it was.
+
+The reference values are those of the multi read from the instrument, or of the Multi editor if it is open on the instrument with **Live** on: changes made there while listening stay. If the multi has not been read yet, the app only resets the controllers and says so. The restore works in MULTI mode, the one the player uses with **Sounds of the song**.
 
 ## The ruler and the loop
 

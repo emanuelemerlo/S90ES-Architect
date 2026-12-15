@@ -2068,6 +2068,15 @@ void PatchEditorController::setMute(int index, bool on) {
 
 bool PatchEditorController::isSolo(int index) const { return soloed_.count(index) > 0; }
 
+std::optional<s90es::Patch> PatchEditorController::instrumentState(std::set<int>& silent) const {
+    // Come per la rete di sicurezza alla riconnessione: l'editor lavora sull'edit buffer dello strumento
+    // e i valori sono confermati dallo strumento (letti, o inviati e poi modificati dal vivo)
+    if (!patch_ || !live_ || !confirmed_ || !midi_->online() || libSlot_ >= 0 || comparing_) return std::nullopt;
+    for (int i : partIndexes())
+        if (isSilent(i)) silent.insert(instanceAt(i));
+    return patch_;
+}
+
 void PatchEditorController::solo(int index) {
     // Come in un mixer: S su più parti le fa ascoltare insieme, togliendo l'ultima S si sentono tutte
     std::set<int> before;

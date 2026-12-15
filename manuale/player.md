@@ -14,10 +14,16 @@ L'S90 ES ha un suo modo **Sequence Play**, che suona file MIDI Format 0 da una p
 | Comando | Effetto |
 | --- | --- |
 | Inizio, misura precedente, **Play/Pausa** (++space++), **Stop**, misura successiva | Il trasporto. Stop torna all'inizio, o all'inizio del loop se è acceso. |
-| **Panic** | All Notes Off e Reset All Controllers sui 16 canali. |
+| **Panic** | Zittisce tutto: All Sound Off (taglia anche le code di riverbero e delay), All Notes Off e Reset All Controllers sui 16 canali. Da fermo rimette anche ciò che il brano ha cambiato. C'è anche in alto a destra (**!**), nel menu ⚙ e con ++ctrl+period++, da ogni pagina. |
 | Posizione | Misura e movimento (grande, in verde), tempo trascorso e totale, BPM. |
 
 Partendo da un punto qualsiasi, il player manda prima lo stato dei canali in quel punto (banco, programma, controller), così il brano suona come se fosse partito dall'inizio. Stop e Pausa spengono tutte le note e rilasciano i pedali: nessuna nota resta appesa.
+
+### Allo Stop lo strumento torna com'era
+
+Un brano cambia volume, pan, mandate a riverbero e chorus, filtro e voci delle parti, e lo strumento li tiene anche dopo la fine. Con **Allo Stop rimetti lo strumento com'era prima del brano** (in **Suoni del brano**, attiva di default), allo Stop e a fine brano l'app rimette solo ciò che il brano ha cambiato, con i valori del multi di prima: di solito qualche decina di messaggi, che non si notano. Se il brano ha inviato SysEx rimanda il multi intero (circa un secondo; in alto compare la tastierina). Le parti zittite nel mixer restano zittite. La **Pausa** lascia tutto com'è, così il brano riprende identico.
+
+I valori di riferimento sono quelli del multi letto dallo strumento, o del Multi editor se è aperto sullo strumento in **Dal vivo**: le modifiche fatte lì durante l'ascolto restano. Se il multi non è ancora stato letto, l'app rimette solo i controller e lo dice. Il ripristino vale nel modo MULTI, quello che il player usa con **Suoni del brano**.
 
 ## Il righello e il loop
 

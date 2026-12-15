@@ -22,6 +22,7 @@ add_library(s90es_core
   src/library.cpp
   src/params.cpp
   src/smf.cpp
+  src/restore.cpp
   src/midi.cpp
   src/simulator.cpp
   src/sysex.cpp
@@ -63,4 +64,7 @@ if(S90ES_BUILD_TESTS)
   add_executable(s90es_smf_tests tests/smf_tests.cpp)
   target_link_libraries(s90es_smf_tests PRIVATE s90es_core)
   add_test(NAME s90es_smf_tests COMMAND s90es_smf_tests "${S90ES_EXAMPLES}")
+  add_executable(s90es_restore_tests tests/restore_tests.cpp)
+  target_link_libraries(s90es_restore_tests PRIVATE s90es_core)
+  add_test(NAME s90es_restore_tests COMMAND s90es_restore_tests)
 endif()

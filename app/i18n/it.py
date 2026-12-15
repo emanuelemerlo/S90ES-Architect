@@ -1751,4 +1751,13 @@ IT = {
     'Open the folder': 'Apri la cartella',
     'Copy the summary': 'Copia il riepilogo',
     'New session': 'Nuova sessione',
+    "Panic: All Sound Off, All Notes Off and Reset All Controllers sent on the 16 channels.": "Panic: All Sound Off, All Notes Off e Reset All Controllers inviati sui 16 canali.",
+    "the multi as it was before the song": "il multi com'era prima del brano",
+    "The multi as it was before the song could not be sent back: %1": "Non è stato possibile rimandare il multi com'era prima del brano: %1",
+    "Controllers reset. Volume, pan, effect sends and voices of the parts could not be put back: the instrument's multi has not been read yet.": "Controller rimessi a riposo. Volume, pan, mandate agli effetti e voci delle parti non si possono rimettere: il multi dello strumento non è ancora stato letto.",
+    "At Stop, put the instrument back as before the song": "Allo Stop rimetti lo strumento com'era prima del brano",
+    "At Stop and at the end of the song, the volume, pan, effect sends, filter and voices that the song changed go back to the Multi's values; the whole Multi if the song sent SysEx. Pause keeps everything.": "Allo Stop e a fine brano volume, pan, mandate agli effetti, filtro e voci cambiati dal brano tornano ai valori del Multi; il Multi intero se il brano ha inviato SysEx. La Pausa lascia tutto com'è.",
+    "Silences everything: All Sound Off, All Notes Off and Reset All Controllers on the 16 channels (%1)": "Zittisce tutto: All Sound Off, All Notes Off e Reset All Controllers sui 16 canali (%1)",
+    "Silences everything on the 16 channels": "Zittisce tutto sui 16 canali",
+    "Panic: silences everything on the 16 channels (%1)": "Panic: zittisce tutto sui 16 canali (%1)",
 }

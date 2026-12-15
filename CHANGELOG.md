@@ -4,6 +4,8 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 ## Unreleased
 
+- MIDI Player: at Stop and at the end of the song the instrument goes back as it was before the song (volume, pan, effect sends, filter, voices; the whole multi if the song sent SysEx). Pause keeps everything. Option in Sounds of the song, on by default.
+- **Panic** also sends All Sound Off (it cuts reverb and delay tails) and is reachable from every page: **!** at the top right, ⚙ menu, ++ctrl+period++.
 - Safety copy: before the first write to the instrument the app reads its memory and saves it as a library file that does not change; it can be skipped.
 - Performance and Multi: the parts' user voices are listed, with whether the open library misses them or has different ones; they can be copied from the instrument's copy, also when saving to the library.
 - Editors: 🎹 next to note and velocity fields sets the value from a key played on the instrument or an external keyboard (two keys for a range).
