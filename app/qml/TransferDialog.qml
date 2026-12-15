@@ -44,7 +44,7 @@ Popup {
         property bool primary: false
         implicitHeight: 34
         leftPadding: 14; rightPadding: 14
-        contentItem: Text { text: b.text; color: b.primary ? Theme.accentText : Theme.text; font.bold: b.primary; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; opacity: b.enabled ? 1 : 0.45 }
+        contentItem: Text { text: b.text; color: b.primary && b.enabled ? Theme.accentText : Theme.text; font.bold: b.primary; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; opacity: b.enabled ? 1 : 0.45 }
         background: Rectangle { radius: 6; color: b.primary ? (b.enabled ? b.tone : Theme.surface2) : (b.down ? Theme.borderStrong : Theme.surface2); border.color: Theme.borderStrong }
     }
 
