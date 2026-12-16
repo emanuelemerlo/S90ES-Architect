@@ -166,6 +166,8 @@ void consolidation(const fs::path& work) {
         CHECK(reopened.package(copy) == nullptr && reopened.copies(key) == 1);
         const auto t = reopened.trash();
         CHECK(t.size() == 1 && t[0].files == 2 && t[0].sounds == 4 && t[0].packages == 1 && t[0].date == "2026-12-15");
+        CHECK(t[0].moved == 0 && t[0].paths.size() == 2);  // voci dello stesso file: niente da spostare
+        CHECK(!fs::exists(arch / ".trash" / from_utf8(t[0].id) / "files"));
     }
 
     // Ripristino: torna tutto, il cestino si svuota
@@ -195,6 +197,7 @@ void consolidation(const fs::path& work) {
     CHECK(rc.moved == 2 && rc.packages == 1);
     CHECK(!fs::exists(arch / from_utf8(cFile)));
     CHECK(fs::exists(arch / ".trash" / from_utf8(rc.batch) / "files" / from_utf8(cFile)));
+    CHECK(cat.trash().front().moved == 2);
     CHECK(std::find(rc.folders.begin(), rc.folders.end(), "packages/Pack C") != rc.folders.end());
     CHECK(std::find(rc.folders.begin(), rc.folders.end(), "packages/Pack C/Sub") != rc.folders.end());
     CHECK(!fs::exists(arch / "packages" / "Pack C"));

@@ -39,7 +39,7 @@ Popup {
         }
         Text {
             Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textDim; font.pixelSize: 12
-            text: qsTr("Files taken out when consolidating the catalogue. They are deleted by themselves after %n day(s) (Settings › Sound catalogue); until then they can be put back, with their folders and packages.", "", catalog.trashDays)
+            text: qsTr("What was taken out when consolidating the catalogue. Copies imported together are extra entries of one file stored once: taking them out frees no space, the file stays for the copy kept. Files no longer used by any entry are moved here. Everything is deleted by itself after %n day(s) (Settings › Sound catalogue); until then it can be put back, with folders and packages.", "", catalog.trashDays)
         }
         Text {
             visible: dlg.batches.length === 0; Layout.fillWidth: true; color: Theme.textSoft; topPadding: 20
@@ -66,9 +66,13 @@ Popup {
                             Text { text: qsTr("Consolidated on %1").arg(item.modelData.date); color: Theme.text; font.bold: true }
                             Text {
                                 width: parent.width; wrapMode: Text.WordWrap; color: Theme.textSoft; font.pixelSize: 12
-                                text: qsTr("%n file(s)", "", item.modelData.files) + " · " + qsTr("%n sound copy(ies)", "", item.modelData.sounds)
+                                // Voci tolte dal catalogo e file spostati qui sono cose diverse: le copie importate
+                                // insieme puntano allo stesso file, che resta per la copia tenuta (16/12/2026)
+                                text: qsTr("%n catalogue entry(ies)", "", item.modelData.files) + " · " + qsTr("%n sound copy(ies)", "", item.modelData.sounds)
                                       + (item.modelData.packages ? " · " + qsTr("%n package(s)", "", item.modelData.packages) : "")
-                                      + " · " + dlg.kb(item.modelData.size) + " · " + qsTr("deleted on %1").arg(item.modelData.expires)
+                                      + " · " + (item.modelData.moved > 0 ? qsTr("%n file(s) moved here", "", item.modelData.moved) + " (" + dlg.kb(item.modelData.size) + ")"
+                                                                           : qsTr("no file moved: they were extra entries of files that stay"))
+                                      + " · " + qsTr("deleted on %1").arg(item.modelData.expires)
                             }
                         }
                         Btn { text: item.expanded ? qsTr("Hide files") : qsTr("Show files"); onClicked: item.expanded = !item.expanded }

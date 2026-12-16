@@ -927,7 +927,7 @@ TrashResult Catalog::consolidate(const std::vector<int>& file_ids, const std::st
     std::error_code ec;
     fs::path batch = root_ / kTrash / id;
     for (int n = 2; fs::exists(batch, ec); ++n) batch = root_ / kTrash / (id + "_" + std::to_string(n));
-    fs::create_directories(batch / "files", ec);
+    fs::create_directories(batch, ec);  // «files» solo se si sposta davvero qualcosa
     if (ec) {
         r.errors.push_back(utf8(batch) + ": " + ec.message());
         return r;
@@ -1010,7 +1010,8 @@ std::vector<TrashBatch> Catalog::trash() const {
             const auto v = split_tabs(line);
             try {
                 if (v[0] == "D" && v.size() >= 2) b.date = v[1];
-                else if (v[0] == "R" && v.size() >= 2) b.paths.push_back(v[1]);
+                else if (v[0] == "R" && v.size() >= 2) ++b.moved;
+                else if (v[0] == "G" && v.size() >= 2) b.folders.push_back(v[1]);
                 else parse_record(v, pk, fl, sn);
             } catch (const std::exception&) {
             }
@@ -1018,8 +1019,7 @@ std::vector<TrashBatch> Catalog::trash() const {
         b.files = int(fl.size());
         b.sounds = int(sn.size());
         b.packages = int(pk.size());
-        if (b.paths.empty())
-            for (const auto& f : fl) b.paths.push_back(f.archived);
+        for (const auto& f : fl) b.paths.push_back(f.archived);
         for (const auto& f : fs::recursive_directory_iterator(e.path() / "files", ec))
             if (f.is_regular_file(ec)) b.bytes += f.file_size(ec);
         out.push_back(std::move(b));
