@@ -271,7 +271,9 @@ private:
     // In MASTER cambiare master sullo strumento può non trasmettere niente: si ricontrolla l'edit buffer
     // del master a intervalli, solo quando il servizio è libero (pochi byte, circa 150 ms)
     qint64 nextMasterPoll_ = 0;
-    qint64 lastPlayed_ = 0;  // ultimo messaggio suonato sullo strumento (note, controller, pitch bend)
+    qint64 lastPlayed_ = 0;
+    bool confirmMaster_ = false;  // dopo una lettura con un tipo atteso: chiedere il master (16/12/2026)
+    void confirmMaster();  // ultimo messaggio suonato sullo strumento (note, controller, pitch bend)
     bool arpeggio_ = false;
     qint64 nextArpPoll_ = 0;
     std::optional<s90es::Address> arpAddress() const;

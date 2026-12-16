@@ -254,7 +254,10 @@ void MidiController::tick() {
         syncPending_ = true;
     }
     if (syncPending_ && !playback_ && !probing_ && service_.online() && !service_.busy()) syncWithInstrument();
-    if (!playback_ && !probing_) pollMaster(now);
+    if (!playback_ && !probing_) {
+        confirmMaster();
+        pollMaster(now);
+    }
     // Interruttore ARPEGGIO (il tasto dello strumento non trasmette): non durante un cambio di programma,
     // perché la rilettura che segue porta già il suo stato
     if (const auto a = arpAddress(); a && follow_ && !playback_ && !probing_ && !syncDue_ && !syncPending_ && service_.online() && !service_.busy() && now >= nextArpPoll_) {
@@ -692,7 +695,11 @@ void MidiController::syncWithInstrument() {
     std::optional<s90es::PatchKind> prefer;
     prefer = syncExpect_;
     const qint64 readAt = clock_.elapsed();
-    auto e = service_.read_current([this, trace, readAt](std::optional<s90es::Patch> p, const s90es::Message& err) {
+    // Con un tipo atteso diverso dal master, il master si chiede solo dopo: ma in MASTER risponde anche
+    // l'edit buffer di ciò che il master richiama (un multi, prove del 16/12/2026), e l'app credeva di
+    // essere in MULTI. Dopo una lettura così si conferma il modo chiedendo il master (confirmMaster_).
+    const bool confirm = prefer && *prefer != s90es::PatchKind::Master;
+    auto e = service_.read_current([this, trace, readAt, confirm](std::optional<s90es::Patch> p, const s90es::Message& err) {
         AppLog::end(trace, QStringLiteral("midi"), QStringLiteral("sync_with_instrument"), bool(p), QString::fromStdString(err.key));
         if (!p) {
             setLast(tr("Could not tell what is chosen on the instrument: %1").arg(coreText(err)));
@@ -708,6 +715,7 @@ void MidiController::syncWithInstrument() {
                                                      : current_->kind() == s90es::PatchKind::Performance ? "300016" : "360016"))
                 setArpState(s90es::params::get(*current_, *sw, 0) != 0);
         timed("currentPatchRead", [&] { emit currentPatchRead(); });
+        confirmMaster_ = confirm && current_->kind() != s90es::PatchKind::Master;
         locateCurrent(readAt);
     }, clock_.elapsed(), prefer);
     if (e.empty()) {  // vale per una lettura: poi il modo può cambiare dallo strumento
@@ -819,6 +827,23 @@ void MidiController::noteProgram(s90es::PatchKind k, int memory, int number, int
     else if (current_->kind() == K::NormalVoice || current_->kind() == K::DrumKit) syncExpect_ = k;
     else if (current_->kind() == K::Multi || current_->kind() == K::Master) syncExpect_ = current_->kind();
     else syncExpect_.reset();
+}
+
+// Conferma del modo MASTER dopo una lettura con un tipo atteso (vedi syncWithInstrument): l'edit buffer
+// del master risponde solo in MASTER. Fuori da MASTER non risponde e non cambia niente.
+void MidiController::confirmMaster() {
+    if (!confirmMaster_ || probing_ || service_.busy() || syncPending_ || syncDue_ || !service_.online()) return;
+    confirmMaster_ = false;
+    const qint64 at = clock_.elapsed();
+    service_.probe_edit_buffer(s90es::PatchKind::Master, [this, at](std::optional<s90es::Patch> p, const s90es::Message&) {
+        if (!p || syncPending_ || syncDue_) return;  // non in MASTER, o c'è già una lettura più nuova
+        AppLog::event(AppLog::Level::Info, QStringLiteral("midi"), QStringLiteral("sync.master_confirmed"),
+                      {{QStringLiteral("was"), current_ ? modeOf(current_->kind()) : QString()},
+                       {QStringLiteral("name"), QString::fromStdString(p->name()).trimmed()}});
+        current_ = std::move(p);
+        timed("currentPatchRead", [&] { emit currentPatchRead(); });
+        locateCurrent(at);
+    }, clock_.elapsed());
 }
 
 void MidiController::pollMaster(qint64 now) {
