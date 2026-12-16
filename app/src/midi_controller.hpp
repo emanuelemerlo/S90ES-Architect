@@ -272,7 +272,8 @@ private:
     // del master a intervalli, solo quando il servizio è libero (pochi byte, circa 150 ms)
     qint64 nextMasterPoll_ = 0;
     qint64 lastPlayed_ = 0;
-    bool confirmMaster_ = false;  // dopo una lettura con un tipo atteso: chiedere il master (16/12/2026)
+    bool confirmMaster_ = false;
+    bool expectFromApp_ = false;  // il tipo atteso viene da una scelta dell'app  // dopo una lettura con un tipo atteso: chiedere il master (16/12/2026)
     void confirmMaster();  // ultimo messaggio suonato sullo strumento (note, controller, pitch bend)
     bool arpeggio_ = false;
     qint64 nextArpPoll_ = 0;
@@ -290,7 +291,7 @@ private:
     // rilettura troverà, così non si cercano altre memorie con lo stesso nome
     struct LastProgram { s90es::PatchKind kind; int memory, number, panelBank; qint64 at; };
     std::optional<LastProgram> lastProgram_;
-    void noteProgram(s90es::PatchKind k, int memory, int number, int panelBank);
+    void noteProgram(s90es::PatchKind k, int memory, int number, int panelBank, bool fromApp);
     // Ricerca dello strumento
     QList<QPair<QString, QString>> candidates_;
     int findIndex_ = -1, findDevice_ = 1;

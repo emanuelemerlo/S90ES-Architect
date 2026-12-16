@@ -354,18 +354,19 @@ void MidiController::short_message(s90es::ByteView m) {
         // uguale a una scelta in VOICE o PERFORM. Poco dopo l'ultimo cambio si rilegge che cosa è scelto
         // (l'edit buffer risponde solo per il modo corrente) e il pannello si allinea.
         if (!probing_) syncDue_ = clock_.elapsed() + 700;
+        expectFromApp_ = false;  // cambio fatto sullo strumento: il modo va confermato (vedi syncWithInstrument)
         // Prove del 4/12/2026: i tasti dei modi non trasmettono il Mode Change; in PERFORM lo strumento
         // manda Bank Select 63/64 e il Program Change della performance. Così il pannello segue il modo.
         if (bankMsb_ == 63 && (bankLsb_ == 64 || bankLsb_ == 65)) {
             emit modeProgramEvent(bankLsb_ == 64 ? QStringLiteral("PERFORM") : QStringLiteral("MULTI/SEQPLAY"), m[1]);
-            if (bankLsb_ == 64) noteProgram(s90es::PatchKind::Performance, 0x40, m[1], -1);
-            else if (m[1] < 64) noteProgram(s90es::PatchKind::Multi, 0x41, m[1], -1);
+            if (bankLsb_ == 64) noteProgram(s90es::PatchKind::Performance, 0x40, m[1], -1, false);
+            else if (m[1] < 64) noteProgram(s90es::PatchKind::Multi, 0x41, m[1], -1, false);
             return;
         }
         int bank = presets_->bankFor(bankMsb_, bankLsb_);
         if (bank >= 0) {
             noteProgram(presets_->isDrum(bank) ? s90es::PatchKind::DrumKit : s90es::PatchKind::NormalVoice,
-                        memoryFor(bankMsb_, bankLsb_), m[1], bank);
+                        memoryFor(bankMsb_, bankLsb_), m[1], bank, false);
             timed("programEvent", [&] { emit programEvent(bank, m[1], src); });
         }
     }
@@ -524,7 +525,7 @@ void MidiController::selectProgram(int bank, int number, const QString& source) 
                   .arg(number)
                   .arg(presets_->name(bank, number)));
     noteProgram(presets_->isDrum(bank) ? s90es::PatchKind::DrumKit : s90es::PatchKind::NormalVoice,
-                memoryFor(presets_->msb(bank), presets_->lsb(bank)), number, bank);
+                memoryFor(presets_->msb(bank), presets_->lsb(bank)), number, bank, true);
     emit programEvent(bank, number, source);
     syncDue_ = clock_.elapsed() + 700;  // la nuova patch: slider, ARPEGGIO e copia dello strumento
 }
@@ -540,12 +541,12 @@ void MidiController::selectModeProgram(const QString& mode, int number, const QS
         s90es::Bytes d{std::uint8_t(number & 0x7F)};
         if (service_.parameter_change({0x0A, 0x00, 0x00}, d).empty())
             setLast(tr("Master Number Select %1 (%2)").arg(number).arg(label));
-        noteProgram(s90es::PatchKind::Master, 0x7F, number, -1);
+        noteProgram(s90es::PatchKind::Master, 0x7F, number, -1, true);
         syncDue_ = clock_.elapsed() + 700;
         return;
     }
     const int lsb = mode == QStringLiteral("MULTI/SEQPLAY") ? 65 : 64;
-    noteProgram(lsb == 65 ? s90es::PatchKind::Multi : s90es::PatchKind::Performance, lsb == 65 ? 0x41 : 0x40, number, -1);
+    noteProgram(lsb == 65 ? s90es::PatchKind::Multi : s90es::PatchKind::Performance, lsb == 65 ? 0x41 : 0x40, number, -1, true);
     sendShort({ch, 0, 63}, {});
     sendShort({ch, 32, lsb}, {});
     sendShort({0xC0 | (channel_ - 1), number & 0x7F}, tr("Bank Select 63/%1 · Program Change %2 (%3)").arg(lsb).arg(number).arg(label));
@@ -578,6 +579,7 @@ void MidiController::modeChange(const QString& mode) {
     syncExpect_ = v == 1 ? s90es::PatchKind::Performance : v == 3 ? s90es::PatchKind::Multi
                 : v == 4 ? s90es::PatchKind::Master : s90es::PatchKind::NormalVoice;
     voiceModeSure_ = v == 0;
+    expectFromApp_ = true;
 }
 
 QString MidiController::sendEditBuffer(const s90es::Patch& p, const QString& what, std::function<void()> then) {
@@ -698,7 +700,8 @@ void MidiController::syncWithInstrument() {
     // Con un tipo atteso diverso dal master, il master si chiede solo dopo: ma in MASTER risponde anche
     // l'edit buffer di ciò che il master richiama (un multi, prove del 16/12/2026), e l'app credeva di
     // essere in MULTI. Dopo una lettura così si conferma il modo chiedendo il master (confirmMaster_).
-    const bool confirm = prefer && *prefer != s90es::PatchKind::Master;
+    // Solo dopo un cambio fatto sullo strumento: se il modo l'ha scelto l'app è certo (e N4 resta a una lettura).
+    const bool confirm = prefer && *prefer != s90es::PatchKind::Master && !expectFromApp_;
     auto e = service_.read_current([this, trace, readAt, confirm](std::optional<s90es::Patch> p, const s90es::Message& err) {
         AppLog::end(trace, QStringLiteral("midi"), QStringLiteral("sync_with_instrument"), bool(p), QString::fromStdString(err.key));
         if (!p) {
@@ -813,8 +816,9 @@ void MidiController::announceCurrent(int panelBank, int number) {
     timed("instrumentCurrent", [&] { emit instrumentCurrent(mode, panelBank, number, name); });
 }
 
-void MidiController::noteProgram(s90es::PatchKind k, int memory, int number, int panelBank) {
+void MidiController::noteProgram(s90es::PatchKind k, int memory, int number, int panelBank, bool fromApp) {
     lastProgram_ = LastProgram{k, memory, number, panelBank, clock_.elapsed()};
+    expectFromApp_ = fromApp;  // scelta dell'app: il modo è certo, niente conferma del master
     // Che cosa chiedere per primo alla rilettura. Performance, multi e master: il modo è quello.
     // Voce o kit: lo strumento è in VOICE se l'app l'ha appena messo o se l'ultima lettura era una voce
     // o un kit (passare a PERFORM o MULTI dal pannello trasmette 63/64 o 63/65 + Program Change). Da un
