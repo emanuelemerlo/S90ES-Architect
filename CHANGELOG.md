@@ -4,6 +4,9 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 ## Unreleased
 
+- Sound catalogue: **Consolidate…** finds files imported more than once, identical byte for byte, and lets you choose which ones to take out; they go to the catalogue **bin** with the folders left empty, and can be put back. The bin empties itself after 60 days (Settings › Sound catalogue) or by hand.
+- In MASTER mode the app reads the master from the instrument much less often: every 3 seconds, only while the app is in front, and never while you are playing.
+- Updates are signed: the release signs its list of checksums (Ed25519) and the app checks the signature before installing; from 1.0.0 an unsigned update is not installed.
 - Faster: after a sound change the app no longer freezes for up to 3 seconds (the editor recalculated its page list on every access). Alignment waits 400 ms instead of 800 for an edit buffer that does not answer.
 - Editors: when the instrument is in another mode (for example VOICE while editing a performance) a notice says the changes are not heard and offers **Switch the instrument to …**.
 - Panel: the ASSIGN sliders use the control numbers set in [UTILITY] (factory 18, 19, 16, 17); EQ sliders work in VOICE mode too.

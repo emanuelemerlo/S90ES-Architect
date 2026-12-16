@@ -77,6 +77,7 @@ jobs:
           cp -r manual "$d/manuale"
           cp LICENSE README.md CHANGELOG.md THIRD_PARTY_NOTICES.md "$d/"
           cp build/ninja-release/_deps/libremidi-src/LICENSE.md "$d/licenses/libremidi.md"
+          cp nucleo/third_party/monocypher/LICENCE.md "$d/licenses/monocypher.md"
           cp app/resources/fonts/*.txt "$d/licenses/"
           7z a -tzip "$d.zip" "$d" > /dev/null
           echo "PORTABLE_DIR=$d" >> "$GITHUB_ENV"
@@ -119,6 +120,7 @@ jobs:
           mkdir -p "$app/Contents/Resources/licenses"
           cp LICENSE THIRD_PARTY_NOTICES.md "$app/Contents/Resources/"
           cp build/ninja-release/_deps/libremidi-src/LICENSE.md "$app/Contents/Resources/licenses/libremidi.md"
+          cp nucleo/third_party/monocypher/LICENCE.md "$app/Contents/Resources/licenses/monocypher.md"
           cp app/resources/fonts/*.txt "$app/Contents/Resources/licenses/"
           "$QT_ROOT_DIR/bin/macdeployqt" "$app" -qmldir=app/qml
       - name: Sign and notarize (only with Apple secrets)
@@ -186,6 +188,7 @@ jobs:
           cp -r manual "$a/usr/share/s90es-architect/manuale"
           cp LICENSE THIRD_PARTY_NOTICES.md "$a/usr/share/doc/s90es-architect/"
           cp build/ninja-release/_deps/libremidi-src/LICENSE.md "$a/usr/share/doc/s90es-architect/licenses/libremidi.md"
+          cp nucleo/third_party/monocypher/LICENCE.md "$a/usr/share/doc/s90es-architect/licenses/monocypher.md"
           cp app/resources/fonts/*.txt "$a/usr/share/doc/s90es-architect/licenses/"
           base=https://github.com/linuxdeploy
           wget -q "$base/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage"
@@ -224,6 +227,10 @@ jobs:
           printf '\n---\nManual: https://emanuelemerlo.github.io/S90ES-Architect/en/ · Manuale: https://emanuelemerlo.github.io/S90ES-Architect/\n' >> notes.md
       - name: Checksums
         run: cd dist && sha256sum -- * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: Sign the checksums
+        env:
+          FIRMA_PRIVATE_KEY: ${{ secrets.FIRMA_PRIVATE_KEY }}
+        run: tools/ci/firma.sh dist/SHA256SUMS.txt
       - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -241,17 +248,20 @@ jobs:
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: macos, path: dist }
       - name: Add the dmg to the release
         env:
           GH_TOKEN: ${{ github.token }}
+          FIRMA_PRIVATE_KEY: ${{ secrets.FIRMA_PRIVATE_KEY }}
         run: |
-          # Il dmg e la sua impronta in SHA256SUMS.txt (usata dal controllo degli aggiornamenti)
+          # Il dmg e la sua impronta in SHA256SUMS.txt (usata dal controllo degli aggiornamenti), di nuovo firmato
           gh release download "${GITHUB_REF_NAME}" -p SHA256SUMS.txt -D sums -R "${{ github.repository }}" || mkdir -p sums
           (cd dist && sha256sum -- *.dmg) >> sums/SHA256SUMS.txt
           sort -u -k2 sums/SHA256SUMS.txt -o sums/SHA256SUMS.txt
-          gh release upload "${GITHUB_REF_NAME}" dist/*.dmg sums/SHA256SUMS.txt --clobber -R "${{ github.repository }}"
+          tools/ci/firma.sh sums/SHA256SUMS.txt
+          gh release upload "${GITHUB_REF_NAME}" dist/*.dmg sums/SHA256SUMS.txt sums/SHA256SUMS.txt.sig --clobber -R "${{ github.repository }}"
 
   # ---- PyPI (pip install s90es-architect) ----
   # Le wheel contengono le stesse build della release (tools/pypi_wheel.py), nessuna nuova compilazione.

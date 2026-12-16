@@ -1,6 +1,7 @@
 #include "update_controller.hpp"
 
 #include "app_log.hpp"
+#include "s90es/signature.hpp"
 #include "s90es/version.hpp"
 
 #include <QCoreApplication>
@@ -165,12 +166,14 @@ void UpdateController::pickAsset(const QJsonArray& assets) {
     assetName_.clear();
     assetUrl_.clear();
     sumsUrl_.clear();
+    sigUrl_.clear();
     expectedSha_.clear();
     assetSize_ = 0;
     for (const auto& v : assets) {
         const auto a = v.toObject();
         const auto name = a.value(QStringLiteral("name")).toString();
         if (name == QLatin1String("SHA256SUMS.txt")) sumsUrl_ = a.value(QStringLiteral("browser_download_url")).toString();
+        if (name == QLatin1String("SHA256SUMS.txt.sig")) sigUrl_ = a.value(QStringLiteral("browser_download_url")).toString();
         if (!name.endsWith(suffix)) continue;
         assetName_ = name;
         assetUrl_ = a.value(QStringLiteral("browser_download_url")).toString();
@@ -216,8 +219,60 @@ void UpdateController::download(bool now) {
     progress_ = 0;
     emit progressChanged();
     setState(QStringLiteral("downloading"));
-    if (expectedSha_.isEmpty()) fetchExpectedHash();
+    if (!sigUrl_.isEmpty() || signatureRequired()) fetchSigned();
+    else if (expectedSha_.isEmpty()) fetchExpectedHash();
     else startDownload();
+}
+
+bool UpdateController::signatureRequired() const {
+    const auto v = s90es::version::parse(latest_.toStdString());
+    return !v || s90es::version::compare(*v, s90es::version::Version{1, 0, 0, {}}) >= 0;
+}
+
+void UpdateController::fetchSigned() {
+    if (sumsUrl_.isEmpty() || sigUrl_.isEmpty()) {
+        log(AppLog::Level::Warning, "verify.unsigned", {{QStringLiteral("version"), latest_}});
+        setState(QStringLiteral("error"), tr("The release %1 is not signed: it is not installed. Download it from the release page only if you trust it.").arg(latest_));
+        return;
+    }
+    auto* sums = net_->get(request(QUrl(sumsUrl_)));
+    connect(sums, &QNetworkReply::finished, this, [this, sums] {
+        sums->deleteLater();
+        if (state_ != QLatin1String("downloading")) return;
+        const QByteArray text = sums->readAll();
+        if (sums->error() != QNetworkReply::NoError) {
+            setState(QStringLiteral("error"), tr("The download did not finish: %1").arg(sums->errorString()));
+            return;
+        }
+        auto* sig = net_->get(request(QUrl(sigUrl_)));
+        connect(sig, &QNetworkReply::finished, this, [this, sig, text] {
+            sig->deleteLater();
+            if (state_ != QLatin1String("downloading")) return;
+            const QByteArray s = sig->readAll();
+            const auto* m = reinterpret_cast<const std::uint8_t*>(text.constData());
+            const auto* g = reinterpret_cast<const std::uint8_t*>(s.constData());
+            if (sig->error() != QNetworkReply::NoError ||
+                !s90es::signature::verify({m, std::size_t(text.size())}, {g, std::size_t(s.size())})) {
+                log(AppLog::Level::Error, "verify.signature_failed", {{QStringLiteral("version"), latest_}, {QStringLiteral("sig_bytes"), int(s.size())}});
+                setState(QStringLiteral("error"), tr("The signature of the release %1 does not match: the update is not installed.").arg(latest_));
+                return;
+            }
+            // L'impronta firmata comanda; quella di GitHub, se c'è, deve coincidere
+            QString signedSha;
+            for (const auto& line : QString::fromUtf8(text).split(QLatin1Char('\n'))) {
+                const auto parts = line.simplified().split(QLatin1Char(' '));
+                if (parts.size() == 2 && QString(parts[1]).remove(QLatin1Char('*')) == assetName_) signedSha = parts[0].toLower();
+            }
+            if (signedSha.isEmpty() || (!expectedSha_.isEmpty() && expectedSha_ != signedSha)) {
+                log(AppLog::Level::Error, "verify.signature_failed", {{QStringLiteral("asset"), assetName_}, {QStringLiteral("github"), expectedSha_}, {QStringLiteral("signed"), signedSha}});
+                setState(QStringLiteral("error"), tr("The signature of the release %1 does not match: the update is not installed.").arg(latest_));
+                return;
+            }
+            expectedSha_ = signedSha;
+            log(AppLog::Level::Info, "verify.signature_ok", {{QStringLiteral("version"), latest_}});
+            startDownload();
+        });
+    });
 }
 
 void UpdateController::fetchExpectedHash() {

@@ -99,6 +99,20 @@ sequenceDiagram
 
 Una **raccolta** è una tua scelta di suoni da librerie diverse, senza limiti e nell'ordine che vuoi, per esempio «Live 2027» o «Pad». Si crea con **Nuova raccolta…** e si riempie con **Metti in una raccolta ▾** o trascinando i suoni sulla raccolta. L'ordine della raccolta è l'ordine che avranno nei banchi quando la metti in una libreria. Eliminare una raccolta non elimina i suoni.
 
+## Consolidare il catalogo
+
+Lo stesso file importato da più cartelle (per esempio un pacchetto copiato due volte) moltiplica le copie dei suoni senza aggiungere niente. **Consolida…**, sotto l'elenco delle librerie, mostra i file **identici byte per byte** presenti più volte, a gruppi; lo stesso comando compare nella finestra **Dove si trova** quando alcune copie del suono vengono da file così.
+
+- Di ogni gruppo è proposto di tenerne uno (il pacchetto con più documenti, poi quello importato per primo) e di togliere gli altri; cambi la scelta con le caselle, ma almeno un file per gruppo resta. **Scelta proposta** e **Tieni tutti** rimettono la scelta.
+- Ogni riga dice da quale cartella era stato importato il file; passandoci sopra, dove sta nel catalogo.
+- I file che hanno in comune solo alcuni suoni non si toccano mai: solo i file identici.
+- **Sposta nel cestino** li toglie dal catalogo. Se un pacchetto resta senza file, i suoi documenti identici a quelli che restano altrove lo seguono, e il pacchetto sparisce dall'elenco; le cartelle rimaste vuote vanno nel cestino con i file.
+- Preferiti, valutazioni, commenti e raccolte non si perdono: i suoni sono gli stessi della copia che resta.
+
+### Il cestino
+
+**Cestino…** elenca ogni consolidamento con la data, quanti file e suoni ha tolto e quando si cancellerà. **Rimetti** riporta file, cartelle e pacchetti com'erano; **Svuota il cestino** cancella tutto subito, dopo conferma. Senza fare niente, il cestino si svuota da solo dopo **60 giorni**: la durata si sceglie in **Impostazioni › Catalogo suoni › Cestino** (30, 60, 90 o 180 giorni).
+
 ## Togliere una libreria
 
 Il pulsante **Togli la libreria dal catalogo**, sulla riga della libreria a sinistra, la rimuove con i suoi suoni e documenti dall'archivio. I tuoi file originali non si toccano.
