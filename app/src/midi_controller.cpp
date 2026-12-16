@@ -851,7 +851,7 @@ void MidiController::confirmMaster() {
 }
 
 void MidiController::pollMaster(qint64 now) {
-    if (!current_ || current_->kind() != s90es::PatchKind::Master || !follow_ || !service_.online() || service_.busy()) return;
+    if (!current_ || !follow_ || !service_.online() || service_.busy()) return;
     if (syncPending_ || syncDue_ || now < nextMasterPoll_) return;
     // In MASTER un cambio di master sullo strumento può non trasmettere niente: si rilegge il master.
     // Ogni lettura è un Bulk che lo strumento deve preparare (LED, piccoli ritardi), quindi solo quando
@@ -863,6 +863,22 @@ void MidiController::pollMaster(qint64 now) {
     }
     if (lastPlayed_ && now - lastPlayed_ < 3000) return;
     nextMasterPoll_ = now + 3000;
+    if (current_->kind() != s90es::PatchKind::Master) {
+        // Fuori da MASTER: premere MASTER sullo strumento può non trasmettere niente (prove del 16/12/2026:
+        // da PERFORM al master, nessun messaggio per 93 s; probabilmente il master richiamava il programma
+        // già scelto). Si chiede solo l'edit buffer del master: fuori da MASTER tace e lo
+        // strumento non prepara nessun Bulk, quindi la prova costa solo un'attesa di 400 ms del servizio.
+        service_.probe_edit_buffer(s90es::PatchKind::Master, [this, now](std::optional<s90es::Patch> p, const s90es::Message&) {
+            if (!p || syncPending_ || syncDue_) return;
+            AppLog::event(AppLog::Level::Info, QStringLiteral("midi"), QStringLiteral("sync.master_found"),
+                          {{QStringLiteral("was"), current_ ? modeOf(current_->kind()) : QString()},
+                           {QStringLiteral("name"), QString::fromStdString(p->name()).trimmed()}});
+            current_ = std::move(p);
+            timed("currentPatchRead", [&] { emit currentPatchRead(); });
+            locateCurrent(now);
+        }, now);
+        return;
+    }
     service_.read_current([this, now](std::optional<s90es::Patch> p, const s90es::Message&) {
         if (!p || !current_) return;
         if (p->kind() == current_->kind() && p->data() == current_->data()) return;  // niente di nuovo

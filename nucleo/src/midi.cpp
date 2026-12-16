@@ -179,6 +179,7 @@ void Service::poll(Clock now) {
     last_poll_ = now;
     for (const auto& m : t_.receive()) handle(m, now);
     if (!t_.is_open()) return;
+    run_deferred(now);
 
     if (identity_pending_ && now >= identity_deadline_) {
         identity_pending_ = false;
@@ -361,6 +362,8 @@ Message Service::parameter_request(Address a) {
 Message Service::request_patch(PatchKind k, std::uint8_t bank, std::uint8_t number, PatchCallback cb, Clock now) {
     if (auto e = precheck(false, false); !e.empty()) return e;
     if (playback_) return msg("midi.playback");
+    if (job_ && defer_patch(cb, [this, k, bank, number](PatchCallback c, Clock t) { return request_patch(k, bank, number, std::move(c), t); }))
+        return {};
     if (job_) return msg("midi.busy");
     Job j;
     j.expect = k;
@@ -378,6 +381,8 @@ Message Service::request_patch(PatchKind k, std::uint8_t bank, std::uint8_t numb
 Message Service::read_current(PatchCallback cb, Clock now, std::optional<PatchKind> prefer) {
     if (auto e = precheck(false, false); !e.empty()) return e;
     if (playback_) return msg("midi.playback");
+    if (job_ && defer_patch(cb, [this, prefer](PatchCallback c, Clock t) { return read_current(std::move(c), t, prefer); }))
+        return {};
     if (job_) return msg("midi.busy");
     Job j;
     // Risponde solo l'edit buffer del modo in cui si trova lo strumento (prove del 4/12/2026), con
@@ -407,6 +412,26 @@ Message Service::read_current(PatchCallback cb, Clock now, std::optional<PatchKi
     return {};
 }
 
+// Una richiesta dell'utente mentre è in corso una prova in secondo piano (al massimo 400 ms): invece di
+// rispondere "occupato" parte appena la prova finisce. Una sola in attesa; le altre ricevono midi.busy.
+bool Service::defer_patch(PatchCallback& cb, std::function<Message(PatchCallback, Clock)> start) {
+    if (!job_ || !job_->background || deferred_) return false;
+    deferred_ = [start = std::move(start), cb = std::move(cb)](Clock t) mutable {
+        auto keep = cb;
+        if (auto e = start(std::move(cb), t); !e.empty() && keep) keep(std::nullopt, e);
+    };
+    return true;
+}
+
+bool Service::defer_done(DoneCallback& cb, std::function<Message(DoneCallback, Clock)> start) {
+    if (!job_ || !job_->background || deferred_) return false;
+    deferred_ = [start = std::move(start), cb = std::move(cb)](Clock t) mutable {
+        auto keep = cb;
+        if (auto e = start(std::move(cb), t); !e.empty() && keep) keep(e);
+    };
+    return true;
+}
+
 Message Service::probe_edit_buffer(PatchKind k, PatchCallback cb, Clock now) {
     if (auto e = precheck(false, false); !e.empty()) return e;
     if (playback_) return msg("midi.playback");
@@ -418,6 +443,7 @@ Message Service::probe_edit_buffer(PatchKind k, PatchCallback cb, Clock now) {
     j.retries = 0;
     j.timeout_ms = std::min(s_.timeout_ms, 400);
     j.quiet = true;
+    j.background = true;
     j.total = int(layout(k).size());
     j.next_send = now;
     j.on_patch = std::move(cb);
@@ -429,6 +455,8 @@ Message Service::probe_edit_buffer(PatchKind k, PatchCallback cb, Clock now) {
 Message Service::send_edit_buffer(const Patch& p, DoneCallback cb, Clock now) {
     if (auto e = precheck(false, false); !e.empty()) return e;
     if (playback_) return msg("midi.playback");
+    if (job_ && defer_done(cb, [this, p](DoneCallback c, Clock t) { return send_edit_buffer(p, std::move(c), t); }))
+        return {};
     if (job_) return msg("midi.busy");
     Job j;
     // Bulk Header e Footer dell'edit buffer (0E/0F mm 00), come il Bulk che lo strumento stesso invia
@@ -450,6 +478,8 @@ Message Service::store(const Patch& p, std::uint8_t bank, std::uint8_t number, b
                         Clock now) {
     if (auto e = precheck(true, force); !e.empty()) return e;
     if (playback_) return msg("midi.playback");
+    if (job_ && defer_done(cb, [this, p, bank, number, force](DoneCallback c, Clock t) { return store(p, bank, number, force, std::move(c), t); }))
+        return {};
     if (job_) return msg("midi.busy");
     Job j;
     j.out.push_back(make_bulk_header(s_.device, bank, number));

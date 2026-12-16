@@ -246,6 +246,16 @@ void test_requests() {
             r.run(2000);
             CHECK(cur && cur->kind() == PatchKind::Master);
         }
+        // Una richiesta durante la prova in secondo piano aspetta che finisca, invece di "occupato"
+        {
+            std::optional<Patch> probe, asked;
+            Message askErr;
+            r.svc.probe_edit_buffer(PatchKind::Performance, [&](auto p, auto&) { probe = p; }, r.now);
+            CHECK(r.svc.request_edit_buffer(PatchKind::Master, [&](auto p, auto& m) { asked = p; askErr = m; }, r.now).empty());
+            CHECK(r.svc.request_edit_buffer(PatchKind::Master, [](auto, auto&) {}, r.now).key == "midi.busy");  // una sola in attesa
+            r.run(3000);
+            CHECK(!probe && asked && asked->kind() == PatchKind::Master && askErr.empty() && !r.svc.busy());
+        }
         // Interfaccia bloccata (log 4/12/2026): la richiesta parte con l'ora dell'ultimo ciclo, poi il
         // ciclo resta fermo 2,4 s. La risposta letta dopo il blocco vale ancora: niente tipo successivo.
         cur.reset();
