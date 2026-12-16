@@ -230,8 +230,22 @@ void test_requests() {
         r.svc.read_current([&](auto p, auto& m) { cur = p; e = m; }, r.now, PatchKind::Performance);
         r.run(8000);
         CHECK(cur && cur->kind() == PatchKind::Multi);
+        // Conferma del MASTER (16/12/2026): fuori da MASTER il master tace, senza errori né ripetizioni
+        {
+            bool done = false;
+            cur.reset();
+            CHECK(r.svc.probe_edit_buffer(PatchKind::Master, [&](auto p, auto&) { cur = p; done = true; }, r.now).empty());
+            r.run(1000);
+            CHECK(done && !cur && r.svc.state() == State::Online && !r.svc.busy());
+        }
         r.svc.parameter_change({0x0A, 0x00, 0x01}, Bytes{4});
         r.run(100);
+        {
+            cur.reset();
+            r.svc.probe_edit_buffer(PatchKind::Master, [&](auto p, auto&) { cur = p; }, r.now);
+            r.run(2000);
+            CHECK(cur && cur->kind() == PatchKind::Master);
+        }
         // Interfaccia bloccata (log 4/12/2026): la richiesta parte con l'ora dell'ultimo ciclo, poi il
         // ciclo resta fermo 2,4 s. La risposta letta dopo il blocco vale ancora: niente tipo successivo.
         cur.reset();

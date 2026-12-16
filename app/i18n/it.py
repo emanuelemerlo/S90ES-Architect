@@ -1844,4 +1844,12 @@ IT = {
     "package not imported": "pacchetto non importato",
     "imported": "importato",
     "left out": "escluso",
+    "%n catalogue entry(ies) taken out, in the bin": ("%n voce del catalogo tolta, nel cestino", "%n voci del catalogo tolte, nel cestino"),
+    "%n catalogue entry(ies) taken out": ("%n voce del catalogo tolta", "%n voci del catalogo tolte"),
+    "%n file(s) moved to the bin": ("%n file spostato nel cestino", "%n file spostati nel cestino"),
+    "no file to move: the copies shared the same file": "nessun file da spostare: le copie usavano lo stesso file",
+    "What was taken out when consolidating the catalogue. Copies imported together are extra entries of one file stored once: taking them out frees no space, the file stays for the copy kept. Files no longer used by any entry are moved here. Everything is deleted by itself after %n day(s) (Settings › Sound catalogue); until then it can be put back, with folders and packages.": ("Quello che è stato tolto consolidando il catalogo. Le copie importate insieme sono voci in più di un unico file salvato una volta: toglierle non libera spazio, il file resta per la copia tenuta. I file che nessuna voce usa più vengono spostati qui. Tutto si cancella da solo dopo %n giorno (Impostazioni › Catalogo suoni); fino ad allora si può rimettere, con cartelle e pacchetti.", "Quello che è stato tolto consolidando il catalogo. Le copie importate insieme sono voci in più di un unico file salvato una volta: toglierle non libera spazio, il file resta per la copia tenuta. I file che nessuna voce usa più vengono spostati qui. Tutto si cancella da solo dopo %n giorni (Impostazioni › Catalogo suoni); fino ad allora si può rimettere, con cartelle e pacchetti."),
+    "%n catalogue entry(ies)": ("%n voce del catalogo", "%n voci del catalogo"),
+    "%n file(s) moved here": ("%n file spostato qui", "%n file spostati qui"),
+    "no file moved: they were extra entries of files that stay": "nessun file spostato: erano voci in più di file che restano",
 }

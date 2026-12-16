@@ -92,7 +92,8 @@ Popup {
                 anchors.fill: parent; anchors.margins: 8; spacing: 2
                 Text {
                     Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.text
-                    text: dlg.result ? qsTr("%n file(s) moved to the catalogue bin", "", dlg.result.files) + " · " + qsTr("%n sound copy(ies)", "", dlg.result.sounds)
+                    text: dlg.result ? qsTr("%n catalogue entry(ies) taken out", "", dlg.result.files) + " · " + qsTr("%n sound copy(ies)", "", dlg.result.sounds)
+                                       + " · " + (dlg.result.moved > 0 ? qsTr("%n file(s) moved to the bin", "", dlg.result.moved) : qsTr("no file to move: the copies shared the same file"))
                                        + (dlg.result.packages ? " · " + qsTr("%n empty package(s) removed", "", dlg.result.packages) : "") : ""
                 }
                 Text {

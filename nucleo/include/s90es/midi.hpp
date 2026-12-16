@@ -127,6 +127,9 @@ public:
     // indicazione l'app credeva di essere in VOICE (log dell'8/12/2026, player in GM).
     // Legge l'edit buffer di ciò che è scelto. prefer: il tipo atteso, chiesto per primo
     Message read_current(PatchCallback cb, Clock now, std::optional<PatchKind> prefer = std::nullopt);
+    // Un solo edit buffer, con l'attesa breve e senza ripetere: il silenzio è una risposta (il modo è
+    // un altro) e non conta come comunicazione persa. Per confermare il modo MASTER (16/12/2026).
+    Message probe_edit_buffer(PatchKind k, PatchCallback cb, Clock now);
     // Scrive nella memoria utente e poi rilegge per verificare. force: scrive anche con la
     // comunicazione instabile (OFF-08), solo per questa operazione.
     Message store(const Patch& p, std::uint8_t bank, std::uint8_t number, bool force, DoneCallback cb, Clock now);

@@ -169,9 +169,11 @@ struct TrashResult {
 struct TrashBatch {
     std::string id;      // nome della cartella in .trash
     std::string date;    // AAAA-MM-GG
-    int files = 0, sounds = 0, packages = 0;
+    int files = 0, sounds = 0, packages = 0;  // voci tolte dall'indice
+    int moved = 0;                            // file fisici spostati nel cestino (le voci doppie dello stesso file non ne spostano)
     std::uintmax_t bytes = 0;
-    std::vector<std::string> paths;  // percorsi dei file tolti, relativi all'archivio
+    std::vector<std::string> paths;   // file delle voci tolte, relativi all'archivio
+    std::vector<std::string> folders; // cartelle rimaste vuote
 };
 
 struct ImportResult {

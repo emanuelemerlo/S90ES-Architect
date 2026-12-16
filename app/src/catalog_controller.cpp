@@ -1464,7 +1464,7 @@ QVariantMap CatalogController::consolidate(const QVariantList& fileIds) {
         res = {{"files", r.files}, {"sounds", r.sounds}, {"packages", r.packages}, {"moved", r.moved},
                {"folders", folders}, {"errors", errors}, {"batch", q(r.batch)}};
         if (package_ && !cat_.package(package_)) package_ = 0;
-        lastResult_ = tr("%n file(s) taken out of the catalogue and put in its bin", "", r.files) +
+        lastResult_ = tr("%n catalogue entry(ies) taken out, in the bin", "", r.files) +
                       (r.packages ? tr("; %n package(s) left empty removed", "", r.packages) : QString()) +
                       (folders.isEmpty() ? QString() : tr("; empty folders: %1").arg(folders.join(QStringLiteral(", ")))) + QLatin1Char('.');
         AppLog::end(trace, QStringLiteral("catalog"), QStringLiteral("consolidate"), errors.isEmpty(), errors.isEmpty() ? QString() : QStringLiteral("catalog.consolidate_partial"));
@@ -1490,7 +1490,8 @@ QVariantList CatalogController::trashBatches() const {
         for (const auto& p : b.paths) paths << q(p);
         out << QVariantMap{{"id", q(b.id)}, {"date", d.isValid() ? QLocale().toString(d, QLocale::ShortFormat) : q(b.date)},
                            {"expires", d.isValid() ? QLocale().toString(d.addDays(trashDays()), QLocale::ShortFormat) : QString()},
-                           {"files", b.files}, {"sounds", b.sounds}, {"packages", b.packages}, {"size", double(b.bytes)}, {"paths", paths}};
+                           {"files", b.files}, {"sounds", b.sounds}, {"packages", b.packages}, {"moved", b.moved},
+                           {"size", double(b.bytes)}, {"paths", paths}};
     }
     return out;
 }

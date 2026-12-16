@@ -815,6 +815,13 @@
     </message>
     <message numerus="yes">
       <location filename="../src/catalog_controller.cpp" line="1467" />
+      <source>%n catalogue entry(ies) taken out, in the bin</source>
+      <translation>
+        <numerusform>%n voce del catalogo tolta, nel cestino</numerusform>
+        <numerusform>%n voci del catalogo tolte, nel cestino</numerusform>
+      </translation>
+    </message>
+    <message numerus="yes">
       <source>%n file(s) taken out of the catalogue and put in its bin</source>
       <translation>
         <numerusform>%n file tolto dal catalogo e messo nel suo cestino</numerusform>
@@ -840,7 +847,7 @@
       <translation>Non è stato possibile consolidare il catalogo.</translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/catalog_controller.cpp" line="1503" />
+      <location filename="../src/catalog_controller.cpp" line="1504" />
       <source>%n file(s) are back in the catalogue.</source>
       <translation>
         <numerusform>%n file è tornato nel catalogo.</numerusform>
@@ -848,17 +855,17 @@
       </translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1507" />
+      <location filename="../src/catalog_controller.cpp" line="1508" />
       <source>Some files could not go back, because a different file is now in their place: %1. They stay in the bin.</source>
       <translation>Alcuni file non possono tornare perché al loro posto ora c'è un file diverso: %1. Restano nel cestino.</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1512" />
+      <location filename="../src/catalog_controller.cpp" line="1513" />
       <source>The files could not be put back.</source>
       <translation>Non è stato possibile rimettere i file.</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1524" />
+      <location filename="../src/catalog_controller.cpp" line="1525" />
       <source>The catalogue bin is empty.</source>
       <translation>Il cestino del catalogo è vuoto.</translation>
     </message>
@@ -1805,7 +1812,6 @@
       <translation>Questi file sono identici byte per byte: lo stesso file importato da più cartelle. Di ogni gruppo ne resta uno; quelli spuntati escono dal catalogo e vanno nel suo cestino, con le cartelle rimaste vuote e i documenti identici di un pacchetto rimasto senza file. I file che hanno in comune solo alcuni suoni non si toccano mai. Preferiti, valutazioni, commenti e raccolte restano: i suoni sono gli stessi.</translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/ConsolidateDialog.qml" line="95" />
       <source>%n file(s) moved to the catalogue bin</source>
       <translation>
         <numerusform>%n file spostato nel cestino del catalogo</numerusform>
@@ -1821,7 +1827,28 @@
       </translation>
     </message>
     <message numerus="yes">
+      <location filename="../qml/ConsolidateDialog.qml" line="95" />
+      <source>%n catalogue entry(ies) taken out</source>
+      <translation>
+        <numerusform>%n voce del catalogo tolta</numerusform>
+        <numerusform>%n voci del catalogo tolte</numerusform>
+      </translation>
+    </message>
+    <message numerus="yes">
       <location filename="../qml/ConsolidateDialog.qml" line="96" />
+      <source>%n file(s) moved to the bin</source>
+      <translation>
+        <numerusform>%n file spostato nel cestino</numerusform>
+        <numerusform>%n file spostati nel cestino</numerusform>
+      </translation>
+    </message>
+    <message>
+      <location filename="../qml/ConsolidateDialog.qml" line="96" />
+      <source>no file to move: the copies shared the same file</source>
+      <translation>nessun file da spostare: le copie usavano lo stesso file</translation>
+    </message>
+    <message numerus="yes">
+      <location filename="../qml/ConsolidateDialog.qml" line="97" />
       <source>%n empty package(s) removed</source>
       <translation>
         <numerusform>%n pacchetto vuoto tolto</numerusform>
@@ -1829,12 +1856,12 @@
       </translation>
     </message>
     <message>
-      <location filename="../qml/ConsolidateDialog.qml" line="101" />
+      <location filename="../qml/ConsolidateDialog.qml" line="102" />
       <source>Folders left empty: %1</source>
       <translation>Cartelle rimaste vuote: %1</translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/ConsolidateDialog.qml" line="105" />
+      <location filename="../qml/ConsolidateDialog.qml" line="106" />
       <source>Everything can be put back from the bin for %n day(s).</source>
       <translation>
         <numerusform>Dal cestino si può rimettere tutto per %n giorno.</numerusform>
@@ -1842,7 +1869,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/ConsolidateDialog.qml" line="111" />
+      <location filename="../qml/ConsolidateDialog.qml" line="112" />
       <source>%n group(s) of identical files</source>
       <translation>
         <numerusform>%n gruppo di file identici</numerusform>
@@ -1850,7 +1877,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/ConsolidateDialog.qml" line="111" />
+      <location filename="../qml/ConsolidateDialog.qml" line="112" />
       <source>%n chosen to take out</source>
       <translation>
         <numerusform>%n scelto da togliere</numerusform>
@@ -1858,27 +1885,27 @@
       </translation>
     </message>
     <message>
-      <location filename="../qml/ConsolidateDialog.qml" line="112" />
+      <location filename="../qml/ConsolidateDialog.qml" line="113" />
       <source>Proposed choice</source>
       <translation>Scelta proposta</translation>
     </message>
     <message>
-      <location filename="../qml/ConsolidateDialog.qml" line="113" />
+      <location filename="../qml/ConsolidateDialog.qml" line="114" />
       <source>Keep all</source>
       <translation>Tieni tutti</translation>
     </message>
     <message>
-      <location filename="../qml/ConsolidateDialog.qml" line="117" />
+      <location filename="../qml/ConsolidateDialog.qml" line="118" />
       <source>No identical files left for this sound: its copies are in different files.</source>
       <translation>Nessun file identico per questo suono: le sue copie sono in file diversi.</translation>
     </message>
     <message>
-      <location filename="../qml/ConsolidateDialog.qml" line="117" />
+      <location filename="../qml/ConsolidateDialog.qml" line="118" />
       <source>No identical files: the catalogue is already consolidated.</source>
       <translation>Nessun file identico: il catalogo è già consolidato.</translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/ConsolidateDialog.qml" line="134" />
+      <location filename="../qml/ConsolidateDialog.qml" line="135" />
       <source>%1 · %n identical file(s)</source>
       <translation>
         <numerusform>%1 · %n file identico</numerusform>
@@ -1886,37 +1913,37 @@
       </translation>
     </message>
     <message>
-      <location filename="../qml/ConsolidateDialog.qml" line="145" />
+      <location filename="../qml/ConsolidateDialog.qml" line="146" />
       <source>Take out %1</source>
       <translation>Togli %1</translation>
     </message>
     <message>
-      <location filename="../qml/ConsolidateDialog.qml" line="147" />
+      <location filename="../qml/ConsolidateDialog.qml" line="148" />
       <source>At least one file of the group stays</source>
       <translation>Almeno un file del gruppo resta</translation>
     </message>
     <message>
-      <location filename="../qml/ConsolidateDialog.qml" line="154" />
+      <location filename="../qml/ConsolidateDialog.qml" line="155" />
       <source>from %1</source>
       <translation>da %1</translation>
     </message>
     <message>
-      <location filename="../qml/ConsolidateDialog.qml" line="156" />
+      <location filename="../qml/ConsolidateDialog.qml" line="157" />
       <source>In the catalogue: %1</source>
       <translation>Nel catalogo: %1</translation>
     </message>
     <message>
-      <location filename="../qml/ConsolidateDialog.qml" line="160" />
+      <location filename="../qml/ConsolidateDialog.qml" line="161" />
       <source>to the bin</source>
       <translation>nel cestino</translation>
     </message>
     <message>
-      <location filename="../qml/ConsolidateDialog.qml" line="160" />
+      <location filename="../qml/ConsolidateDialog.qml" line="161" />
       <source>stays</source>
       <translation>resta</translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/ConsolidateDialog.qml" line="172" />
+      <location filename="../qml/ConsolidateDialog.qml" line="173" />
       <source>The bin keeps them for %n day(s) (Settings › Sound catalogue).</source>
       <translation>
         <numerusform>Il cestino li conserva per %n giorno (Impostazioni › Catalogo suoni).</numerusform>
@@ -1924,7 +1951,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/ConsolidateDialog.qml" line="175" />
+      <location filename="../qml/ConsolidateDialog.qml" line="176" />
       <source>Move %n file(s) to the bin</source>
       <translation>
         <numerusform>Sposta %n file nel cestino</numerusform>
@@ -9771,7 +9798,6 @@ Poi scrivi il nome che vedi sul display e premi Leggi.</translation>
       <translation>Chiudi</translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/TrashDialog.qml" line="42" />
       <source>Files taken out when consolidating the catalogue. They are deleted by themselves after %n day(s) (Settings › Sound catalogue); until then they can be put back, with their folders and packages.</source>
       <translation>
         <numerusform>File tolti consolidando il catalogo. Si cancellano da soli dopo %n giorno (Impostazioni › Catalogo suoni); fino ad allora si possono rimettere, con le loro cartelle e i loro pacchetti.</numerusform>
@@ -9789,7 +9815,6 @@ Poi scrivi il nome che vedi sul display e premi Leggi.</translation>
       <translation>Consolidato il %1</translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/TrashDialog.qml" line="69" />
       <source>%n file(s)</source>
       <translation>
         <numerusform>%n file</numerusform>
@@ -9797,7 +9822,15 @@ Poi scrivi il nome che vedi sul display e premi Leggi.</translation>
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/TrashDialog.qml" line="69" />
+      <location filename="../qml/TrashDialog.qml" line="42" />
+      <source>What was taken out when consolidating the catalogue. Copies imported together are extra entries of one file stored once: taking them out frees no space, the file stays for the copy kept. Files no longer used by any entry are moved here. Everything is deleted by itself after %n day(s) (Settings › Sound catalogue); until then it can be put back, with folders and packages.</source>
+      <translation>
+        <numerusform>Quello che è stato tolto consolidando il catalogo. Le copie importate insieme sono voci in più di un unico file salvato una volta: toglierle non libera spazio, il file resta per la copia tenuta. I file che nessuna voce usa più vengono spostati qui. Tutto si cancella da solo dopo %n giorno (Impostazioni › Catalogo suoni); fino ad allora si può rimettere, con cartelle e pacchetti.</numerusform>
+        <numerusform>Quello che è stato tolto consolidando il catalogo. Le copie importate insieme sono voci in più di un unico file salvato una volta: toglierle non libera spazio, il file resta per la copia tenuta. I file che nessuna voce usa più vengono spostati qui. Tutto si cancella da solo dopo %n giorni (Impostazioni › Catalogo suoni); fino ad allora si può rimettere, con cartelle e pacchetti.</numerusform>
+      </translation>
+    </message>
+    <message numerus="yes">
+      <location filename="../qml/TrashDialog.qml" line="71" />
       <source>%n sound copy(ies)</source>
       <translation>
         <numerusform>%n copia di suono</numerusform>
@@ -9805,50 +9838,71 @@ Poi scrivi il nome che vedi sul display e premi Leggi.</translation>
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/TrashDialog.qml" line="70" />
+      <location filename="../qml/TrashDialog.qml" line="71" />
+      <source>%n catalogue entry(ies)</source>
+      <translation>
+        <numerusform>%n voce del catalogo</numerusform>
+        <numerusform>%n voci del catalogo</numerusform>
+      </translation>
+    </message>
+    <message numerus="yes">
+      <location filename="../qml/TrashDialog.qml" line="72" />
       <source>%n package(s)</source>
       <translation>
         <numerusform>%n pacchetto</numerusform>
         <numerusform>%n pacchetti</numerusform>
       </translation>
     </message>
+    <message numerus="yes">
+      <location filename="../qml/TrashDialog.qml" line="73" />
+      <source>%n file(s) moved here</source>
+      <translation>
+        <numerusform>%n file spostato qui</numerusform>
+        <numerusform>%n file spostati qui</numerusform>
+      </translation>
+    </message>
     <message>
-      <location filename="../qml/TrashDialog.qml" line="71" />
+      <location filename="../qml/TrashDialog.qml" line="74" />
+      <source>no file moved: they were extra entries of files that stay</source>
+      <translation>nessun file spostato: erano voci in più di file che restano</translation>
+    </message>
+    <message>
+      <location filename="../qml/TrashDialog.qml" line="75" />
       <source>deleted on %1</source>
       <translation>si cancella il %1</translation>
     </message>
     <message>
-      <location filename="../qml/TrashDialog.qml" line="74" />
+      <location filename="../qml/TrashDialog.qml" line="78" />
       <source>Hide files</source>
       <translation>Nascondi i file</translation>
     </message>
     <message>
-      <location filename="../qml/TrashDialog.qml" line="74" />
+      <location filename="../qml/TrashDialog.qml" line="78" />
       <source>Show files</source>
       <translation>Mostra i file</translation>
     </message>
     <message>
-      <location filename="../qml/TrashDialog.qml" line="75" />
+      <location filename="../qml/TrashDialog.qml" line="79" />
       <source>Put back</source>
       <translation>Rimetti</translation>
     </message>
     <message>
-      <location filename="../qml/TrashDialog.qml" line="93" />
+      <location filename="../qml/TrashDialog.qml" line="97" />
       <source>Everything in the bin is deleted for good. Continue?</source>
       <translation>Tutto quello che è nel cestino si cancella definitivamente. Continuare?</translation>
     </message>
     <message>
-      <location filename="../qml/TrashDialog.qml" line="95" />
+      <location filename="../qml/TrashDialog.qml" line="99" />
       <source>Cancel</source>
       <translation>Annulla</translation>
     </message>
     <message>
-      <location filename="../qml/TrashDialog.qml" line="97" />
+      <location filename="../qml/TrashDialog.qml" line="101" />
       <source>Delete for good</source>
       <translation>Cancella definitivamente</translation>
     </message>
     <message>
-      <location filename="../qml/TrashDialog.qml" line="97" />
+      <location filename="../qml/TrashDialog.qml" line="101" />
       <source>Empty the bin</source>
       <translation>Svuota il cestino</translation>
     </message>

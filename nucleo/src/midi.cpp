@@ -407,6 +407,25 @@ Message Service::read_current(PatchCallback cb, Clock now, std::optional<PatchKi
     return {};
 }
 
+Message Service::probe_edit_buffer(PatchKind k, PatchCallback cb, Clock now) {
+    if (auto e = precheck(false, false); !e.empty()) return e;
+    if (playback_) return msg("midi.playback");
+    if (job_) return msg("midi.busy");
+    Job j;
+    j.expect = k;
+    j.request = make_dump_request(s_.device, {0x0E, edit_buffer_bank(k), 0});
+    j.out.push_back(j.request);
+    j.retries = 0;
+    j.timeout_ms = std::min(s_.timeout_ms, 400);
+    j.quiet = true;
+    j.total = int(layout(k).size());
+    j.next_send = now;
+    j.on_patch = std::move(cb);
+    job_ = std::move(j);
+    step_job(now);
+    return {};
+}
+
 Message Service::send_edit_buffer(const Patch& p, DoneCallback cb, Clock now) {
     if (auto e = precheck(false, false); !e.empty()) return e;
     if (playback_) return msg("midi.playback");
