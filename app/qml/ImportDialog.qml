@@ -19,6 +19,7 @@ Popup {
     property int expanded: -1
 
     function start() { folder.open() }
+    function showDuplicates() { dupDlg.open() }
 
     FolderDialog {
         id: folder
@@ -80,6 +81,20 @@ Popup {
             Text {
                 Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textSoft
                 text: qsTr("Each library becomes a package with its sounds and documents. Sounds for the S90 ES and those that can be adapted are selected; files already in the catalogue, MIDI files and audio are not. You can rename a package or change the selection.")
+            }
+            // File identici nella cartella (ARC-79): se ne importa uno per gruppo, si sceglie quale
+            Rectangle {
+                Layout.fillWidth: true; visible: catalog.sourceDuplicateGroups > 0
+                implicitHeight: dupRow.implicitHeight + 12; radius: 6; color: Theme.warnBg; border.color: Theme.warnEdge
+                RowLayout {
+                    id: dupRow
+                    anchors.fill: parent; anchors.margins: 6; anchors.leftMargin: 10; spacing: 10
+                    Text {
+                        Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.text; font.pixelSize: 12
+                        text: qsTr("%n file(s) are in the folder more than once, identical byte for byte: only one copy of each is selected.", "", catalog.sourceDuplicateGroups)
+                    }
+                    Btn { text: qsTr("Choose…"); onClicked: dupDlg.open() }
+                }
             }
             ListView {
                 id: pk
@@ -144,6 +159,8 @@ Popup {
                                 Text {
                                     Layout.maximumWidth: 330; elide: Text.ElideRight; font.pixelSize: 12; color: Theme.textDim
                                     text: modelData.already ? qsTr("already in the catalogue")
+                                        : modelData.dups > 0 && !modelData.include ? qsTr("identical to %n other file(s): left out", "", modelData.dups)
+                                        : modelData.dups > 0 ? qsTr("identical to %n other file(s)", "", modelData.dups) + (modelData.sounds > 0 ? " · " + qsTr("%1 sounds").arg(modelData.sounds) : "")
                                         : modelData.sounds > 0 ? qsTr("%1 sounds").arg(modelData.sounds) + (modelData.model ? " · " + modelData.model : "")
                                         : modelData.note
                                 }
@@ -194,4 +211,5 @@ Popup {
             }
         }
     }
+    ImportDuplicatesDialog { id: dupDlg }
 }

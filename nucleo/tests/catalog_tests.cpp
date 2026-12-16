@@ -213,6 +213,49 @@ void consolidation(const fs::path& work) {
     fs::remove_all(work, ec);
 }
 
+// File identici nella cartella da importare: se ne importa uno per gruppo (ARC-79, 16/12/2026)
+void source_duplicates_at_import(const fs::path& work) {
+    std::error_code ec;
+    fs::remove_all(work, ec);
+    const fs::path src = work / "sorgente";
+    write_bytes(src / "Pack A" / "LIBA.S7V", voice_file(1, 4));
+    write_bytes(src / "Pack A" / "Note.txt", Bytes{'n', 'o', 't', 'a'});
+    write_bytes(src / "Pack A copia" / "LIBA.S7V", voice_file(1, 4));
+    write_bytes(src / "Pack A copia" / "Note.txt", Bytes{'n', 'o', 't', 'a'});
+    write_bytes(src / "Pack B" / "LIBB.S7V", voice_file(2, 3));
+    write_bytes(src / "Pack B" / "Extra" / "LIBB.S7V", voice_file(2, 3));  // stesso pacchetto, più in basso
+    Catalog cat = Catalog::open(work / "archivio");
+    Proposal p = scan(src);
+    cat.mark_known(p);
+    auto idx = [&](const std::string& rel) {
+        for (std::size_t i = 0; i < p.files.size(); ++i)
+            if (p.files[i].rel == rel) return int(i);
+        return -1;
+    };
+    const auto groups = source_duplicates(p);
+    CHECK(groups.size() == 2);
+    for (const auto& g : groups) {
+        CHECK(g.files.size() == 2);
+        const auto& keep = p.files[std::size_t(g.keep)].rel;
+        CHECK(keep == "Pack A/LIBA.S7V" || keep == "Pack B/LIBB.S7V");  // a parità: più documenti, poi meno in profondità
+    }
+    preselect_duplicates(p);
+    CHECK(p.files[std::size_t(idx("Pack A/LIBA.S7V"))].include);
+    CHECK(!p.files[std::size_t(idx("Pack A copia/LIBA.S7V"))].include);
+    CHECK(!p.files[std::size_t(idx("Pack A copia/Note.txt"))].include);  // segue: identico a quello di Pack A
+    CHECK(p.files[std::size_t(idx("Pack A/Note.txt"))].include);
+    CHECK(p.files[std::size_t(idx("Pack B/LIBB.S7V"))].include && !p.files[std::size_t(idx("Pack B/Extra/LIBB.S7V"))].include);
+    for (auto& pk : p.packages) pk.include = true;
+    CHECK(cat.import(p).errors.empty());
+    CHECK(cat.files().size() == 3);  // LIBA, Note.txt, LIBB
+    CHECK(cat.redundant().empty());
+    // Già nel catalogo: non fanno gruppo (non si importano comunque)
+    Proposal again = scan(src);
+    cat.mark_known(again);
+    CHECK(source_duplicates(again).empty());
+    fs::remove_all(work, ec);
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -221,6 +264,7 @@ int main(int argc, char** argv) {
     std::error_code ec;
     fs::remove_all(work, ec);
     consolidation(work);
+    source_duplicates_at_import(work);
     if (!fs::is_directory(examples)) return synthetic(work);
 
     // Categorie e impronte

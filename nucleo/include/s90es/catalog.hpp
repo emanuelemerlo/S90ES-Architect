@@ -89,6 +89,22 @@ using Progress = std::function<bool(std::size_t, std::size_t, const std::string&
 // I file nella cartella scandita formano un pacchetto con il suo nome.
 Proposal scan(const fs::path& root, const Progress& progress = {}, const ScanOptions& options = {});
 
+// File identici byte per byte nella cartella da importare (ARC-79, 16/12/2026): lo stesso file in più
+// sottocartelle. Indici in Proposal::files, `keep` è quello proposto (pacchetto con più documenti,
+// poi percorso più corto, poi ordine alfabetico). Documenti esclusi (seguono il loro pacchetto) e
+// file già nel catalogo esclusi (non si importano comunque).
+struct SourceDuplicates {
+    std::string hash;
+    std::vector<int> files;  // il primo è `keep`
+    int keep = -1;
+};
+std::vector<SourceDuplicates> source_duplicates(const Proposal& p);
+// Di ogni gruppo con almeno un file scelto si importa solo `keep`; poi follow_documents
+void preselect_duplicates(Proposal& p);
+// Un pacchetto senza file scelti (a parte i documenti) non porta i documenti identici a uno scelto in
+// un altro pacchetto: sarebbe un pacchetto di soli doppioni
+void follow_documents(Proposal& p);
+
 // ---- Indice e archivio ----
 
 struct PackageRec {

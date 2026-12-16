@@ -97,6 +97,8 @@ class CatalogController : public QObject {
     Q_PROPERTY(QString progressText READ progressText NOTIFY progressChanged)
     Q_PROPERTY(QVariantList proposal READ proposal NOTIFY proposalChanged)
     Q_PROPERTY(QString proposalSummary READ proposalSummary NOTIFY proposalChanged)
+    // File identici nella cartella da importare (ARC-79): gruppi, se ne importa uno ciascuno
+    Q_PROPERTY(int sourceDuplicateGroups READ sourceDuplicateGroups NOTIFY proposalChanged)
     Q_PROPERTY(QString lastResult READ lastResult NOTIFY resultChanged)
 
 public:
@@ -177,6 +179,10 @@ public:
     Q_INVOKABLE void setPackageName(int index, const QString& name);
     Q_INVOKABLE void setFileIncluded(int index, bool on);
     Q_INVOKABLE void runImport();
+    // Gruppi: {name, size, files: [{index, package, packageIncluded, rel, include, keep}]}
+    Q_INVOKABLE QVariantList sourceDuplicates() const;
+    Q_INVOKABLE void proposeDuplicates(bool oneEach);  // true: uno per gruppo; false: tutti
+    int sourceDuplicateGroups() const;
     Q_INVOKABLE void discardProposal();
     Q_INVOKABLE void cancel();
     Q_INVOKABLE void removePackage(int id);

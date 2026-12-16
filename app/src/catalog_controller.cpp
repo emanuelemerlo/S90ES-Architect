@@ -884,6 +884,15 @@ void CatalogController::scanFolder(const QUrl& folder) {
             if (proposal) {
                 proposal_ = std::make_unique<cat::Proposal>(std::move(*proposal));
                 cat_.mark_known(*proposal_);
+                // File identici nella cartella: se ne propone uno per gruppo (ARC-79)
+                const auto dups = cat::source_duplicates(*proposal_);
+                cat::preselect_duplicates(*proposal_);
+                if (!dups.empty()) {
+                    int extra = 0;
+                    for (const auto& g : dups) extra += int(g.files.size()) - 1;
+                    AppLog::event(AppLog::Level::Info, QStringLiteral("catalog"), QStringLiteral("scan.duplicates"),
+                                  {{QStringLiteral("groups"), int(dups.size())}, {QStringLiteral("extra_copies"), extra}}, trace.id);
+                }
                 setProgress(1, proposal_->cancelled ? tr("Reading cancelled: the proposal covers only the files read so far.")
                                : proposal_->incomplete ? tr("Reading incomplete: %n file(s) or folder(s) could not be read (details in the log). The proposal covers only what was read.", nullptr, int(proposal_->errors.size()))
                                                        : tr("Reading finished."));
@@ -909,6 +918,9 @@ void CatalogController::scanFolder(const QUrl& folder) {
 QVariantList CatalogController::proposal() const {
     QVariantList l;
     if (!proposal_) return l;
+    QHash<int, int> dupCount;  // file -> quanti altri identici nella cartella
+    for (const auto& g : cat::source_duplicates(*proposal_))
+        for (int i : g.files) dupCount[i] = int(g.files.size()) - 1;
     for (std::size_t i = 0; i < proposal_->packages.size(); ++i) {
         const auto& pk = proposal_->packages[i];
         QVariantList files;
@@ -924,7 +936,7 @@ QVariantList CatalogController::proposal() const {
             if (f.already) ++known;
             files << QVariantMap{{"index", int(j)}, {"rel", q(f.rel)}, {"role", roleName(f.role)}, {"compat", compatName(f.compat)},
                                  {"model", q(f.model)}, {"sounds", f.sounds}, {"include", f.include}, {"already", f.already},
-                                 {"note", coreText(f.note)}, {"size", double(f.size)}};
+                                 {"note", coreText(f.note)}, {"size", double(f.size)}, {"dups", dupCount.value(int(j))}};
         }
         l << QVariantMap{{"index", int(i)}, {"name", q(pk.name)}, {"folder", q(pk.folder)}, {"include", pk.include},
                          {"sounds", sounds}, {"soundFiles", soundFiles}, {"documents", docs}, {"known", known}, {"files", files}};
@@ -972,6 +984,7 @@ void CatalogController::runImport() {
     model_.reset(&cat_, {});  // l'elenco si svuota mentre l'indice cambia
     importing_ = true;
     auto working = cat_;
+    cat::follow_documents(*proposal_);  // pacchetti di soli doppioni: niente documenti ripetuti (ARC-79)
     auto proposal = *proposal_;
     const auto trace = AppLog::begin(QStringLiteral("catalog"), QStringLiteral("import"),
                                      {{QStringLiteral("source_path"), q(cat::utf8(proposal.root))},
@@ -1512,4 +1525,45 @@ void CatalogController::emptyTrash() {
     emit resultChanged();
     emit message(lastResult_);
     emit trashChanged();
+}
+
+// ---- File identici nella cartella da importare (ARC-79, 16/12/2026) ----
+
+QVariantList CatalogController::sourceDuplicates() const {
+    QVariantList out, unselected;  // prima i gruppi che si importano, poi quelli senza file scelti (MIDI, audio)
+    if (!proposal_) return out;
+    for (const auto& g : cat::source_duplicates(*proposal_)) {
+        QVariantList files;
+        bool any = false;
+        for (int i : g.files) {
+            const auto& f = proposal_->files[std::size_t(i)];
+            const auto& pk = proposal_->packages[std::size_t(f.package)];
+            files << QVariantMap{{"index", i}, {"package", q(pk.name)}, {"packageIncluded", pk.include}, {"rel", q(f.rel)},
+                                 {"include", f.include}, {"keep", i == g.keep}};
+            any = any || f.include;
+        }
+        const auto& first = proposal_->files[std::size_t(g.files.front())];
+        (any ? out : unselected) << QVariantMap{{"name", QFileInfo(q(first.rel)).fileName()}, {"size", double(first.size)},
+                                                {"files", files}, {"selected", any}};
+    }
+    return out + unselected;
+}
+
+int CatalogController::sourceDuplicateGroups() const {
+    if (!proposal_) return 0;
+    int n = 0;
+    for (const auto& g : cat::source_duplicates(*proposal_))
+        n += std::any_of(g.files.begin(), g.files.end(), [&](int i) { return proposal_->files[std::size_t(i)].include; });
+    return n;
+}
+
+void CatalogController::proposeDuplicates(bool oneEach) {
+    if (!proposal_) return;
+    if (oneEach) {
+        cat::preselect_duplicates(*proposal_);
+    } else {
+        for (const auto& g : cat::source_duplicates(*proposal_))
+            for (int i : g.files) proposal_->files[std::size_t(i)].include = true;
+    }
+    emit proposalChanged();
 }

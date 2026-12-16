@@ -24,6 +24,7 @@ flowchart LR
 
 1. **Importa una cartella…** e scegli la cartella con le tue librerie (anche con sottocartelle).
 2. L'app propone un **pacchetto** per ogni libreria trovata: puoi cambiarne il nome ed escludere pacchetti o singoli file.
+   Se lo stesso file, identico byte per byte, è in più sottocartelle (per esempio la stessa libreria copiata due volte), un avviso lo dice e di ogni gruppo è selezionata **una copia sola**: quella del pacchetto con più documenti, a parità quella meno in profondità. **Scegli…** mostra i gruppi e ti fa decidere quale importare, almeno uno per gruppo; **Uno per gruppo** e **Importa tutti** cambiano la scelta in blocco. Nell'elenco dei file, i doppioni dicono «identico ad altri N». I documenti di un pacchetto rimasto senza file non si importano di nuovo se lo stesso documento arriva con un altro pacchetto.
 3. **Importa**. I file vengono copiati nell'**archivio** del catalogo, quindi restano disponibili anche se sposti o cancelli gli originali. I file identici già presenti si saltano.
 
 I **documenti** che accompagnano una libreria (note, elenchi in PDF o testo) vengono importati con lei e si aprono dal pannello dei dettagli.
