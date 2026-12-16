@@ -864,9 +864,9 @@ void MidiController::pollMaster(qint64 now) {
     if (lastPlayed_ && now - lastPlayed_ < 3000) return;
     nextMasterPoll_ = now + 3000;
     if (current_->kind() != s90es::PatchKind::Master) {
-        // Fuori da MASTER: premere MASTER sullo strumento può non trasmettere niente (prove del 16/12/2026:
-        // da PERFORM al master, nessun messaggio per 93 s; probabilmente il master richiamava il programma
-        // già scelto). Si chiede solo l'edit buffer del master: fuori da MASTER tace e lo
+        // Fuori da MASTER: premere MASTER sullo strumento non trasmette niente se il master richiama il
+        // programma già scelto (prove del 16/12/2026, confermato: da PERFORM a un master che richiama la
+        // stessa performance, nessun messaggio per 93 s). Si chiede solo l'edit buffer del master: fuori da MASTER tace e lo
         // strumento non prepara nessun Bulk, quindi la prova costa solo un'attesa di 400 ms del servizio.
         service_.probe_edit_buffer(s90es::PatchKind::Master, [this, now](std::optional<s90es::Patch> p, const s90es::Message&) {
             if (!p || syncPending_ || syncDue_) return;
