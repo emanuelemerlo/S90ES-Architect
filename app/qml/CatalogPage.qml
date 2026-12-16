@@ -879,6 +879,7 @@ Item {
     }
 
     ImportDialog { id: importer }
+    Timer { id: importDups; interval: 9000; onTriggered: importer.showDuplicates() }  // aggancio di prova "import|<cartella>|dups"
 
     // Prove automatiche e immagini della documentazione (S90ES_UI_TEST)
     Timer {
@@ -887,7 +888,7 @@ Item {
             var t = appSettings.uiTest.split("|")
             if (t[0] === "select") page.pick(Number(t[1] || 0))
             if (t[0] === "store") { page.pick(Number(t[1] || 0)); storeDialog.openFor(page.current, page.info.name) }
-            if (t[0] === "import") { importer.phase = "reading"; importer.open(); catalog.scanFolder("file://" + t[1]) }
+            if (t[0] === "import") { importer.phase = "reading"; importer.open(); catalog.scanFolder("file://" + t[1]); if (t[2] === "dups") importDups.start() }
             if (t[0] === "search") { catalog.search = t[1]; page.pick(0) }
             if (t[0] === "coll") {
                 // Raccolta di prova con i primi suoni; "add" apre anche la finestra per la libreria

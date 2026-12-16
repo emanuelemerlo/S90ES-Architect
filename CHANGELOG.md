@@ -4,6 +4,7 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 ## Unreleased
 
+- Importing into the sound catalogue: when the same file, identical byte for byte, is in more than one subfolder, only one copy of each is selected; **Choose…** lets you decide which.
 - Sound catalogue: **Consolidate…** finds files imported more than once, identical byte for byte, and lets you choose which ones to take out; they go to the catalogue **bin** with the folders left empty, and can be put back. The bin empties itself after 60 days (Settings › Sound catalogue) or by hand.
 - In MASTER mode the app reads the master from the instrument much less often: every 3 seconds, only while the app is in front, and never while you are playing.
 - Updates are signed: the release signs its list of checksums (Ed25519) and the app checks the signature before installing; from 1.0.0 an unsigned update is not installed.

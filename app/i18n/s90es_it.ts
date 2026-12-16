@@ -711,17 +711,17 @@
     </message>
     <message>
       <location filename="../src/catalog_controller.cpp" line="873" />
-      <location filename="../src/catalog_controller.cpp" line="985" />
+      <location filename="../src/catalog_controller.cpp" line="998" />
       <source>%1 of %2 · %3</source>
       <translation>%1 di %2 · %3</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="887" />
+      <location filename="../src/catalog_controller.cpp" line="896" />
       <source>Reading cancelled: the proposal covers only the files read so far.</source>
       <translation>Lettura interrotta: la proposta comprende solo i file letti finora.</translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/catalog_controller.cpp" line="888" />
+      <location filename="../src/catalog_controller.cpp" line="897" />
       <source>Reading incomplete: %n file(s) or folder(s) could not be read (details in the log). The proposal covers only what was read.</source>
       <translation>
         <numerusform>Lettura incompleta: %n file o cartella non si è potuto leggere (dettagli nel log). La proposta copre solo ciò che è stato letto.</numerusform>
@@ -729,68 +729,68 @@
       </translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="889" />
+      <location filename="../src/catalog_controller.cpp" line="898" />
       <source>Reading finished.</source>
       <translation>Lettura terminata.</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="900" />
+      <location filename="../src/catalog_controller.cpp" line="909" />
       <source>Folder scan failed.</source>
       <translation>Lettura della cartella non riuscita.</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="939" />
+      <location filename="../src/catalog_controller.cpp" line="951" />
       <source>Selected: packages %1, sound files %2 with %3 sounds, documents %4</source>
       <translation>Selezionati: pacchetti %1, file di suoni %2 con %3 suoni, documenti %4</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="971" />
+      <location filename="../src/catalog_controller.cpp" line="983" />
       <source>Importing…</source>
       <translation>Importazione…</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1001" />
+      <location filename="../src/catalog_controller.cpp" line="1014" />
       <source>Imported %1 packages: %2 files, %3 sounds, %4 documents. Identical files skipped: %5.</source>
       <translation>Importati %1 pacchetti: %2 file, %3 suoni, %4 documenti. File identici saltati: %5.</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1003" />
+      <location filename="../src/catalog_controller.cpp" line="1016" />
       <source>Import cancelled: what was copied so far is in the catalogue.</source>
       <translation>Importazione interrotta: quanto copiato finora è nel catalogo.</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1004" />
+      <location filename="../src/catalog_controller.cpp" line="1017" />
       <source>Errors: %1 (first: %2).</source>
       <translation>Errori: %1 (il primo: %2).</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1017" />
+      <location filename="../src/catalog_controller.cpp" line="1030" />
       <source>Import failed.</source>
       <translation>Importazione non riuscita.</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1038" />
+      <location filename="../src/catalog_controller.cpp" line="1051" />
       <source>The package could not be removed.</source>
       <translation>Non è stato possibile togliere il pacchetto.</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1159" />
-      <location filename="../src/catalog_controller.cpp" line="1177" />
+      <location filename="../src/catalog_controller.cpp" line="1172" />
+      <location filename="../src/catalog_controller.cpp" line="1190" />
       <source>The sound cannot be read from the archive.</source>
       <translation>Il suono non si legge dall'archivio.</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1245" />
+      <location filename="../src/catalog_controller.cpp" line="1258" />
       <source>The collections could not be saved: %1</source>
       <translation>Non è stato possibile salvare le raccolte: %1</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1282" />
+      <location filename="../src/catalog_controller.cpp" line="1295" />
       <source>Collection %1</source>
       <translation>Raccolta %1</translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/catalog_controller.cpp" line="1327" />
+      <location filename="../src/catalog_controller.cpp" line="1340" />
       <source>%n sound(s) added to “%1”</source>
       <translation>
         <numerusform>%n suono aggiunto a «%1»</numerusform>
@@ -798,7 +798,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/catalog_controller.cpp" line="1328" />
+      <location filename="../src/catalog_controller.cpp" line="1341" />
       <source>%n already there</source>
       <translation>
         <numerusform>%n c'era già</numerusform>
@@ -806,7 +806,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/catalog_controller.cpp" line="1348" />
+      <location filename="../src/catalog_controller.cpp" line="1361" />
       <source>%n sound(s) taken out of “%1”: the catalogue does not change</source>
       <translation>
         <numerusform>%n suono tolto da «%1»: il catalogo non cambia</numerusform>
@@ -814,7 +814,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/catalog_controller.cpp" line="1454" />
+      <location filename="../src/catalog_controller.cpp" line="1467" />
       <source>%n file(s) taken out of the catalogue and put in its bin</source>
       <translation>
         <numerusform>%n file tolto dal catalogo e messo nel suo cestino</numerusform>
@@ -822,7 +822,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/catalog_controller.cpp" line="1455" />
+      <location filename="../src/catalog_controller.cpp" line="1468" />
       <source>; %n package(s) left empty removed</source>
       <translation>
         <numerusform>; tolto %n pacchetto rimasto vuoto</numerusform>
@@ -830,17 +830,17 @@
       </translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1456" />
+      <location filename="../src/catalog_controller.cpp" line="1469" />
       <source>; empty folders: %1</source>
       <translation>; cartelle rimaste vuote: %1</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1462" />
+      <location filename="../src/catalog_controller.cpp" line="1475" />
       <source>The catalogue could not be consolidated.</source>
       <translation>Non è stato possibile consolidare il catalogo.</translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/catalog_controller.cpp" line="1490" />
+      <location filename="../src/catalog_controller.cpp" line="1503" />
       <source>%n file(s) are back in the catalogue.</source>
       <translation>
         <numerusform>%n file è tornato nel catalogo.</numerusform>
@@ -848,17 +848,17 @@
       </translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1494" />
+      <location filename="../src/catalog_controller.cpp" line="1507" />
       <source>Some files could not go back, because a different file is now in their place: %1. They stay in the bin.</source>
       <translation>Alcuni file non possono tornare perché al loro posto ora c'è un file diverso: %1. Restano nel cestino.</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1499" />
+      <location filename="../src/catalog_controller.cpp" line="1512" />
       <source>The files could not be put back.</source>
       <translation>Non è stato possibile rimettere i file.</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1511" />
+      <location filename="../src/catalog_controller.cpp" line="1524" />
       <source>The catalogue bin is empty.</source>
       <translation>Il cestino del catalogo è vuoto.</translation>
     </message>
@@ -1466,12 +1466,12 @@
       <translation>nessuna</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="918" />
+      <location filename="../qml/CatalogPage.qml" line="919" />
       <source>Remove “%1”?</source>
       <translation>Togliere «%1»?</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="920" />
+      <location filename="../qml/CatalogPage.qml" line="921" />
       <source>The library's sounds and documents leave the catalogue and its copy in the archive is deleted. The original files in your folders are not touched.</source>
       <translation>Suoni e documenti della libreria escono dal catalogo e la sua copia nell'archivio viene cancellata. I file originali nelle tue cartelle non vengono toccati.</translation>
     </message>
@@ -2429,129 +2429,243 @@
   <context>
     <name>ImportDialog</name>
     <message>
-      <location filename="../qml/ImportDialog.qml" line="25" />
+      <location filename="../qml/ImportDialog.qml" line="26" />
       <source>Folder with your sound libraries</source>
       <translation>Cartella con le tue librerie di suoni</translation>
     </message>
     <message>
-      <location filename="../qml/ImportDialog.qml" line="49" />
+      <location filename="../qml/ImportDialog.qml" line="50" />
       <source>Import sound libraries</source>
       <translation>Importa librerie di suoni</translation>
     </message>
     <message>
-      <location filename="../qml/ImportDialog.qml" line="52" />
+      <location filename="../qml/ImportDialog.qml" line="53" />
       <source>1 · Reading the folder</source>
       <translation>1 · Lettura della cartella</translation>
     </message>
     <message>
-      <location filename="../qml/ImportDialog.qml" line="52" />
+      <location filename="../qml/ImportDialog.qml" line="53" />
       <source>2 · Choose what to import</source>
       <translation>2 · Scegli cosa importare</translation>
     </message>
     <message>
-      <location filename="../qml/ImportDialog.qml" line="53" />
+      <location filename="../qml/ImportDialog.qml" line="54" />
       <source>3 · Copying into the catalogue</source>
       <translation>3 · Copia nel catalogo</translation>
     </message>
     <message>
-      <location filename="../qml/ImportDialog.qml" line="53" />
+      <location filename="../qml/ImportDialog.qml" line="54" />
       <source>Done</source>
       <translation>Fatto</translation>
     </message>
     <message>
-      <location filename="../qml/ImportDialog.qml" line="67" />
+      <location filename="../qml/ImportDialog.qml" line="68" />
       <source>The application reads every file and recognises its content: nothing is copied yet. Large folders take a few minutes.</source>
       <translation>L'applicazione legge ogni file e ne riconosce il contenuto: per ora non copia nulla. Le cartelle grandi richiedono qualche minuto.</translation>
     </message>
     <message>
-      <location filename="../qml/ImportDialog.qml" line="68" />
+      <location filename="../qml/ImportDialog.qml" line="69" />
       <source>Copying the chosen files into the catalogue's archive. The original files are not touched.</source>
       <translation>Copia dei file scelti nell'archivio del catalogo. I file originali non vengono toccati.</translation>
     </message>
     <message>
-      <location filename="../qml/ImportDialog.qml" line="82" />
+      <location filename="../qml/ImportDialog.qml" line="83" />
       <source>Each library becomes a package with its sounds and documents. Sounds for the S90 ES and those that can be adapted are selected; files already in the catalogue, MIDI files and audio are not. You can rename a package or change the selection.</source>
       <translation>Ogni libreria diventa un pacchetto con i suoi suoni e documenti. Sono selezionati i suoni per l'S90 ES e quelli adattabili; i file già nel catalogo, i file MIDI e l'audio no. Puoi rinominare un pacchetto o cambiare la selezione.</translation>
     </message>
+    <message numerus="yes">
+      <location filename="../qml/ImportDialog.qml" line="94" />
+      <source>%n file(s) are in the folder more than once, identical byte for byte: only one copy of each is selected.</source>
+      <translation>
+        <numerusform>%n file è nella cartella più volte, identico byte per byte: ne è selezionata una copia sola.</numerusform>
+        <numerusform>%n file sono nella cartella più volte, identici byte per byte: di ognuno è selezionata una copia sola.</numerusform>
+      </translation>
+    </message>
     <message>
-      <location filename="../qml/ImportDialog.qml" line="112" />
+      <location filename="../qml/ImportDialog.qml" line="96" />
+      <source>Choose…</source>
+      <translation>Scegli…</translation>
+    </message>
+    <message>
+      <location filename="../qml/ImportDialog.qml" line="127" />
       <source>%1 sounds · sound files: %2</source>
       <translation>%1 suoni · file di suoni: %2</translation>
     </message>
     <message>
-      <location filename="../qml/ImportDialog.qml" line="113" />
+      <location filename="../qml/ImportDialog.qml" line="128" />
       <source>documents: %1</source>
       <translation>documenti: %1</translation>
     </message>
     <message>
-      <location filename="../qml/ImportDialog.qml" line="114" />
+      <location filename="../qml/ImportDialog.qml" line="129" />
       <source>already in the catalogue: %1</source>
       <translation>già nel catalogo: %1</translation>
     </message>
     <message>
-      <location filename="../qml/ImportDialog.qml" line="119" />
+      <location filename="../qml/ImportDialog.qml" line="134" />
       <source>Show the files</source>
       <translation>Mostra i file</translation>
     </message>
     <message>
-      <location filename="../qml/ImportDialog.qml" line="138" />
+      <location filename="../qml/ImportDialog.qml" line="153" />
       <source>document</source>
       <translation>documento</translation>
     </message>
     <message>
-      <location filename="../qml/ImportDialog.qml" line="139" />
+      <location filename="../qml/ImportDialog.qml" line="154" />
       <source>adaptable</source>
       <translation>adattabile</translation>
     </message>
     <message>
-      <location filename="../qml/ImportDialog.qml" line="140" />
+      <location filename="../qml/ImportDialog.qml" line="155" />
       <source>not usable</source>
       <translation>non utilizzabile</translation>
     </message>
     <message>
-      <location filename="../qml/ImportDialog.qml" line="140" />
+      <location filename="../qml/ImportDialog.qml" line="155" />
       <source>unknown</source>
       <translation>sconosciuto</translation>
     </message>
     <message>
-      <location filename="../qml/ImportDialog.qml" line="146" />
+      <location filename="../qml/ImportDialog.qml" line="161" />
       <source>already in the catalogue</source>
       <translation>già nel catalogo</translation>
     </message>
+    <message numerus="yes">
+      <location filename="../qml/ImportDialog.qml" line="162" />
+      <source>identical to %n other file(s): left out</source>
+      <translation>
+        <numerusform>identico a %n altro file: escluso</numerusform>
+        <numerusform>identico ad altri %n file: escluso</numerusform>
+      </translation>
+    </message>
     <message>
-      <location filename="../qml/ImportDialog.qml" line="147" />
+      <location filename="../qml/ImportDialog.qml" line="163" />
+      <location filename="../qml/ImportDialog.qml" line="164" />
       <source>%1 sounds</source>
       <translation>%1 suoni</translation>
     </message>
+    <message numerus="yes">
+      <location filename="../qml/ImportDialog.qml" line="163" />
+      <source>identical to %n other file(s)</source>
+      <translation>
+        <numerusform>identico a %n altro file</numerusform>
+        <numerusform>identico ad altri %n file</numerusform>
+      </translation>
+    </message>
     <message>
-      <location filename="../qml/ImportDialog.qml" line="159" />
+      <location filename="../qml/ImportDialog.qml" line="176" />
       <source>Copies go to: %1 (change it in the application settings)</source>
       <translation>Le copie vanno in: %1 (si cambia nelle impostazioni dell'applicazione)</translation>
     </message>
     <message>
-      <location filename="../qml/ImportDialog.qml" line="170" />
+      <location filename="../qml/ImportDialog.qml" line="187" />
       <source>No libraries for the S90 ES were found in the folder.</source>
       <translation>Nella cartella non ci sono librerie per l'S90 ES.</translation>
     </message>
     <message>
-      <location filename="../qml/ImportDialog.qml" line="180" />
+      <location filename="../qml/ImportDialog.qml" line="197" />
       <source>Stop</source>
       <translation>Interrompi</translation>
     </message>
     <message>
-      <location filename="../qml/ImportDialog.qml" line="184" />
+      <location filename="../qml/ImportDialog.qml" line="201" />
       <source>Cancel</source>
       <translation>Annulla</translation>
     </message>
     <message>
-      <location filename="../qml/ImportDialog.qml" line="188" />
+      <location filename="../qml/ImportDialog.qml" line="205" />
       <source>Import</source>
       <translation>Importa</translation>
     </message>
     <message>
-      <location filename="../qml/ImportDialog.qml" line="192" />
+      <location filename="../qml/ImportDialog.qml" line="209" />
       <source>Close</source>
       <translation>Chiudi</translation>
+    </message>
+  </context>
+  <context>
+    <name>ImportDuplicatesDialog</name>
+    <message>
+      <location filename="../qml/ImportDuplicatesDialog.qml" line="45" />
+      <source>Identical files in the folder</source>
+      <translation>File identici nella cartella</translation>
+    </message>
+    <message>
+      <location filename="../qml/ImportDuplicatesDialog.qml" line="46" />
+      <source>Done</source>
+      <translation>Fatto</translation>
+    </message>
+    <message>
+      <location filename="../qml/ImportDuplicatesDialog.qml" line="50" />
+      <source>The same file, byte for byte, is in more than one folder. Importing it more than once only multiplies its copies in the catalogue: of each group one is proposed. Tick the ones to import; at least one of each group is imported. Documents of a package left with no files are not imported again if the same document comes with another package.</source>
+      <translation>Lo stesso file, byte per byte, è in più cartelle. Importarlo più volte moltiplica solo le sue copie nel catalogo: di ogni gruppo ne è proposto uno. Spunta quelli da importare; almeno uno per gruppo si importa. I documenti di un pacchetto rimasto senza file non si importano di nuovo se lo stesso documento arriva con un altro pacchetto.</translation>
+    </message>
+    <message numerus="yes">
+      <location filename="../qml/ImportDuplicatesDialog.qml" line="54" />
+      <source>%n group(s)</source>
+      <translation>
+        <numerusform>%n gruppo</numerusform>
+        <numerusform>%n gruppi</numerusform>
+      </translation>
+    </message>
+    <message>
+      <location filename="../qml/ImportDuplicatesDialog.qml" line="54" />
+      <source>%1 of %2 files to import</source>
+      <translation>%1 file da importare su %2</translation>
+    </message>
+    <message>
+      <location filename="../qml/ImportDuplicatesDialog.qml" line="54" />
+      <source>groups with none selected (MIDI, audio) are at the end</source>
+      <translation>i gruppi senza file selezionati (MIDI, audio) sono in fondo</translation>
+    </message>
+    <message>
+      <location filename="../qml/ImportDuplicatesDialog.qml" line="55" />
+      <source>One of each</source>
+      <translation>Uno per gruppo</translation>
+    </message>
+    <message>
+      <location filename="../qml/ImportDuplicatesDialog.qml" line="56" />
+      <source>Import all</source>
+      <translation>Importa tutti</translation>
+    </message>
+    <message numerus="yes">
+      <location filename="../qml/ImportDuplicatesDialog.qml" line="73" />
+      <source>%1 · %n identical file(s)</source>
+      <translation>
+        <numerusform>%1 · %n file identico</numerusform>
+        <numerusform>%1 · %n file identici</numerusform>
+      </translation>
+    </message>
+    <message>
+      <location filename="../qml/ImportDuplicatesDialog.qml" line="74" />
+      <source>none selected</source>
+      <translation>nessuno selezionato</translation>
+    </message>
+    <message>
+      <location filename="../qml/ImportDuplicatesDialog.qml" line="85" />
+      <source>Import %1</source>
+      <translation>Importa %1</translation>
+    </message>
+    <message>
+      <location filename="../qml/ImportDuplicatesDialog.qml" line="87" />
+      <source>At least one file of the group is imported</source>
+      <translation>Almeno un file del gruppo si importa</translation>
+    </message>
+    <message>
+      <location filename="../qml/ImportDuplicatesDialog.qml" line="97" />
+      <source>package not imported</source>
+      <translation>pacchetto non importato</translation>
+    </message>
+    <message>
+      <location filename="../qml/ImportDuplicatesDialog.qml" line="97" />
+      <source>imported</source>
+      <translation>importato</translation>
+    </message>
+    <message>
+      <location filename="../qml/ImportDuplicatesDialog.qml" line="97" />
+      <source>left out</source>
+      <translation>escluso</translation>
     </message>
   </context>
   <context>

@@ -155,6 +155,59 @@ std::string today() {
 
 }  // namespace
 
+std::vector<SourceDuplicates> source_duplicates(const Proposal& p) {
+    std::map<std::string, std::vector<int>> by;
+    for (std::size_t i = 0; i < p.files.size(); ++i) {
+        const auto& f = p.files[i];
+        if (f.role != Role::Document && !f.hash.empty() && !f.already) by[f.hash].push_back(int(i));
+    }
+    auto docs = [&](int pkg) {
+        return int(std::count_if(p.files.begin(), p.files.end(), [&](const ScannedFile& f) { return f.package == pkg && f.role == Role::Document; }));
+    };
+    std::vector<SourceDuplicates> out;
+    for (auto& [hash, v] : by) {
+        if (v.size() < 2) continue;
+        std::stable_sort(v.begin(), v.end(), [&](int a, int b) {
+            const auto& fa = p.files[std::size_t(a)];
+            const auto& fb = p.files[std::size_t(b)];
+            if (docs(fa.package) != docs(fb.package)) return docs(fa.package) > docs(fb.package);
+            const auto da = std::count(fa.rel.begin(), fa.rel.end(), '/'), db = std::count(fb.rel.begin(), fb.rel.end(), '/');
+            if (da != db) return da < db;
+            // Cartella per cartella: «Pack A» prima di «Pack A copia» (nel percorso intero lo spazio
+            // viene prima della barra)
+            const fs::path pa(fa.rel), pb(fb.rel);
+            return std::lexicographical_compare(pa.begin(), pa.end(), pb.begin(), pb.end());
+        });
+        out.push_back({hash, v, v.front()});
+    }
+    return out;
+}
+
+void preselect_duplicates(Proposal& p) {
+    for (const auto& g : source_duplicates(p)) {
+        const bool any = std::any_of(g.files.begin(), g.files.end(), [&](int i) { return p.files[std::size_t(i)].include; });
+        if (!any) continue;
+        for (int i : g.files) p.files[std::size_t(i)].include = i == g.keep;
+    }
+    follow_documents(p);
+}
+
+void follow_documents(Proposal& p) {
+    for (std::size_t pkg = 0; pkg < p.packages.size(); ++pkg) {
+        const bool hasFiles = std::any_of(p.files.begin(), p.files.end(), [&](const ScannedFile& f) {
+            return f.package == int(pkg) && f.role != Role::Document && f.include;
+        });
+        if (hasFiles) continue;
+        for (auto& d : p.files) {
+            if (d.package != int(pkg) || d.role != Role::Document || !d.include) continue;
+            const bool elsewhere = std::any_of(p.files.begin(), p.files.end(), [&](const ScannedFile& f) {
+                return f.package != int(pkg) && f.include && f.hash == d.hash && p.packages[std::size_t(f.package)].include;
+            });
+            if (elsewhere) d.include = false;
+        }
+    }
+}
+
 int Proposal::count(Role r, bool only) const {
     int n = 0;
     for (const auto& f : files)

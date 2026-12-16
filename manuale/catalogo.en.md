@@ -24,6 +24,7 @@ flowchart LR
 
 1. **Import a folder…** and choose the folder with your libraries (subfolders included).
 2. The app proposes a **package** for each library it finds: you can rename it and leave out packages or single files.
+   If the same file, identical byte for byte, is in more than one subfolder (for example the same library copied twice), a notice says so and **only one copy** of each group is selected: the one in the package with more documents, otherwise the one less deep in the folders. **Choose…** shows the groups and lets you decide which to import, at least one per group; **One of each** and **Import all** change the choice at once. In the list of files, the duplicates say "identical to N other files". Documents of a package left with no files are not imported again if the same document comes with another package.
 3. **Import**. The files are copied into the catalogue's **archive**, so they stay available even if you move or delete the originals. Identical files already present are skipped.
 
 The **documents** that come with a library (notes, lists in PDF or text) are imported with it and open from the details panel.
