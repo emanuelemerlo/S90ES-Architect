@@ -133,7 +133,7 @@ public:
     // Scrive nella memoria utente e poi rilegge per verificare. force: scrive anche con la
     // comunicazione instabile (OFF-08), solo per questa operazione.
     Message store(const Patch& p, std::uint8_t bank, std::uint8_t number, bool force, DoneCallback cb, Clock now);
-    bool busy() const { return job_.has_value(); }
+    bool busy() const { return job_.has_value() || bool(deferred_); }
     void set_playback(bool on) { playback_ = on; }
     void cancel();
 
@@ -153,12 +153,22 @@ private:
         DoneCallback on_done;
         int timeout_ms = 0;          // 0: quello delle impostazioni
         bool quiet = false;          // il silenzio è una risposta possibile: non conta come errore
+        bool background = false;     // prova dell'app: una richiesta dell'utente aspetta che finisca
         std::vector<PatchKind> next; // read_current: tipi ancora da provare
         // Store con verifica
         std::optional<Patch> verify;
         std::uint8_t bank = 0, number = 0;
     };
 
+    std::function<void(Clock)> deferred_;  // richiesta arrivata durante una prova in secondo piano
+    bool defer_patch(PatchCallback& cb, std::function<Message(PatchCallback, Clock)> start);
+    bool defer_done(DoneCallback& cb, std::function<Message(DoneCallback, Clock)> start);
+    void run_deferred(Clock now) {
+        if (job_ || !deferred_) return;
+        auto f = std::move(deferred_);
+        deferred_ = nullptr;
+        f(now);
+    }
     void set_state(State s, Message note = {});
     void send_identity(Clock now);
     void handle(const Bytes& m, Clock now);
