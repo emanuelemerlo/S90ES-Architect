@@ -62,6 +62,8 @@ Ogni brano può impostare lo strumento prima di suonare. È l'equivalente del Mu
 
 Con **Ricorda per questo brano** (acceso di default) la finestra non torna: la scelta resta legata al file, anche se lo sposti. Se un brano usa **voci utente** la finestra lo dice: suona come l'ha fatto l'autore solo se nello strumento, in quelle posizioni, ci sono le sue voci. Se il file scrive nella memoria utente lo segnala in rosso.
 
+**Mixer del Multi** (o **Mixer della Performance**, se lo strumento è in PERFORM), accanto a Panic, apre nell'editor il mixer delle parti: volumi, pan, mandate e voci si cambiano anche mentre il brano suona. Una barra in alto riporta al player.
+
 L'impostazione parte al **primo Play** del brano, oppure subito **all'apertura del brano** (opzione accesa di default) o con **Imposta lo strumento**; non a ogni Play. Per cambiare il suono di una parte modifica il multi nell'[Editor](editor.md#multi).
 
 | Opzione | Effetto |

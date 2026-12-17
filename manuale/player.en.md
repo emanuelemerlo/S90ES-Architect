@@ -62,6 +62,8 @@ Each song can set up the instrument before playing. It is the equivalent of the 
 
 With **Remember for this song** (on by default) the window does not come back: the choice stays with the file, also if you move it. If a song uses **user voices** the window says so: it sounds as its author made it only if your instrument holds the author's voices in those positions. If the file writes to the user memory, it is shown in red.
 
+**Multi mixer** (or **Performance mixer**, if the instrument is in PERFORM), next to Panic, opens the parts mixer in the editor: volumes, pan, sends and voices can be changed also while the song plays. A bar at the top brings you back to the player.
+
 The setup is sent at the song's **first Play**, or at once **when the song is opened** (option on by default) or with **Set the instrument**; not at every Play. To change the sound of a part, edit the multi in the [Editor](editor.md#multi).
 
 | Option | Effect |
