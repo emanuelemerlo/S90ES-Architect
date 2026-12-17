@@ -523,7 +523,13 @@ void ProbeController::finish(bool cancelled, const QString& why) {
     QDir().mkpath(folder_ + QStringLiteral("/log_app"));
     const auto limit = QDateTime::currentDateTime().addDays(-3);
     for (const auto& fi : QDir(AppLog::folder()).entryInfoList({QStringLiteral("*.log")}, QDir::Files))
-        if (fi.lastModified() >= limit) QFile::copy(fi.absoluteFilePath(), folder_ + QStringLiteral("/log_app/") + fi.fileName());
+        if (fi.lastModified() >= limit) {
+            // Letto con un QFile (lettura condivisa): il log della sessione è ancora aperto, e su Windows
+            // la copia di sistema (QFile::copy) può rifiutarlo
+            QFile in(fi.absoluteFilePath()), out(folder_ + QStringLiteral("/log_app/") + fi.fileName());
+            if (in.open(QIODevice::ReadOnly) && out.open(QIODevice::WriteOnly))
+                while (!in.atEnd()) out.write(in.read(1 << 20));
+        }
     const QString zip = folder_ + QStringLiteral(".zip");
     if (writeZip(std::filesystem::path(folder_.toStdWString()), std::filesystem::path(zip.toStdWString()))) zip_ = zip;
     status_ = cancelled ? (why.isEmpty() ? tr("Stopped.") : why) : tr("Done.");
