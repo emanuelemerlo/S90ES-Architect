@@ -435,12 +435,14 @@ void PlayerController::play() {
     }
     // Un'operazione MIDI in corso (per esempio la lettura che segue un cambio di modo, o l'impostazione
     // del brano prima del Play automatico) non si mescola con le note: si aspetta fino a 3 secondi che
-    // finisca, poi si rinuncia con un avviso (onTimer)
-    if (midi_->transferBusy()) {
+    // finisca, poi si rinuncia con un avviso (onTimer). Dopo l'impostazione si aspetta anche la rilettura
+    // dello strumento, così pannello ed editor sono allineati al Multi prima che il brano parta (17/12/2026)
+    if (midi_->transferBusy() || (waitSync_ && midi_->syncOutstanding())) {
         if (playWait_ == 0) playWait_ = 90;
         return;
     }
     playWait_ = 0;
+    waitSync_ = false;
     if (outputAux_) {
         if (!midi_->auxOutOpen()) say(tr("No other output is chosen (MIDI connection › auxiliary output): playback runs, but nothing is heard."));
     } else if (!midi_->online()) say(tr("The instrument is not connected: playback runs, but nothing is heard."));
@@ -703,11 +705,17 @@ void PlayerController::onTimer() {
     }
     if (startAfterSetup_ > 0 && --startAfterSetup_ == 0) play();
     if (playWait_ > 0) {
-        if (!midi_->transferBusy()) {
+        if (!midi_->transferBusy() && !(waitSync_ && midi_->syncOutstanding())) {
             playWait_ = 0;
             play();
         } else if (--playWait_ == 0) {
-            say(tr("A MIDI operation is in progress. Wait until it finishes."));
+            // Solo la rilettura in ritardo: il brano parte lo stesso (il pannello si allinea allo Stop)
+            if (!midi_->transferBusy()) {
+                waitSync_ = false;
+                play();
+            } else {
+                say(tr("A MIDI operation is in progress. Wait until it finishes."));
+            }
         }
     }
 }
@@ -852,6 +860,7 @@ QString PlayerController::applySetup() {
         say(tr("Instrument set: Multi USER %1.").arg(n + 1, 3, 10, QLatin1Char('0')));
     }
     setupApplied_ = true;
+    waitSync_ = true;
     return {};
 }
 
@@ -1004,6 +1013,8 @@ void PlayerController::sendSongSetup() {
             list->push_back(s90es::with_device(ByteView(e.data.data(), e.data.size()), dev));
     }
     // Un messaggio ogni 25 ms; la catena tiene viva la funzione solo finché ci sono messaggi
+    // La rilettura dello strumento dopo il multi del brano, non a metà (nome e parti giusti nel pannello)
+    midi_->requestSync(int(list->size()) * 25 + 300);
     auto step = std::make_shared<std::function<void(std::size_t)>>();
     *step = [this, list, w = std::weak_ptr<std::function<void(std::size_t)>>(step)](std::size_t i) {
         if (i >= list->size()) return;

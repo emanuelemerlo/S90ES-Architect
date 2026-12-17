@@ -578,6 +578,11 @@ void MidiController::controlChange(int cc, int value) {
     sendShort({0xB0 | (kbd() - 1), cc & 0x7F, std::clamp(value, 0, 127)}, tr("Control Change %1 = %2").arg(cc).arg(value));
 }
 
+void MidiController::requestSync(int ms) {
+    if (!service_.online() || probing_) return;
+    syncDue_ = clock_.elapsed() + std::max(1, ms);
+}
+
 void MidiController::modeChange(const QString& mode) {
     int v = mode == QStringLiteral("VOICE") ? 0 : mode == QStringLiteral("PERFORM") ? 1
           : mode == QStringLiteral("MULTI/SEQPLAY") ? 3 : mode == QStringLiteral("MASTER") ? 4 : -1;

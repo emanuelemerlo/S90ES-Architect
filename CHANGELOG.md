@@ -7,7 +7,7 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 - Fixed: with TRACK SELECT the app moved its MIDI channel, so program changes (for example a performance chosen from the grid) went to a channel the instrument ignores, and the name of the previous sound was copied to other positions of the instrument copy. TRACK SELECT now moves only the keyboard's notes; when the instrument does not take a program change, the app no longer records it in the copy.
 - Panel: with a song open in the MIDI Player, TRACK SELECT also shows that channel's notes on the keyboard.
 - The app follows the instrument's MIDI channels (Utility › MIDI): it reads them when it connects and when they change in the instrument settings; program changes go on the receive channel, the keyboard plays on the transmit channel.
-- Panel: when the MIDI Player (or the editor) changes the instrument's mode, the panel follows at once; while a song plays the name is read when it stops.
+- Panel: when the MIDI Player (or the editor) changes the instrument's mode, the panel follows at once. At the first Play the player waits for the instrument to be read again after the setup (within the pause it already made), so the panel and the editor show the song's Multi before the notes start.
 - Panel: [TRACK SELECT] works. With it on, the number buttons choose the keyboard's channel (in MULTI, the part you play) in the app and on the instrument (Keyboard Transmit Channel, to be verified).
 - Log: the MIDI loop's small delays (tens of milliseconds) are no longer warnings; they go to the detailed log. A real stall (half a second) is still a warning.
 

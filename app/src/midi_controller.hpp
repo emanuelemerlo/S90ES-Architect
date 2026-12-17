@@ -138,6 +138,9 @@ public:
     // Allineamento allo strumento (all'avvio e a richiesta): legge che cosa è scelto (modo, patch) e
     // cerca la posizione in memoria. Il risultato arriva con instrumentCurrent e currentPatchRead.
     Q_INVOKABLE void syncWithInstrument();
+    // Una rilettura di ciò che è scelto è in programma o in corso (il player aspetta che finisca)
+    bool syncOutstanding() const { return syncDue_ || syncPending_ || service_.busy(); }
+    void requestSync(int ms);  // rilettura fra ms millisecondi (sposta quella già in programma)
     // ARPEGGIO: l'Arp Switch della patch scelta (voce, kit, performance, multi). Il tasto dello
     // strumento non trasmette niente (prove del 4/12/2026): lo stato si legge con la patch e con un
     // Parameter Request ogni 1,5 s quando il servizio è libero.

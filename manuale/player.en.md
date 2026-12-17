@@ -64,6 +64,8 @@ With **Remember for this song** (on by default) the window does not come back: t
 
 **Multi mixer** (or **Performance mixer**, if the instrument is in PERFORM), next to Panic, opens the parts mixer in the editor: volumes, pan, sends and voices can be changed also while the song plays. A bar at the top brings you back to the player.
 
+At the first Play the song starts after the app has read the instrument again (within the same pause of about a second and a half that the setup needs): the panel and the editor already show the song's Multi.
+
 The setup is sent at the song's **first Play**, or at once **when the song is opened** (option on by default) or with **Set the instrument**; not at every Play. To change the sound of a part, edit the multi in the [Editor](editor.md#multi).
 
 | Option | Effect |
