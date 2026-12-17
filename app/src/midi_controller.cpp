@@ -957,6 +957,19 @@ QString MidiController::setKeyboardChannel(int ch) {
     return {};
 }
 
+void MidiController::followInstrumentChannels(int basic, int keyboard) {
+    const int before = channel_, kbBefore = kbd();
+    if (basic >= 1 && basic <= 16) setChannel(basic);
+    if (keyboard >= 1 && keyboard <= 16 && keyboard != kbd()) {
+        allNotesOff();
+        keyboardChannel_ = keyboard == channel_ ? 0 : keyboard;
+        emit settingsChanged();
+    }
+    if (before != channel_ || kbBefore != kbd())
+        AppLog::event(AppLog::Level::Info, QStringLiteral("midi"), QStringLiteral("channels_from_instrument"),
+                      {{QStringLiteral("basic"), channel_}, {QStringLiteral("keyboard"), kbd()}});
+}
+
 // ---- Control slider ----
 
 namespace {

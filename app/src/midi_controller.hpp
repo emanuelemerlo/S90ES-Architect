@@ -154,6 +154,9 @@ public:
     // TRACK SELECT + 1-16 (PAN-40, 17/12/2026): canale della tastiera dell'app e, allo strumento, il
     // Keyboard Transmit Channel di sistema (00 00 0B, da verificare). Vuoto se inviato, altrimenti il motivo
     Q_INVOKABLE QString setKeyboardChannel(int ch);
+    // Canali letti dalle impostazioni dello strumento (Utility › MIDI): ricezione di base → canale dell'app
+    // (cambi di programma), trasmissione della tastiera → canale delle note. 1-16, gli altri valori si ignorano
+    void followInstrumentChannels(int basic, int keyboard);
     // Control slider 1-4 del gruppo nel modo scelto sullo strumento: Control Change o Parameter Change,
     // come fa lo strumento (prove del 4/12/2026). Elenco di 4 voci {cc} o {id, address, label}; vuote
     // ({}) quando lo slider non ha un messaggio noto in quel modo.

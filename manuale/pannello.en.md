@@ -86,7 +86,7 @@ The four sliders change function with the buttons on their left, as printed on t
 
 ## TRACK SELECT
 
-With [TRACK SELECT] on, the number buttons 1–16 choose the **keyboard's channel**: the app's and, with the instrument connected, the instrument's too (Keyboard Transmit Channel). In **MULTI** it is the part you play, and the mixer highlights it; if that part receives on another channel, the part that receives on that channel plays, and the message under the panel says so. With a song open in the [MIDI Player](player.md) the keyboard also shows the notes the song plays on that channel. The lit LED shows the chosen channel. [TRACK SELECT] and [MUTE] exclude each other, as on the instrument.
+With [TRACK SELECT] on, the number buttons 1–16 choose the **keyboard's channel**: the app's and, with the instrument connected, the instrument's too (Keyboard Transmit Channel). In **MULTI** it is the part you play, and the mixer highlights it; if that part receives on another channel, the part that receives on that channel plays, and the message under the panel says so. With a song open in the [MIDI Player](player.md) the keyboard also shows the notes the song plays on that channel. The lit LED shows the chosen channel. [TRACK SELECT] and [MUTE] exclude each other, as on the instrument. When it connects, the app reads the instrument's channels (Utility › MIDI): the basic receive channel for program changes, the keyboard transmit channel for notes; TCH on the display is the notes' channel.
 
 ## MUTE
 

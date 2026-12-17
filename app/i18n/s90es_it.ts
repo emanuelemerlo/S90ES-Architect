@@ -2155,7 +2155,7 @@
       <translation>ARPEGGIO: da verificare sullo strumento, non inviato</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="411" />
+      <location filename="../qml/FullPanel.qml" line="413" />
       <source>EFFECT BYPASS: to be verified on the instrument, not sent</source>
       <translation>EFFECT BYPASS: da verificare sullo strumento, non inviato</translation>
     </message>
@@ -2164,7 +2164,7 @@
       <translation>MUTE: da verificare sullo strumento, non inviato</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="422" />
+      <location filename="../qml/FullPanel.qml" line="424" />
       <source>COMMON: works in EDIT mode</source>
       <translation>COMMON: funziona in modo EDIT</translation>
     </message>
@@ -2231,73 +2231,73 @@
       <translation>EFFECT BYPASS: solo sullo strumento (non trasmette niente e non ha un messaggio MIDI)</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="357" />
+      <location filename="../qml/FullPanel.qml" line="359" />
       <source> Part %1 receives on channel %2: the part that receives on %3 plays.</source>
       <translation> La parte %1 riceve sul canale %2: suona la parte che riceve sul %3.</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="359" />
+      <location filename="../qml/FullPanel.qml" line="361" />
       <source>TRACK SELECT: part %1, the keyboard plays on channel %1.</source>
       <translation>TRACK SELECT: parte %1, la tastiera suona sul canale %1.</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="360" />
+      <location filename="../qml/FullPanel.qml" line="362" />
       <source>TRACK SELECT: the keyboard plays on channel %1.</source>
       <translation>TRACK SELECT: la tastiera suona sul canale %1.</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="361" />
+      <location filename="../qml/FullPanel.qml" line="363" />
       <source>Not sent to the instrument: %1.</source>
       <translation>Non inviato allo strumento: %1.</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="361" />
+      <location filename="../qml/FullPanel.qml" line="363" />
       <source>Sent to the instrument too (to be verified).</source>
       <translation>Inviato anche allo strumento (da verificare).</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="365" />
-      <location filename="../qml/FullPanel.qml" line="420" />
+      <location filename="../qml/FullPanel.qml" line="367" />
+      <location filename="../qml/FullPanel.qml" line="422" />
       <source>MUTE: in VOICE mode it is not available yet; in PERFORM and MULTI the number buttons mute the parts</source>
       <translation>MUTE: nel modo VOICE non è ancora disponibile; in PERFORM e MULTI i tasti numerici zittiscono le parti</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="366" />
+      <location filename="../qml/FullPanel.qml" line="368" />
       <source>MUTE: this mode has %1 parts</source>
       <translation>MUTE: questo modo ha %1 parti</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="367" />
+      <location filename="../qml/FullPanel.qml" line="369" />
       <source>MUTE: the instrument is not connected</source>
       <translation>MUTE: lo strumento non è collegato</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="368" />
+      <location filename="../qml/FullPanel.qml" line="370" />
       <source>MUTE: turn on Live in the editor, so the changes reach the instrument</source>
       <translation>MUTE: accendi Live nell'editor, così le modifiche arrivano allo strumento</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="369" />
+      <location filename="../qml/FullPanel.qml" line="371" />
       <source>MUTE: reading the %1 from the instrument, press the button again</source>
       <translation>MUTE: leggo la %1 dallo strumento, premi di nuovo il tasto</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="372" />
+      <location filename="../qml/FullPanel.qml" line="374" />
       <source>Part %1 muted</source>
       <translation>Parte %1 zittita</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="372" />
+      <location filename="../qml/FullPanel.qml" line="374" />
       <source>Part %1 audible</source>
       <translation>Parte %1 udibile</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="399" />
+      <location filename="../qml/FullPanel.qml" line="401" />
       <source>Instrument settings</source>
       <translation>Impostazioni dello strumento</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="400" />
+      <location filename="../qml/FullPanel.qml" line="402" />
       <source>UTILITY: the instrument's settings are in the window that opens; choose another mode to go back to playing.</source>
       <translation>UTILITY: le impostazioni dello strumento sono nella finestra che si apre; scegli un altro modo per tornare a suonare.</translation>
     </message>
@@ -2306,83 +2306,83 @@
       <translation>UTILITY: le impostazioni generali dello strumento si cambiano sullo strumento; l'applicazione non invia questo modo. Scegli un altro modo per continuare.</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="406" />
+      <location filename="../qml/FullPanel.qml" line="408" />
       <source>Mode: %1</source>
       <translation>Modo: %1</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="406" />
+      <location filename="../qml/FullPanel.qml" line="408" />
       <source>Mode: %1. Reading what is chosen on the instrument…</source>
       <translation>Modo: %1. Leggo che cosa è scelto sullo strumento…</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="409" />
+      <location filename="../qml/FullPanel.qml" line="411" />
       <source>ARPEGGIO: %1</source>
       <translation>ARPEGGIO: %1</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="409" />
+      <location filename="../qml/FullPanel.qml" line="411" />
       <source>ARPEGGIO on</source>
       <translation>ARPEGGIO acceso</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="409" />
+      <location filename="../qml/FullPanel.qml" line="411" />
       <source>ARPEGGIO off</source>
       <translation>ARPEGGIO spento</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="415" />
+      <location filename="../qml/FullPanel.qml" line="417" />
       <source>TRACK SELECT: the number buttons choose the keyboard's channel (in MULTI, the part you play)</source>
       <translation>TRACK SELECT: i tasti numerici scelgono il canale della tastiera (in MULTI, la parte che suoni)</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="415" />
+      <location filename="../qml/FullPanel.qml" line="417" />
       <source>TRACK SELECT off</source>
       <translation>TRACK SELECT spento</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="419" />
+      <location filename="../qml/FullPanel.qml" line="421" />
       <source>MUTE off</source>
       <translation>MUTE spento</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="419" />
+      <location filename="../qml/FullPanel.qml" line="421" />
       <source>MUTE: the number buttons mute and unmute the parts (lit = audible)</source>
       <translation>MUTE: i tasti numerici zittiscono e riattivano le parti (acceso = suona)</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="424" />
-      <location filename="../qml/FullPanel.qml" line="428" />
+      <location filename="../qml/FullPanel.qml" line="426" />
+      <location filename="../qml/FullPanel.qml" line="430" />
       <source>%1: works in EDIT mode, press EDIT</source>
       <translation>%1: funziona in modo EDIT, premi EDIT</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="424" />
+      <location filename="../qml/FullPanel.qml" line="426" />
       <source>Cursor</source>
       <translation>Cursore</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="429" />
+      <location filename="../qml/FullPanel.qml" line="431" />
       <source>%1: works in EDIT mode, with a patch of this mode</source>
       <translation>%1: funziona in modo EDIT, con una patch di questo modo</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="436" />
+      <location filename="../qml/FullPanel.qml" line="438" />
       <source>EDIT: the %1 editor is not ready yet</source>
       <translation>EDIT: l'editor %1 non è ancora pronto</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="439" />
+      <location filename="../qml/FullPanel.qml" line="441" />
       <source>COMPARE: you hear the version before the changes</source>
       <translation>COMPARE: senti la versione prima delle modifiche</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="439" />
+      <location filename="../qml/FullPanel.qml" line="441" />
       <source>COMPARE off</source>
       <translation>COMPARE spento</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="688" />
+      <location filename="../qml/FullPanel.qml" line="690" />
       <source>◀ ▶ choose a parameter</source>
       <translation>◀ ▶ scegli un parametro</translation>
     </message>
@@ -2391,32 +2391,32 @@
       <translation>EDIT: il pannello lavora sull'editor %1</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="449" />
+      <location filename="../qml/FullPanel.qml" line="451" />
       <source>EDIT off</source>
       <translation>EDIT spento</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="449" />
+      <location filename="../qml/FullPanel.qml" line="451" />
       <source>EDIT %1: cursor buttons choose the parameter, the data dial and DEC/INC change its value, F1–F6 change page, EDIT again compares with the original. The same changes appear in the Editor tab.</source>
       <translation>EDIT %1: le frecce del cursore scelgono il parametro, il data dial e DEC/INC ne cambiano il valore, F1–F6 cambiano pagina, EDIT di nuovo confronta con l'originale. Le stesse modifiche si vedono nella scheda Editor.</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="454" />
+      <location filename="../qml/FullPanel.qml" line="456" />
       <source>STORE: nothing open in the editor</source>
       <translation>STORE: nell'editor non c'è niente di aperto</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="457" />
+      <location filename="../qml/FullPanel.qml" line="459" />
       <source>JOB: New, copy and swap are in the editor</source>
       <translation>JOB: nuovo, copia e scambio sono nell'editor</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="665" />
+      <location filename="../qml/FullPanel.qml" line="667" />
       <source>Display: %1</source>
       <translation>Display: %1</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="681" />
+      <location filename="../qml/FullPanel.qml" line="683" />
       <source>nothing open: EDIT reads the instrument</source>
       <translation>niente di aperto: EDIT legge lo strumento</translation>
     </message>
@@ -2425,42 +2425,42 @@
       <translation>cursore: scegli un parametro</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="734" />
+      <location filename="../qml/FullPanel.qml" line="736" />
       <source>offline: not sent</source>
       <translation>offline: non inviato</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="813" />
+      <location filename="../qml/FullPanel.qml" line="815" />
       <source>MASTER VOLUME: only on the instrument, its position is not known</source>
       <translation>MASTER VOLUME: solo sullo strumento, la sua posizione non si conosce</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="814" />
+      <location filename="../qml/FullPanel.qml" line="816" />
       <source>Value not known yet: the instrument's sliders are not motorised, the application learns the value when the sound is read or the slider is moved</source>
       <translation>Valore non ancora noto: gli slider dello strumento non sono motorizzati, l'applicazione impara il valore quando legge il suono o quando muovi lo slider</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="815" />
+      <location filename="../qml/FullPanel.qml" line="817" />
       <source>Value of the sound: %1. The slider on the instrument may be in another position until you move it.</source>
       <translation>Valore del suono: %1. Lo slider sullo strumento può essere in un'altra posizione finché non lo muovi.</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="817" />
+      <location filename="../qml/FullPanel.qml" line="819" />
       <source>Parameter Change %1 (%2)</source>
       <translation>Parameter Change %1 (%2)</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="818" />
+      <location filename="../qml/FullPanel.qml" line="820" />
       <source>%1: in this mode the slider has no MIDI message</source>
       <translation>%1: in questo modo lo slider non ha un messaggio MIDI</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="819" />
+      <location filename="../qml/FullPanel.qml" line="821" />
       <source>Double-click: back to the middle</source>
       <translation>Doppio clic: torna a metà</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="828" />
+      <location filename="../qml/FullPanel.qml" line="830" />
       <source>%1: in this mode the slider has no MIDI message, only the instrument uses it</source>
       <translation>%1: in questo modo lo slider non ha un messaggio MIDI, lo usa solo lo strumento</translation>
     </message>
@@ -2477,7 +2477,7 @@
       <translation>Parameter Change da verificare: per ora non inviato</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="816" />
+      <location filename="../qml/FullPanel.qml" line="818" />
       <source>Control Change %1</source>
       <translation>Control Change %1</translation>
     </message>
@@ -2486,12 +2486,12 @@
       <translation>%1: Parameter Change da verificare, non inviato</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="837" />
+      <location filename="../qml/FullPanel.qml" line="839" />
       <source>Pitch bend</source>
       <translation>Pitch bend</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="842" />
+      <location filename="../qml/FullPanel.qml" line="844" />
       <source>Modulation</source>
       <translation>Modulation</translation>
     </message>
@@ -2768,92 +2768,96 @@
   <context>
     <name>InstrumentSettings</name>
     <message>
-      <location filename="../src/instrument_settings.cpp" line="26" />
+      <location filename="../src/instrument_settings.cpp" line="28" />
       <source>General</source>
       <translation>Generali</translation>
     </message>
     <message>
-      <location filename="../src/instrument_settings.cpp" line="30" />
+      <location filename="../src/instrument_settings.cpp" line="32" />
       <source>MIDI</source>
       <translation>MIDI</translation>
     </message>
     <message>
-      <location filename="../src/instrument_settings.cpp" line="33" />
+      <location filename="../src/instrument_settings.cpp" line="35" />
       <source>Controllers</source>
       <translation>Controller</translation>
     </message>
     <message>
-      <location filename="../src/instrument_settings.cpp" line="38" />
+      <location filename="../src/instrument_settings.cpp" line="40" />
       <source>Master EQ and effect</source>
       <translation>Master EQ ed effetto</translation>
     </message>
     <message>
-      <location filename="../src/instrument_settings.cpp" line="128" />
+      <location filename="../src/instrument_settings.cpp" line="130" />
       <source>the instrument did not answer</source>
       <translation>lo strumento non ha risposto</translation>
     </message>
     <message>
-      <location filename="../src/instrument_settings.cpp" line="143" />
+      <location filename="../src/instrument_settings.cpp" line="163" />
       <source>Reading from the instrument…</source>
       <translation>Lettura dallo strumento…</translation>
     </message>
     <message>
-      <location filename="../src/instrument_settings.cpp" line="144" />
+      <location filename="../src/instrument_settings.cpp" line="164" />
       <source>Offline: values read at %1, changes are not sent</source>
       <translation>Non collegato: valori letti alle %1, le modifiche non si inviano</translation>
     </message>
     <message>
-      <location filename="../src/instrument_settings.cpp" line="145" />
+      <location filename="../src/instrument_settings.cpp" line="165" />
       <source>Offline: connect the instrument to read and change its settings</source>
       <translation>Non collegato: collega lo strumento per leggere e cambiare le sue impostazioni</translation>
     </message>
     <message>
-      <location filename="../src/instrument_settings.cpp" line="146" />
+      <location filename="../src/instrument_settings.cpp" line="166" />
       <source>Could not read the settings: %1</source>
       <translation>Impostazioni non lette: %1</translation>
     </message>
     <message>
-      <location filename="../src/instrument_settings.cpp" line="147" />
+      <location filename="../src/instrument_settings.cpp" line="167" />
       <source>Not read yet</source>
       <translation>Non ancora lette</translation>
     </message>
     <message>
-      <location filename="../src/instrument_settings.cpp" line="148" />
+      <location filename="../src/instrument_settings.cpp" line="168" />
       <source>Read from the instrument at %1. Changes are sent at once.</source>
       <translation>Lette dallo strumento alle %1. Le modifiche partono subito.</translation>
     </message>
     <message>
-      <location filename="../src/instrument_settings.cpp" line="191" />
+      <location filename="../src/instrument_settings.cpp" line="224" />
       <source>With Local Control off the instrument's keyboard no longer plays its own sounds: only what arrives through MIDI does.</source>
       <translation>Con Local Control spento la tastiera dello strumento non suona più i suoi suoni: suona solo quello che arriva via MIDI.</translation>
     </message>
     <message>
-      <location filename="../src/instrument_settings.cpp" line="192" />
+      <location filename="../src/instrument_settings.cpp" line="225" />
+      <source>The application follows these channels: it selects programs on the receive channel and plays the keyboard on the transmit channel.</source>
+      <translation>L'applicazione segue questi canali: sceglie i programmi sul canale di ricezione e suona la tastiera sul canale di trasmissione.</translation>
+    </message>
+    <message>
       <source>The application plays and selects programs on the channel set in the MIDI connection: if the instrument changes channel, set the same channel there.</source>
       <translation>L'applicazione suona e sceglie i programmi sul canale del Collegamento MIDI: se lo strumento cambia canale, imposta lo stesso canale anche lì.</translation>
     </message>
     <message>
-      <location filename="../src/instrument_settings.cpp" line="193" />
+      <location filename="../src/instrument_settings.cpp" line="226" />
       <source>This chooses the instrument's MIDI connection (MIDI sockets or USB): choosing the one the application does not use cuts the connection, and you have to change it back on the instrument.</source>
       <translation>Sceglie il collegamento MIDI dello strumento (prese MIDI o USB): scegliendo quello che l'applicazione non usa il collegamento si interrompe, e va rimesso sullo strumento.</translation>
     </message>
     <message>
-      <location filename="../src/instrument_settings.cpp" line="194" />
+      <location filename="../src/instrument_settings.cpp" line="227" />
       <source>The MIDI Control Mode changes how the instrument answers program changes and controllers from outside.</source>
       <translation>Il MIDI Control Mode cambia il modo in cui lo strumento risponde ai cambi di programma e ai controller che arrivano da fuori.</translation>
     </message>
     <message>
-      <location filename="../src/instrument_settings.cpp" line="195" />
+      <location filename="../src/instrument_settings.cpp" line="228" />
       <source>If the instrument stops receiving Bank Select or Program Change, the application and the MIDI Player can no longer choose its sounds.</source>
       <translation>Se lo strumento smette di ricevere Bank Select o Program Change, l'applicazione e il MIDI Player non possono più sceglierne i suoni.</translation>
     </message>
     <message>
-      <location filename="../src/instrument_settings.cpp" line="253" />
+      <location filename="../src/instrument_settings.cpp" line="286" />
       <source>unknown setting</source>
       <translation>impostazione sconosciuta</translation>
     </message>
     <message>
-      <location filename="../src/instrument_settings.cpp" line="254" />
+      <location filename="../src/instrument_settings.cpp" line="287" />
       <source>the instrument is not connected</source>
       <translation>lo strumento non è collegato</translation>
     </message>
@@ -4969,117 +4973,117 @@
       <translation>Collegato: risponde un S90 ES.</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="379" />
+      <location filename="../src/midi_controller.cpp" line="380" />
       <source>In: %1</source>
       <translation>In: %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="419" />
+      <location filename="../src/midi_controller.cpp" line="420" />
       <source>In: Mode Change %1</source>
       <translation>Ricevuto: Mode Change %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="505" />
+      <location filename="../src/midi_controller.cpp" line="506" />
       <source>Note On %1 · velocity %2 · Ch %3</source>
       <translation>Note On %1 · velocity %2 · Ch %3</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="510" />
+      <location filename="../src/midi_controller.cpp" line="511" />
       <source>Note Off %1 · Ch %2</source>
       <translation>Note Off %1 · Ch %2</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="515" />
+      <location filename="../src/midi_controller.cpp" line="516" />
       <source>Pitch Bend %1</source>
       <translation>Pitch Bend %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="519" />
+      <location filename="../src/midi_controller.cpp" line="520" />
       <source>Modulation %1</source>
       <translation>Modulation %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="527" />
+      <location filename="../src/midi_controller.cpp" line="528" />
       <source>Bank Select %1/%2 · Program Change %3 (%4)</source>
       <translation>Bank Select %1/%2 · Program Change %3 (%4)</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="548" />
+      <location filename="../src/midi_controller.cpp" line="549" />
       <source>Master Number Select %1 (%2)</source>
       <translation>Scelta del master %1 (%2)</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="557" />
+      <location filename="../src/midi_controller.cpp" line="558" />
       <source>Bank Select 63/%1 · Program Change %2 (%3)</source>
       <translation>Bank Select 63/%1 · Program Change %2 (%3)</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="562" />
+      <location filename="../src/midi_controller.cpp" line="563" />
       <source>Program Change %1 (%2)</source>
       <translation>Program Change %1 (%2)</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="573" />
+      <location filename="../src/midi_controller.cpp" line="578" />
       <source>Control Change %1 = %2</source>
       <translation>Control Change %1 = %2</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="581" />
+      <location filename="../src/midi_controller.cpp" line="586" />
       <source>Mode Change %1 (0A 00 01 = %2)</source>
       <translation>Mode Change %1 (0A 00 01 = %2)</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="596" />
+      <location filename="../src/midi_controller.cpp" line="601" />
       <source>Sent to the edit buffer: %1</source>
       <translation>Inviato all'edit buffer: %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="615" />
+      <location filename="../src/midi_controller.cpp" line="620" />
       <source>Written and verified: %1</source>
       <translation>Scritto e verificato: %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="713" />
+      <location filename="../src/midi_controller.cpp" line="718" />
       <source>Could not tell what is chosen on the instrument: %1</source>
       <translation>Non è stato possibile capire che cosa è scelto sullo strumento: %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="819" />
+      <location filename="../src/midi_controller.cpp" line="832" />
       <source>On the instrument: %1, %2 (%3)</source>
       <translation>Sullo strumento: %1, %2 (%3)</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="820" />
+      <location filename="../src/midi_controller.cpp" line="833" />
       <source>On the instrument: %1, %2</source>
       <translation>Sullo strumento: %1, %2</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="919" />
+      <location filename="../src/midi_controller.cpp" line="935" />
       <source>In MASTER mode the arpeggio belongs to the voice or performance the master recalls</source>
       <translation>In modo MASTER l'arpeggio è quello della voce o della performance richiamata dal master</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="919" />
+      <location filename="../src/midi_controller.cpp" line="935" />
       <source>The instrument has not been read yet</source>
       <translation>Lo strumento non è ancora stato letto</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="924" />
+      <location filename="../src/midi_controller.cpp" line="940" />
       <source>ARPEGGIO %1</source>
       <translation>ARPEGGIO %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="931" />
+      <location filename="../src/midi_controller.cpp" line="952" />
       <source>the instrument is not connected: only the app's keyboard changes</source>
       <translation>lo strumento non è collegato: cambia solo la tastiera dell'app</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="935" />
+      <location filename="../src/midi_controller.cpp" line="956" />
       <source>Keyboard channel %1</source>
       <translation>Canale della tastiera %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="1014" />
+      <location filename="../src/midi_controller.cpp" line="1048" />
       <source>%1 %2 = %3</source>
       <translation>%1 %2 = %3</translation>
     </message>

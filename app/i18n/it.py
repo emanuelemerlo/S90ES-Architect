@@ -1912,4 +1912,5 @@ IT = {
     "Sent to the instrument too (to be verified).": "Inviato anche allo strumento (da verificare).",
     "TRACK SELECT: the number buttons choose the keyboard's channel (in MULTI, the part you play)": "TRACK SELECT: i tasti numerici scelgono il canale della tastiera (in MULTI, la parte che suoni)",
     "TRACK SELECT off": "TRACK SELECT spento",
+    "The application follows these channels: it selects programs on the receive channel and plays the keyboard on the transmit channel.": "L'applicazione segue questi canali: sceglie i programmi sul canale di ricezione e suona la tastiera sul canale di trasmissione.",
 }

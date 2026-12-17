@@ -86,7 +86,7 @@ I quattro cursori cambiano funzione con i tasti a sinistra, come stampato sul pa
 
 ## TRACK SELECT
 
-Con [TRACK SELECT] acceso, i tasti numerici 1–16 scelgono il **canale della tastiera**: quella dell'app e, con lo strumento collegato, anche quella dello strumento (Keyboard Transmit Channel). In **MULTI** è la parte che suoni, e il mixer la evidenzia; se quella parte riceve su un altro canale suona la parte che riceve su quel canale, e il messaggio sotto il pannello lo dice. Con un brano aperto nel [MIDI Player](player.md) la tastiera mostra anche le note che il brano suona su quel canale. Il LED acceso indica il canale scelto. [TRACK SELECT] e [MUTE] si escludono, come sullo strumento.
+Con [TRACK SELECT] acceso, i tasti numerici 1–16 scelgono il **canale della tastiera**: quella dell'app e, con lo strumento collegato, anche quella dello strumento (Keyboard Transmit Channel). In **MULTI** è la parte che suoni, e il mixer la evidenzia; se quella parte riceve su un altro canale suona la parte che riceve su quel canale, e il messaggio sotto il pannello lo dice. Con un brano aperto nel [MIDI Player](player.md) la tastiera mostra anche le note che il brano suona su quel canale. Il LED acceso indica il canale scelto. [TRACK SELECT] e [MUTE] si escludono, come sullo strumento. All'avvio l'app legge i canali dello strumento (Utility › MIDI): la ricezione di base per i cambi di programma, la trasmissione della tastiera per le note; TCH sul display è il canale delle note.
 
 ## MUTE
 
