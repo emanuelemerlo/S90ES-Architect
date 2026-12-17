@@ -46,7 +46,9 @@ Alcune richieste sono rimaste senza risposta o sono arrivati dati incompleti. L'
 | Sintomo | Spiegazione |
 | --- | --- |
 | Cambio modo sullo strumento e l'app non cambia subito | Lo strumento non trasmette il cambio di modo. L'app se ne accorge dal programma che arriva e rilegge dopo un attimo. |
-| In MASTER cambio master e l'app tarda | Lo strumento non trasmette niente: l'app ricontrolla ogni secondo e mezzo. |
+| In MASTER cambio master e l'app tarda | Lo strumento non trasmette niente: l'app ricontrolla ogni 3 secondi, solo quando è in primo piano e non mentre suoni. |
+| Premo MASTER e l'app non cambia subito | Se il master richiama il programma già scelto lo strumento non trasmette niente: l'app se ne accorge al controllo successivo, entro 3 secondi. |
+| Premo un tasto di modo e lo strumento non risponde | Capita se lo strumento sta inviando dati all'app in quel momento: premi di nuovo il tasto. |
 | Il pannello mostra nomi vecchi | La copia dello strumento non sa delle modifiche fatte senza l'app: nel Librarian, ⋯ › **Aggiorna la copia**. |
 | MUTE, EFFECT BYPASS, MEF fatti sullo strumento non si vedono | Lo strumento non li trasmette. |
 | Niente segue lo strumento | Controlla **Segui lo strumento** in Collegamento MIDI. Durante la riproduzione del MIDI Player le letture sono sospese. |

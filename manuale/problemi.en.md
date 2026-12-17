@@ -46,7 +46,9 @@ Some requests got no reply or incomplete data arrived. The app turns off writing
 | Symptom | Explanation |
 | --- | --- |
 | I change mode on the instrument and the app does not change at once | The instrument does not transmit the mode change. The app notices it from the program that arrives and reads again after a moment. |
-| In MASTER I change master and the app is slow | The instrument transmits nothing: the app checks again every second and a half. |
+| In MASTER I change master and the app is slow | The instrument transmits nothing: the app checks again every 3 seconds, only while it is in front and not while you are playing. |
+| I press MASTER and the app does not change at once | If the master recalls the program already chosen the instrument transmits nothing: the app notices it at the next check, within 3 seconds. |
+| I press a mode button and the instrument does not react | It happens if the instrument is sending data to the app at that moment: press the button again. |
 | The panel shows old names | The copy of the instrument does not know about changes made without the app: in the Librarian, ⋯ › **Update the copy**. |
 | MUTE, EFFECT BYPASS, MEF made on the instrument do not show | The instrument does not transmit them. |
 | Nothing follows the instrument | Check **Follow the instrument** in MIDI connection. While the MIDI Player is playing, reads are suspended. |
