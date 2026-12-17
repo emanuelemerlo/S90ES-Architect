@@ -2,6 +2,10 @@
 
 All notable changes to S90ES Architect. Versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+- Log: the MIDI loop's small delays (tens of milliseconds) are no longer warnings; they go to the detailed log. A real stall (half a second) is still a warning.
+
 ## 1.0.0-beta.3 — 17 December 2026
 
 - Fixed: every minute the app re-read the whole day's log to count the warnings; with a large log it froze for up to 30 seconds. The warnings are now counted as they are written.

@@ -279,8 +279,13 @@ void MidiController::tick() {
     updateActivity(clock_.elapsed());
     worstPoll_ = std::max(worstPoll_, clock_.elapsed() - start);
     if (start - latencyReported_ >= 10000) {
-        if (worstGap_ > 50 || worstPoll_ > 10)
-            AppLog::event(AppLog::Level::Warning, QStringLiteral("midi"), QStringLiteral("loop.latency"),
+        // Avviso solo per un blocco vero (mezzo secondo fermi, o un giro che da solo dura 200 ms): ritardi di
+        // qualche decina di ms (ridisegni, finestre che si aprono, il timer di Windows da 15,6 ms) non toccano
+        // né i trasferimenti (attese di 400 ms) né il player (che ha il suo thread), e vanno solo nel log
+        // dettagliato. Prima ogni 10 s c'era un avviso, che riempiva l'elenco dei problemi (17/12/2026).
+        const bool stall = worstGap_ > 500 || worstPoll_ > 200;
+        if (stall || worstGap_ > 50 || worstPoll_ > 10)
+            AppLog::event(stall ? AppLog::Level::Warning : AppLog::Level::Debug, QStringLiteral("midi"), QStringLiteral("loop.latency"),
                           {{QStringLiteral("worst_gap_ms"), worstGap_}, {QStringLiteral("worst_poll_ms"), worstPoll_}});
         worstGap_ = worstPoll_ = 0;
         latencyReported_ = start;
