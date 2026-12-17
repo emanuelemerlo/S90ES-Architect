@@ -9704,88 +9704,93 @@ Poi scrivi il nome che vedi sul display e premi Leggi.</translation>
   <context>
     <name>SoundGrid</name>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="92" />
+      <location filename="../qml/SoundGrid.qml" line="105" />
       <source>The names come from the copy of the instrument's memory, which has not been read yet.</source>
       <translation>I nomi vengono dalla copia della memoria dello strumento, che non è ancora stata letta.</translation>
     </message>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="93" />
+      <location filename="../qml/SoundGrid.qml" line="106" />
       <source>Names from the copy of the instrument's memory (updated %1).</source>
       <translation>Nomi dalla copia della memoria dello strumento (aggiornata %1).</translation>
     </message>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="101" />
+      <location filename="../qml/SoundGrid.qml" line="114" />
       <source>Read the memory from the instrument (about 3 minutes)</source>
       <translation>Leggi la memoria dallo strumento (circa 3 minuti)</translation>
     </message>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="122" />
+      <location filename="../qml/SoundGrid.qml" line="135" />
       <source>Search a name</source>
       <translation>Cerca un nome</translation>
     </message>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="131" />
-      <location filename="../qml/SoundGrid.qml" line="132" />
+      <location filename="../qml/SoundGrid.qml" line="144" />
+      <location filename="../qml/SoundGrid.qml" line="145" />
       <source>Favourites only</source>
       <translation>Solo preferiti</translation>
     </message>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="139" />
+      <location filename="../qml/SoundGrid.qml" line="152" />
       <source>Close</source>
       <translation>Chiudi</translation>
     </message>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="148" />
+      <location filename="../qml/SoundGrid.qml" line="162" />
       <source>Category</source>
       <translation>Categoria</translation>
     </message>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="160" />
+      <location filename="../qml/SoundGrid.qml" line="174" />
       <source>All</source>
       <translation>Tutte</translation>
     </message>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="171" />
+      <location filename="../qml/SoundGrid.qml" line="185" />
       <source>Search in</source>
       <translation>Cerca in</translation>
     </message>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="172" />
+      <location filename="../qml/SoundGrid.qml" line="186" />
       <source>This bank</source>
       <translation>Questo banco</translation>
     </message>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="173" />
+      <location filename="../qml/SoundGrid.qml" line="187" />
       <source>All banks</source>
       <translation>Tutti i banchi</translation>
     </message>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="229" />
+      <location filename="../qml/SoundGrid.qml" line="262" />
       <source>1 sound</source>
       <translation>1 suono</translation>
     </message>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="229" />
+      <location filename="../qml/SoundGrid.qml" line="262" />
       <source>%1 sounds</source>
       <translation>%1 suoni</translation>
     </message>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="254" />
+      <location filename="../qml/SoundGrid.qml" line="287" />
       <source>No favourites yet: click the star of a sound to add it.</source>
       <translation>Ancora nessun preferito: un clic sulla stella di un suono lo aggiunge.</translation>
     </message>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="255" />
+      <location filename="../qml/SoundGrid.qml" line="288" />
       <source>No favourite matches the category or the search.</source>
       <translation>Nessun preferito corrisponde alla categoria o alla ricerca.</translation>
     </message>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="256" />
+      <location filename="../qml/SoundGrid.qml" line="289" />
       <source>No sound matches the category or the search.</source>
       <translation>Nessun suono corrisponde alla categoria o alla ricerca.</translation>
     </message>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="280" />
+      <location filename="../qml/SoundGrid.qml" line="295" />
+      <source>Click or tap: try the sound on the instrument · double-click: choose and close · keyboard: arrows and Space to try, Enter to choose</source>
+      <translation>Clic o tocco: prova il suono sullo strumento · doppio clic: sceglie e chiude · tastiera: frecce e Spazio per provare, Invio per scegliere</translation>
+    </message>
+    <message>
+      <location filename="../qml/SoundGrid.qml" line="318" />
       <source>More below: scroll</source>
       <translation>Altri sotto: scorri</translation>
     </message>
@@ -9794,12 +9799,12 @@ Poi scrivi il nome che vedi sul display e premi Leggi.</translation>
       <translation>Scegli una categoria o scrivi un nome per cercare in tutti i banchi.</translation>
     </message>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="335" />
+      <location filename="../qml/SoundGrid.qml" line="374" />
       <source>Remove from favourites</source>
       <translation>Togli dai preferiti</translation>
     </message>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="335" />
+      <location filename="../qml/SoundGrid.qml" line="374" />
       <source>Add to favourites</source>
       <translation>Aggiungi ai preferiti</translation>
     </message>

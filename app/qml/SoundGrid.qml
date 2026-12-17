@@ -5,7 +5,9 @@ import QtQuick.Layouts
 // Tutti i suoni di un banco in una schermata (PAN-29): si apre con un clic sul data dial.
 // Disposizione come sullo strumento: 8 colonne per i gruppi A-H, 16 righe per i numeri 1-16.
 // La stella segna i preferiti (salvati); «Solo preferiti» li mostra tutti, di ogni banco.
-// Un clic su un suono lo sceglie e chiude; Esc o un clic fuori chiudono senza cambiare.
+// Un clic (o tocco) su un suono lo sceglie e lo manda allo strumento, e la griglia resta aperta per
+// provarne altri; il doppio clic sceglie e chiude (17/12/2026). Da tastiera: frecce e Spazio per
+// provare, Invio per scegliere e chiudere. Esc, Chiudi o un clic fuori chiudono e tengono l'ultimo scelto.
 // Categoria (la sigla davanti al nome, «Ap:») e ricerca valgono nel banco corrente, dove attenuano gli
 // altri suoni lasciandoli al loro posto, oppure in tutti i banchi, dove mostrano solo i suoni trovati.
 Popup {
@@ -33,8 +35,19 @@ Popup {
     readonly property int memCode: memMode === "PERFORM" ? 0x40 : memMode === "MASTER" ? 0x7F : memMode === "MULTI/SEQPLAY" ? 0x41 : 0
     readonly property string memLabel: memMode === "PERFORM" ? "PERFORMANCE" : memMode === "MASTER" ? "MASTER" : "MULTI"
     function reset() { filter = ""; category = ""; allBanks = false; favoritesOnly = false }
-    function openFor(b, p) { memMode = ""; bank = b; program = p; reset(); open() }
-    function openForMode(m, p) { memMode = m; bank = -1; program = p; reset(); open() }
+    function openFor(b, p) { memMode = ""; bank = b; program = p; reset(); picked = ""; open() }
+    function openForMode(m, p) { memMode = m; bank = -1; program = p; reset(); picked = ""; open() }
+    readonly property bool drumBank: memMode === "" && bank >= 0 && presets.isDrum(bank) && !listView
+    onDrumBankChanged: if (drumBank) { category = ""; allBanks = false }
+    // Suono provato per ultimo: un secondo clic o il doppio clic non lo rimandano
+    property string picked: ""
+    function pick(b, n, andClose) {
+        if (picked !== key(b, n)) { picked = key(b, n); chosen(b, n) }
+        if (!listView && b >= 0) bank = b
+        program = n
+        if (andClose) close()
+    }
+    onOpened: keys.forceActiveFocus()
     function nameOf(b, n) {
         presets.revision; librarian.mirrorRevision; librarian.modified
         return b >= 0 ? presets.name(b, n) : librarian.instrumentName(memCode, n)
@@ -140,9 +153,10 @@ Popup {
                 background: Rectangle { radius: 6; color: Theme.surface2; border.color: Theme.borderStrong }
             }
         }
-        // Categorie e ambito della ricerca (solo per i banchi di suoni)
+        // Categorie e ambito della ricerca (solo per i banchi di voci: nei drum kit le categorie degli
+        // strumenti non servono, 17/12/2026)
         RowLayout {
-            visible: grid.memMode === ""
+            visible: grid.memMode === "" && !grid.drumBank
             Layout.fillWidth: true; Layout.leftMargin: 12; Layout.rightMargin: 12; Layout.bottomMargin: 10
             spacing: 4
             Text { text: qsTr("Category"); color: Theme.textDim; font.pixelSize: 12; rightPadding: 4 }
@@ -173,6 +187,25 @@ Popup {
             Chip { label: qsTr("All banks"); on: grid.allBanks; onClicked: { grid.allBanks = true; grid.favoritesOnly = false } }
         }
         Rectangle { Layout.fillWidth: true; height: 1; color: Theme.border }
+        // Tastiera nella griglia del banco: ↑↓ un suono, ←→ una colonna (16), Spazio prova, Invio sceglie e chiude
+        Item {
+            id: keys
+            Layout.preferredHeight: 0; Layout.fillWidth: true
+            focus: true
+            Keys.onPressed: function(e) {
+                if (grid.listView) return
+                var n = grid.program, max = area.count - 1
+                if (e.key === Qt.Key_Up) n = Math.max(0, n - 1)
+                else if (e.key === Qt.Key_Down) n = Math.min(max, n + 1)
+                else if (e.key === Qt.Key_Left) n = Math.max(0, n - 16)
+                else if (e.key === Qt.Key_Right) n = Math.min(max, n + 16)
+                else if (e.key === Qt.Key_Space) { grid.pick(grid.bank, n, false); e.accepted = true; return }
+                else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) { grid.pick(grid.bank, n, true); e.accepted = true; return }
+                else return
+                grid.program = n
+                e.accepted = true
+            }
+        }
 
         // Suoni del banco: colonne A-H, righe 1-16
         Item {
@@ -257,6 +290,11 @@ Popup {
                 color: Theme.textDim; font.pixelSize: 13
             }
         }
+        Text {
+            Layout.fillWidth: true; Layout.leftMargin: 12; Layout.rightMargin: 12; Layout.bottomMargin: 8
+            text: qsTr("Click or tap: try the sound on the instrument · double-click: choose and close · keyboard: arrows and Space to try, Enter to choose")
+            color: Theme.textDim; font.pixelSize: 11; elide: Text.ElideRight
+        }
     }
 
     // Quando non tutto sta nella finestra: sfumatura in basso con l'invito a scorrere (sparisce in fondo)
@@ -290,7 +328,7 @@ Popup {
         property bool showBank: false
         property bool inList: false           // nelle liste si vedono solo i suoni trovati: niente attenuazione
         readonly property string name: grid.nameOf(b, n)
-        readonly property bool current: b === grid.bank && n === grid.program && !grid.listView
+        readonly property bool current: (b === grid.bank && n === grid.program && !grid.listView) || grid.picked === grid.key(b, n)
         readonly property bool fav: { appSettings.favorites; return appSettings.isFavorite(grid.key(b, n)) }
         readonly property bool dim: !inList && !grid.matches(name)
         radius: 5
@@ -302,7 +340,8 @@ Popup {
         MouseArea {
             id: ma
             anchors.fill: parent; hoverEnabled: true
-            onClicked: { grid.chosen(cell.b, cell.n); grid.close() }
+            onClicked: grid.pick(cell.b, cell.n, false)
+            onDoubleClicked: grid.pick(cell.b, cell.n, true)
         }
         Text {
             id: codeText

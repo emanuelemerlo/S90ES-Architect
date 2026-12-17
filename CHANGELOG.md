@@ -4,6 +4,7 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 ## 1.0.0-beta.3 — 17 December 2026
 
+- Sound grid (data dial, voice of a part): a click sends the sound and keeps the grid open to try others, a double-click chooses and closes; arrows, Space and Enter from the keyboard. No categories in the drum kit banks.
 - MIDI Player: two demo songs, *Spectrums* and *The Cleansing* by JayB (www.jaybmusic.net), by courtesy of the author, adapted to the S90 ES factory voices: **Add the demo songs** in the empty set list or in its ⋯ menu.
 - MIDI Player: **Multi mixer** (or **Performance mixer**) opens the parts mixer in the editor straight from the player; a bar brings you back.
 - MIDI Player: double-clicking a song in the set list opens and plays it (option); **Close** closes the open song; removing the open song from the set list closes it.

@@ -881,9 +881,10 @@ ApplicationWindow {
             openFor(b >= 0 ? b : 0, b >= 0 ? n : 0)
         }
         onClosed: { targetEditor = null; targetPart = null }
+        // La griglia resta aperta finché non si chiude: ogni suono provato va alla stessa destinazione
         onChosen: function(b, n) {
-            if (targetPart) { var tp = targetPart; targetPart = null; if (b >= 0) tp.editor.setPartVoice(tp.id, tp.index, b, n) }
-            else if (targetEditor) { var ed = targetEditor; targetEditor = null; ed.pickAndRead(b, n) }
+            if (targetPart) { if (b >= 0) targetPart.editor.setPartVoice(targetPart.id, targetPart.index, b, n) }
+            else if (targetEditor) targetEditor.pickAndRead(b, n)
             else panel.select(b < 0 ? panel.bank : b, n)
         }
     }

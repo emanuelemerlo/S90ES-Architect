@@ -1891,4 +1891,5 @@ IT = {
     "Performance mixer": "Mixer della Performance",
     "Multi mixer": "Mixer del Multi",
     "Opens the mixer of the parts in the editor, for the mode the song plays in; a bar brings you back here": "Apre nell'editor il mixer delle parti, del modo in cui suona il brano; una barra riporta qui",
+    "Click or tap: try the sound on the instrument · double-click: choose and close · keyboard: arrows and Space to try, Enter to choose": "Clic o tocco: prova il suono sullo strumento · doppio clic: sceglie e chiude · tastiera: frecce e Spazio per provare, Invio per scegliere",
 }

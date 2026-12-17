@@ -38,7 +38,7 @@ The **data dial** can be used in several ways:
 
 ![The sound grid](img/en/pannello-griglia.png){ .schermata }
 
-The grid is laid out as on the instrument: columns A–H, rows 1–16. You can change bank at the top, search by name, mark **favourites** with the star and see **Favourites only** from every bank. A click chooses and closes.
+The grid is laid out as on the instrument: columns A–H, rows 1–16. You can change bank at the top, search by name, mark **favourites** with the star and see **Favourites only** from every bank. A click (or tap) chooses the sound and sends it to the instrument, and the grid stays open to try others; a **double-click** chooses and closes. From the keyboard: arrows and Space to try, Enter to choose and close. In the drum kit banks the categories are not shown: they are for instrument voices. The same applies when you choose the voice of a part in the editors.
 
 Below the banks there is the row of **categories** (Ap, Kb, Or…; hovering shows the full name) and the choice of **where to search**:
 

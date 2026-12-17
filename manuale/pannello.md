@@ -38,7 +38,7 @@ Il **data dial** si usa in più modi:
 
 ![La griglia dei suoni](img/pannello-griglia.png){ .schermata }
 
-La griglia è disposta come sullo strumento: colonne A–H, righe 1–16. Puoi cambiare banco in alto, cercare per nome, segnare i **preferiti** con la stella e vedere **Solo preferiti** di tutti i banchi. Un clic sceglie e chiude.
+La griglia è disposta come sullo strumento: colonne A–H, righe 1–16. Puoi cambiare banco in alto, cercare per nome, segnare i **preferiti** con la stella e vedere **Solo preferiti** di tutti i banchi. Un clic (o tocco) sceglie il suono e lo manda allo strumento, e la griglia resta aperta per provarne altri; il **doppio clic** sceglie e chiude. Da tastiera: frecce e Spazio per provare, Invio per scegliere e chiudere. Nei banchi dei drum kit le categorie non compaiono: valgono per le voci degli strumenti. Lo stesso vale quando scegli la voce di una parte negli editor.
 
 Sotto i banchi c'è la riga delle **categorie** (Ap, Kb, Or…; passandoci sopra si legge il nome esteso) e la scelta di **dove cercare**:
 
