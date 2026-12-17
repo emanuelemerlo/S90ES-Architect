@@ -348,6 +348,8 @@ Item {
         } else if (a.indexOf("number#") === 0 && trackSelect) {
             var kc = Number(p[1]) + 1
             var ke = midi.setKeyboardChannel(kc)
+            // Con un brano aperto nel player la tastiera mostra le note di quel canale (17/12/2026)
+            if (player.loaded) player.keyboardChannel = kc - 1
             // In MULTI la parte da suonare: il mixer la evidenzia. Se la parte riceve su un altro canale
             // suona quella che riceve su questo, come avvisa il manuale dello strumento
             var rx = ""
