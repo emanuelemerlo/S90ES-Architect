@@ -83,7 +83,7 @@ From the second start the app reconnects by itself to the same ports (option **R
 | Sound catalogue | `Documents/S90ES Architect/Catalogo suoni`, or the folder chosen in [Settings](impostazioni.md) (only for you or for every user of the computer). |
 | Copy of the instrument (`strumento.all`) | In the app's data folder. It is the memory last read from the S90 ES (see [How the app is built](concetti.md#in-the-app)). |
 | MIDI Player set list | In the app's data folder, or in the `.s90chain` file you save. |
-| Log | In the app's data folder, subfolder `logs`. From [Settings](impostazioni.md) you can copy or save today's log. |
+| Log | In the app's data folder, subfolder `logs`. From [Settings](impostazioni.md) you can copy or save the session's log. |
 | Preferences | In the system settings (the registry on Windows). |
 
 Saving libraries and the catalogue is safe: the app first writes a temporary file, keeps a `.bak` copy and, if something goes wrong, restores the previous version by itself.

@@ -77,14 +77,14 @@ From the ⚙ menu (or from **About**) choose **Report a problem…**:
 ![Report a problem](img/en/segnalazione.png){ .schermata }
 
 1. Write **what happened**, and if you can **how to make it happen again** and **what you expected**.
-2. The app's version, the system and the last lines of today's log are added for you (you can remove them).
+2. The app's version, the system and the last lines of the session's log are added for you (you can remove them).
 3. **Open on GitHub** opens in the browser the report page of the [project](https://github.com/emanuelemerlo/S90ES-Architect/issues), already filled in: check it and press *Submit new issue*. You need a (free) GitHub account; without one, **Send by e-mail** opens your mail program with the report already written, addressed to [software@emanuelemerlo.it](mailto:software@emanuelemerlo.it). There is also **Copy the report**, to send it as you prefer.
 
-For a problem with the instrument the whole of today's log is needed too:
+For a problem with the instrument the whole of the session's log is needed too:
 
 1. In [Settings](impostazioni.md#log) switch on **Write every MIDI message in the log**.
 2. Repeat the operation that goes wrong.
-3. **Open the log folder** and drag today's file into the GitHub page.
+3. **Open the log folder** and drag the session's file into the GitHub page (for the session still running, use **Save this session's log…**).
 
 ## License
 

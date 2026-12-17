@@ -47,7 +47,8 @@ bool isProblem(const QString& level) { return level == QLatin1String("warning") 
 QStringList LogViewer::days() const {
     QStringList out;
     const auto files = QDir(AppLog::folder()).entryList({QStringLiteral("s90es-*.log")}, QDir::Files, QDir::Name | QDir::Reversed);
-    static const QRegularExpression re(QStringLiteral("^s90es-(\\d{4}-\\d{2}-\\d{2})\\.log$"));
+    // Sessioni (s90es-AAAA-MM-GG_hh-mm-ss.log) e giorni dei file di prima (s90es-AAAA-MM-GG.log)
+    static const QRegularExpression re(QStringLiteral("^s90es-(\\d{4}-\\d{2}-\\d{2}(?:_\\d{2}-\\d{2}-\\d{2})?)\\.log$"));
     for (const auto& f : files)
         if (const auto m = re.match(f); m.hasMatch()) out << m.captured(1);
     return out;
@@ -60,6 +61,9 @@ QVariantList LogViewer::entries(const QString& day, const QString& level, bool m
     while (!f.atEnd()) {
         const QByteArray raw = f.readLine().trimmed();
         if (raw.isEmpty()) continue;
+        // Prima del JSON, sul testo: le righe da saltare sono la gran parte (traffico MIDI, avvisi soli)
+        if (!midi && raw.contains("\"event\":\"message\"") && raw.contains("\"category\":\"midi\"")) continue;
+        if (level == QLatin1String("warning") && !raw.contains("\"level\":\"warning\"") && !raw.contains("\"level\":\"error\"")) continue;
         const QJsonObject o = QJsonDocument::fromJson(raw).object();
         if (o.isEmpty()) continue;
         const QString lv = o.value(QStringLiteral("level")).toString();
@@ -95,9 +99,9 @@ QVariantList LogViewer::problems(int limit) const {
     return out;
 }
 
-int LogViewer::problemsToday() const {
-    return int(entries(QDate::currentDate().toString(Qt::ISODate), QStringLiteral("warning"), false, {}, 100000).size());
-}
+// Avvisi ed errori di questa sessione: un contatore, senza rileggere il file. Prima si rileggeva ogni
+// minuto tutto il log del giorno, e con decine di MB l'app restava ferma fino a 30 s (log del 17/12/2026).
+int LogViewer::problemsToday() const { return AppLog::problemCount(); }
 
 void LogViewer::copy(const QVariantList& rows) const {
     QStringList lines;

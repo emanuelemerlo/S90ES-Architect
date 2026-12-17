@@ -20,7 +20,7 @@ They open with **⚙ › Application settings…** (++ctrl+comma++) at the top r
 | **Sound catalogue** | **Who can use it**: **Only me**, **All users**, **Other folder…** | Where the catalogue's archive is (see below). |
 | **Log file** | **Keep log files for** | From 7 days to always. |
 | | **MIDI traffic**: **Write every MIDI message in the log** | Useful to report a communication problem. |
-| | **Copy today's log**, **Save today's log…** | To attach it to a report. |
+| | **Copy this session's log**, **Save this session's log…** | To attach it to a report. |
 | **Updates** | **New versions**: **Ask**, **Automatic**, **Don't check** | What the app does when a new version comes out (see [Updates](#updates)). |
 | | **Channel**: **Final versions**, **Also betas** | Which versions to offer. If you use a beta you start from "Also betas". |
 | | **Check now** | Looks for a new version at once. |
@@ -74,11 +74,11 @@ It is the right tool to understand what is going on: whether the instrument repl
 
 ## Log
 
-The app writes **one log file a day** in its data folder (subfolder `logs`); those older than the chosen period are deleted at start. The log records operations, errors and, if you switched it on, the MIDI traffic (long SysEx shortened to their first bytes).
+The app writes **one log file per session** (from start to close) in its data folder (subfolder `logs`); those older than the chosen period are deleted at start. The log records operations and errors; the **MIDI traffic** (long SysEx shortened to their first bytes) and the **detailed log** (debug messages too) are off by default, because they make the file much larger, and developer mode turns them on.
 
-**⚙ › Log…** (or **Settings › Show the log…**) opens the viewer. It opens on **Warnings and errors**: those of all the days kept, newest first, without having to look for them; the ⚙ menu says how many there are today. **Whole day** shows a whole day, with search and, on request, the MIDI traffic. Rows can be chosen (++ctrl++ or ++shift++ + click for more) and copied.
+**⚙ › Log…** (or **Settings › Show the log…**) opens the viewer. It opens on **Warnings and errors**: those of all the files kept, newest first, without having to look for them; the ⚙ menu says how many there are in this session. **Whole session** shows a whole session, with search and, on request, the MIDI traffic. Rows can be chosen (++ctrl++ or ++shift++ + click for more) and copied.
 
-To report a problem: **Settings › Copy today's log** (and paste it into the report) or **Save today's log…**, better with **Write every MIDI message in the log** on while you repeat the operation. See also [Reporting a problem](problemi.md#reporting-a-problem).
+To report a problem: **Settings › Copy this session's log** (and paste it into the report) or **Save this session's log…**, better with **Write every MIDI message in the log** on while you repeat the operation. See also [Reporting a problem](problemi.md#reporting-a-problem).
 
 ## Instrument tests (developer mode)
 

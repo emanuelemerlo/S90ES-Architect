@@ -1,4 +1,5 @@
 #include "player_controller.hpp"
+#include "presets.hpp"
 
 #include "app_log.hpp"
 #include "core_text.hpp"
@@ -7,6 +8,7 @@
 
 #include <QCryptographicHash>
 #include <QDir>
+#include <QSet>
 #include <QFile>
 #include <QFileInfo>
 #include <QMetaObject>
@@ -301,6 +303,35 @@ QVariantList PlayerController::channels() const {
             if (e.data[1] == 32) lsb[std::size_t(ch)] = e.data[2];
         }
     }
+    // Voce di ogni canale dal multi del brano (Bulk 37 pp 00: banco, programma, canale di ricezione),
+    // la prima parte che riceve su quel canale (17/12/2026)
+    std::array<QString, 16> partVoice;
+    auto voiceName = [this](int m, int l, int pc) -> QString {
+        if (!presets_) return {};
+        const int b = presets_->bankFor(m, l);
+        if (b < 0) return {};
+        const QString n = presets_->name(b, pc);
+        return presets_->banks().value(b) + QStringLiteral(" %1").arg(pc + 1, 3, 10, QLatin1Char('0')) + (n.isEmpty() ? QString() : QStringLiteral(" ") + n);
+    };
+    for (const auto& e : song_->events) {
+        const auto& d = e.data;
+        if (d.size() > 14 && d[0] == 0xF0 && d[1] == 0x43 && (d[2] >> 4) == 0 && d[3] == 0x7F && d[4] == 0x01 && d[7] == 0x37 &&
+            d[8] < 16 && d[9] == 0 && d[13] < 16 && partVoice[d[13]].isEmpty())
+            partVoice[d[13]] = voiceName(d[10], d[11], d[12]);
+    }
+    // Un solo nome per tutti i canali (il nome del file in un brano a una traccia) non dice niente
+    QSet<QString> names;
+    int named = 0;
+    for (int ch = 0; ch < 16; ++ch) {
+        if (!used[std::size_t(ch)]) continue;
+        for (const auto& t : song_->tracks)
+            if (!t.name.empty() && std::find(t.channels.begin(), t.channels.end(), ch) != t.channels.end()) {
+                names.insert(QString::fromStdString(t.name).trimmed());
+                ++named;
+                break;
+            }
+    }
+    const bool sameName = named > 1 && names.size() == 1;
     for (int ch = 0; ch < 16; ++ch) {
         if (!used[std::size_t(ch)]) continue;
         QString name;
@@ -309,10 +340,15 @@ QVariantList PlayerController::channels() const {
                 name = QString::fromStdString(t.name).trimmed();
                 break;
             }
+        if (sameName) name.clear();
         const int p = program[std::size_t(ch)];
         QString sound = ch == 9 ? tr("Drums (GM convention)") : p >= 0 ? QString::fromLatin1(s90es::smf::gm_name(p)) : QString();
-        if (p >= 0 && msb[std::size_t(ch)] >= 0 && msb[std::size_t(ch)] != 0 && ch != 9)
-            sound = tr("Bank %1/%2 · Program %3").arg(msb[std::size_t(ch)]).arg(std::max(0, lsb[std::size_t(ch)])).arg(p + 1);
+        if (p >= 0 && msb[std::size_t(ch)] >= 0 && msb[std::size_t(ch)] != 0 && ch != 9) {
+            const QString v = voiceName(msb[std::size_t(ch)], std::max(0, lsb[std::size_t(ch)]), p);
+            sound = !v.isEmpty() ? v : tr("Bank %1/%2 · Program %3").arg(msb[std::size_t(ch)]).arg(std::max(0, lsb[std::size_t(ch)])).arg(p + 1);
+        }
+        // Il multi del file suona solo con i Suoni del brano (con GM o un tuo Multi le voci sono altre)
+        if (setupKind_ == QStringLiteral("song") && !partVoice[std::size_t(ch)].isEmpty()) sound = partVoice[std::size_t(ch)];
         out.append(QVariantMap{{QStringLiteral("channel"), ch},
                                {QStringLiteral("name"), name},
                                {QStringLiteral("sound"), sound},
@@ -769,6 +805,7 @@ void PlayerController::setSetup(const QString& kind, int multi) {
     storeEntry();
     emit setupChanged();
     emit sysexChanged();
+    emit channelsChanged();  // le voci mostrate nei canali dipendono dalla scelta
 }
 
 void PlayerController::storeEntry() {

@@ -93,6 +93,7 @@ public:
     using Reference = std::function<std::optional<s90es::Patch>(std::set<int>& silent, QString& source)>;
     void setRestoreReference(Reference r) { reference_ = std::move(r); }
     explicit PlayerController(MidiController* midi, QObject* parent = nullptr);
+    void setPresets(class Presets* p) { presets_ = p; }  // nomi delle voci nei canali
     ~PlayerController() override;
 
     Q_INVOKABLE bool open(const QUrl& file);
@@ -264,6 +265,7 @@ private:
     QString songKey_;                   // impronta SHA-1 del file
     bool setupPending_ = false, songRemembered_ = false, setupApplied_ = false;
     QVariantMap suggestion_;
+    class Presets* presets_ = nullptr;
     int songSetupCount_ = 0;  // messaggi di sendSongSetup(), per l'attesa prima del Play
     std::map<QString, std::pair<int, int>> loops_;  // intervallo A-B di ogni brano aperto, per la sessione
     bool sysexAsk_ = false, sysexSend_ = false;

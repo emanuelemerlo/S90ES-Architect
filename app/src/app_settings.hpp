@@ -45,6 +45,7 @@ class AppSettings : public QObject {
     // Log su file: giorni di conservazione (0 = sempre) e traffico MIDI
     Q_PROPERTY(int logDays READ logDays WRITE setLogDays NOTIFY otherChanged)
     Q_PROPERTY(bool logMidi READ logMidi WRITE setLogMidi NOTIFY otherChanged)
+    Q_PROPERTY(bool logVerbose READ logVerbose WRITE setLogVerbose NOTIFY otherChanged)
     // Modalità sviluppatore (EDC-58): mostra nel menu ⚙ le prove con lo strumento
     Q_PROPERTY(bool developerMode READ developerMode WRITE setDeveloperMode NOTIFY otherChanged)
     Q_PROPERTY(QString logFolder READ logFolder CONSTANT)
@@ -111,6 +112,8 @@ public:
     void setLogDays(int d);
     bool logMidi() const { return logMidi_; }
     void setLogMidi(bool on);
+    bool logVerbose() const { return logVerbose_; }
+    void setLogVerbose(bool on);
     bool developerMode() const { return developerMode_; }
     void setDeveloperMode(bool on);
     QString logFolder() const;
@@ -148,7 +151,7 @@ private:
     bool restartPending_ = false;
     QString dialOpens_ = QStringLiteral("grid");
     int logDays_ = 14;
-    bool logMidi_ = true;
+    bool logMidi_ = false, logVerbose_ = false;
     bool developerMode_ = false;
     QStringList favorites_;
     QTranslator translator_;

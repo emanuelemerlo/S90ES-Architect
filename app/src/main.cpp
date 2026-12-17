@@ -73,7 +73,7 @@ int main(int argc, char* argv[]) {
     AppSettings settings;
     settings.apply();
     // Log su file: da qui in poi ogni messaggio dell'app e (se attivo) il traffico MIDI
-    AppLog::start(settings.logDays(), settings.logMidi());
+    AppLog::start(settings.logDays(), settings.logMidi(), settings.logVerbose());
     if (const QScreen* s = QGuiApplication::primaryScreen())
         qInfo("ui.scale setting=%s auto=%.2f applied=%.2f env=%d screen=%dx%d logical=%dx%d dpr=%.2f system=%.2f",
               qPrintable(scale.setting), scale.autoValue, scale.applied, int(scale.fromEnvironment),
@@ -109,6 +109,7 @@ int main(int argc, char* argv[]) {
     PatchEditorController masterEditor(PatchEditorController::Kind::Master, &midi, &librarian, &catalog);
     PatchEditorController multiEditor(PatchEditorController::Kind::Multi, &midi, &librarian, &catalog);
     PlayerController player(&midi);
+    player.setPresets(&presets);
     // Multi com'era prima del brano (MPL-21): l'editor Multi se lavora sull'edit buffer dello strumento
     // ed è lo stesso multi che lo strumento ha scelto; altrimenti l'ultimo letto dallo strumento
     player.setRestoreReference([&midi, &multiEditor](std::set<int>& silent, QString& source) -> std::optional<s90es::Patch> {

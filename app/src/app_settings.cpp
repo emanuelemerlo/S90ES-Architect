@@ -15,6 +15,7 @@
 #include <QClipboard>
 
 #include <QFile>
+#include <QSaveFile>
 #include <QSysInfo>
 #include "app_log.hpp"
 
@@ -56,7 +57,9 @@ AppSettings::AppSettings(QObject* parent) : QObject(parent) {
     dialOpens_ = st.value(QStringLiteral("ui/dialOpens"), QStringLiteral("grid")).toString() == QStringLiteral("list")
                      ? QStringLiteral("list") : QStringLiteral("grid");
     logDays_ = qBound(0, st.value(QStringLiteral("log/days"), 14).toInt(), 365);
-    logMidi_ = st.value(QStringLiteral("log/midi"), true).toBool();
+    // Traffico MIDI e log dettagliato: spenti di default, li accende la modalità sviluppatore (17/12/2026)
+    logMidi_ = st.value(QStringLiteral("log/midi"), false).toBool();
+    logVerbose_ = st.value(QStringLiteral("log/verbose"), false).toBool();
     developerMode_ = st.value(QStringLiteral("dev/enabled"), false).toBool();
     favorites_ = st.value(QStringLiteral("sounds/favorites")).toStringList();
     theme_ = st.value(QStringLiteral("ui/theme"), QStringLiteral("dark")).toString();
@@ -168,10 +171,21 @@ void AppSettings::setLogMidi(bool on) {
     emit otherChanged();
 }
 
+void AppSettings::setLogVerbose(bool on) {
+    if (on == logVerbose_) return;
+    logVerbose_ = on;
+    QSettings().setValue(QStringLiteral("log/verbose"), on);
+    AppLog::setVerbose(on);
+    emit otherChanged();
+}
+
+// La modalità sviluppatore porta con sé il log completo: traffico MIDI e messaggi di debug (17/12/2026)
 void AppSettings::setDeveloperMode(bool on) {
     if (on == developerMode_) return;
     developerMode_ = on;
     QSettings().setValue(QStringLiteral("dev/enabled"), on);
+    setLogMidi(on);
+    setLogVerbose(on);
     emit otherChanged();
 }
 
@@ -179,7 +193,7 @@ QString AppSettings::logFolder() const { return AppLog::folder(); }
 
 void AppSettings::openLogFolder() const { QDesktopServices::openUrl(QUrl::fromLocalFile(AppLog::folder())); }
 
-bool AppSettings::copyTodayLog() const {
+bool AppSettings::copyTodayLog() const {  // il log di questa sessione
     QFile f(AppLog::currentFile());
     if (!f.open(QIODevice::ReadOnly)) return false;
     // Gli appunti reggono testi lunghi, ma una segnalazione no: gli ultimi 2 MB bastano
@@ -191,8 +205,17 @@ bool AppSettings::copyTodayLog() const {
 
 bool AppSettings::saveTodayLog(const QUrl& to) const {
     const QString target = to.isLocalFile() ? to.toLocalFile() : to.toString();
-    QFile::remove(target);
-    return QFile::copy(AppLog::currentFile(), target);
+    // Copia letta con un QFile (lettura condivisa): QFile::copy usa la copia di sistema, che su Windows
+    // può rifiutare un file aperto in scrittura, e il log della sessione resta aperto finché l'app gira
+    QFile in(AppLog::currentFile());
+    if (!in.open(QIODevice::ReadOnly)) return false;
+    QSaveFile out(target);
+    if (!out.open(QIODevice::WriteOnly)) return false;
+    while (!in.atEnd()) {
+        const QByteArray chunk = in.read(1 << 20);
+        if (out.write(chunk) != chunk.size()) return false;
+    }
+    return out.commit();
 }
 
 void AppSettings::toggleFavorite(const QString& key) {

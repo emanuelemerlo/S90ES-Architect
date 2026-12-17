@@ -220,7 +220,11 @@ Popup {
                 Label2 { text: qsTr("MIDI traffic") }
                 Check { text: qsTr("Write every MIDI message in the log"); checked: appSettings.logMidi; onToggled: appSettings.logMidi = checked }
             }
-            Hint { text: qsTr("One file a day; older files are deleted when the application starts. Long SysEx messages are shortened to their first bytes.") }
+            RowLayout {
+                Label2 { text: qsTr("Detailed log") }
+                Check { text: qsTr("Also write the debug messages"); checked: appSettings.logVerbose; onToggled: appSettings.logVerbose = checked }
+            }
+            Hint { text: qsTr("One file per session; older files are deleted when the application starts. Developer mode turns on the MIDI traffic and the detailed log, which make the file much larger.") }
             RowLayout {
                 Layout.fillWidth: true
                 Text { text: appSettings.logFolder; color: Theme.textSoft; font.pixelSize: 12; elide: Text.ElideMiddle; Layout.fillWidth: true }
@@ -230,8 +234,8 @@ Popup {
             // LOG-07: per segnalare un problema
             RowLayout {
                 Layout.fillWidth: true; spacing: 8
-                Btn { text: qsTr("Copy today's log"); onClicked: logNote.text = appSettings.copyTodayLog() ? qsTr("Copied: paste it into your report.") : qsTr("There is no log for today yet.") }
-                Btn { text: qsTr("Save today's log…"); onClicked: logSave.open() }
+                Btn { text: qsTr("Copy this session's log"); onClicked: logNote.text = appSettings.copyTodayLog() ? qsTr("Copied: paste it into your report.") : qsTr("There is no log for this session yet.") }
+                Btn { text: qsTr("Save this session's log…"); onClicked: logSave.open() }
                 Text { id: logNote; color: Theme.textDim; font.pixelSize: 12; Layout.fillWidth: true; elide: Text.ElideRight }
             }
 
@@ -292,7 +296,7 @@ Popup {
     }
     FileDialog {
         id: logSave
-        title: qsTr("Save today's log")
+        title: qsTr("Save this session's log")
         fileMode: FileDialog.SaveFile; defaultSuffix: "log"
         nameFilters: [qsTr("Log (*.log)")]
         onAccepted: logNote.text = appSettings.saveTodayLog(selectedFile) ? qsTr("Saved.") : qsTr("Could not save the log.")

@@ -16,7 +16,8 @@ Popup {
     background: DialogFrame {}
 
     property bool problemsView: true
-    property string day: ""
+    property string day: ""       // sessione (o giorno, per i file di prima)
+    property var ids: []
     property var rows: []
     property var picked: []        // indici scelti
     readonly property int rowH: appSettings.touchMode ? 44 : 26
@@ -29,7 +30,9 @@ Popup {
     function openProblems() { problemsView = true; open() }
     onOpened: {
         var d = logViewer.days()
-        dayBox.model = d
+        ids = d
+        // «2026-12-17_09-22-47» → «2026-12-17 09:22:47» (i file di prima hanno solo il giorno)
+        dayBox.model = d.map(function(s) { return s.length > 10 ? s.substring(0, 10) + " " + s.substring(11).replace(/-/g, ":") : s })
         day = d.length ? d[0] : ""
         dayBox.currentIndex = 0
         reload()
@@ -76,7 +79,7 @@ Popup {
             spacing: 8
             Text { text: qsTr("Log"); color: Theme.text; font.pixelSize: 18; font.bold: true; Layout.rightMargin: 12 }
             Btn { text: qsTr("Warnings and errors"); on: dlg.problemsView; onClicked: dlg.problemsView = true }
-            Btn { text: qsTr("Whole day"); on: !dlg.problemsView; onClicked: dlg.problemsView = false }
+            Btn { text: qsTr("Whole session"); on: !dlg.problemsView; onClicked: dlg.problemsView = false }
             Item { Layout.fillWidth: true }
             Btn { text: qsTr("Open folder"); onClicked: appSettings.openLogFolder() }
             Btn { text: qsTr("Close"); onClicked: dlg.close() }
@@ -87,9 +90,9 @@ Popup {
             spacing: 8
             Combo {
                 id: dayBox
-                implicitWidth: 150
-                onActivated: function(i) { dlg.day = model[i]; dlg.reload() }
-                Accessible.name: qsTr("Day")
+                implicitWidth: 190
+                onActivated: function(i) { dlg.day = dlg.ids[i]; dlg.reload() }
+                Accessible.name: qsTr("Session")
             }
             Combo {
                 id: levelBox

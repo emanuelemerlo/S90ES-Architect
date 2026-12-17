@@ -4,6 +4,9 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 ## 1.0.0-beta.3 — 17 December 2026
 
+- Fixed: every minute the app re-read the whole day's log to count the warnings; with a large log it froze for up to 30 seconds. The warnings are now counted as they are written.
+- Log: one file per session instead of one a day; MIDI traffic and the new detailed log are off by default and turned on by developer mode; the session's log can be saved or copied while the app is open.
+- MIDI Player: a LED on each channel shows when it is playing, as in the mixer, and each channel shows the voice of its part (from the song's Multi, or the S90 ES voice of its program change).
 - Sound grid (data dial, voice of a part): a click sends the sound and keeps the grid open to try others, a double-click chooses and closes; arrows, Space and Enter from the keyboard. No categories in the drum kit banks.
 - MIDI Player: two demo songs, *Spectrums* and *The Cleansing* by JayB (www.jaybmusic.net), by courtesy of the author, adapted to the S90 ES factory voices: **Add the demo songs** in the empty set list or in its ⋯ menu.
 - MIDI Player: **Multi mixer** (or **Performance mixer**) opens the parts mixer in the editor straight from the player; a bar brings you back.
