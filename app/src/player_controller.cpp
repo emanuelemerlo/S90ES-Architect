@@ -850,6 +850,8 @@ QString PlayerController::applySetup() {
         });
         say(tr("Instrument set: Multi mode and GM System On."));
     } else if (setupKind_ == QStringLiteral("song")) {
+        // Niente rilettura prima del multi del brano: la fissa sendSongSetup dopo l'ultimo messaggio
+        midi_->requestSync(songSetupCount_ * 25 + 3000);
         QTimer::singleShot(200, this, [this] { sendSongSetup(); });
         say(tr("Instrument set: Multi mode and the song's own sounds."));
     } else {
@@ -1013,11 +1015,16 @@ void PlayerController::sendSongSetup() {
             list->push_back(s90es::with_device(ByteView(e.data.data(), e.data.size()), dev));
     }
     // Un messaggio ogni 25 ms; la catena tiene viva la funzione solo finché ci sono messaggi
-    // La rilettura dello strumento dopo il multi del brano, non a metà (nome e parti giusti nel pannello)
-    midi_->requestSync(int(list->size()) * 25 + 300);
+    // La rilettura dello strumento dopo il multi del brano, non a metà (nome e parti giusti nel pannello):
+    // intanto si sposta in avanti, e si fissa quando parte l'ultimo messaggio. Calcolarla all'inizio non
+    // bastava: con l'interfaccia occupata (prima apertura) i messaggi finivano dopo (prove del 17/12/2026)
+    midi_->requestSync(int(list->size()) * 25 + 3000);
     auto step = std::make_shared<std::function<void(std::size_t)>>();
     *step = [this, list, w = std::weak_ptr<std::function<void(std::size_t)>>(step)](std::size_t i) {
-        if (i >= list->size()) return;
+        if (i >= list->size()) {
+            midi_->requestSync(300);
+            return;
+        }
         sendMessage(ByteView((*list)[i].data(), (*list)[i].size()));
         if (auto s = w.lock()) QTimer::singleShot(25, this, [s, i] { (*s)(i + 1); });
     };
