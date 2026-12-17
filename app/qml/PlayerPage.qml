@@ -414,6 +414,15 @@ Item {
                             anchors.fill: parent; anchors.leftMargin: 4; anchors.rightMargin: 2
                             spacing: 6
                             Text { text: ch.modelData.channel + 1; color: ch.modelData.audible ? Theme.text : Theme.textDim; font.family: Theme.mono; font.bold: true; Layout.preferredWidth: 22 }
+                            // LED come nel mixer: il canale sta suonando (note in uscita verso lo strumento)
+                            Rectangle {
+                                readonly property bool lit: !player.outputAux && (midi.activeChannels & (1 << ch.modelData.channel)) !== 0
+                                Layout.alignment: Qt.AlignVCenter
+                                width: 11; height: 11; radius: 5.5
+                                color: lit ? "#7CFF6B" : Theme.ledOff
+                                border.color: lit ? "#B8FFB0" : Theme.borderStrong
+                                Accessible.role: Accessible.Indicator; Accessible.name: lit ? qsTr("Playing") : qsTr("Silent")
+                            }
                             ColumnLayout {
                                 Layout.fillWidth: true; spacing: 1
                                 Text { Layout.fillWidth: true; text: ch.modelData.name || ch.modelData.sound || "—"; color: ch.modelData.audible ? Theme.text : Theme.textDim; elide: Text.ElideRight }
@@ -632,7 +641,7 @@ Item {
                     }
                     Text {
                         Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textDim; font.pixelSize: 12
-                        text: qsTr("Like each step of the instrument's Chain: the song plays on a Multi. To change the sound of a part, edit the Multi in the Editor (Multi). The settings are sent when you ask, never at every Play.")
+                        text: qsTr("Like each step of the instrument's Chain: the song plays on a Multi. To change the sound of a part, use the Multi mixer. The settings are sent at the song's first Play or when you ask, not at every Play.")
                     }
                 }
             }

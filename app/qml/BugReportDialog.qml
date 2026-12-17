@@ -81,7 +81,7 @@ Popup {
         Field { id: what; Layout.fillWidth: true; Layout.fillHeight: true; label: qsTr("What happened?"); minH: 90; placeholder: qsTr("For example: choosing a voice for part 5 in the Multi mixer, the instrument kept the piano") }
         Field { id: steps; Layout.fillWidth: true; Layout.preferredHeight: 110; label: qsTr("How to make it happen again (optional)"); placeholder: qsTr("1. …\n2. …") }
         Field { id: expected; Layout.fillWidth: true; Layout.preferredHeight: 80; label: qsTr("What you expected (optional)") }
-        Check { id: includeLog; text: qsTr("Add the last lines of today's log (no personal data: MIDI messages and app events)"); checked: true }
+        Check { id: includeLog; text: qsTr("Add the last lines of this session's log (no personal data: MIDI messages and app events)"); checked: true }
         Text {
             Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textDim; font.pixelSize: 12
             text: qsTr("For a problem with the instrument, also attach today's whole log: Open the log folder shows it, and you can drag it into the GitHub page or the e-mail.")

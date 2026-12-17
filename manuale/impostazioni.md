@@ -20,7 +20,7 @@ Si aprono con **⚙ › Impostazioni dell'applicazione…** (++ctrl+comma++) in 
 | **Catalogo Suoni** | **Chi lo usa**: **Solo io**, **Tutti gli utenti**, **Altra cartella…** | Dove sta l'archivio del catalogo (vedi sotto). |
 | **Log su file** | **Conserva i log per** | Da 7 giorni a sempre. |
 | | **Traffico MIDI**: **Scrivi nel log ogni messaggio MIDI** | Utile per segnalare un problema di comunicazione. |
-| | **Mostra il log…**, **Copia il log di oggi**, **Salva il log di oggi…** | Per leggerlo, o allegarlo a una segnalazione. |
+| | **Mostra il log…**, **Copia il log di questa sessione**, **Salva il log di questa sessione…** | Per leggerlo, o allegarlo a una segnalazione. |
 | **Aggiornamenti** | **Versioni nuove**: **Chiedi**, **Automatico**, **Non controllare** | Che cosa fa l'app quando esce una versione nuova (vedi [Aggiornamenti](#aggiornamenti)). |
 | | **Canale**: **Versioni finali**, **Anche le beta** | Quali versioni proporre. Chi usa una beta parte da «Anche le beta». |
 | | **Controlla ora** | Cerca subito una versione nuova. |
@@ -74,11 +74,11 @@ Active Sensing e MIDI Clock non sono mostrati.
 
 ## Log
 
-L'app scrive un **file di log al giorno** nella sua cartella dei dati (sottocartella `logs`); quelli più vecchi del periodo scelto si cancellano all'avvio. Il log registra le operazioni, gli errori e, se l'hai acceso, il traffico MIDI (i SysEx lunghi accorciati ai primi byte).
+L'app scrive un **file di log per sessione** (dall'avvio alla chiusura) nella sua cartella dei dati (sottocartella `logs`); quelli più vecchi del periodo scelto si cancellano all'avvio. Il log registra le operazioni e gli errori; il **traffico MIDI** (i SysEx lunghi accorciati ai primi byte) e il **log dettagliato** (anche i messaggi di debug) sono spenti di default, perché rendono il file molto più grande, e si accendono da soli con la modalità sviluppatore.
 
-**⚙ › Log…** (o **Impostazioni › Mostra il log…**) apre il visualizzatore. Si apre su **Avvisi ed errori**: quelli di tutti i giorni conservati, dal più recente, senza doverli cercare; il menu ⚙ dice quanti ce ne sono oggi. **Tutto il giorno** mostra un giorno intero, con la ricerca e, a richiesta, il traffico MIDI. Le righe si scelgono (++ctrl++ o ++shift++ + clic per più righe) e si copiano.
+**⚙ › Log…** (o **Impostazioni › Mostra il log…**) apre il visualizzatore. Si apre su **Avvisi ed errori**: quelli di tutti i file conservati, dal più recente, senza doverli cercare; il menu ⚙ dice quanti ce ne sono in questa sessione. **Tutta la sessione** mostra una sessione intera, con la ricerca e, a richiesta, il traffico MIDI. Le righe si scelgono (++ctrl++ o ++shift++ + clic per più righe) e si copiano.
 
-Per segnalare un problema: **Impostazioni › Copia il log di oggi** (e incollalo nella segnalazione) o **Salva il log di oggi…**, meglio con **Scrivi nel log ogni messaggio MIDI** acceso mentre ripeti l'operazione. Vedi anche [Segnalare un problema](problemi.md#segnalare-un-problema).
+Per segnalare un problema: **Impostazioni › Copia il log di questa sessione** (e incollalo nella segnalazione) o **Salva il log di questa sessione…**, meglio con **Scrivi nel log ogni messaggio MIDI** acceso mentre ripeti l'operazione. Vedi anche [Segnalare un problema](problemi.md#segnalare-un-problema).
 
 ## Prove con lo strumento (modalità sviluppatore)
 

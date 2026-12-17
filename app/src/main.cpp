@@ -73,7 +73,7 @@ int main(int argc, char* argv[]) {
     AppSettings settings;
     settings.apply();
     // Log su file: da qui in poi ogni messaggio dell'app e (se attivo) il traffico MIDI
-    AppLog::start(settings.logDays(), settings.logMidi());
+    AppLog::start(settings.logDays(), settings.logMidi(), settings.logVerbose());
     if (const QScreen* s = QGuiApplication::primaryScreen())
         qInfo("ui.scale setting=%s auto=%.2f applied=%.2f env=%d screen=%dx%d logical=%dx%d dpr=%.2f system=%.2f",
               qPrintable(scale.setting), scale.autoValue, scale.applied, int(scale.fromEnvironment),

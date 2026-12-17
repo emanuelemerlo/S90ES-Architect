@@ -20,9 +20,10 @@ namespace {
 
 std::mutex lock;
 QFile file;
-QDate fileDate;
 QString dir;
-std::atomic<bool> traffic{true};
+std::atomic<bool> traffic{false};
+std::atomic<bool> verbose{false};
+std::atomic<int> problems{0};
 std::atomic<int> keep{14};
 QtMessageHandler previous = nullptr;
 bool installed = false;
@@ -37,11 +38,12 @@ QString levelName(Level level) {
     return QStringLiteral("error");
 }
 
-void openFor(const QDate& d) {
-    if (file.isOpen() && fileDate == d) return;
-    file.close();
-    fileDate = d;
-    file.setFileName(QDir(dir).filePath(QStringLiteral("s90es-%1.log").arg(d.toString(QStringLiteral("yyyy-MM-dd")))));
+// Un file per sessione (17/12/2026): s90es-AAAA-MM-GG_hh-mm-ss.log, dall'ora locale di avvio. Prima
+// era uno per giorno, che con il traffico MIDI arrivava a decine di MB e restava aperto finché l'app girava.
+void openSession() {
+    if (file.isOpen()) return;
+    const QString name = QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd_HH-mm-ss"));
+    file.setFileName(QDir(dir).filePath(QStringLiteral("s90es-%1.log").arg(name)));
     if (!file.open(QIODevice::Append | QIODevice::Text))
         std::fputs("S90ES Architect: cannot open the application log file.\n", stderr);
 }
@@ -52,9 +54,11 @@ void writeRecord(QJsonObject record) {
     const QByteArray line = QJsonDocument(record).toJson(QJsonDocument::Compact) + '\n';
     std::lock_guard<std::mutex> g(lock);
     if (dir.isEmpty()) return;
-    openFor(now.date());
+    openSession();
     if (file.isOpen() && file.write(line) != line.size())
         std::fputs("S90ES Architect: failed to write an application log record.\n", stderr);
+    // Subito su disco: il file della sessione si può copiare o allegare anche con l'app aperta
+    file.flush();
 }
 
 void cleanup() {
@@ -64,7 +68,9 @@ void cleanup() {
     const QDate limit = QDateTime::currentDateTimeUtc().date().addDays(-days);
     const auto files = QDir(dir).entryInfoList({QStringLiteral("s90es-*.log")}, QDir::Files);
     for (const QFileInfo& f : files) {
-        const QDate d = QDate::fromString(f.baseName().mid(6), QStringLiteral("yyyy-MM-dd"));
+        // s90es-AAAA-MM-GG.log (un tempo) o s90es-AAAA-MM-GG_hh-mm-ss.log: conta il giorno
+        const QDate d = QDate::fromString(f.fileName().mid(6, 10), QStringLiteral("yyyy-MM-dd"));
+        if (f.absoluteFilePath() == file.fileName()) continue;
         if (d.isValid() && d < limit) QFile::remove(f.absoluteFilePath());
     }
 }
@@ -86,7 +92,8 @@ void handler(QtMsgType type, const QMessageLogContext& ctx, const QString& msg) 
 
 }  // namespace
 
-void start(int keepDays, bool midiTraffic) {
+void start(int keepDays, bool midiTraffic, bool verboseLog) {
+    verbose = verboseLog;
     {
         std::lock_guard<std::mutex> g(lock);
         dir = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) + QStringLiteral("/logs");
@@ -114,6 +121,9 @@ void setKeepDays(int days) {
 }
 
 void setMidiTraffic(bool on) { traffic = on; }
+void setVerbose(bool on) { verbose = on; }
+bool isVerbose() { return verbose; }
+int problemCount() { return problems; }
 bool midiTraffic() { return traffic; }
 
 QString folder() {
@@ -128,6 +138,9 @@ QString currentFile() {
 
 void event(Level level, const QString& category, const QString& name, const QJsonObject& fields,
            const QString& traceId) {
+    // Messaggi di debug solo con il log dettagliato (il traffico MIDI ha la sua opzione, vedi midi())
+    if (level == Level::Debug && !verbose) return;
+    if (level == Level::Warning || level == Level::Error) ++problems;
     QJsonObject record = fields;
     record.insert(QStringLiteral("level"), levelName(level));
     record.insert(QStringLiteral("category"), category);
@@ -165,10 +178,13 @@ void midi(const char* direction, s90es::ByteView m) {
         if (i) hex += QLatin1Char(' ');
         hex += QStringLiteral("%1").arg(m[i], 2, 16, QLatin1Char('0')).toUpper();
     }
-    event(Level::Debug, QStringLiteral("midi"), QStringLiteral("message"),
-          {{QStringLiteral("direction"), QString::fromLatin1(direction)},
-           {QStringLiteral("byte_count"), qint64(m.size())},
-           {QStringLiteral("payload_preview"), hex}});
+    QJsonObject record{{QStringLiteral("direction"), QString::fromLatin1(direction)},
+                       {QStringLiteral("byte_count"), qint64(m.size())},
+                       {QStringLiteral("payload_preview"), hex},
+                       {QStringLiteral("level"), QStringLiteral("debug")},
+                       {QStringLiteral("category"), QStringLiteral("midi")},
+                       {QStringLiteral("event"), QStringLiteral("message")}};
+    writeRecord(std::move(record));
 }
 
 }  // namespace AppLog

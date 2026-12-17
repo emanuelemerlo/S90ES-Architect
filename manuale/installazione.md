@@ -83,7 +83,7 @@ Dal secondo avvio l'app si ricollega da sola alle stesse porte (opzione **Ricoll
 | Catalogo Suoni | `Documenti/S90ES Architect/Catalogo suoni`, oppure la cartella scelta in [Impostazioni](impostazioni.md) (solo per te o per tutti gli utenti del computer). |
 | Copia dello strumento (`strumento.all`) | Nella cartella dei dati dell'app. È l'ultima memoria letta dall'S90 ES (vedi [Come è fatta l'app](concetti.md#nellapp)). |
 | Scaletta del MIDI Player | Nella cartella dei dati dell'app, oppure nel file `.s90chain` che salvi tu. |
-| Log | Nella cartella dei dati dell'app, sottocartella `logs`. Da [Impostazioni](impostazioni.md) si copia o si salva il log di oggi. |
+| Log | Nella cartella dei dati dell'app, sottocartella `logs`. Da [Impostazioni](impostazioni.md) si copia o si salva il log della sessione. |
 | Preferenze | Nelle impostazioni del sistema (registro su Windows). |
 
 Il salvataggio di librerie e catalogo è sicuro: l'app scrive prima un file temporaneo, tiene una copia `.bak` e, se qualcosa va storto, ripristina da sola la versione precedente.

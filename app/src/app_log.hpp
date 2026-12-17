@@ -16,10 +16,13 @@ struct Trace {
     QElapsedTimer timer;
 };
 
-void start(int keepDays, bool midiTraffic);
+void start(int keepDays, bool midiTraffic, bool verbose = false);
 void setKeepDays(int days);          // 0 = non cancellare mai
 void setMidiTraffic(bool on);
 bool midiTraffic();
+void setVerbose(bool on);   // anche i messaggi di debug
+bool isVerbose();
+int problemCount();          // avvisi ed errori scritti in questa sessione
 QString folder();
 QString currentFile();
 

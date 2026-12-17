@@ -117,7 +117,7 @@ ApplicationWindow {
                     MenuEntry { text: qsTr("Report a problem…"); onTriggered: bugReport.open() }
                     // EDC-59: con il numero di avvisi ed errori di oggi, se ce ne sono
                     MenuEntry { text: qsTr("Instrument tests…"); visible: appSettings.developerMode; height: visible ? implicitHeight : 0; onTriggered: probeDlg.open() }
-                    MenuEntry { text: win.problemsToday > 0 ? qsTr("Log (%n warning(s) today)…", "", win.problemsToday) : qsTr("Log…"); onTriggered: logDlg.openProblems() }
+                    MenuEntry { text: win.problemsToday > 0 ? qsTr("Log (%n warning(s) in this session)…", "", win.problemsToday) : qsTr("Log…"); onTriggered: logDlg.openProblems() }
                     MenuEntry { text: qsTr("Project on GitHub"); onTriggered: Qt.openUrlExternally(appSettings.repositoryUrl) }
                     MenuEntry { text: qsTr("About S90ES Architect"); onTriggered: about.open() }
                 }
@@ -823,7 +823,8 @@ ApplicationWindow {
     LogDialog { id: logDlg }
     BackupGate { id: backupGate }
     property int problemsToday: 0
-    Timer { interval: 5000; running: true; repeat: true; onTriggered: { interval = 60000; win.problemsToday = logViewer.problemsToday() } }
+    // Un contatore, non una lettura del file: costa niente (prima il log del giorno si rileggeva ogni minuto)
+    Timer { interval: 5000; running: true; repeat: true; onTriggered: win.problemsToday = logViewer.problemsToday() }
     Timer {
         interval: 8000; running: appSettings.uiTest === ""
         onTriggered: {
