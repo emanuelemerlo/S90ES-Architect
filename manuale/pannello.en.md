@@ -92,7 +92,7 @@ With [TRACK SELECT] on, the number buttons 1–16 choose the **keyboard's channe
 
 In **PERFORM** and **MULTI**, with [MUTE] on, the number buttons mute and unmute the parts: LED lit = the part plays.
 
-[UTILITY] opens the [instrument settings](impostazioni.md#instrument-settings-utility), as on the instrument; the display shows "Instrument settings". Choose another mode to go back to playing.
+[UTILITY] opens the [instrument settings](impostazioni.md#instrument-settings), as on the instrument; the display shows "Instrument settings". Choose another mode to go back to playing.
 
 The LEDs have the instrument's two colours: **green** for the modes (VOICE, PERFORM, MULTI), the banks, groups A–H and the control slider functions; **orange** for all the others (MASTER, UTILITY, FILE, EDIT, JOB, STORE, REMOTE, EFFECT BYPASS, ARPEGGIO, CATEGORY SEARCH, TRACK SELECT, MUTE/SOLO and buttons 1–16).
 
