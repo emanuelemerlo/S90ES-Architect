@@ -264,6 +264,31 @@ ApplicationWindow {
                         }
                     }
                 }
+                // Ritorno al MIDI Player (17/12/2026): il mixer è stato aperto dal player
+                Rectangle {
+                    Layout.fillWidth: true
+                    visible: win.fromPlayer >= 0 && editorStack.currentIndex === win.fromPlayer
+                    implicitHeight: fpRow.implicitHeight + 12
+                    radius: 6; color: Theme.surface2; border.color: Theme.accent
+                    RowLayout {
+                        id: fpRow
+                        anchors.fill: parent; anchors.margins: 6; anchors.leftMargin: 12
+                        spacing: 10
+                        Text {
+                            Layout.fillWidth: true; elide: Text.ElideRight; color: Theme.text; font.pixelSize: 13
+                            text: player.loaded ? qsTr("Mixer of the song «%1»: the changes are heard at once, also while the song plays.").arg(player.fileName)
+                                                : qsTr("Opened from the MIDI Player.")
+                        }
+                        Button {
+                            id: fpBtn
+                            text: qsTr("Back to the MIDI Player")
+                            onClicked: { win.fromPlayer = -1; pages.currentIndex = pages.tabPlayer }
+                            implicitHeight: appSettings.touchMode ? 40 : 30
+                            contentItem: Text { text: fpBtn.text; color: Theme.accentText; font.bold: true; leftPadding: 12; rightPadding: 12; verticalAlignment: Text.AlignVCenter }
+                            background: Rectangle { radius: 6; color: Theme.accent }
+                        }
+                    }
+                }
                 StackLayout {
                     id: editorStack
                     Layout.fillWidth: true; Layout.fillHeight: true
@@ -492,6 +517,7 @@ ApplicationWindow {
                     playerStop.interval = Number(t[3] || 9000); playerStop.start()
                 }
                 if (t[2] === "close") player.closeSong()
+                if (t[2] === "mixer") Qt.callLater(function() { win.openMixerFromPlayer("multi") })
                 if (t[2] === "demos") player.addDemoSongs()
                 if (t[2] === "chainremove") { player.addToChain(["file://" + t[1], "file://" + t[1]]); player.openChainEntry(0); player.removeFromChain(0) }
                 if (t[2] === "ab-near") player.setLoop(Number(t[3] || 1), Number(t[3] || 1) + 1)
@@ -728,6 +754,20 @@ ApplicationWindow {
 
     // ---- Aprire la patch di una parte o zona e tornare (PRF-12, MIX-14, MST-02) ----
     property var returnTo: null    // {editor, index, target, name, kindName, label}
+    property int fromPlayer: -1    // editor aperto dal player per il mixer (indice in editorStack)
+    // Dal MIDI Player al mixer del modo in cui suona il brano (Multi, o Performance se lo strumento è lì)
+    function openMixerFromPlayer(kind) {
+        var idx = kind === "performance" ? 2 : 4
+        var ed = [voiceEditor, drumEditor, perfEditor, masterEditor, multiEditor][idx]
+        var pg = editorPages[idx]
+        pg.wanted = true
+        fromPlayer = idx
+        pages.currentIndex = pages.tabEditor
+        editorStack.currentIndex = idx
+        if (!ed.hasVoice) ed.receive()   // niente di aperto: l'edit buffer dello strumento
+        var show = function() { if (pg.item) pg.item.mixer = true; else Qt.callLater(show) }
+        show()
+    }
     readonly property var editorPages: [voicePageL, drumPageL, perfPageL, masterPageL, multiPageL]
     function openPatchFrom(src, kind, bank, number, label) {
         var idx = ({ voice: 0, drum: 1, performance: 2, multi: 4 })[kind]
@@ -775,7 +815,10 @@ ApplicationWindow {
     Connections {
         target: editorStack
         // Tornati a mano all'editor di partenza: la barra non serve più
-        function onCurrentIndexChanged() { if (win.returnTo && editorStack.currentIndex === win.returnTo.index) win.returnTo = null }
+        function onCurrentIndexChanged() {
+            if (win.returnTo && editorStack.currentIndex === win.returnTo.index) win.returnTo = null
+            if (win.fromPlayer >= 0 && editorStack.currentIndex !== win.fromPlayer) win.fromPlayer = -1
+        }
     }
     LogDialog { id: logDlg }
     BackupGate { id: backupGate }

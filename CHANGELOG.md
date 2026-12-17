@@ -5,6 +5,7 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 ## 1.0.0-beta.3 — 17 December 2026
 
 - MIDI Player: two demo songs, *Spectrums* and *The Cleansing* by JayB (www.jaybmusic.net), by courtesy of the author, adapted to the S90 ES factory voices: **Add the demo songs** in the empty set list or in its ⋯ menu.
+- MIDI Player: **Multi mixer** (or **Performance mixer**) opens the parts mixer in the editor straight from the player; a bar brings you back.
 - MIDI Player: double-clicking a song in the set list opens and plays it (option); **Close** closes the open song; removing the open song from the set list closes it.
 - MIDI Player: the first time a song is opened, a window asks how to set the instrument and recommends the choice that suits the file: **The song's own sounds (S90 ES)** (new: Multi mode and the file's S90 ES data, like the factory demos), **GM**, **A Multi of yours** or **Leave the instrument as it is**. The choice is remembered for the file; it is applied at the first Play. The window warns when a song uses user voices or writes to the user memory.
 - A song's Bulk Header to an edit buffer (for example its Multi) is no longer counted as a write to user memory.

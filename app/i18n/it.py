@@ -1885,4 +1885,10 @@ IT = {
     "Add the demo songs": "Aggiungi i brani dimostrativi",
     "Spectrums and The Cleansing by JayB (www.jaybmusic.net), adapted to the S90 ES factory voices": "Spectrums e The Cleansing di JayB (www.jaybmusic.net), adattati alle voci di fabbrica dell'S90 ES",
     "Demo songs: Spectrums and The Cleansing by JayB (www.jaybmusic.net), by courtesy of the author. Adapted to play with the S90 ES factory voices; JayB's versions play with his custom voices.": "Brani dimostrativi: Spectrums e The Cleansing di JayB (www.jaybmusic.net), per gentile concessione dell'autore. Adattati per suonare con le voci di fabbrica dell'S90 ES; le versioni di JayB suonano con le sue voci personalizzate.",
+    "Mixer of the song «%1»: the changes are heard at once, also while the song plays.": "Mixer del brano «%1»: le modifiche si sentono subito, anche mentre il brano suona.",
+    "Opened from the MIDI Player.": "Aperto dal MIDI Player.",
+    "Back to the MIDI Player": "Torna al MIDI Player",
+    "Performance mixer": "Mixer della Performance",
+    "Multi mixer": "Mixer del Multi",
+    "Opens the mixer of the parts in the editor, for the mode the song plays in; a bar brings you back here": "Apre nell'editor il mixer delle parti, del modo in cui suona il brano; una barra riporta qui",
 }

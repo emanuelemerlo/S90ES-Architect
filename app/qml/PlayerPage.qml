@@ -517,6 +517,14 @@ Item {
                             Text { text: player.loaded ? qsTr("%1 BPM").arg(player.bpm.toFixed(1)) : ""; color: Theme.textDim; font.pixelSize: 12 }
                         }
                         Item { Layout.fillWidth: true }
+                        Btn {
+                            readonly property bool perf: midi.instrumentMode === "PERFORM"
+                            visible: player.loaded && !player.outputAux
+                            text: perf ? qsTr("Performance mixer") : qsTr("Multi mixer")
+                            onClicked: win.openMixerFromPlayer(perf ? "performance" : "multi")
+                            ToolTip.visible: hovered; ToolTip.delay: 500
+                            ToolTip.text: qsTr("Opens the mixer of the parts in the editor, for the mode the song plays in; a bar brings you back here")
+                        }
                         Btn { text: qsTr("Panic"); onClicked: player.panic(); ToolTip.text: qsTr("Silences everything: All Sound Off, All Notes Off and Reset All Controllers on the 16 channels (%1)").arg(win.keyText("Ctrl+.")) }
                     }
                     Ruler { Layout.fillWidth: true }
