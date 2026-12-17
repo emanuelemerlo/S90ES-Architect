@@ -312,7 +312,7 @@ Item {
         for (var n = 0; n < 16; n++) {
             var x = 422 + (n % 8) * 74.3, y = n < 8 ? 398 : 500
             T("C", x + 6, y, String(n + 1), "#e8e8ea", 0.44)
-            var on = trackSelect && !editing ? n === midi.channel - 1
+            var on = trackSelect && !editing ? n === midi.keyboardChannel - 1
                    : mute && !editing ? (n < muteParts && editor && editor.hasVoice && editor.silenced.indexOf(n) < 0)
                    : editing && editor ? (editor.instancePage && n - 8 === editor.instanceIndex) : n === num
             L("C", x - 28, y, on); B("C", x, y + 34, "Number " + (n + 1), "number#" + n, { lit: on })
@@ -713,7 +713,7 @@ Item {
                 Rectangle { color: Theme.panelLcdText; width: mt.implicitWidth + 0.4 * lcd.cq; height: parent.height
                     Text { id: mt; anchors.centerIn: parent; text: presets.isDrum(root.bank) ? "DRUM" : root.mode.replace("PERFORM", "PERFORM").replace("MULTI/SEQPLAY", "MULTI"); color: Theme.panelLcd; font.family: "VT323"; font.pixelSize: 0.8 * lcd.cq } }
                 // In MASTER, come sullo strumento: che cosa richiama il master (Voice o Performance e posizione)
-                Text { anchors.right: parent.right; text: root.mode === "MASTER" && root.masterRecallText !== "" ? root.masterRecallText : "TCH=" + midi.channel; color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 0.8 * lcd.cq }
+                Text { anchors.right: parent.right; text: root.mode === "MASTER" && root.masterRecallText !== "" ? root.masterRecallText : "TCH=" + midi.keyboardChannel; color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 0.8 * lcd.cq }
             }
             Text {
                 // VOICE: banco e posizione; PERFORM e MULTI: USER e posizione; MASTER: solo la posizione (come sullo strumento)

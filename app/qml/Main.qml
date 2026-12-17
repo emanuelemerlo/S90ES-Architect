@@ -331,7 +331,7 @@ ApplicationWindow {
                 id: notice; text: panel.hint; color: Theme.textSoft; font.pixelSize: 12; elide: Text.ElideRight; Layout.maximumWidth: 760
                 onTextChanged: if (notice.text !== "") console.info("Avviso: " + notice.text)   // anche nel log su file
             }
-            Text { text: qsTr("Channel %1").arg(midi.channel); color: Theme.textDim; font.pixelSize: 12 }
+            Text { text: qsTr("Channel %1").arg(midi.keyboardChannel); color: Theme.textDim; font.pixelSize: 12 }
         }
     }
 

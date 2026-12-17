@@ -39,6 +39,8 @@ class MidiController : public QObject, private s90es::midi::Service::Listener {
     Q_PROPERTY(QString outPort READ outPort NOTIFY settingsChanged)
     Q_PROPERTY(int deviceNumber READ deviceNumber NOTIFY settingsChanged)
     Q_PROPERTY(int channel READ channel WRITE setChannel NOTIFY settingsChanged)
+    // Canale delle note della tastiera dell'app: di solito quello di base, TRACK SELECT lo cambia
+    Q_PROPERTY(int keyboardChannel READ kbd NOTIFY settingsChanged)
     // Canali che stanno suonando (bit 0 = canale 1): note tenute o appena attaccate, in uscita verso lo
     // strumento (player, tastiera dell'app, controller esterno) o in arrivo dallo strumento. Per i LED del mixer.
     Q_PROPERTY(int activeChannels READ activeChannels NOTIFY activityChanged)
@@ -72,6 +74,7 @@ public:
     QString outPort() const { return out_; }
     int deviceNumber() const { return device_; }
     int channel() const { return channel_; }
+    int kbd() const { return keyboardChannel_ ? keyboardChannel_ : channel_; }
     void setChannel(int ch);
     int sysexGap() const { return gap_; }
     bool autoReconnect() const { return autoReconnect_; }
@@ -276,6 +279,8 @@ private:
     qint64 nextMasterPoll_ = 0;
     qint64 lastPlayed_ = 0;
     bool confirmMaster_ = false;
+    bool unchanged_ = false;
+    int keyboardChannel_ = 0;  // 0 = come channel_  // l'ultima lettura ha dato lo stesso edit buffer di prima
     bool expectFromApp_ = false;  // il tipo atteso viene da una scelta dell'app  // dopo una lettura con un tipo atteso: chiedere il master (16/12/2026)
     void confirmMaster();  // ultimo messaggio suonato sullo strumento (note, controller, pitch bend)
     bool arpeggio_ = false;
