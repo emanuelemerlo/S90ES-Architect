@@ -101,6 +101,10 @@ The **Channels** column, next to the set list, shows, for each channel used, the
 
 ## The set list
 
+With the set list empty, **Add the demo songs** (also from the ⋯ menu) adds *Spectrums* and *The Cleansing* by [JayB](https://www.jaybmusic.net), by courtesy of the author. They are adapted to play with the S90 ES factory voices; JayB's versions play with his custom voices.
+
+Double-clicking (or double-tapping) a song opens and plays it; with **Double-click starts the song** off it only opens it. Removing the open song from the set list closes it in the player. **Close**, next to **Open…**, closes the open song without changing the set list.
+
 On the left, the **set list**: the songs to play in order, each with its own sounds.
 
 | To | Do this |

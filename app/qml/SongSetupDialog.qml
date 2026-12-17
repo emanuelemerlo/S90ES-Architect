@@ -33,7 +33,8 @@ Popup {
 
     onAboutToShow: { decided = false; choice = player.setupKind; multi = player.setupMulti; remember.checked = true; okBtn.forceActiveFocus() }
     // Esc o chiusura senza scelta: lo strumento resta com'è e la finestra torna alla prossima apertura
-    onClosed: if (!decided) player.decideSetup("none", multi, false)
+    onClosed: if (!decided) player.cancelSetup()
+    function dismiss() { decided = true; close() }
     function confirm() { decided = true; player.decideSetup(choice, multi, remember.checked); close() }
 
     component Btn: Button {

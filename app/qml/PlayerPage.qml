@@ -198,7 +198,10 @@ Item {
     SongSetupDialog { id: songSetup }
     Connections {
         target: player
-        function onSetupChanged() { if (player.setupPending && !songSetup.visible) songSetup.open() }
+        function onSetupChanged() {
+            if (player.setupPending && !songSetup.visible) songSetup.open()
+            else if (!player.setupPending && songSetup.visible) songSetup.dismiss()  // brano chiuso o scelto altrove
+        }
     }
 
     FileDialog {
@@ -278,6 +281,7 @@ Item {
                         MenuItem { text: qsTr("Open set list…"); onTriggered: openChainDlg.open() }
                         MenuItem { text: qsTr("Save set list as…"); onTriggered: saveChainDlg.open() }
                         MenuItem { text: qsTr("New set list"); onTriggered: player.newChain() }
+                        MenuItem { text: qsTr("Add the demo songs"); onTriggered: player.addDemoSongs() }
                     }
                 }
                 Text {
@@ -312,7 +316,7 @@ Item {
                         radius: 6
                         color: player.chainIndex === index ? Theme.surface2 : (rma.containsMouse ? Theme.hover : "transparent")
                         border.color: player.chainIndex === index ? Theme.accent : "transparent"
-                        MouseArea { id: rma; anchors.fill: parent; hoverEnabled: true; onDoubleClicked: player.openChainEntry(row.index) }
+                        MouseArea { id: rma; anchors.fill: parent; hoverEnabled: true; onDoubleClicked: player.playChainEntry(row.index) }
                         RowLayout {
                             anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 4
                             spacing: 6
@@ -327,11 +331,18 @@ Item {
                             Mini { text: "✕"; onClicked: player.removeFromChain(row.index); Accessible.name: qsTr("Remove from the set list") }
                         }
                     }
-                    Text {
+                    Column {
                         anchors.centerIn: parent; width: parent.width - 20
                         visible: chainList.count === 0
-                        text: qsTr("Add songs to play them in order, each with its own sounds: like the Chain of the instrument's Sequence Play mode.")
-                        color: Theme.textDim; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter
+                        spacing: 12
+                        Text {
+                            width: parent.width
+                            text: qsTr("Add songs to play them in order, each with its own sounds: like the Chain of the instrument's Sequence Play mode.")
+                            color: Theme.textDim; wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignHCenter
+                        }
+                        Btn { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Add the demo songs"); onClicked: player.addDemoSongs()
+                              ToolTip.visible: hovered; ToolTip.delay: 500
+                              ToolTip.text: qsTr("Spectrums and The Cleansing by JayB (www.jaybmusic.net), adapted to the S90 ES factory voices") }
                     }
                 }
                 Btn { Layout.fillWidth: true; text: qsTr("Add songs…"); onClicked: addDlg.open() }
@@ -345,7 +356,12 @@ Item {
                     checked: player.autoNext
                     onToggled: player.autoNext = checked
                 }
-                Text { Layout.fillWidth: true; text: qsTr("Double-click a song to open it. You can also drop MIDI files here."); color: Theme.textDim; font.pixelSize: 12; wrapMode: Text.WordWrap }
+                Check {
+                    text: qsTr("Double-click starts the song")
+                    checked: player.playOnOpen
+                    onToggled: player.playOnOpen = checked
+                }
+                Text { Layout.fillWidth: true; text: player.playOnOpen ? qsTr("Double-click (or double-tap) a song to open and play it. You can also drop MIDI files here.") : qsTr("Double-click a song to open it. You can also drop MIDI files here."); color: Theme.textDim; font.pixelSize: 12; wrapMode: Text.WordWrap }
             }
         }
 
@@ -438,6 +454,8 @@ Item {
                     Text { text: player.loaded ? player.songInfo : qsTr("Open a MIDI file (type 0 or 1) to play it on the S90 ES."); color: Theme.textDim; elide: Text.ElideRight; Layout.fillWidth: true }
                 }
                 Btn { text: qsTr("Open…"); onClicked: openDlg.open() }
+                Btn { text: qsTr("Close"); enabled: player.loaded; onClicked: player.closeSong()
+                      ToolTip.visible: hovered; ToolTip.delay: 500; ToolTip.text: qsTr("Stops and closes the song; the set list does not change") }
                 Btn {
                     text: qsTr("Save for the instrument…"); iconName: "formato0"; enabled: player.loaded; onClicked: saveF0Dlg.open()
                     ToolTip.text: qsTr("The song as a Format 0 MIDI file, the only format the instrument's Sequence Play mode reads from a USB stick")
@@ -587,7 +605,7 @@ Item {
                             from: 1; to: 128; value: player.setupMulti + 1
                             onValueModified: player.setSetup("multi", value - 1)
                         }
-                        Btn { text: qsTr("Set the instrument"); enabled: player.setupKind !== "none" && midi.online; onClicked: player.applySetup()
+                        Btn { text: qsTr("Set the instrument"); enabled: player.loaded && player.setupKind !== "none" && midi.online; onClicked: player.applySetup()
                               ToolTip.text: qsTr("Switches to Multi mode and selects the sounds now") }
                         Check { text: qsTr("When the song is opened"); checked: player.setupOnOpen; onToggled: player.setupOnOpen = checked }
                         Item { Layout.fillWidth: true }

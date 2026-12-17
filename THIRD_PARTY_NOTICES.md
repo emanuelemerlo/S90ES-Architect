@@ -14,6 +14,10 @@ S90ES Architect uses the following components. Their license texts are included 
 
 The user manual is built with [MkDocs](https://www.mkdocs.org/) (BSD 2-Clause), [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/) (MIT) and [mkdocs-static-i18n](https://github.com/ultrabug/mkdocs-static-i18n) (MIT).
 
+## Demo songs
+
+*Spectrums* and *The Cleansing* by **JayB** (<https://www.jaybmusic.net>) are included by courtesy of the author (`app/resources/demo/`). They have been adapted to play with the factory voices of the S90 ES; JayB's original versions play with his custom voices. The songs are not covered by the license of S90ES Architect: all rights remain with the author.
+
 ## Data
 
 Parameter names, ranges and addresses come from Yamaha's public *S90 ES Data List* and *Owner's Manual*. The value tables and default values are those distributed with ES Tools, an earlier free editor for the S90 ES; the ES Tools Total Library format (`.all`) is supported for compatibility.
