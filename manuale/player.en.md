@@ -37,7 +37,7 @@ The ruler shows the **bars**, the **time signature changes** (for example `3/4`,
 | Set the loop | Drag the **A** and **B** handles: they snap to the nearest bar and the loop switches on. Or **A here** and **B here** at the current bar, or **4 bars from here**. |
 | Switch the loop on and off | **Loop**. Next to it, the bars it covers. |
 
-The handles are large on purpose, for touch on a tablet.
+The handles are large on purpose, for touch on a tablet. When a song opens, **A** is at the start and **B** at the end: the range is the whole song. A's label sits left of its line and B's to the right, so they do not cover each other. Going back to a song already opened in the session brings back its range; the loop starts off.
 
 When the loop goes round, the player does not send bank and program again if they have not changed, so the instrument does not reload the voice at every repeat.
 
@@ -51,15 +51,18 @@ When the loop goes round, the player does not send bank and program again if the
 
 ## The song's sounds
 
-Each song can set up the instrument before playing. It is the equivalent of the Multi of each step of the instrument's Chain.
+Each song can set up the instrument before playing. It is the equivalent of the Multi of each step of the instrument's Chain. Without the right sounds a song plays with unrelated voices, so **the first time a song is opened** a window asks how to set the instrument and proposes the choice that suits the file (**Recommended**).
 
-| Choice | What it sends |
-| --- | --- |
-| **Leave the instrument as it is** | Nothing: the song plays with what is chosen. |
-| **GM** | Multi mode and GM System On: parts 1–16 on channels 1–16 with the GM sounds. |
-| **A Multi of the instrument** | Multi mode and the chosen **USER Multi**. |
+| Choice | What it sends | Recommended when |
+| --- | --- | --- |
+| **The song's own sounds (S90 ES)** | Multi mode, then the file's S90 ES data (for example its Multi) and its program changes. Never the memory of your Multis. | The file carries S90 ES data or chooses voices of its banks, like the demo songs |
+| **GM** | Multi mode and GM System On: parts 1–16 on channels 1–16 with the GM sounds. | The file is GM or XG, or chooses its sounds with GM numbers |
+| **A Multi of the instrument** | Multi mode and the chosen **USER Multi**. | The file chooses no sound |
+| **Leave the instrument as it is** | Nothing: the song plays with what is chosen. | — |
 
-The setup is sent **when the song is opened** (option on by default) or with **Set the instrument**, never at every Play. To change the sound of a part, edit the multi in the [Editor](editor.md#multi).
+With **Remember for this song** (on by default) the window does not come back: the choice stays with the file, also if you move it. If a song uses **user voices** the window says so: it sounds as its author made it only if your instrument holds the author's voices in those positions. If the file writes to the user memory, it is shown in red.
+
+The setup is sent at the song's **first Play**, or at once **when the song is opened** (option on by default) or with **Set the instrument**; not at every Play. To change the sound of a part, edit the multi in the [Editor](editor.md#multi).
 
 | Option | Effect |
 | --- | --- |
@@ -87,7 +90,7 @@ sequenceDiagram
 Some files contain system messages (SysEx). The player sums them up above the transport:
 
 - the **universal** ones (GM System On, Master Volume) are always sent;
-- those **for the S90 ES** change the instrument's settings or memory: they are sent only if you choose **Send**;
+- those **for the S90 ES** change the instrument's settings or memory: they are sent with **The song's own sounds**, or if you choose **Send**;
 - those **for other instruments** are never sent.
 
 ## Channels, mute and solo

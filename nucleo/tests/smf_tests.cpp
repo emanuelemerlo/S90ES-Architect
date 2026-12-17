@@ -365,6 +365,9 @@ void test_classify() {
     // S90 ES: Bulk Header verso la memoria, Bulk Dump, Parameter Change, area System, richiesta
     auto h = c(make_bulk_header(3, 0x08, 5));
     CHECK(h.cls == SysexClass::S90Memory && h.memory && h.device == 3 && h.target == "S90 ES");
+    // Bulk Header verso l'edit buffer del multi (brani con il loro multi): non scrive in memoria
+    auto eb = c(make_bulk_header(0, 0x5F, 0));
+    CHECK(eb.cls == SysexClass::S90EditBuffer && !eb.memory);
     Bytes data(10, 0);
     CHECK(c(make_bulk_dump(0, {0x0F, 0x40, 0x00}, ByteView(data.data(), data.size()))).cls == SysexClass::S90EditBuffer);
     CHECK(c(bytes({0xF0, 0x43, 0x10, 0x7F, 0x01, 0x41, 0x00, 0x00, 0x01, 0xF7})).cls == SysexClass::S90Parameter);

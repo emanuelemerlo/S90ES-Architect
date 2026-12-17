@@ -37,7 +37,7 @@ Il righello mostra le **misure**, i **cambi di metro** (per esempio `3/4`, in ve
 | Impostare il loop | Trascina le maniglie **A** e **B**: scattano alla misura più vicina e il loop si accende. Oppure **A qui** e **B qui** alla misura corrente, o **4 misure da qui**. |
 | Accendere e spegnere il loop | **Loop**. Accanto, le misure comprese. |
 
-Le maniglie sono grandi apposta, per il tocco su un tablet.
+Le maniglie sono grandi apposta, per il tocco su un tablet. All'apertura di un brano **A** è all'inizio e **B** alla fine: il tratto è tutto il brano. L'etichetta di A sta a sinistra della sua linea e quella di B a destra, così non si coprono. Tornando a un brano già aperto nella sessione si ritrova il suo intervallo; il loop riparte spento.
 
 Al giro del loop il player non rimanda banco e programma se non sono cambiati, così lo strumento non ricarica la voce a ogni ripetizione.
 
@@ -51,15 +51,18 @@ Al giro del loop il player non rimanda banco e programma se non sono cambiati, c
 
 ## I suoni del brano
 
-Ogni brano può impostare lo strumento prima di suonare. È l'equivalente del Multi di ogni passo della Chain dello strumento.
+Ogni brano può impostare lo strumento prima di suonare. È l'equivalente del Multi di ogni passo della Chain dello strumento. Senza i suoni giusti un brano suona con voci che non c'entrano, per questo **alla prima apertura di un brano** una finestra chiede come impostare lo strumento e propone la scelta adatta al file (**Consigliata**).
 
-| Scelta | Che cosa manda |
-| --- | --- |
-| **Lascia lo strumento com'è** | Niente: il brano suona con quello che è scelto. |
-| **GM** | Modo Multi e GM System On: le parti 1–16 sui canali 1–16 con i suoni GM. |
-| **Un Multi dello strumento** | Modo Multi e il **Multi USER** scelto. |
+| Scelta | Che cosa manda | Consigliata quando |
+| --- | --- | --- |
+| **Suoni del brano (S90 ES)** | Modo Multi, poi i dati S90 ES del file (per esempio il suo Multi) e i suoi cambi di programma. Mai la memoria dei tuoi Multi. | Il file porta dati per l'S90 ES o sceglie voci dei suoi banchi, come i brani demo |
+| **GM** | Modo Multi e GM System On: le parti 1–16 sui canali 1–16 con i suoni GM. | Il file è GM o XG, o sceglie i suoni con i numeri GM |
+| **Un Multi dello strumento** | Modo Multi e il **Multi USER** scelto. | Il file non sceglie nessun suono |
+| **Lascia lo strumento com'è** | Niente: il brano suona con quello che è scelto. | — |
 
-L'impostazione parte **all'apertura del brano** (opzione accesa di default) o con **Imposta lo strumento**, mai a ogni Play. Per cambiare il suono di una parte modifica il multi nell'[Editor](editor.md#multi).
+Con **Ricorda per questo brano** (acceso di default) la finestra non torna: la scelta resta legata al file, anche se lo sposti. Se un brano usa **voci utente** la finestra lo dice: suona come l'ha fatto l'autore solo se nello strumento, in quelle posizioni, ci sono le sue voci. Se il file scrive nella memoria utente lo segnala in rosso.
+
+L'impostazione parte al **primo Play** del brano, oppure subito **all'apertura del brano** (opzione accesa di default) o con **Imposta lo strumento**; non a ogni Play. Per cambiare il suono di una parte modifica il multi nell'[Editor](editor.md#multi).
 
 | Opzione | Effetto |
 | --- | --- |
@@ -87,7 +90,7 @@ sequenceDiagram
 Alcuni file contengono messaggi di sistema (SysEx). Il player li riassume sopra il trasporto:
 
 - gli **universali** (GM System On, Master Volume) partono sempre;
-- quelli **per l'S90 ES** cambiano impostazioni o memoria dello strumento: partono solo se scegli **Invia**;
+- quelli **per l'S90 ES** cambiano impostazioni o memoria dello strumento: partono con **Suoni del brano**, oppure se scegli **Invia**;
 - quelli **per altri strumenti** non partono mai.
 
 ## Canali, mute e solo

@@ -90,6 +90,20 @@ Item {
             return 128
         }
         readonly property real shownAt: preview >= 0 ? preview : player.progress
+        // Maniglie: A a sinistra della sua linea, B a destra, così non si coprono; vicino ai bordi, dove
+        // non c'è posto, si affiancano (la linea resta sulla misura giusta)
+        readonly property real handleW: 40
+        readonly property real aPx: (dragEdge === 1 ? dragAt : player.loopAAt) * width
+        readonly property real bPx: (dragEdge === 2 ? dragAt : player.loopBAt) * width
+        readonly property var handleX: {
+            var w = handleW, gap = 2
+            var a = Math.max(0, Math.min(width - w, aPx - w)), b = Math.max(0, Math.min(width - w, bPx))
+            if (b < a + w + gap) {
+                if (a + 2 * w + gap <= width) b = a + w + gap
+                else { b = width - w; a = b - w - gap }
+            }
+            return [a, b]
+        }
         Accessible.role: Accessible.Slider
         Accessible.name: qsTr("Position in the song")
 
@@ -145,14 +159,15 @@ Item {
                 readonly property bool isA: modelData === 1
                 readonly property real at: rl.dragEdge === modelData ? rl.dragAt : (isA ? player.loopAAt : player.loopBAt)
                 visible: player.loaded
-                width: 40; height: 44; radius: 6
-                x: Math.max(0, Math.min(rl.width - width, at * rl.width - width / 2))
+                width: rl.handleW; height: 44; radius: 6
+                x: rl.handleX[isA ? 0 : 1]
                 y: 54
                 color: player.loopOn ? Theme.accent : Theme.surface2
                 border.color: Theme.accent
                 Accessible.role: Accessible.Button
                 Accessible.name: isA ? qsTr("Loop start (A): drag to a bar") : qsTr("Loop end (B): drag to a bar")
-                Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: -18; width: 2; height: 18; color: Theme.accent }
+                // Asta dalla barra alla maniglia, sulla misura (anche quando la maniglia è spostata di lato)
+                Rectangle { x: hd.at * rl.width - hd.x - 1; y: -18; width: 2; height: 18; color: Theme.accent }
                 Column {
                     anchors.centerIn: parent
                     Text { anchors.horizontalCenter: parent.horizontalCenter; text: hd.isA ? "A" : "B"; font.bold: true; color: player.loopOn ? Theme.accentText : Theme.text }
@@ -177,6 +192,13 @@ Item {
                 }
             }
         }
+    }
+
+    // Suoni del brano alla prima apertura (MPL-22)
+    SongSetupDialog { id: songSetup }
+    Connections {
+        target: player
+        function onSetupChanged() { if (player.setupPending && !songSetup.visible) songSetup.open() }
     }
 
     FileDialog {
@@ -551,9 +573,9 @@ Item {
                             id: kind
                             Layout.preferredWidth: 300
                             Layout.minimumWidth: 300
-                            model: [qsTr("Leave the instrument as it is"), qsTr("GM (Multi mode, GM System On)"), qsTr("A Multi of the instrument")]
-                            currentIndex: player.setupKind === "gm" ? 1 : player.setupKind === "multi" ? 2 : 0
-                            onActivated: function(i) { player.setSetup(["none", "gm", "multi"][i], player.setupMulti) }
+                            model: [qsTr("Leave the instrument as it is"), qsTr("GM (Multi mode, GM System On)"), qsTr("A Multi of the instrument"), qsTr("The song's own sounds (S90 ES)")]
+                            currentIndex: Math.max(0, ["none", "gm", "multi", "song"].indexOf(player.setupKind))
+                            onActivated: function(i) { player.setSetup(["none", "gm", "multi", "song"][i], player.setupMulti) }
                         }
                         // Sempre al loro posto (nascondere e mostrare dentro una pagina nascosta confonde il layout):
                         // spenti finché non si sceglie un Multi

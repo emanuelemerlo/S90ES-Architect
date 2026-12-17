@@ -13,11 +13,13 @@
 #include <QTimer>
 #include <QUrl>
 #include <QVariantList>
+#include <QVariantMap>
 
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
 #include <functional>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -48,7 +50,11 @@ class PlayerController : public QObject {
     Q_PROPERTY(bool loopOn READ loopOn WRITE setLoopOn NOTIFY settingsChanged)
     Q_PROPERTY(int loopA READ loopA NOTIFY settingsChanged)  // misure, da 1
     Q_PROPERTY(int loopB READ loopB NOTIFY settingsChanged)  // misura dopo l'ultima del loop
-    Q_PROPERTY(QString setupKind READ setupKind NOTIFY setupChanged)  // "none", "gm", "multi"
+    Q_PROPERTY(QString setupKind READ setupKind NOTIFY setupChanged)  // "none", "gm", "multi", "song"
+    // MPL-22: alla prima apertura di un brano si sceglie come impostare lo strumento (finestra)
+    Q_PROPERTY(bool setupPending READ setupPending NOTIFY setupChanged)
+    // {kind, why, userVoices (QStringList), memoryWrites (int), multiSysex (bool)}
+    Q_PROPERTY(QVariantMap setupSuggestion READ setupSuggestion NOTIFY songChanged)
     Q_PROPERTY(int setupMulti READ setupMulti NOTIFY setupChanged)    // 0-127
     Q_PROPERTY(QString setupText READ setupText NOTIFY setupChanged)
     Q_PROPERTY(bool setupOnOpen READ setupOnOpen WRITE setSetupOnOpen NOTIFY settingsChanged)
@@ -102,6 +108,8 @@ public:
     Q_INVOKABLE void loopHere();                   // A = misura corrente, B = A + 4
     Q_INVOKABLE void answerSysex(bool send);
     Q_INVOKABLE void setSetup(const QString& kind, int multi);
+    // Risposta alla finestra: imposta, ricorda (per il file, anche spostato) e, se previsto, applica
+    Q_INVOKABLE void decideSetup(const QString& kind, int multi, bool remember);
     Q_INVOKABLE QString applySetup();  // vuoto se inviato, altrimenti il motivo
     Q_INVOKABLE QString saveFormat0(const QUrl& file);
 
@@ -125,6 +133,8 @@ public:
     QVariantList channels() const;
     QString sysexSummary() const;
     bool sysexQuestion() const { return sysexAsk_; }
+    bool setupPending() const { return setupPending_; }
+    QVariantMap setupSuggestion() const { return suggestion_; }
     bool sysexSend() const { return sysexSend_; }
     QString state() const;
     double progress() const;
@@ -189,7 +199,13 @@ private:
         bool filterPrograms = false, filterMixer = false;
         double ms = -1;  // durata, letta dal file (-1: illeggibile)
         bool played = false;
+        bool decided = false;  // Suoni del brano scelti (MPL-22); prima: setup diverso da "none"
     };
+    bool openChainEntry(int i, bool automatic);
+    void analyzeSong();                 // suggestion_
+    void rememberSong() const;          // QSettings player/songs/<impronta>
+    bool recallSong();                  // impostazione ricordata per questo file
+    void sendSongSetup();               // "song": il SysEx S90 ES (non di memoria) prima della prima nota
     static double songLength(const QString& path);
     int nextEntry() const;  // brano successivo (in ordine o a caso tra quelli non ancora suonati)
 
@@ -236,6 +252,11 @@ private:
     int tempo_ = 100, transpose_ = 0;
     bool loopOn_ = false;
     int loopA_ = 1, loopB_ = 5;
+    QString songKey_;                   // impronta SHA-1 del file
+    bool setupPending_ = false, songRemembered_ = false, setupApplied_ = false;
+    QVariantMap suggestion_;
+    int songSetupCount_ = 0;  // messaggi di sendSongSetup(), per l'attesa prima del Play
+    std::map<QString, std::pair<int, int>> loops_;  // intervallo A-B di ogni brano aperto, per la sessione
     bool sysexAsk_ = false, sysexSend_ = false;
     QString setupKind_ = QStringLiteral("none");
     int setupMulti_ = 0;
