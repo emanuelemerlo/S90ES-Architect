@@ -138,7 +138,6 @@ Popup {
             RowLayout {
                 Label2 { text: qsTr("Theme") }
                 Combo {
-                    Layout.preferredWidth: 220
                     readonly property var values: ["system", "dark", "light", "contrast"]
                     model: [qsTr("Like the system"), qsTr("Dark"), qsTr("Light"), qsTr("High contrast")]
                     currentIndex: Math.max(0, values.indexOf(appSettings.theme))
@@ -155,11 +154,38 @@ Popup {
                 Check { text: qsTr("Show the SysEx address of the parameters (debug)"); checked: appSettings.showAddresses; onToggled: appSettings.showAddresses = checked }
             }
 
-            // Modalità sviluppatore (EDC-58): nella colonna di sinistra, che ha spazio; a destra
-            // la finestra non bastava più e compariva lo scorrimento
-            Section { text: qsTr("Developer") }
-            Check { text: qsTr("Developer mode: instrument tests in the ⚙ menu"); checked: appSettings.developerMode; onToggled: appSettings.developerMode = checked }
-            Hint { text: qsTr("Tests that measure how the instrument answers, with a report to send to the developer. They change mode and program for a couple of minutes, then put back what was chosen.") }
+            // Aggiornamenti (specifica 13, UPD-03, UPD-04, UPD-10)
+            Section { text: qsTr("Updates") }
+            RowLayout {
+                Label2 { text: qsTr("New versions") }
+                Seg { text: qsTr("Ask"); on: updater.mode === "ask"; onClicked: updater.mode = "ask" }
+                Seg { text: qsTr("Automatic"); on: updater.mode === "auto"; onClicked: updater.mode = "auto" }
+                Seg { id: dontCheck; text: qsTr("Don't check"); on: updater.mode === "off"; onClicked: updater.mode = "off" }
+            }
+            RowLayout {
+                Label2 { text: qsTr("Channel") }
+                Seg { text: qsTr("Final versions"); on: updater.channel === "stable"; onClicked: updater.channel = "stable" }
+                Seg { text: qsTr("Also betas"); on: updater.channel === "preview"; onClicked: updater.channel = "preview" }
+                // Terza casella della griglia, sotto «Non controllare» e larga uguale
+                Seg {
+                    text: qsTr("Check now"); enabled: true
+                    Layout.preferredWidth: dontCheck.width
+                    onClicked: { dlg.close(); updateDlg.showCheck() }
+                }
+            }
+            Hint {
+                text: qsTr("Once a day the app reads the list of releases on GitHub; it sends nothing about you, your computer or how you use it.")
+                    + (updater.lastCheck !== "" ? " " + qsTr("Last check: %1.").arg(updater.lastCheck) : "")
+            }
+            // UPD-09: tornare alla versione usata prima dell'ultimo aggiornamento
+            RowLayout {
+                visible: updater.previousVersion !== "" && !updater.viaPip
+                Label2 { text: qsTr("Previous version") }
+                Btn {
+                    text: qsTr("Go back to %1…").arg(updater.previousVersion)
+                    onClicked: rollbackConfirm.open()
+                }
+            }
         }
         ColumnLayout {
             Layout.fillWidth: true; Layout.alignment: Qt.AlignTop
@@ -190,6 +216,7 @@ Popup {
             }
             RowLayout {
                 Layout.fillWidth: true
+                Label2 { text: qsTr("Folder") }
                 Text { Layout.fillWidth: true; elide: Text.ElideMiddle; color: Theme.textSoft; font.pixelSize: 12; text: catalog.archivePath }
                 Btn { text: qsTr("Open folder"); onClicked: catalog.openArchiveFolder() }
             }
@@ -227,47 +254,29 @@ Popup {
             Hint { text: qsTr("One file per session; older files are deleted when the application starts. Developer mode turns on the MIDI traffic and the detailed log, which make the file much larger.") }
             RowLayout {
                 Layout.fillWidth: true
+                Label2 { text: qsTr("Folder") }
                 Text { text: appSettings.logFolder; color: Theme.textSoft; font.pixelSize: 12; elide: Text.ElideMiddle; Layout.fillWidth: true }
-                Btn { text: qsTr("Show the log…"); onClicked: { dlg.close(); logDlg.openProblems() } }
                 Btn { text: qsTr("Open folder"); onClicked: appSettings.openLogFolder() }
             }
-            // LOG-07: per segnalare un problema
+            // LOG-07: per segnalare un problema (stessa colonna dei controlli)
             RowLayout {
                 Layout.fillWidth: true; spacing: 8
-                Btn { text: qsTr("Copy this session's log"); onClicked: logNote.text = appSettings.copyTodayLog() ? qsTr("Copied: paste it into your report.") : qsTr("There is no log for this session yet.") }
-                Btn { text: qsTr("Save this session's log…"); onClicked: logSave.open() }
-                Text { id: logNote; color: Theme.textDim; font.pixelSize: 12; Layout.fillWidth: true; elide: Text.ElideRight }
-            }
-
-
-            // Aggiornamenti (specifica 13, UPD-03, UPD-04, UPD-10)
-            Section { text: qsTr("Updates") }
-            RowLayout {
-                Label2 { text: qsTr("New versions") }
-                Seg { text: qsTr("Ask"); on: updater.mode === "ask"; onClicked: updater.mode = "ask" }
-                Seg { text: qsTr("Automatic"); on: updater.mode === "auto"; onClicked: updater.mode = "auto" }
-                Seg { text: qsTr("Don't check"); on: updater.mode === "off"; onClicked: updater.mode = "off" }
-            }
-            RowLayout {
-                Label2 { text: qsTr("Channel") }
-                Seg { text: qsTr("Final versions"); on: updater.channel === "stable"; onClicked: updater.channel = "stable" }
-                Seg { text: qsTr("Also betas"); on: updater.channel === "preview"; onClicked: updater.channel = "preview" }
+                Label2 { text: qsTr("This session") }
+                Btn { text: qsTr("Show the log…"); onClicked: { dlg.close(); logDlg.openProblems() } }
+                Btn { text: qsTr("Copy"); onClicked: logNote.text = appSettings.copyTodayLog() ? qsTr("Copied: paste it into your report.") : qsTr("There is no log for this session yet.") }
+                Btn { text: qsTr("Save…"); onClicked: logSave.open() }
                 Item { Layout.fillWidth: true }
-                Btn { text: qsTr("Check now"); onClicked: { dlg.close(); updateDlg.showCheck() } }
             }
-            Hint {
-                text: qsTr("Once a day the app reads the list of releases on GitHub; it sends nothing about you, your computer or how you use it.")
-                    + (updater.lastCheck !== "" ? " " + qsTr("Last check: %1.").arg(updater.lastCheck) : "")
-            }
-            // UPD-09: tornare alla versione usata prima dell'ultimo aggiornamento
+            Hint { id: logNote; visible: text !== ""; text: "" }
+
+            // Modalità sviluppatore (EDC-58): nella colonna di sinistra, che ha spazio; a destra
+            // la finestra non bastava più e compariva lo scorrimento
+            Section { text: qsTr("Developer") }
             RowLayout {
-                visible: updater.previousVersion !== "" && !updater.viaPip
-                Label2 { text: qsTr("Previous version") }
-                Btn {
-                    text: qsTr("Go back to %1…").arg(updater.previousVersion)
-                    onClicked: rollbackConfirm.open()
-                }
+                Label2 { text: qsTr("Tests") }
+                Check { text: qsTr("Developer mode: instrument tests in the ⚙ menu"); checked: appSettings.developerMode; onToggled: appSettings.developerMode = checked }
             }
+            Hint { text: qsTr("Tests that measure how the instrument answers, with a report to send to the developer. They change mode and program for a couple of minutes, then put back what was chosen.") }
         }
         }
         }

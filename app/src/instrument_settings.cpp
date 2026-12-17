@@ -4,6 +4,8 @@
 #include "midi_controller.hpp"
 #include "s90es/params.hpp"
 
+#include <functional>
+#include <memory>
 #include <QLocale>
 
 #include <cstdio>
@@ -130,6 +132,24 @@ InstrumentSettings::InstrumentSettings(MidiController* midi, QObject* parent) : 
     });
     // Ricollegato o scollegato: i valori letti prima possono non valere più
     connect(midi_, &MidiController::stateChanged, this, [this] {
+        // Appena collegato: il blocco generale del sistema (piccolo), per i canali MIDI dello strumento
+        if (midi_->online() && !wasOnline_) {
+            const std::uint8_t dev = std::uint8_t(midi_->service().settings().device & 0x0F);
+            const s90es::Bytes req{0xF0, 0x43, std::uint8_t(0x20 | dev), 0x7F, 0x01, 0x00, 0x00, 0x00, 0xF7};
+            // Quando il servizio è libero (dopo la prima lettura di ciò che è scelto), fino a 20 s
+            auto tries = std::make_shared<int>(0);
+            auto ask = std::make_shared<std::function<void()>>();
+            *ask = [this, req, tries, w = std::weak_ptr<std::function<void()>>(ask)] {
+                if (!midi_->online() || ++*tries > 20) return;
+                if (midi_->service().busy()) {
+                    if (auto a = w.lock()) QTimer::singleShot(1000, this, [a] { (*a)(); });
+                    return;
+                }
+                midi_->service().send_short(s90es::ByteView(req.data(), req.size()));
+            };
+            QTimer::singleShot(2000, this, [ask] { (*ask)(); });
+        }
+        wasOnline_ = midi_->online();
         if (!midi_->online() && (reading_ || loaded())) {
             reading_ = false;
             receivedBlocks_.clear();
@@ -168,8 +188,21 @@ void InstrumentSettings::read() {
     emit changed();
 }
 
+// L'app usa i canali dello strumento (17/12/2026): prima si impostavano a mano nella connessione, e
+// cambiati sullo strumento l'app restava sul canale vecchio (TCH=5 con lo strumento su 1)
+void InstrumentSettings::followChannels() {
+    const auto it = blocks_.find(0x00);
+    if (it == blocks_.end()) return;
+    const auto* a = pr::find("00000A");
+    const auto* k = pr::find("00000B");
+    const int basic = a && it->second.size() > a->lo ? valueIn(it->second, *a) : -1;
+    const int kb = k && it->second.size() > k->lo ? valueIn(it->second, *k) : -1;
+    midi_->followInstrumentChannels(basic >= 0 && basic < 16 ? basic + 1 : -1, kb >= 0 && kb < 16 ? kb + 1 : -1);
+}
+
 void InstrumentSettings::systemBlock(int mid, const QByteArray& data) {
     blocks_[mid] = std::vector<unsigned char>(data.begin(), data.end());
+    if (mid == 0x00) followChannels();
     if (mid == 0x00) readAt_ = QDateTime::currentDateTime();
     if (reading_) {
         for (int b : kBlocks)
@@ -189,7 +222,7 @@ void InstrumentSettings::systemBlock(int mid, const QByteArray& data) {
 
 QString InstrumentSettings::riskOf(const QString& id) const {
     if (id == QLatin1String("000009")) return tr("With Local Control off the instrument's keyboard no longer plays its own sounds: only what arrives through MIDI does.");
-    if (id == QLatin1String("00000A") || id == QLatin1String("00000B")) return tr("The application plays and selects programs on the channel set in the MIDI connection: if the instrument changes channel, set the same channel there.");
+    if (id == QLatin1String("00000A") || id == QLatin1String("00000B")) return tr("The application follows these channels: it selects programs on the receive channel and plays the keyboard on the transmit channel.");
     if (id == QLatin1String("000019")) return tr("This chooses the instrument's MIDI connection (MIDI sockets or USB): choosing the one the application does not use cuts the connection, and you have to change it back on the instrument.");
     if (id == QLatin1String("000017")) return tr("The MIDI Control Mode changes how the instrument answers program changes and controllers from outside.");
     if (id == QLatin1String("000015") || id == QLatin1String("000016")) return tr("If the instrument stops receiving Bank Select or Program Change, the application and the MIDI Player can no longer choose its sounds.");
@@ -263,6 +296,7 @@ QString InstrumentSettings::setValue(const QString& id, int value, const QString
     auto& b = blocks_[p->mid];
     if (b.size() < std::size_t(p->lo + p->size)) b.resize(std::size_t(p->lo + p->size), 0);
     std::copy(d.begin(), d.end(), b.begin() + p->lo);
+    if (p->mid == 0x00 && (p->lo == 0x0A || p->lo == 0x0B)) followChannels();
     // Annulla e Ripeti: le modifiche fatte in questa finestra; un valore mai letto (-1) non si può riportare
     if (history == QLatin1String("undo")) {
         if (!undo_.empty()) { redo_.push_back(undo_.back()); undo_.pop_back(); }

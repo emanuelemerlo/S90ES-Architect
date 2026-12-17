@@ -127,9 +127,9 @@ Il menu ⚙ apre anche **Informazioni su S90ES Architect**: versione, crediti, l
 
 ![Informazioni](img/informazioni.png){ .schermata }
 
-## Impostazioni dello strumento (UTILITY)
+## Impostazioni dello strumento
 
-Le impostazioni generali dell'S90 ES, quelle che sullo strumento stanno sotto [UTILITY]. Si aprono con il tasto [UTILITY] del pannello, con **⚙ › Impostazioni dello strumento (UTILITY)…** o con ++ctrl+u++. All'apertura l'app le legge dallo strumento; ogni modifica parte subito.
+Le impostazioni generali dell'S90 ES, quelle che sullo strumento stanno sotto [UTILITY]. Si aprono con il tasto [UTILITY] del pannello, con **⚙ › Impostazioni dello strumento…** o con ++ctrl+u++. All'apertura l'app le legge dallo strumento; ogni modifica parte subito.
 
 La finestra occupa quasi tutto lo schermo e mostra **tutte le sezioni insieme**, in colonne: su uno schermo 1080p si vede tutto senza scorrere. Una sezione lunga continua nella colonna successiva («segue»). I pulsanti in alto (**Tutte**, **Generali**, **MIDI**, **Controller**, **Master EQ ed effetto**) mostrano una sezione sola. Il valore sta accanto al suo comando. Passando con il mouse sul nome di un'impostazione si legge che cosa fa.
 

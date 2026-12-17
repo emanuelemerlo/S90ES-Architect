@@ -39,6 +39,9 @@ Item {
     readonly property bool arpeggio: midi.arpeggio   // Arp Switch della patch scelta sullo strumento
     property bool bypass: false
     property bool mute: false
+    // TRACK SELECT (PAN-40): i tasti 1-16 scelgono il canale della tastiera (in MULTI la parte da suonare);
+    // esclude MUTE, come sullo strumento
+    property bool trackSelect: false
     property string hint: ""
     // Modo EDIT: il pannello lavora sull'editor del tipo in uso (stato condiviso con la scheda Editor)
     property bool editing: false
@@ -112,6 +115,17 @@ Item {
             root.liveName = qsTr("Not read from the instrument")
             root.say(qsTr("%1: could not read what is chosen on the instrument (%2). Choose a program, or use Align with the instrument.").arg(root.mode).arg(reason))
         }
+        // Modo cambiato dall'app fuori dal pannello (il player passa a MULTI): il pannello lo segue subito.
+        // Durante il brano lo strumento non si rilegge, quindi il nome arriva allo Stop
+        function onModeRequested(m) {
+            if (m === root.mode) return
+            var mp = root.modePrograms; mp[root.mode] = root.program; root.modePrograms = mp
+            root.mode = m; root.program = root.modePrograms[m] || 0
+            // Mentre un brano suona lo strumento non si rilegge: il nome arriva allo Stop
+            if (player.state === "playing") { root.readingMode = false; root.liveName = qsTr("Read when the song stops") }
+            else if (midi.online) root.startReading()
+            root.say(qsTr("Mode changed by the app: %1").arg(m))
+        }
         // Modo cambiato dai tasti dello strumento, se lo strumento lo trasmette (bug 6)
         function onModeEvent(m) {
             if (m === root.mode) return
@@ -161,7 +175,7 @@ Item {
         return [250 + (q[0] + cx * q[2] - 640) * kx, 50 + (q[1] + cy * q[3] - 75) * ky]
     }
 
-    readonly property var layout: build(mode, group, bank, program, arpeggio, bypass, mute, editing,
+    readonly property var layout: build(mode, group, bank, program, arpeggio, bypass, mute || trackSelect, editing,
                                         editor ? editor.instanceIndex : 0, editor ? editor.instancePage : false,
                                         editor ? editor.silenced : [])
     // MUTE: sullo strumento il tasto non trasmette niente (prove del 4/12/2026), quindi l'app fa da sé:
@@ -309,7 +323,8 @@ Item {
         for (var n = 0; n < 16; n++) {
             var x = 422 + (n % 8) * 74.3, y = n < 8 ? 398 : 500
             T("C", x + 6, y, String(n + 1), "#e8e8ea", 0.44)
-            var on = mute && !editing ? (n < muteParts && editor && editor.hasVoice && editor.silenced.indexOf(n) < 0)
+            var on = trackSelect && !editing ? n === midi.keyboardChannel - 1
+                   : mute && !editing ? (n < muteParts && editor && editor.hasVoice && editor.silenced.indexOf(n) < 0)
                    : editing && editor ? (editor.instancePage && n - 8 === editor.instanceIndex) : n === num
             L("C", x - 28, y, on); B("C", x, y + 34, "Number " + (n + 1), "number#" + n, { lit: on })
         }
@@ -318,7 +333,7 @@ Item {
         BOX("C", 290, 452, 70, 22, red); T("C", 325, 463, "COMMON")
         BOX("C", 360, 462, 82, 1.6, red); BOX("C", 630, 462, 90, 1.6, red)
         T("C", 535, 463, "ELEMENT / PERF. PART / ZONE"); BOX("C", 380, 475, 600, 2, line)
-        T("C", 1046, 400, "TRACK\nSELECT"); L("C", 1010, 400, false); B("C", 1038, 432, qsTr("TRACK SELECT: concerns the instrument's sequencer"), "", { off: true })
+        T("C", 1046, 400, "TRACK\nSELECT"); L("C", 1010, 400, trackSelect); B("C", 1038, 432, "TRACK SELECT", "trackselect", { lit: trackSelect })
         T("C", 1046, 500, "MUTE"); L("C", 1010, 500, mute); B("C", 1038, 535, "MUTE", "mute", { lit: mute }); T("C", 1038, 568, "SOLO")
         BOX("C", 985, 432, 2, 95, line)
 
@@ -341,6 +356,23 @@ Item {
             say(qsTr("Control sliders: %1").arg(group))
         } else if (a.indexOf("group#") === 0) {
             select(bank, Number(p[1]) * 16 + num)
+        } else if (a.indexOf("number#") === 0 && trackSelect) {
+            var kc = Number(p[1]) + 1
+            var ke = midi.setKeyboardChannel(kc)
+            // Con un brano aperto nel player la tastiera mostra le note di quel canale (17/12/2026)
+            if (player.loaded) player.keyboardChannel = kc - 1
+            // In MULTI la parte da suonare: il mixer la evidenzia. Se la parte riceve su un altro canale
+            // suona quella che riceve su questo, come avvisa il manuale dello strumento
+            var rx = ""
+            if (mode === "MULTI/SEQPLAY" && editor && editor.hasVoice) {
+                editor.instanceIndex = kc - 1
+                var ps = editor.partSummary().filter(function(q) { return q.index === kc - 1 })[0]
+                if (ps && ps.channel && !isNaN(Number(ps.channel)) && Number(ps.channel) !== kc) rx = qsTr(" Part %1 receives on channel %2: the part that receives on %3 plays.").arg(kc).arg(ps.channel).arg(kc)
+            }
+            say((mode === "MULTI/SEQPLAY" ? qsTr("TRACK SELECT: part %1, the keyboard plays on channel %1.").arg(kc)
+                                          : qsTr("TRACK SELECT: the keyboard plays on channel %1.").arg(kc))
+                + (ke !== "" ? " " + qsTr("Not sent to the instrument: %1.").arg(ke) : " " + qsTr("Sent to the instrument too (to be verified)."))
+                + rx)
         } else if (a.indexOf("number#") === 0 && mute) {
             var part = Number(p[1])
             if (muteParts === 0) say(qsTr("MUTE: in VOICE mode it is not available yet; in PERFORM and MULTI the number buttons mute the parts"))
@@ -390,8 +422,13 @@ Item {
             say(err !== "" ? qsTr("ARPEGGIO: %1").arg(err) : (midi.arpeggio ? qsTr("ARPEGGIO on") : qsTr("ARPEGGIO off")))
         } else if (a === "bypass") {
             bypass = !bypass; say(qsTr("EFFECT BYPASS: to be verified on the instrument, not sent"))
+        } else if (a === "trackselect") {
+            trackSelect = !trackSelect
+            if (trackSelect) mute = false
+            say(trackSelect ? qsTr("TRACK SELECT: the number buttons choose the keyboard's channel (in MULTI, the part you play)") : qsTr("TRACK SELECT off"))
         } else if (a === "mute") {
             mute = !mute
+            if (mute) trackSelect = false
             say(!mute ? qsTr("MUTE off") : muteParts ? qsTr("MUTE: the number buttons mute and unmute the parts (lit = audible)")
                                                      : qsTr("MUTE: in VOICE mode it is not available yet; in PERFORM and MULTI the number buttons mute the parts"))
         } else if (a === "common") {
@@ -689,7 +726,7 @@ Item {
                 Rectangle { color: Theme.panelLcdText; width: mt.implicitWidth + 0.4 * lcd.cq; height: parent.height
                     Text { id: mt; anchors.centerIn: parent; text: presets.isDrum(root.bank) ? "DRUM" : root.mode.replace("PERFORM", "PERFORM").replace("MULTI/SEQPLAY", "MULTI"); color: Theme.panelLcd; font.family: "VT323"; font.pixelSize: 0.8 * lcd.cq } }
                 // In MASTER, come sullo strumento: che cosa richiama il master (Voice o Performance e posizione)
-                Text { anchors.right: parent.right; text: root.mode === "MASTER" && root.masterRecallText !== "" ? root.masterRecallText : "TCH=" + midi.channel; color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 0.8 * lcd.cq }
+                Text { anchors.right: parent.right; text: root.mode === "MASTER" && root.masterRecallText !== "" ? root.masterRecallText : "TCH=" + midi.keyboardChannel; color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 0.8 * lcd.cq }
             }
             Text {
                 // VOICE: banco e posizione; PERFORM e MULTI: USER e posizione; MASTER: solo la posizione (come sullo strumento)

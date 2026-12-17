@@ -64,6 +64,8 @@ Con **Ricorda per questo brano** (acceso di default) la finestra non torna: la s
 
 **Mixer del Multi** (o **Mixer della Performance**, se lo strumento è in PERFORM), accanto a Panic, apre nell'editor il mixer delle parti: volumi, pan, mandate e voci si cambiano anche mentre il brano suona. Una barra in alto riporta al player.
 
+Al primo Play il brano parte dopo che l'app ha riletto lo strumento (nella stessa pausa di circa un secondo e mezzo che serve all'impostazione): pannello ed editor mostrano già il Multi del brano.
+
 L'impostazione parte al **primo Play** del brano, oppure subito **all'apertura del brano** (opzione accesa di default) o con **Imposta lo strumento**; non a ogni Play. Per cambiare il suono di una parte modifica il multi nell'[Editor](editor.md#multi).
 
 | Opzione | Effetto |

@@ -52,6 +52,8 @@ public:
 
     // Dati in arrivo dallo strumento (da MidiController::other_sysex)
     void systemBlock(int mid, const QByteArray& data);
+    void followChannels();  // canali dell'app da Utility › MIDI
+    bool wasOnline_ = false;
 
 signals:
     void changed();

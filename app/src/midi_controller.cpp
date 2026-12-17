@@ -96,6 +96,7 @@ void MidiController::setChannel(int ch) {
     if (ch == channel_) return;
     allNotesOff();
     channel_ = ch;
+    keyboardChannel_ = 0;  // la tastiera torna a seguire il canale di base
     QSettings().setValue(QStringLiteral("midi/channel"), channel_);
     emit settingsChanged();
 }
@@ -279,8 +280,13 @@ void MidiController::tick() {
     updateActivity(clock_.elapsed());
     worstPoll_ = std::max(worstPoll_, clock_.elapsed() - start);
     if (start - latencyReported_ >= 10000) {
-        if (worstGap_ > 50 || worstPoll_ > 10)
-            AppLog::event(AppLog::Level::Warning, QStringLiteral("midi"), QStringLiteral("loop.latency"),
+        // Avviso solo per un blocco vero (mezzo secondo fermi, o un giro che da solo dura 200 ms): ritardi di
+        // qualche decina di ms (ridisegni, finestre che si aprono, il timer di Windows da 15,6 ms) non toccano
+        // né i trasferimenti (attese di 400 ms) né il player (che ha il suo thread), e vanno solo nel log
+        // dettagliato. Prima ogni 10 s c'era un avviso, che riempiva l'elenco dei problemi (17/12/2026).
+        const bool stall = worstGap_ > 500 || worstPoll_ > 200;
+        if (stall || worstGap_ > 50 || worstPoll_ > 10)
+            AppLog::event(stall ? AppLog::Level::Warning : AppLog::Level::Debug, QStringLiteral("midi"), QStringLiteral("loop.latency"),
                           {{QStringLiteral("worst_gap_ms"), worstGap_}, {QStringLiteral("worst_poll_ms"), worstPoll_}});
         worstGap_ = worstPoll_ = 0;
         latencyReported_ = start;
@@ -496,22 +502,22 @@ void MidiController::setLast(const QString& t) {
 
 void MidiController::noteOn(int note, int velocity) {
     emit noteEvent(note, true, QStringLiteral("mouse"));
-    sendShort({0x90 | (channel_ - 1), note & 0x7F, std::clamp(velocity, 1, 127)},
-              tr("Note On %1 · velocity %2 · Ch %3").arg(note).arg(velocity).arg(channel_));
+    sendShort({0x90 | (kbd() - 1), note & 0x7F, std::clamp(velocity, 1, 127)},
+              tr("Note On %1 · velocity %2 · Ch %3").arg(note).arg(velocity).arg(kbd()));
 }
 
 void MidiController::noteOff(int note) {
     emit noteEvent(note, false, QStringLiteral("mouse"));
-    sendShort({0x80 | (channel_ - 1), note & 0x7F, 64}, tr("Note Off %1 · Ch %2").arg(note).arg(channel_));
+    sendShort({0x80 | (kbd() - 1), note & 0x7F, 64}, tr("Note Off %1 · Ch %2").arg(note).arg(kbd()));
 }
 
 void MidiController::pitchBend(int value) {
     int v = std::clamp(value, -8192, 8191) + 8192;
-    sendShort({0xE0 | (channel_ - 1), v & 0x7F, v >> 7}, tr("Pitch Bend %1").arg(value));
+    sendShort({0xE0 | (kbd() - 1), v & 0x7F, v >> 7}, tr("Pitch Bend %1").arg(value));
 }
 
 void MidiController::modulation(int value) {
-    sendShort({0xB0 | (channel_ - 1), 1, std::clamp(value, 0, 127)}, tr("Modulation %1").arg(value));
+    sendShort({0xB0 | (kbd() - 1), 1, std::clamp(value, 0, 127)}, tr("Modulation %1").arg(value));
 }
 
 void MidiController::selectProgram(int bank, int number, const QString& source) {
@@ -561,11 +567,20 @@ void MidiController::allNotesOff() {
     if (service_.online()) {
         s90es::Bytes b{std::uint8_t(0xB0 | (channel_ - 1)), 123, 0};
         service_.send_short(b);
+        if (kbd() != channel_) {
+            b[0] = std::uint8_t(0xB0 | (kbd() - 1));
+            service_.send_short(b);
+        }
     }
 }
 
 void MidiController::controlChange(int cc, int value) {
-    sendShort({0xB0 | (channel_ - 1), cc & 0x7F, std::clamp(value, 0, 127)}, tr("Control Change %1 = %2").arg(cc).arg(value));
+    sendShort({0xB0 | (kbd() - 1), cc & 0x7F, std::clamp(value, 0, 127)}, tr("Control Change %1 = %2").arg(cc).arg(value));
+}
+
+void MidiController::requestSync(int ms) {
+    if (!service_.online() || probing_) return;
+    syncDue_ = clock_.elapsed() + std::max(1, ms);
 }
 
 void MidiController::modeChange(const QString& mode) {
@@ -580,6 +595,7 @@ void MidiController::modeChange(const QString& mode) {
                 : v == 4 ? s90es::PatchKind::Master : s90es::PatchKind::NormalVoice;
     voiceModeSure_ = v == 0;
     expectFromApp_ = true;
+    emit modeRequested(mode);
 }
 
 QString MidiController::sendEditBuffer(const s90es::Patch& p, const QString& what, std::function<void()> then) {
@@ -662,7 +678,7 @@ void MidiController::pollAux() {
         // Allo strumento sul suo canale di ricezione, come se si suonasse la sua tastiera
         if (auxToInstrument_ && service_.online()) {
             s90es::Bytes b = m;
-            b[0] = std::uint8_t(status | (channel_ - 1));
+            b[0] = std::uint8_t(status | (kbd() - 1));
             if (service_.send_short(b).empty()) trackActivity(b.data(), b.size());
         }
     }
@@ -711,6 +727,8 @@ void MidiController::syncWithInstrument() {
             if (!syncPending_ && syncDue_ == 0) emit syncFailed(coreText(err));
             return;
         }
+        // Uguale a prima (tipo e dati): lo strumento probabilmente non ha preso il cambio di programma
+        unchanged_ = current_ && current_->kind() == p->kind() && current_->data() == p->data();
         current_ = std::move(p);
         nextArpPoll_ = clock_.elapsed() + 2000;  // lo stato dell'arpeggio è appena arrivato con la patch
         if (const auto a = arpAddress())
@@ -754,7 +772,13 @@ void MidiController::locateCurrent(qint64 readAt) {
     // Memoria utente appena richiamata: l'edit buffer appena letto è il contenuto della memoria, quindi
     // aggiorna anche la copia dello strumento, senza una seconda lettura (prima: un Bulk in più a ogni
     // suono utente, 8 KB per un drum kit; analisi del 15/12/2026)
-    if (exact && (exact->panelBank < 0 || isUserMemory(exact->memory))) {
+    // Ma se l'edit buffer è identico a quello di prima, lo strumento non ha preso il cambio (canale
+    // sbagliato, Program Change ignorato): scriverlo in quella posizione copiava il nome del suono
+    // precedente su altre memorie (bug del 17/12/2026). Allora la posizione si verifica leggendola.
+    if (exact && (exact->panelBank < 0 || isUserMemory(exact->memory)) && unchanged_) {
+        AppLog::event(AppLog::Level::Warning, QStringLiteral("midi"), QStringLiteral("program.not_taken"),
+                      {{QStringLiteral("memory"), int(exact->memory)}, {QStringLiteral("number"), exact->number}, {QStringLiteral("name"), name}});
+    } else if (exact && (exact->panelBank < 0 || isUserMemory(exact->memory))) {
         const s90es::Patch mem = p;
         timed("memoryKnown", [&] { emit memoryKnown(exact->memory, exact->number, mem); });
         announceCurrent(exact->panelBank, exact->number);
@@ -844,6 +868,7 @@ void MidiController::confirmMaster() {
         AppLog::event(AppLog::Level::Info, QStringLiteral("midi"), QStringLiteral("sync.master_confirmed"),
                       {{QStringLiteral("was"), current_ ? modeOf(current_->kind()) : QString()},
                        {QStringLiteral("name"), QString::fromStdString(p->name()).trimmed()}});
+        unchanged_ = false;
         current_ = std::move(p);
         timed("currentPatchRead", [&] { emit currentPatchRead(); });
         locateCurrent(at);
@@ -873,6 +898,7 @@ void MidiController::pollMaster(qint64 now) {
             AppLog::event(AppLog::Level::Info, QStringLiteral("midi"), QStringLiteral("sync.master_found"),
                           {{QStringLiteral("was"), current_ ? modeOf(current_->kind()) : QString()},
                            {QStringLiteral("name"), QString::fromStdString(p->name()).trimmed()}});
+            unchanged_ = false;
             current_ = std::move(p);
             timed("currentPatchRead", [&] { emit currentPatchRead(); });
             locateCurrent(now);
@@ -886,6 +912,7 @@ void MidiController::pollMaster(qint64 now) {
         if (p->kind() == current_->kind() && p->name() == current_->name()) { current_ = std::move(p); return; }
         AppLog::event(AppLog::Level::Info, QStringLiteral("midi"), QStringLiteral("instrument.changed"),
                       {{QStringLiteral("patch_kind"), int(p->kind())}});
+        unchanged_ = false;
         current_ = std::move(p);
         timed("currentPatchRead", [&] { emit currentPatchRead(); });
         locateCurrent(now);
@@ -918,6 +945,35 @@ QString MidiController::setArpeggio(bool on) {
     nextArpPoll_ = clock_.elapsed() + 1500;
     setLast(tr("ARPEGGIO %1").arg(on ? QStringLiteral("on") : QStringLiteral("off")));
     return {};
+}
+
+// Solo il canale delle note (tastiera dell'app, controller, slider): i cambi di programma restano sul
+// canale di ricezione di base, altrimenti lo strumento li ignora (bug del 17/12/2026: con TRACK SELECT
+// sul 5 la performance scelta dalla griglia non arrivava)
+QString MidiController::setKeyboardChannel(int ch) {
+    ch = std::clamp(ch, 1, 16);
+    if (ch != kbd()) allNotesOff();
+    keyboardChannel_ = ch == channel_ ? 0 : ch;
+    emit settingsChanged();
+    if (!service_.online()) return tr("the instrument is not connected: only the app's keyboard changes");
+    if (auto e = service_.parameter_change({0x00, 0x00, 0x0B}, s90es::Bytes{std::uint8_t(ch - 1)}); !e.empty()) return coreText(e);
+    AppLog::event(AppLog::Level::Info, QStringLiteral("midi"), QStringLiteral("keyboard_channel"),
+                  {{QStringLiteral("channel"), ch}, {QStringLiteral("address"), QStringLiteral("00 00 0B")}, {QStringLiteral("verified"), false}});
+    setLast(tr("Keyboard channel %1").arg(ch));
+    return {};
+}
+
+void MidiController::followInstrumentChannels(int basic, int keyboard) {
+    const int before = channel_, kbBefore = kbd();
+    if (basic >= 1 && basic <= 16) setChannel(basic);
+    if (keyboard >= 1 && keyboard <= 16 && keyboard != kbd()) {
+        allNotesOff();
+        keyboardChannel_ = keyboard == channel_ ? 0 : keyboard;
+        emit settingsChanged();
+    }
+    if (before != channel_ || kbBefore != kbd())
+        AppLog::event(AppLog::Level::Info, QStringLiteral("midi"), QStringLiteral("channels_from_instrument"),
+                      {{QStringLiteral("basic"), channel_}, {QStringLiteral("keyboard"), kbd()}});
 }
 
 // ---- Control slider ----

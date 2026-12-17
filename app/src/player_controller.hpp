@@ -272,7 +272,8 @@ private:
     QString setupKind_ = QStringLiteral("none");
     int setupMulti_ = 0;
     bool setupOnOpen_ = true, autoNext_ = true, playOnOpen_ = true;
-    bool playAfterSetup_ = false;  // Play chiesto mentre la finestra dei Suoni del brano è aperta
+    bool playAfterSetup_ = false;
+    bool waitSync_ = false;  // dopo l'impostazione il Play aspetta la rilettura dello strumento (pannello allineato)  // Play chiesto mentre la finestra dei Suoni del brano è aperta
     bool filterPrograms_ = false, filterMixer_ = false, clockOut_ = false, shuffle_ = false;
     std::atomic<bool> outputAux_{false};
     bool restoreOnStop_ = true;

@@ -109,7 +109,7 @@ ApplicationWindow {
                     MenuEntry { text: qsTr("Manual"); keys: "F1"; onTriggered: win.openManual() }
                     MenuSeparator { contentItem: Rectangle { implicitHeight: 1; color: Theme.border } }
                     MenuEntry { text: qsTr("Application settings…"); keys: win.keyText("Ctrl+,"); onTriggered: settingsDlg.open() }
-                    MenuEntry { text: qsTr("Instrument settings (UTILITY)…"); keys: win.keyText("Ctrl+U"); onTriggered: instrDlg.open() }
+                    MenuEntry { text: qsTr("Instrument settings…"); keys: win.keyText("Ctrl+U"); onTriggered: instrDlg.open() }
                     MenuEntry { text: qsTr("MIDI connection…"); keys: win.keyText("Ctrl+Shift+M"); onTriggered: conn.openWithCurrent() }
                     MenuEntry { text: qsTr("Panic"); keys: win.keyText("Ctrl+."); onTriggered: player.panic() }
                     MenuSeparator { contentItem: Rectangle { implicitHeight: 1; color: Theme.border } }
@@ -331,7 +331,7 @@ ApplicationWindow {
                 id: notice; text: panel.hint; color: Theme.textSoft; font.pixelSize: 12; elide: Text.ElideRight; Layout.maximumWidth: 760
                 onTextChanged: if (notice.text !== "") console.info("Avviso: " + notice.text)   // anche nel log su file
             }
-            Text { text: qsTr("Channel %1").arg(midi.channel); color: Theme.textDim; font.pixelSize: 12 }
+            Text { text: qsTr("Channel %1").arg(midi.keyboardChannel); color: Theme.textDim; font.pixelSize: 12 }
         }
     }
 
@@ -510,6 +510,8 @@ ApplicationWindow {
                 pages.currentIndex = pages.tabPlayer
                 if (t[1]) player.open("file://" + t[1])
                 // Suoni del brano (MPL-22): la finestra resta solo con "ask"; altrimenti vale la scelta consigliata
+                // «firstplay»: impostazione al primo Play (non all'apertura), poi Play
+                if (t[2] === "firstplay") { player.setupOnOpen = false; player.decideSetup(player.setupKind, player.setupMulti, false); playerStart.stopAfter = 5000; playerStart.start() }
                 if (t[2] !== "ask" && player.setupPending) player.decideSetup(player.setupKind, player.setupMulti, false)
                 if (t[2] === "chain") player.addToChain(["file://" + t[1], "file://" + t[1]])
                 if (t[2] === "chainplay") {
