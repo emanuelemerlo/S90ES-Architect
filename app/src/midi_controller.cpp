@@ -925,6 +925,17 @@ QString MidiController::setArpeggio(bool on) {
     return {};
 }
 
+QString MidiController::setKeyboardChannel(int ch) {
+    ch = std::clamp(ch, 1, 16);
+    setChannel(ch);
+    if (!service_.online()) return tr("the instrument is not connected: only the app's keyboard changes");
+    if (auto e = service_.parameter_change({0x00, 0x00, 0x0B}, s90es::Bytes{std::uint8_t(ch - 1)}); !e.empty()) return coreText(e);
+    AppLog::event(AppLog::Level::Info, QStringLiteral("midi"), QStringLiteral("keyboard_channel"),
+                  {{QStringLiteral("channel"), ch}, {QStringLiteral("address"), QStringLiteral("00 00 0B")}, {QStringLiteral("verified"), false}});
+    setLast(tr("Keyboard channel %1").arg(ch));
+    return {};
+}
+
 // ---- Control slider ----
 
 namespace {

@@ -20,6 +20,7 @@ The instrument transmits little: when you change something on the instrument, th
 | ARP FX, EQ, VOLUME and Tempo sliders | The patch parameter in the mode in use | The slider shows the patch's value and follows the instrument |
 | [ARPEGGIO] | Switches the arpeggio of the voice, kit, performance or multi on and off | The instrument does not transmit it: the app checks it again every second and a half |
 | [MUTE] and number buttons | In PERFORM and MULTI they mute and unmute the parts | A mute made on the instrument does not show |
+| [TRACK SELECT] and number buttons | They choose the keyboard's channel; in MULTI the part you play | Sending it to the instrument is to be verified; a change made on the instrument does not show |
 | MEF, [EFFECT BYPASS], [MASTER VOLUME] | They have no MIDI message: they are used on the instrument | — |
 | [EDIT] [JOB] [STORE] [COMPARE], [F1]–[F6], [SF1]–[SF5], cursor, [EXIT] [ENTER] | They drive the **app's editor** (see [EDIT mode](#edit-mode)) | — |
 | [FILE], [REMOTE], [TRACK SELECT], playback buttons | Informative only: on the instrument they serve functions that in the app are elsewhere | — |
@@ -82,6 +83,10 @@ The four sliders change function with the buttons on their left, as printed on t
 - **Double-click** (or double tap) on a slider: back to the middle.
 - Where the instrument has no message (MEF, EQ in VOICE) the slider moves but the app warns that it sends nothing.
 - The instrument's sliders are not motorised: the app shows the **sound's value**, which may differ from the slider's physical position until you move it. A slider with a **grey centre line** has a value the app does not know yet: it learns it when it reads the sound or when you move the slider (on the instrument or in the app). **MASTER VOLUME** acts only on the instrument's audio and transmits nothing: its position in the app is only indicative.
+
+## TRACK SELECT
+
+With [TRACK SELECT] on, the number buttons 1–16 choose the **keyboard's channel**: the app's and, with the instrument connected, the instrument's too (Keyboard Transmit Channel). In **MULTI** it is the part you play, and the mixer highlights it; if that part receives on another channel, the part that receives on that channel plays, and the message under the panel says so. The lit LED shows the chosen channel. [TRACK SELECT] and [MUTE] exclude each other, as on the instrument.
 
 ## MUTE
 

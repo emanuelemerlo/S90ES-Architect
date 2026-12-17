@@ -4,6 +4,7 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 ## Unreleased
 
+- Panel: [TRACK SELECT] works. With it on, the number buttons choose the keyboard's channel (in MULTI, the part you play) in the app and on the instrument (Keyboard Transmit Channel, to be verified).
 - Log: the MIDI loop's small delays (tens of milliseconds) are no longer warnings; they go to the detailed log. A real stall (half a second) is still a warning.
 
 ## 1.0.0-beta.3 — 17 December 2026
