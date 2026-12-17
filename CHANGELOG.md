@@ -4,6 +4,8 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 ## 1.0.0-beta.3 — 17 December 2026
 
+- MIDI Player: the first time a song is opened, a window asks how to set the instrument and recommends the choice that suits the file: **The song's own sounds (S90 ES)** (new: Multi mode and the file's S90 ES data, like the factory demos), **GM**, **A Multi of yours** or **Leave the instrument as it is**. The choice is remembered for the file; it is applied at the first Play. The window warns when a song uses user voices or writes to the user memory.
+- A song's Bulk Header to an edit buffer (for example its Multi) is no longer counted as a write to user memory.
 - MIDI Player: when a song opens, the A and B handles are at its start and end (they looked like a range already chosen); A's label sits left of its line and B's right, so they never overlap; each song keeps its range for the session.
 - The app notices MASTER chosen on the instrument also when the instrument transmits nothing (a master that recalls the program already chosen) or answers with the recalled multi or performance.
 - Importing into the sound catalogue: when the same file, identical byte for byte, is in more than one subfolder, only one copy of each is selected; **Choose…** lets you decide which.

@@ -484,6 +484,8 @@ ApplicationWindow {
             if (t[0] === "player") {
                 pages.currentIndex = pages.tabPlayer
                 if (t[1]) player.open("file://" + t[1])
+                // Suoni del brano (MPL-22): la finestra resta solo con "ask"; altrimenti vale la scelta consigliata
+                if (t[2] !== "ask" && player.setupPending) player.decideSetup(player.setupKind, player.setupMulti, false)
                 if (t[2] === "chain") player.addToChain(["file://" + t[1], "file://" + t[1]])
                 if (t[2] === "chainplay") {
                     player.addToChain(["file://" + t[1], "file://" + t[1]]); player.openChainEntry(0); player.setSetup("multi", 4); player.keyboardChannel = 0; player.clockOut = true; player.play()

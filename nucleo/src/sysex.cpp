@@ -120,7 +120,10 @@ SysexInfo classify_sysex(ByteView m) {
     // Indirizzo: dopo il Model ID per Parameter Change e richieste, dopo i due byte di lunghezza per i Bulk Dump.
     const std::size_t ah_at = type == 0 ? 7 : 5;
     const int ah = ah_at < m.size() - 1 ? m[ah_at] : -1;
-    r.memory = type == 0 && ah == 0x0E;
+    // Bulk Header 0E: scrive in memoria, tranne verso un edit buffer (banco xF: 0F, 2F, 4F, 5F, 7F),
+    // come nei brani con il loro multi (demo di fabbrica, 17/12/2026)
+    const int bank = ah_at + 1 < m.size() - 1 ? m[ah_at + 1] : -1;
+    r.memory = type == 0 && ah == 0x0E && (bank < 0 || (bank & 0x0F) != 0x0F);
     if (motif_es) {
         r.cls = SysexClass::MotifEs;
         r.target = "Motif ES / Motif Rack ES";

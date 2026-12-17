@@ -5,6 +5,7 @@
 #include "midi_controller.hpp"
 #include "s90es/message.hpp"
 
+#include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -17,6 +18,7 @@
 #include <QStandardPaths>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 
 #ifdef _WIN32
@@ -196,6 +198,7 @@ bool PlayerController::open(const QUrl& file) {
     std::unique_ptr<Song> song;
     try {
         song = std::make_unique<Song>(Song::parse(ByteView(reinterpret_cast<const std::uint8_t*>(bytes.constData()), std::size_t(bytes.size()))));
+        songKey_ = QString::fromLatin1(QCryptographicHash::hash(bytes, QCryptographicHash::Sha1).toHex());
     } catch (const s90es::FormatError& e) {
         say(tr("%1 is not a MIDI file that can be played: %2").arg(QFileInfo(path).fileName(), coreText(e.message())));
         AppLog::event(AppLog::Level::Warning, QStringLiteral("player"), QStringLiteral("player.open_failed"), {{QStringLiteral("file_path"), path}});
@@ -227,13 +230,23 @@ bool PlayerController::open(const QUrl& file) {
         const auto& s = *song_;
         const int writes = s.count(SysexClass::S90Memory) + s.count(SysexClass::S90System) + s.count(SysexClass::S90EditBuffer) +
                            s.count(SysexClass::S90Parameter);
-        sysexAsk_ = writes > 0;
+        (void)writes;
+        sysexAsk_ = false;  // la domanda sul SysEx è dentro la scelta dei Suoni del brano (MPL-22)
         sysexSend_ = false;
         applySysexPolicy();
     }
     ended_ = false;
     path_ = path;
     chainIndex_ = -1;  // openChainEntry() lo rimette se il brano viene dalla scaletta
+    // Suoni del brano (MPL-22): quelli ricordati per questo file, altrimenti la scelta consigliata, da
+    // confermare nella finestra che si apre alla prima apertura
+    analyzeSong();
+    setupApplied_ = false;
+    if (!recallSong()) {
+        setSetup(suggestion_.value(QStringLiteral("kind")).toString(), setupMulti_);
+        setupPending_ = true;
+        emit setupChanged();
+    }
     midi_->setPlayback(false);
     restoreInstrument(QStringLiteral("open"));
     AppLog::event(AppLog::Level::Info, QStringLiteral("player"), QStringLiteral("player.opened"),
@@ -375,6 +388,14 @@ QString PlayerController::saveFormat0(const QUrl& file) {
 
 void PlayerController::play() {
     if (!song_) return;
+    if (setupPending_) return;  // la finestra dei Suoni del brano è aperta: prima la scelta
+    // Al primo Play lo strumento si imposta (modo Multi, GM o i suoni del brano), poi il brano parte
+    if (!setupApplied_ && setupKind_ != QStringLiteral("none") && !outputAux_ && midi_->online() && run_ != Run::Playing) {
+        if (applySetup().isEmpty()) {
+            startAfterSetup_ = 36 + songSetupCount_;
+            return;
+        }
+    }
     // Un'operazione MIDI in corso (per esempio la lettura che segue un cambio di modo, o l'impostazione
     // del brano prima del Play automatico) non si mescola con le note: si aspetta fino a 3 secondi che
     // finisca, poi si rinuncia con un avviso (onTimer)
@@ -641,7 +662,7 @@ void PlayerController::onTimer() {
         // ripristino sarebbe inutile e si sovrapporrebbe al cambio di modo
         if (n >= 0 && setupOnOpen_ && chain_[std::size_t(n)].setup != QStringLiteral("none")) dropFootprint(QStringLiteral("next_setup"));
         else restoreInstrument(QStringLiteral("end"));
-        if (n >= 0 && openChainEntry(n)) startAfterSetup_ = 36;  // circa 1,2 s: l'impostazione arriva prima delle note
+        if (n >= 0 && openChainEntry(n, true)) startAfterSetup_ = 36;  // circa 1,2 s: l'impostazione arriva prima delle note
     }
     if (startAfterSetup_ > 0 && --startAfterSetup_ == 0) play();
     if (playWait_ > 0) {
@@ -724,32 +745,40 @@ void PlayerController::sendClock(std::uint8_t status, std::uint32_t tick) {
 QString PlayerController::setupText() const {
     if (setupKind_ == QStringLiteral("gm")) return tr("GM: Multi mode and GM System On (parts 1–16 on channels 1–16)");
     if (setupKind_ == QStringLiteral("multi")) return tr("Multi USER %1").arg(setupMulti_ + 1, 3, 10, QLatin1Char('0'));
+    if (setupKind_ == QStringLiteral("song")) return tr("The song's own sounds: Multi mode and the song's S90 ES data");
     return tr("Leave the instrument as it is");
 }
 
 void PlayerController::setSetup(const QString& kind, int multi) {
-    const QString k = kind == QStringLiteral("gm") || kind == QStringLiteral("multi") ? kind : QStringLiteral("none");
+    const QString k = kind == QStringLiteral("gm") || kind == QStringLiteral("multi") || kind == QStringLiteral("song") ? kind : QStringLiteral("none");
     if (k != setupKind_) {
         // Con un Multi USER i Program Change del file cambierebbero le voci del Multi: di default
-        // non partono. Con GM o lasciando com'è servono.
+        // non partono. Con GM, con i suoni del brano o lasciando com'è servono.
+        // Il SysEx S90 ES del file parte solo con i suoni del brano (MPL-22).
         std::lock_guard l(m_);
         filterPrograms_ = k == QStringLiteral("multi");
         filterMixer_ = false;
         applyFilter();
+        sysexSend_ = k == QStringLiteral("song");
+        applySysexPolicy();
     }
+    if (k != setupKind_ || (k == QStringLiteral("multi") && multi != setupMulti_)) setupApplied_ = false;
     setupKind_ = k;
     setupMulti_ = std::clamp(multi, 0, 127);
     storeEntry();
     emit setupChanged();
+    emit sysexChanged();
 }
 
 void PlayerController::storeEntry() {
+    if (songRemembered_) rememberSong();
     if (chainIndex_ < 0 || chainIndex_ >= int(chain_.size()) || chain_[std::size_t(chainIndex_)].path != path_) return;
     auto& e = chain_[std::size_t(chainIndex_)];
     e.setup = setupKind_;
     e.multi = setupMulti_;
     e.filterPrograms = filterPrograms_;
     e.filterMixer = filterMixer_;
+    if (!setupPending_) e.decided = true;
     saveChainAuto();
     emit chainChanged();
 }
@@ -774,6 +803,9 @@ QString PlayerController::applySetup() {
             sendMessage(ByteView(gmOn.data(), gmOn.size()));
         });
         say(tr("Instrument set: Multi mode and GM System On."));
+    } else if (setupKind_ == QStringLiteral("song")) {
+        QTimer::singleShot(200, this, [this] { sendSongSetup(); });
+        say(tr("Instrument set: Multi mode and the song's own sounds."));
     } else {
         const int n = setupMulti_;
         QTimer::singleShot(200, this, [this, n] {
@@ -781,7 +813,161 @@ QString PlayerController::applySetup() {
         });
         say(tr("Instrument set: Multi USER %1.").arg(n + 1, 3, 10, QLatin1Char('0')));
     }
+    setupApplied_ = true;
     return {};
+}
+
+// ---- Scelta dei Suoni del brano alla prima apertura (MPL-22) ----
+
+namespace {
+QString userVoiceName(int msb, int lsb, int pc) {
+    if (msb != 63) return {};
+    if (lsb == 8 || lsb == 9) return QStringLiteral("USER%1 %2").arg(lsb - 7).arg(pc + 1, 3, 10, QLatin1Char('0'));
+    if (lsb == 40) return QStringLiteral("DR USER %1").arg(pc + 1, 3, 10, QLatin1Char('0'));
+    return {};
+}
+}  // namespace
+
+// Che cosa porta il file e quale scelta consigliare:
+// - dati dell'S90 ES (un multi nell'edit buffer, Parameter Change, Program Change sui banchi 63) → i suoni del brano;
+// - GM System On, XG, o Program Change senza banchi S90 ES → GM;
+// - niente → un multi dell'utente.
+// Le voci utente usate dal brano suonano giuste solo se nello strumento ci sono quelle dell'autore.
+void PlayerController::analyzeSong() {
+    suggestion_.clear();
+    songSetupCount_ = 0;
+    if (!song_) return;
+    const auto& s = *song_;
+    std::array<int, 16> notes{}, msb, lsb;
+    msb.fill(-1);
+    lsb.fill(-1);
+    bool gmOn = false, multiBulk = false, s90Programs = false, otherPrograms = false;
+    std::uint32_t firstNote = s.length_ticks;
+    for (const auto& e : s.events)
+        if (e.data.size() == 3 && (e.data[0] & 0xF0) == 0x90 && e.data[2]) {
+            ++notes[e.data[0] & 0x0F];
+            firstNote = std::min(firstNote, e.tick);
+        }
+    QStringList users;
+    auto addUser = [&users](const QString& n) { if (!n.isEmpty() && !users.contains(n)) users << n; };
+    for (const auto& e : s.events) {
+        const auto& d = e.data;
+        if (d.empty()) continue;
+        if (d[0] == 0xF0) {
+            if (d.size() >= 6 && d[1] == 0x7E && d[3] == 0x09 && d[4] == 0x01) gmOn = true;
+            const auto info = s90es::classify_sysex(ByteView(d.data(), d.size()));
+            if (info.cls == SysexClass::OtherYamaha && info.target == "Yamaha XG") gmOn = true;
+            if (info.cls == SysexClass::S90EditBuffer || info.cls == SysexClass::S90Parameter) {
+                if (e.tick <= firstNote) ++songSetupCount_;
+                // Bulk di una parte del multi (37 pp 00): banco e programma della voce
+                if ((d[2] >> 4) == 0 && d.size() > 12 && d[7] >= 0x36 && d[7] <= 0x38) multiBulk = true;
+                if ((d[2] >> 4) == 0 && d.size() > 12 && d[7] == 0x37 && d[8] < 16 && d[9] == 0) {
+                    const int rcv = d.size() > 13 ? d[13] : d[8];
+                    if (rcv < 16 && notes[std::size_t(rcv)]) addUser(userVoiceName(d[10], d[11], d[12]));
+                }
+            }
+            continue;
+        }
+        const int ch = d[0] & 0x0F;
+        if ((d[0] & 0xF0) == 0xB0 && d.size() == 3) {
+            if (d[1] == 0) msb[std::size_t(ch)] = d[2];
+            if (d[1] == 32) lsb[std::size_t(ch)] = d[2];
+        } else if ((d[0] & 0xF0) == 0xC0 && d.size() == 2) {
+            if (msb[std::size_t(ch)] == 63) {
+                s90Programs = true;
+                if (notes[std::size_t(ch)]) addUser(userVoiceName(63, lsb[std::size_t(ch)], d[1]));
+            } else {
+                otherPrograms = true;
+            }
+        }
+    }
+    const int memory = s.count(SysexClass::S90Memory);
+    const int s90 = s.count(SysexClass::S90EditBuffer) + s.count(SysexClass::S90Parameter);
+    QString kind, why;
+    if (multiBulk || s90 || s90Programs) {
+        kind = QStringLiteral("song");
+        why = multiBulk ? tr("The file carries its own Multi for the S90 ES: it plays as its author made it.")
+              : s90 ? tr("The file carries settings for the S90 ES.")
+                    : tr("The file chooses voices of the S90 ES banks.");
+    } else if (gmOn || otherPrograms) {
+        kind = QStringLiteral("gm");
+        why = gmOn ? tr("The file is a GM (or XG) song: it chooses General MIDI sounds.") : tr("The file chooses its sounds with General MIDI program numbers.");
+    } else {
+        kind = QStringLiteral("multi");
+        why = tr("The file does not choose any sound: it plays on the Multi you choose.");
+    }
+    suggestion_ = {{QStringLiteral("kind"), kind},
+                   {QStringLiteral("why"), why},
+                   {QStringLiteral("userVoices"), users},
+                   {QStringLiteral("memoryWrites"), memory}};
+    AppLog::event(AppLog::Level::Info, QStringLiteral("player"), QStringLiteral("player.setup_suggested"),
+                  {{QStringLiteral("kind"), kind}, {QStringLiteral("user_voices"), users.size()}, {QStringLiteral("memory_writes"), memory},
+                   {QStringLiteral("setup_messages"), songSetupCount_}});
+}
+
+void PlayerController::rememberSong() const {
+    if (songKey_.isEmpty()) return;
+    QSettings().setValue(QStringLiteral("player/songs/") + songKey_,
+                         QStringLiteral("%1;%2;%3;%4").arg(setupKind_).arg(setupMulti_).arg(int(filterPrograms_)).arg(int(filterMixer_)));
+}
+
+bool PlayerController::recallSong() {
+    songRemembered_ = false;
+    setupPending_ = false;
+    const QStringList v = QSettings().value(QStringLiteral("player/songs/") + songKey_).toString().split(QLatin1Char(';'));
+    if (songKey_.isEmpty() || v.size() != 4) return false;
+    setSetup(v[0], v[1].toInt());
+    {
+        std::lock_guard l(m_);
+        filterPrograms_ = v[2] == QLatin1String("1");
+        filterMixer_ = v[3] == QLatin1String("1");
+        applyFilter();
+    }
+    songRemembered_ = true;
+    emit setupChanged();
+    return true;
+}
+
+void PlayerController::decideSetup(const QString& kind, int multi, bool remember) {
+    setupPending_ = false;
+    setSetup(kind, multi);  // anche la voce della scaletta, se il brano viene da lì
+    songRemembered_ = remember;
+    if (remember) rememberSong();
+    else QSettings().remove(QStringLiteral("player/songs/") + songKey_);
+    AppLog::event(AppLog::Level::Info, QStringLiteral("player"), QStringLiteral("player.setup_decided"),
+                  {{QStringLiteral("kind"), setupKind_}, {QStringLiteral("suggested"), suggestion_.value(QStringLiteral("kind")).toString()},
+                   {QStringLiteral("remember"), remember}});
+    emit setupChanged();
+    if (setupOnOpen_ && setupKind_ != QStringLiteral("none") && midi_->online()) applySetup();
+}
+
+// Suoni del brano: il SysEx S90 ES (edit buffer e Parameter Change, mai la memoria) che il file manda
+// prima della prima nota, subito, così il multi è pronto anche partendo da metà brano
+void PlayerController::sendSongSetup() {
+    if (!song_) return;
+    std::uint32_t firstNote = song_->length_ticks;
+    for (const auto& e : song_->events)
+        if (e.data.size() == 3 && (e.data[0] & 0xF0) == 0x90 && e.data[2]) {
+            firstNote = e.tick;
+            break;
+        }
+    auto list = std::make_shared<std::vector<s90es::Bytes>>();
+    const auto dev = std::uint8_t(midi_->deviceNumber() - 1);
+    for (const auto& e : song_->events) {
+        if (e.tick > firstNote) break;
+        if (e.data.empty() || e.data[0] != 0xF0) continue;
+        const auto c = s90es::classify_sysex(ByteView(e.data.data(), e.data.size())).cls;
+        if (c == SysexClass::S90EditBuffer || c == SysexClass::S90Parameter)
+            list->push_back(s90es::with_device(ByteView(e.data.data(), e.data.size()), dev));
+    }
+    // Un messaggio ogni 25 ms; la catena tiene viva la funzione solo finché ci sono messaggi
+    auto step = std::make_shared<std::function<void(std::size_t)>>();
+    *step = [this, list, w = std::weak_ptr<std::function<void(std::size_t)>>(step)](std::size_t i) {
+        if (i >= list->size()) return;
+        sendMessage(ByteView((*list)[i].data(), (*list)[i].size()));
+        if (auto s = w.lock()) QTimer::singleShot(25, this, [s, i] { (*s)(i + 1); });
+    };
+    (*step)(0);
 }
 
 void PlayerController::setSetupOnOpen(bool on) {
@@ -847,7 +1033,9 @@ void PlayerController::moveInChain(int i, int delta) {
     emit chainChanged();
 }
 
-bool PlayerController::openChainEntry(int i) {
+bool PlayerController::openChainEntry(int i) { return openChainEntry(i, false); }
+
+bool PlayerController::openChainEntry(int i, bool automatic) {
     if (i < 0 || i >= int(chain_.size())) return false;
     const Entry e = chain_[std::size_t(i)];
     if (setupOnOpen_ && e.setup != QStringLiteral("none")) dropFootprint(QStringLiteral("next_setup"));
@@ -855,17 +1043,25 @@ bool PlayerController::openChainEntry(int i) {
     chainIndex_ = i;
     chain_[std::size_t(i)].played = true;
     if (song_) chain_[std::size_t(i)].ms = song_->length_ms();
-    setupKind_ = e.setup;
-    setupMulti_ = e.multi;
-    {
-        std::lock_guard l(m_);
-        filterPrograms_ = e.filterPrograms;
-        filterMixer_ = e.filterMixer;
-        applyFilter();
+    if (e.decided) {
+        // La scelta della scaletta vale per questa voce, anche se il file ne ha una sua
+        const bool keep = songRemembered_;
+        songRemembered_ = false;  // non riscrivere quella del file
+        setSetup(e.setup, e.multi);
+        {
+            std::lock_guard l(m_);
+            filterPrograms_ = e.filterPrograms;
+            filterMixer_ = e.filterMixer;
+            applyFilter();
+        }
+        songRemembered_ = keep;
+        setupPending_ = false;
+    } else if (setupPending_ && automatic) {
+        setupPending_ = false;  // durante la serata nessuna finestra: vale la scelta consigliata
     }
     emit setupChanged();
     emit chainChanged();
-    if (setupOnOpen_) applySetup();
+    if (setupOnOpen_ && !setupPending_) applySetup();
     return true;
 }
 
@@ -912,7 +1108,8 @@ void PlayerController::saveChainAuto() {
                                  {QStringLiteral("setup"), e.setup},
                                  {QStringLiteral("multi"), e.multi},
                                  {QStringLiteral("filterPrograms"), e.filterPrograms},
-                                 {QStringLiteral("filterMixer"), e.filterMixer}});
+                                 {QStringLiteral("filterMixer"), e.filterMixer},
+                                 {QStringLiteral("decided"), e.decided}});
     QFile f(chainFile());
     if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
         say(tr("Cannot save the set list to %1.").arg(f.fileName()));
@@ -938,6 +1135,7 @@ void PlayerController::loadChainAuto() {
         e.multi = std::clamp(o.value(QStringLiteral("multi")).toInt(), 0, 127);
         e.filterPrograms = o.value(QStringLiteral("filterPrograms")).toBool(e.setup == QStringLiteral("multi"));
         e.filterMixer = o.value(QStringLiteral("filterMixer")).toBool(false);
+        e.decided = o.value(QStringLiteral("decided")).toBool(e.setup != QStringLiteral("none"));
         e.ms = songLength(e.path);
         if (!e.path.isEmpty()) chain_.push_back(e);
     }

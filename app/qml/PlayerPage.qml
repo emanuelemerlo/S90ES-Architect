@@ -194,6 +194,13 @@ Item {
         }
     }
 
+    // Suoni del brano alla prima apertura (MPL-22)
+    SongSetupDialog { id: songSetup }
+    Connections {
+        target: player
+        function onSetupChanged() { if (player.setupPending && !songSetup.visible) songSetup.open() }
+    }
+
     FileDialog {
         id: openDlg
         title: qsTr("Open a MIDI file")
@@ -566,9 +573,9 @@ Item {
                             id: kind
                             Layout.preferredWidth: 300
                             Layout.minimumWidth: 300
-                            model: [qsTr("Leave the instrument as it is"), qsTr("GM (Multi mode, GM System On)"), qsTr("A Multi of the instrument")]
-                            currentIndex: player.setupKind === "gm" ? 1 : player.setupKind === "multi" ? 2 : 0
-                            onActivated: function(i) { player.setSetup(["none", "gm", "multi"][i], player.setupMulti) }
+                            model: [qsTr("Leave the instrument as it is"), qsTr("GM (Multi mode, GM System On)"), qsTr("A Multi of the instrument"), qsTr("The song's own sounds (S90 ES)")]
+                            currentIndex: Math.max(0, ["none", "gm", "multi", "song"].indexOf(player.setupKind))
+                            onActivated: function(i) { player.setSetup(["none", "gm", "multi", "song"][i], player.setupMulti) }
                         }
                         // Sempre al loro posto (nascondere e mostrare dentro una pagina nascosta confonde il layout):
                         // spenti finché non si sceglie un Multi
