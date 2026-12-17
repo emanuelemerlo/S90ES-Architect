@@ -127,9 +127,9 @@ The ⚙ menu also opens **About S90ES Architect**: version, credits, font licens
 
 ![About](img/en/informazioni.png){ .schermata }
 
-## Instrument settings (UTILITY)
+## Instrument settings
 
-The general settings of the S90 ES, those that on the instrument are under [UTILITY]. They open with the panel's [UTILITY] button, with **⚙ › Instrument settings (UTILITY)…** or with ++ctrl+u++. When it opens, the app reads them from the instrument; every change is sent at once.
+The general settings of the S90 ES, those that on the instrument are under [UTILITY]. They open with the panel's [UTILITY] button, with **⚙ › Instrument settings…** or with ++ctrl+u++. When it opens, the app reads them from the instrument; every change is sent at once.
 
 The window takes up almost the whole screen and shows **all the sections together**, in columns: on a 1080p screen everything is visible without scrolling. A long section continues in the next column ("continued"). The buttons at the top (**All**, **General**, **MIDI**, **Controllers**, **Master EQ and effect**) show a single section. The value sits next to its control. Hovering the name of a setting tells you what it does.
 

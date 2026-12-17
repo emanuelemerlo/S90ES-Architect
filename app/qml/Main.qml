@@ -109,7 +109,7 @@ ApplicationWindow {
                     MenuEntry { text: qsTr("Manual"); keys: "F1"; onTriggered: win.openManual() }
                     MenuSeparator { contentItem: Rectangle { implicitHeight: 1; color: Theme.border } }
                     MenuEntry { text: qsTr("Application settings…"); keys: win.keyText("Ctrl+,"); onTriggered: settingsDlg.open() }
-                    MenuEntry { text: qsTr("Instrument settings (UTILITY)…"); keys: win.keyText("Ctrl+U"); onTriggered: instrDlg.open() }
+                    MenuEntry { text: qsTr("Instrument settings…"); keys: win.keyText("Ctrl+U"); onTriggered: instrDlg.open() }
                     MenuEntry { text: qsTr("MIDI connection…"); keys: win.keyText("Ctrl+Shift+M"); onTriggered: conn.openWithCurrent() }
                     MenuEntry { text: qsTr("Panic"); keys: win.keyText("Ctrl+."); onTriggered: player.panic() }
                     MenuSeparator { contentItem: Rectangle { implicitHeight: 1; color: Theme.border } }

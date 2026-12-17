@@ -58,7 +58,7 @@ flowchart LR
 | ++f1++ | Il manuale, alla pagina della scheda in uso |
 | ++ctrl+1++ … ++ctrl+5++ | Le schede: Tastiera, Editor, Librarian, Catalogo Suoni, MIDI Player |
 | ++ctrl+comma++ | Impostazioni dell'applicazione |
-| ++ctrl+u++ | Impostazioni dello strumento (UTILITY) |
+| ++ctrl+u++ | Impostazioni dello strumento |
 | ++ctrl+shift+m++ | Collegamento MIDI |
 | ++ctrl+z++, ++ctrl+y++ | Annulla e ripeti (editor, Librarian, impostazioni dello strumento) |
 | ++ctrl+f++ | Cerca nel Librarian |

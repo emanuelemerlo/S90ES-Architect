@@ -1915,4 +1915,10 @@ IT = {
     "The application follows these channels: it selects programs on the receive channel and plays the keyboard on the transmit channel.": "L'applicazione segue questi canali: sceglie i programmi sul canale di ricezione e suona la tastiera sul canale di trasmissione.",
     "Read when the song stops": "Si legge allo Stop del brano",
     "Mode changed by the app: %1": "Modo cambiato dall'app: %1",
+    "Folder": "Cartella",
+    "This session": "Questa sessione",
+    "Copy": "Copia",
+    "Save…": "Salva…",
+    "Instrument settings…": "Impostazioni dello strumento…",
+    "Tests": "Prove",
 }

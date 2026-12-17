@@ -58,7 +58,7 @@ flowchart LR
 | ++f1++ | The manual, at the page of the tab in use |
 | ++ctrl+1++ … ++ctrl+5++ | The tabs: Keyboard, Editor, Librarian, Sound catalogue, MIDI Player |
 | ++ctrl+comma++ | Application settings |
-| ++ctrl+u++ | Instrument settings (UTILITY) |
+| ++ctrl+u++ | Instrument settings |
 | ++ctrl+shift+m++ | MIDI connection |
 | ++ctrl+z++, ++ctrl+y++ | Undo and redo (editors, Librarian, instrument settings) |
 | ++ctrl+f++ | Search in the Librarian |

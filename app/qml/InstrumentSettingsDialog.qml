@@ -179,7 +179,7 @@ Popup {
             Layout.fillWidth: true; Layout.leftMargin: 16; Layout.rightMargin: 16; Layout.topMargin: 10; Layout.bottomMargin: 8
             spacing: 8
             Image { source: "qrc:/qt/qml/S90ES/resources/icons/strumento.svg"; sourceSize.width: 48; sourceSize.height: 48; Layout.preferredWidth: 24; Layout.preferredHeight: 24; visible: appSettings.tabIcons }
-            Text { text: qsTr("Instrument settings (UTILITY)"); color: Theme.text; font.pixelSize: 16; font.bold: true }
+            Text { text: qsTr("Instrument settings"); color: Theme.text; font.pixelSize: 16; font.bold: true }
             Item { implicitWidth: 8 }
             // Sezioni: tutte insieme oppure una
             Repeater {
