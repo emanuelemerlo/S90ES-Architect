@@ -92,7 +92,7 @@ Con [TRACK SELECT] acceso, i tasti numerici 1–16 scelgono il **canale della ta
 
 In **PERFORM** e **MULTI**, con [MUTE] acceso, i tasti numerici zittiscono e riattivano le parti: LED acceso = la parte suona.
 
-[UTILITY] apre le [impostazioni dello strumento](impostazioni.md#impostazioni-dello-strumento-utility), come sullo strumento; il display mostra «Impostazioni dello strumento». Scegli un altro modo per tornare a suonare.
+[UTILITY] apre le [impostazioni dello strumento](impostazioni.md#impostazioni-dello-strumento), come sullo strumento; il display mostra «Impostazioni dello strumento». Scegli un altro modo per tornare a suonare.
 
 I LED hanno i due colori dello strumento: **verdi** quelli dei modi (VOICE, PERFORM, MULTI), dei banchi, dei gruppi A–H e delle funzioni dei control slider; **arancioni** tutti gli altri (MASTER, UTILITY, FILE, EDIT, JOB, STORE, REMOTE, EFFECT BYPASS, ARPEGGIO, CATEGORY SEARCH, TRACK SELECT, MUTE/SOLO e i tasti 1–16).
 
