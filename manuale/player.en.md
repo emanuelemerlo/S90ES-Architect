@@ -37,7 +37,7 @@ The ruler shows the **bars**, the **time signature changes** (for example `3/4`,
 | Set the loop | Drag the **A** and **B** handles: they snap to the nearest bar and the loop switches on. Or **A here** and **B here** at the current bar, or **4 bars from here**. |
 | Switch the loop on and off | **Loop**. Next to it, the bars it covers. |
 
-The handles are large on purpose, for touch on a tablet.
+The handles are large on purpose, for touch on a tablet. When a song opens, **A** is at the start and **B** at the end: the range is the whole song. A's label sits left of its line and B's to the right, so they do not cover each other. Going back to a song already opened in the session brings back its range; the loop starts off.
 
 When the loop goes round, the player does not send bank and program again if they have not changed, so the instrument does not reload the voice at every repeat.
 

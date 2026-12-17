@@ -206,14 +206,22 @@ bool PlayerController::open(const QUrl& file) {
         if (player_ && run_ == Run::Playing) send(player_->silence());
         run_ = Run::Stopped;
         player_.reset();
+        // L'intervallo A-B resta legato al brano per la sessione: tornando a un brano si ritrova il suo
+        if (song_ && !path_.isEmpty()) loops_[path_] = {loopA_, loopB_};
         song_ = std::move(song);
         player_ = std::make_unique<Player>(*song_);
         parked_ = 0;
         player_->set_transpose(transpose_);
         player_->set_clock(clockOut_);
         applyFilter();
+        // Di partenza l'intervallo è tutto il brano: A all'inizio, B alla fine (prima erano le misure 1-4,
+        // e le maniglie sembravano un intervallo già scelto)
         loopA_ = 1;
-        loopB_ = std::min(5, bars() + 1);
+        loopB_ = bars() + 1;
+        if (auto it = loops_.find(path); it != loops_.end()) {
+            loopA_ = std::clamp(it->second.first, 1, bars());
+            loopB_ = std::clamp(it->second.second, loopA_ + 1, bars() + 1);
+        }
         loopOn_ = false;
         applyLoop();
         const auto& s = *song_;

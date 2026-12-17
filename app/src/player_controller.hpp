@@ -18,6 +18,7 @@
 #include <chrono>
 #include <condition_variable>
 #include <functional>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -236,6 +237,7 @@ private:
     int tempo_ = 100, transpose_ = 0;
     bool loopOn_ = false;
     int loopA_ = 1, loopB_ = 5;
+    std::map<QString, std::pair<int, int>> loops_;  // intervallo A-B di ogni brano aperto, per la sessione
     bool sysexAsk_ = false, sysexSend_ = false;
     QString setupKind_ = QStringLiteral("none");
     int setupMulti_ = 0;

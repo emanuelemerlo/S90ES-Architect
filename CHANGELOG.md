@@ -4,6 +4,7 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 ## 1.0.0-beta.3 — 17 December 2026
 
+- MIDI Player: when a song opens, the A and B handles are at its start and end (they looked like a range already chosen); A's label sits left of its line and B's right, so they never overlap; each song keeps its range for the session.
 - The app notices MASTER chosen on the instrument also when the instrument transmits nothing (a master that recalls the program already chosen) or answers with the recalled multi or performance.
 - Importing into the sound catalogue: when the same file, identical byte for byte, is in more than one subfolder, only one copy of each is selected; **Choose…** lets you decide which.
 - Sound catalogue: **Consolidate…** finds files imported more than once, identical byte for byte, and lets you choose which ones to take out; they go to the catalogue **bin** with the folders left empty, and can be put back. The bin empties itself after 60 days (Settings › Sound catalogue) or by hand.

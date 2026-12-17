@@ -489,6 +489,7 @@ ApplicationWindow {
                     player.addToChain(["file://" + t[1], "file://" + t[1]]); player.openChainEntry(0); player.setSetup("multi", 4); player.keyboardChannel = 0; player.clockOut = true; player.play()
                     playerStop.interval = Number(t[3] || 9000); playerStop.start()
                 }
+                if (t[2] === "ab-near") player.setLoop(Number(t[3] || 1), Number(t[3] || 1) + 1)
                 if (t[2] === "play") { player.setLoop(2, 4); player.loopOn = true; player.setMute(9, true); player.play(); playerStop.interval = Number(t[3] || 3000); playerStop.start() }
                 // Ripristino allo Stop (MPL-21): GM, lettura del multi, Play, Stop, poi Panic da fermo
                 if (t[2] === "setupplay") { player.setSetup("gm", 0); player.applySetup(); playerStart.stopAfter = Number(t[3] || 3000); playerStart.start() }

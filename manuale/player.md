@@ -37,7 +37,7 @@ Il righello mostra le **misure**, i **cambi di metro** (per esempio `3/4`, in ve
 | Impostare il loop | Trascina le maniglie **A** e **B**: scattano alla misura più vicina e il loop si accende. Oppure **A qui** e **B qui** alla misura corrente, o **4 misure da qui**. |
 | Accendere e spegnere il loop | **Loop**. Accanto, le misure comprese. |
 
-Le maniglie sono grandi apposta, per il tocco su un tablet.
+Le maniglie sono grandi apposta, per il tocco su un tablet. All'apertura di un brano **A** è all'inizio e **B** alla fine: il tratto è tutto il brano. L'etichetta di A sta a sinistra della sua linea e quella di B a destra, così non si coprono. Tornando a un brano già aperto nella sessione si ritrova il suo intervallo; il loop riparte spento.
 
 Al giro del loop il player non rimanda banco e programma se non sono cambiati, così lo strumento non ricarica la voce a ogni ripetizione.
 

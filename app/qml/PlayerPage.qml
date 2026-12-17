@@ -90,6 +90,20 @@ Item {
             return 128
         }
         readonly property real shownAt: preview >= 0 ? preview : player.progress
+        // Maniglie: A a sinistra della sua linea, B a destra, così non si coprono; vicino ai bordi, dove
+        // non c'è posto, si affiancano (la linea resta sulla misura giusta)
+        readonly property real handleW: 40
+        readonly property real aPx: (dragEdge === 1 ? dragAt : player.loopAAt) * width
+        readonly property real bPx: (dragEdge === 2 ? dragAt : player.loopBAt) * width
+        readonly property var handleX: {
+            var w = handleW, gap = 2
+            var a = Math.max(0, Math.min(width - w, aPx - w)), b = Math.max(0, Math.min(width - w, bPx))
+            if (b < a + w + gap) {
+                if (a + 2 * w + gap <= width) b = a + w + gap
+                else { b = width - w; a = b - w - gap }
+            }
+            return [a, b]
+        }
         Accessible.role: Accessible.Slider
         Accessible.name: qsTr("Position in the song")
 
@@ -145,14 +159,15 @@ Item {
                 readonly property bool isA: modelData === 1
                 readonly property real at: rl.dragEdge === modelData ? rl.dragAt : (isA ? player.loopAAt : player.loopBAt)
                 visible: player.loaded
-                width: 40; height: 44; radius: 6
-                x: Math.max(0, Math.min(rl.width - width, at * rl.width - width / 2))
+                width: rl.handleW; height: 44; radius: 6
+                x: rl.handleX[isA ? 0 : 1]
                 y: 54
                 color: player.loopOn ? Theme.accent : Theme.surface2
                 border.color: Theme.accent
                 Accessible.role: Accessible.Button
                 Accessible.name: isA ? qsTr("Loop start (A): drag to a bar") : qsTr("Loop end (B): drag to a bar")
-                Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: -18; width: 2; height: 18; color: Theme.accent }
+                // Asta dalla barra alla maniglia, sulla misura (anche quando la maniglia è spostata di lato)
+                Rectangle { x: hd.at * rl.width - hd.x - 1; y: -18; width: 2; height: 18; color: Theme.accent }
                 Column {
                     anchors.centerIn: parent
                     Text { anchors.horizontalCenter: parent.horizontalCenter; text: hd.isA ? "A" : "B"; font.bold: true; color: player.loopOn ? Theme.accentText : Theme.text }
