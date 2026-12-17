@@ -1877,4 +1877,12 @@ IT = {
     "Remember for this song": "Ricorda per questo brano",
     "Use this choice": "Usa questa scelta",
     "The instrument is set at the first Play (or now, with «When the song is opened»). You can change this later in Sounds of the song.": "Lo strumento si imposta al primo Play (o subito, con «All'apertura del brano»). Puoi cambiare la scelta dopo in Suoni del brano.",
+    "Double-click starts the song": "Il doppio clic fa partire il brano",
+    "Double-click (or double-tap) a song to open and play it. You can also drop MIDI files here.": "Doppio clic (o doppio tocco) su un brano per aprirlo e suonarlo. Puoi anche trascinare qui i file MIDI.",
+    "Stops and closes the song; the set list does not change": "Ferma e chiude il brano; la scaletta non cambia",
+    "The demo songs could not be copied to %1.": "Non è stato possibile copiare i brani dimostrativi in %1.",
+    "Demo songs added: music by JayB (www.jaybmusic.net), adapted to the S90 ES factory voices.": "Brani dimostrativi aggiunti: musica di JayB (www.jaybmusic.net), adattata alle voci di fabbrica dell'S90 ES.",
+    "Add the demo songs": "Aggiungi i brani dimostrativi",
+    "Spectrums and The Cleansing by JayB (www.jaybmusic.net), adapted to the S90 ES factory voices": "Spectrums e The Cleansing di JayB (www.jaybmusic.net), adattati alle voci di fabbrica dell'S90 ES",
+    "Demo songs: Spectrums and The Cleansing by JayB (www.jaybmusic.net), by courtesy of the author. Adapted to play with the S90 ES factory voices; JayB's versions play with his custom voices.": "Brani dimostrativi: Spectrums e The Cleansing di JayB (www.jaybmusic.net), per gentile concessione dell'autore. Adattati per suonare con le voci di fabbrica dell'S90 ES; le versioni di JayB suonano con le sue voci personalizzate.",
 }

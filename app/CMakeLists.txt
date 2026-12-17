@@ -131,6 +131,8 @@ qt_add_qml_module(s90es-architect
     resources/option_help.json
     resources/arp_types.json
     resources/effect_names.json
+    resources/demo/jayb_spectrums.mid
+    resources/demo/jayb_the_cleansing.mid
     resources/fonts/RobotoCondensed-Bold.ttf
     resources/fonts/VT323-Regular.ttf
     resources/fonts/MrDafoe-Regular.ttf

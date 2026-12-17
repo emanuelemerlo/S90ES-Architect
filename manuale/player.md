@@ -101,6 +101,10 @@ La colonna dei **Canali**, accanto alla scaletta, mostra per ogni canale usato i
 
 ## La scaletta
 
+Con la scaletta vuota, **Aggiungi i brani dimostrativi** (anche dal menu ⋯) aggiunge *Spectrums* e *The Cleansing* di [JayB](https://www.jaybmusic.net), per gentile concessione dell'autore. Sono adattati per suonare con le voci di fabbrica dell'S90 ES; le versioni di JayB suonano con le sue voci personalizzate.
+
+Il doppio clic (o doppio tocco) su un brano lo apre e lo fa partire; con **Il doppio clic fa partire il brano** spento lo apre soltanto. Togliendo dalla scaletta il brano aperto, il player lo chiude. **Chiudi**, accanto ad **Apri…**, chiude il brano aperto senza toccare la scaletta.
+
 A sinistra, la **scaletta**: i brani da suonare in ordine, ognuno con i suoi suoni.
 
 | Per | Fai così |

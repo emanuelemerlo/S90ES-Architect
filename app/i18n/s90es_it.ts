@@ -33,57 +33,62 @@
       <translation>Qt (LGPL), libremidi (BSD), Monocypher (BSD); font Roboto Condensed (Apache), VT323, Mr Dafoe e Montserrat (OFL). Tabelle dei parametri dalla Data List Yamaha S90 ES.</translation>
     </message>
     <message>
-      <location filename="../qml/AboutDialog.qml" line="90" />
+      <location filename="../qml/AboutDialog.qml" line="89" />
+      <source>Demo songs: Spectrums and The Cleansing by JayB (www.jaybmusic.net), by courtesy of the author. Adapted to play with the S90 ES factory voices; JayB's versions play with his custom voices.</source>
+      <translation>Brani dimostrativi: Spectrums e The Cleansing di JayB (www.jaybmusic.net), per gentile concessione dell'autore. Adattati per suonare con le voci di fabbrica dell'S90 ES; le versioni di JayB suonano con le sue voci personalizzate.</translation>
+    </message>
+    <message>
+      <location filename="../qml/AboutDialog.qml" line="92" />
       <source>Yamaha and S90 ES are trademarks of Yamaha Corporation; this application is not affiliated with Yamaha.</source>
       <translation>Yamaha e S90 ES sono marchi di Yamaha Corporation; questa applicazione non è affiliata a Yamaha.</translation>
     </message>
     <message>
-      <location filename="../qml/AboutDialog.qml" line="98" />
+      <location filename="../qml/AboutDialog.qml" line="100" />
       <source>What S90ES Architect does</source>
       <translation>Che cosa fa S90ES Architect</translation>
     </message>
     <message>
-      <location filename="../qml/AboutDialog.qml" line="164" />
+      <location filename="../qml/AboutDialog.qml" line="166" />
       <source>Editor · librarian for the Yamaha S90 ES</source>
       <translation>Editor · librarian per Yamaha S90 ES</translation>
     </message>
     <message>
-      <location filename="../qml/AboutDialog.qml" line="170" />
+      <location filename="../qml/AboutDialog.qml" line="172" />
       <source>Version %1</source>
       <translation>Versione %1</translation>
     </message>
     <message>
-      <location filename="../qml/AboutDialog.qml" line="171" />
+      <location filename="../qml/AboutDialog.qml" line="173" />
       <source>non-commercial</source>
       <translation>uso non commerciale</translation>
     </message>
     <message>
-      <location filename="../qml/AboutDialog.qml" line="207" />
+      <location filename="../qml/AboutDialog.qml" line="209" />
       <source>Project on GitHub</source>
       <translation>Progetto su GitHub</translation>
     </message>
     <message>
-      <location filename="../qml/AboutDialog.qml" line="208" />
+      <location filename="../qml/AboutDialog.qml" line="210" />
       <source>Manual</source>
       <translation>Manuale</translation>
     </message>
     <message>
-      <location filename="../qml/AboutDialog.qml" line="209" />
+      <location filename="../qml/AboutDialog.qml" line="211" />
       <source>License</source>
       <translation>Licenza</translation>
     </message>
     <message>
-      <location filename="../qml/AboutDialog.qml" line="210" />
+      <location filename="../qml/AboutDialog.qml" line="212" />
       <source>Report a problem…</source>
       <translation>Segnala un problema…</translation>
     </message>
     <message>
-      <location filename="../qml/AboutDialog.qml" line="211" />
+      <location filename="../qml/AboutDialog.qml" line="213" />
       <source>Check for updates…</source>
       <translation>Cerca aggiornamenti…</translation>
     </message>
     <message>
-      <location filename="../qml/AboutDialog.qml" line="213" />
+      <location filename="../qml/AboutDialog.qml" line="215" />
       <source>Close</source>
       <translation>Chiudi</translation>
     </message>
@@ -4746,7 +4751,7 @@
       <translation>Riapri</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="763" />
+      <location filename="../qml/Main.qml" line="766" />
       <source>Choose a sound in the Catalogue and press Edit: it opens in the editor. Undo there goes back to the previous one.</source>
       <translation>Scegli un suono nel Catalogo e premi Modifica: si apre nell'editor. Lì Annulla torna a quello di prima.</translation>
     </message>
@@ -4775,7 +4780,7 @@
       <translation>Licenza</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="690" />
+      <location filename="../qml/Main.qml" line="693" />
       <source>The manual could not be opened</source>
       <translation>Non è stato possibile aprire il manuale</translation>
     </message>
@@ -6978,22 +6983,22 @@
   <context>
     <name>PlayerController</name>
     <message>
-      <location filename="../src/player_controller.cpp" line="194" />
+      <location filename="../src/player_controller.cpp" line="195" />
       <source>Cannot open %1.</source>
       <translation>Impossibile aprire %1.</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="203" />
+      <location filename="../src/player_controller.cpp" line="204" />
       <source>%1 is not a MIDI file that can be played: %2</source>
       <translation>%1 non è un file MIDI che si può suonare: %2</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="269" />
+      <location filename="../src/player_controller.cpp" line="270" />
       <source>Format %1 · %2 · %3 · %4 BPM</source>
       <translation>Format %1 · %2 · %3 · %4 BPM</translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/player_controller.cpp" line="271" />
+      <location filename="../src/player_controller.cpp" line="272" />
       <source>%n track(s)</source>
       <translation>
         <numerusform>%n traccia</numerusform>
@@ -7001,7 +7006,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/player_controller.cpp" line="273" />
+      <location filename="../src/player_controller.cpp" line="274" />
       <source>%n note(s)</source>
       <translation>
         <numerusform>%n nota</numerusform>
@@ -7009,17 +7014,17 @@
       </translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="312" />
+      <location filename="../src/player_controller.cpp" line="313" />
       <source>Drums (GM convention)</source>
       <translation>Batteria (convenzione GM)</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="314" />
+      <location filename="../src/player_controller.cpp" line="315" />
       <source>Bank %1/%2 · Program %3</source>
       <translation>Banco %1/%2 · Programma %3</translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/player_controller.cpp" line="333" />
+      <location filename="../src/player_controller.cpp" line="334" />
       <source>%n message(s) for the S90 ES</source>
       <translation>
         <numerusform>%n messaggio per l'S90 ES</numerusform>
@@ -7027,7 +7032,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/player_controller.cpp" line="334" />
+      <location filename="../src/player_controller.cpp" line="335" />
       <source> (%n write(s) to user memory)</source>
       <translation>
         <numerusform> (%n scrive nella memoria utente)</numerusform>
@@ -7035,7 +7040,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/player_controller.cpp" line="337" />
+      <location filename="../src/player_controller.cpp" line="338" />
       <source>%n universal (GM On, Master Volume), sent</source>
       <translation>
         <numerusform>%n universale (GM On, Master Volume), inviato</numerusform>
@@ -7043,7 +7048,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/player_controller.cpp" line="343" />
+      <location filename="../src/player_controller.cpp" line="344" />
       <source>%n for other instruments, not sent</source>
       <translation>
         <numerusform>%n per altri strumenti, non inviato</numerusform>
@@ -7051,7 +7056,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/player_controller.cpp" line="344" />
+      <location filename="../src/player_controller.cpp" line="345" />
       <source>%n for other instruments (%1), not sent</source>
       <translation>
         <numerusform>%n per altri strumenti (%1), non inviato</numerusform>
@@ -7059,102 +7064,112 @@
       </translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="346" />
+      <location filename="../src/player_controller.cpp" line="347" />
       <source>SysEx in the file: %1.</source>
       <translation>SysEx nel file: %1.</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="370" />
+      <location filename="../src/player_controller.cpp" line="371" />
       <source>No song is open.</source>
       <translation>Nessun brano aperto.</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="379" />
+      <location filename="../src/player_controller.cpp" line="380" />
       <source>Cannot write %1.</source>
       <translation>Impossibile scrivere %1.</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="383" />
+      <location filename="../src/player_controller.cpp" line="384" />
       <source>Saved %1 in Format 0: copy it to a USB stick and play it in the instrument's Sequence Play mode.</source>
       <translation>%1 salvato in Format 0: copialo su una penna USB e suonalo nel modo Sequence Play dello strumento.</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="408" />
+      <location filename="../src/player_controller.cpp" line="409" />
       <source>No other output is chosen (MIDI connection › auxiliary output): playback runs, but nothing is heard.</source>
       <translation>Nessun'altra uscita scelta (Collegamento MIDI › uscita ausiliaria): la riproduzione va avanti, ma non si sente niente.</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="504" />
+      <location filename="../src/player_controller.cpp" line="505" />
       <source>Panic: All Sound Off, All Notes Off and Reset All Controllers sent on the 16 channels.</source>
       <translation>Panic: All Sound Off, All Notes Off e Reset All Controllers inviati sui 16 canali.</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="673" />
+      <location filename="../src/player_controller.cpp" line="674" />
       <source>A MIDI operation is in progress. Wait until it finishes.</source>
       <translation>È in corso un'operazione MIDI: aspetta che finisca.</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="748" />
+      <location filename="../src/player_controller.cpp" line="749" />
       <source>The song's own sounds: Multi mode and the song's S90 ES data</source>
       <translation>Suoni del brano: modo Multi e i dati S90 ES del brano</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="808" />
+      <location filename="../src/player_controller.cpp" line="809" />
       <source>Instrument set: Multi mode and the song's own sounds.</source>
       <translation>Strumento impostato: modo Multi e i suoni del brano.</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="889" />
+      <location filename="../src/player_controller.cpp" line="890" />
       <source>The file carries its own Multi for the S90 ES: it plays as its author made it.</source>
       <translation>Il file porta un suo Multi per l'S90 ES: suona come l'ha fatto l'autore.</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="890" />
+      <location filename="../src/player_controller.cpp" line="891" />
       <source>The file carries settings for the S90 ES.</source>
       <translation>Il file porta impostazioni per l'S90 ES.</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="891" />
+      <location filename="../src/player_controller.cpp" line="892" />
       <source>The file chooses voices of the S90 ES banks.</source>
       <translation>Il file sceglie voci dei banchi dell'S90 ES.</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="894" />
+      <location filename="../src/player_controller.cpp" line="895" />
       <source>The file is a GM (or XG) song: it chooses General MIDI sounds.</source>
       <translation>Il file è un brano GM (o XG): sceglie suoni General MIDI.</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="894" />
+      <location filename="../src/player_controller.cpp" line="895" />
       <source>The file chooses its sounds with General MIDI program numbers.</source>
       <translation>Il file sceglie i suoi suoni con i numeri di programma General MIDI.</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="897" />
+      <location filename="../src/player_controller.cpp" line="898" />
       <source>The file does not choose any sound: it plays on the Multi you choose.</source>
       <translation>Il file non sceglie nessun suono: suona sul Multi che scegli.</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="1342" />
+      <location filename="../src/player_controller.cpp" line="1104" />
+      <source>The demo songs could not be copied to %1.</source>
+      <translation>Non è stato possibile copiare i brani dimostrativi in %1.</translation>
+    </message>
+    <message>
+      <location filename="../src/player_controller.cpp" line="1105" />
+      <source>Demo songs added: music by JayB (www.jaybmusic.net), adapted to the S90 ES factory voices.</source>
+      <translation>Brani dimostrativi aggiunti: musica di JayB (www.jaybmusic.net), adattata alle voci di fabbrica dell'S90 ES.</translation>
+    </message>
+    <message>
+      <location filename="../src/player_controller.cpp" line="1418" />
       <source>the multi as it was before the song</source>
       <translation>il multi com'era prima del brano</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="1354" />
+      <location filename="../src/player_controller.cpp" line="1430" />
       <source>The multi as it was before the song could not be sent back: %1</source>
       <translation>Non è stato possibile rimandare il multi com'era prima del brano: %1</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="1356" />
+      <location filename="../src/player_controller.cpp" line="1432" />
       <source>Controllers reset. Volume, pan, effect sends and voices of the parts could not be put back: the instrument's multi has not been read yet.</source>
       <translation>Controller rimessi a riposo. Volume, pan, mandate agli effetti e voci delle parti non si possono rimettere: il multi dello strumento non è ancora stato letto.</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="409" />
+      <location filename="../src/player_controller.cpp" line="410" />
       <source>The instrument is not connected: playback runs, but nothing is heard.</source>
       <translation>Lo strumento non è collegato: la riproduzione va avanti, ma non si sente nulla.</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="169" />
+      <location filename="../src/player_controller.cpp" line="170" />
       <source>MIDI output failed; playback stopped.</source>
       <translation>Invio MIDI non riuscito: riproduzione interrotta.</translation>
     </message>
@@ -7163,44 +7178,44 @@
       <translation>Panic: All Notes Off e Reset All Controllers inviati sui 16 canali.</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="746" />
+      <location filename="../src/player_controller.cpp" line="747" />
       <source>GM: Multi mode and GM System On (parts 1–16 on channels 1–16)</source>
       <translation>GM: modo Multi e GM System On (parti 1–16 sui canali 1–16)</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="747" />
-      <location filename="../src/player_controller.cpp" line="812" />
-      <location filename="../src/player_controller.cpp" line="991" />
+      <location filename="../src/player_controller.cpp" line="748" />
+      <location filename="../src/player_controller.cpp" line="813" />
+      <location filename="../src/player_controller.cpp" line="997" />
       <source>Multi USER %1</source>
       <translation>Multi USER %1</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="749" />
+      <location filename="../src/player_controller.cpp" line="750" />
       <source>Leave the instrument as it is</source>
       <translation>Lascia lo strumento com'è</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="789" />
+      <location filename="../src/player_controller.cpp" line="790" />
       <source>The instrument is not connected: the song's sounds were not set.</source>
       <translation>Lo strumento non è collegato: i suoni del brano non sono stati impostati.</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="805" />
+      <location filename="../src/player_controller.cpp" line="806" />
       <source>Instrument set: Multi mode and GM System On.</source>
       <translation>Strumento impostato: modo Multi e GM System On.</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="814" />
+      <location filename="../src/player_controller.cpp" line="815" />
       <source>Instrument set: Multi USER %1.</source>
       <translation>Strumento impostato: Multi USER %1.</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="1115" />
+      <location filename="../src/player_controller.cpp" line="1191" />
       <source>Cannot save the set list to %1.</source>
       <translation>Impossibile salvare la scaletta in %1.</translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/player_controller.cpp" line="1177" />
+      <location filename="../src/player_controller.cpp" line="1253" />
       <source>%n song(s)</source>
       <translation>
         <numerusform>%n brano</numerusform>
@@ -7208,12 +7223,12 @@
       </translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="1202" />
+      <location filename="../src/player_controller.cpp" line="1278" />
       <source>Song %1 of %2 · %3 / %4</source>
       <translation>Brano %1 di %2 · %3 / %4</translation>
     </message>
     <message>
-      <location filename="../src/player_controller.cpp" line="1275" />
+      <location filename="../src/player_controller.cpp" line="1351" />
       <source>Only MIDI files (.mid) and set lists (.s90chain) can be dropped here.</source>
       <translation>Qui si possono rilasciare solo file MIDI (.mid) e scalette (.s90chain).</translation>
     </message>
@@ -7221,146 +7236,177 @@
   <context>
     <name>PlayerPage</name>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="206" />
+      <location filename="../qml/PlayerPage.qml" line="209" />
       <source>Open a MIDI file</source>
       <translation>Apri un file MIDI</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="207" />
-      <location filename="../qml/PlayerPage.qml" line="214" />
+      <location filename="../qml/PlayerPage.qml" line="210" />
+      <location filename="../qml/PlayerPage.qml" line="217" />
       <source>MIDI files (*.mid *.MID *.midi *.smf)</source>
       <translation>File MIDI (*.mid *.MID *.midi *.smf)</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="207" />
-      <location filename="../qml/PlayerPage.qml" line="214" />
-      <location filename="../qml/PlayerPage.qml" line="228" />
+      <location filename="../qml/PlayerPage.qml" line="210" />
+      <location filename="../qml/PlayerPage.qml" line="217" />
+      <location filename="../qml/PlayerPage.qml" line="231" />
       <source>All files (*)</source>
       <translation>Tutti i file (*)</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="212" />
+      <location filename="../qml/PlayerPage.qml" line="215" />
       <source>Add songs to the set list</source>
       <translation>Aggiungi brani alla scaletta</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="219" />
+      <location filename="../qml/PlayerPage.qml" line="222" />
       <source>Save for the instrument (Format 0)</source>
       <translation>Salva per lo strumento (Format 0)</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="222" />
+      <location filename="../qml/PlayerPage.qml" line="225" />
       <source>MIDI file Format 0 (*.mid)</source>
       <translation>File MIDI Format 0 (*.mid)</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="227" />
+      <location filename="../qml/PlayerPage.qml" line="230" />
       <source>Open a set list</source>
       <translation>Apri una scaletta</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="228" />
-      <location filename="../qml/PlayerPage.qml" line="236" />
+      <location filename="../qml/PlayerPage.qml" line="231" />
+      <location filename="../qml/PlayerPage.qml" line="239" />
       <source>S90ES Architect set list (*.s90chain)</source>
       <translation>Scaletta di S90ES Architect (*.s90chain)</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="233" />
+      <location filename="../qml/PlayerPage.qml" line="236" />
       <source>Save the set list</source>
       <translation>Salva la scaletta</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="274" />
+      <location filename="../qml/PlayerPage.qml" line="277" />
       <source>Set list</source>
       <translation>Scaletta</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="275" />
+      <location filename="../qml/PlayerPage.qml" line="278" />
       <source>Set list options</source>
       <translation>Opzioni della scaletta</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="278" />
+      <location filename="../qml/PlayerPage.qml" line="281" />
       <source>Open set list…</source>
       <translation>Apri scaletta…</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="279" />
+      <location filename="../qml/PlayerPage.qml" line="282" />
       <source>Save set list as…</source>
       <translation>Salva scaletta con nome…</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="280" />
+      <location filename="../qml/PlayerPage.qml" line="283" />
       <source>New set list</source>
       <translation>Nuova scaletta</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="285" />
+      <location filename="../qml/PlayerPage.qml" line="284" />
+      <location filename="../qml/PlayerPage.qml" line="343" />
+      <source>Add the demo songs</source>
+      <translation>Aggiungi i brani dimostrativi</translation>
+    </message>
+    <message>
+      <location filename="../qml/PlayerPage.qml" line="289" />
       <source>Set list saved automatically</source>
       <translation>Scaletta salvata automaticamente</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="323" />
+      <location filename="../qml/PlayerPage.qml" line="327" />
       <source>File not found</source>
       <translation>File non trovato</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="325" />
+      <location filename="../qml/PlayerPage.qml" line="329" />
       <source>Move up</source>
       <translation>Sposta su</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="326" />
+      <location filename="../qml/PlayerPage.qml" line="330" />
       <source>Move down</source>
       <translation>Sposta giù</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="327" />
+      <location filename="../qml/PlayerPage.qml" line="331" />
       <source>Remove from the set list</source>
       <translation>Togli dalla scaletta</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="333" />
+      <location filename="../qml/PlayerPage.qml" line="340" />
       <source>Add songs to play them in order, each with its own sounds: like the Chain of the instrument's Sequence Play mode.</source>
       <translation>Aggiungi brani per suonarli in ordine, ognuno con i suoi suoni: come la Chain del modo Sequence Play dello strumento.</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="337" />
+      <location filename="../qml/PlayerPage.qml" line="345" />
+      <source>Spectrums and The Cleansing by JayB (www.jaybmusic.net), adapted to the S90 ES factory voices</source>
+      <translation>Spectrums e The Cleansing di JayB (www.jaybmusic.net), adattati alle voci di fabbrica dell'S90 ES</translation>
+    </message>
+    <message>
+      <location filename="../qml/PlayerPage.qml" line="348" />
       <source>Add songs…</source>
       <translation>Aggiungi brani…</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="339" />
+      <location filename="../qml/PlayerPage.qml" line="350" />
       <source>Random order</source>
       <translation>Ordine casuale</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="344" />
+      <location filename="../qml/PlayerPage.qml" line="355" />
       <source>At the end, go to the next song</source>
       <translation>Alla fine, passa al brano successivo</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="502" />
+      <location filename="../qml/PlayerPage.qml" line="360" />
+      <source>Double-click starts the song</source>
+      <translation>Il doppio clic fa partire il brano</translation>
+    </message>
+    <message>
+      <location filename="../qml/PlayerPage.qml" line="364" />
+      <source>Double-click (or double-tap) a song to open and play it. You can also drop MIDI files here.</source>
+      <translation>Doppio clic (o doppio tocco) su un brano per aprirlo e suonarlo. Puoi anche trascinare qui i file MIDI.</translation>
+    </message>
+    <message>
+      <location filename="../qml/PlayerPage.qml" line="457" />
+      <source>Close</source>
+      <translation>Chiudi</translation>
+    </message>
+    <message>
+      <location filename="../qml/PlayerPage.qml" line="458" />
+      <source>Stops and closes the song; the set list does not change</source>
+      <translation>Ferma e chiude il brano; la scaletta non cambia</translation>
+    </message>
+    <message>
+      <location filename="../qml/PlayerPage.qml" line="520" />
       <source>Silences everything: All Sound Off, All Notes Off and Reset All Controllers on the 16 channels (%1)</source>
       <translation>Zittisce tutto: All Sound Off, All Notes Off e Reset All Controllers sui 16 canali (%1)</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="509" />
+      <location filename="../qml/PlayerPage.qml" line="527" />
       <source>A here</source>
       <translation>A qui</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="509" />
+      <location filename="../qml/PlayerPage.qml" line="527" />
       <source>The loop starts at the current bar</source>
       <translation>Il loop parte dalla misura corrente</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="510" />
+      <location filename="../qml/PlayerPage.qml" line="528" />
       <source>B here</source>
       <translation>B qui</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="510" />
+      <location filename="../qml/PlayerPage.qml" line="528" />
       <source>The loop ends after the current bar</source>
       <translation>Il loop finisce dopo la misura corrente</translation>
     </message>
@@ -7369,99 +7415,99 @@
       <translation>Doppio clic su un brano per aprirlo.</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="437" />
+      <location filename="../qml/PlayerPage.qml" line="453" />
       <source>No song open</source>
       <translation>Nessun brano aperto</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="438" />
+      <location filename="../qml/PlayerPage.qml" line="454" />
       <source>Open a MIDI file (type 0 or 1) to play it on the S90 ES.</source>
       <translation>Apri un file MIDI (tipo 0 o 1) per suonarlo sull'S90 ES.</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="440" />
+      <location filename="../qml/PlayerPage.qml" line="456" />
       <source>Open…</source>
       <translation>Apri…</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="442" />
+      <location filename="../qml/PlayerPage.qml" line="460" />
       <source>Save for the instrument…</source>
       <translation>Salva per lo strumento…</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="443" />
+      <location filename="../qml/PlayerPage.qml" line="461" />
       <source>The song as a Format 0 MIDI file, the only format the instrument's Sequence Play mode reads from a USB stick</source>
       <translation>Il brano come file MIDI Format 0, l'unico che il modo Sequence Play dello strumento legge da una penna USB</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="462" />
+      <location filename="../qml/PlayerPage.qml" line="480" />
       <source>Send those for the S90 ES? They change the instrument's settings or memory.</source>
       <translation>Inviare quelli per l'S90 ES? Cambiano impostazioni o memoria dello strumento.</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="463" />
+      <location filename="../qml/PlayerPage.qml" line="481" />
       <source>Those for the S90 ES are sent.</source>
       <translation>Quelli per l'S90 ES vengono inviati.</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="463" />
+      <location filename="../qml/PlayerPage.qml" line="481" />
       <source>Those for the S90 ES are not sent.</source>
       <translation>Quelli per l'S90 ES non vengono inviati.</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="465" />
-      <location filename="../qml/PlayerPage.qml" line="467" />
+      <location filename="../qml/PlayerPage.qml" line="483" />
+      <location filename="../qml/PlayerPage.qml" line="485" />
       <source>Send</source>
       <translation>Invia</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="466" />
-      <location filename="../qml/PlayerPage.qml" line="467" />
+      <location filename="../qml/PlayerPage.qml" line="484" />
+      <location filename="../qml/PlayerPage.qml" line="485" />
       <source>Don't send</source>
       <translation>Non inviare</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="483" />
+      <location filename="../qml/PlayerPage.qml" line="501" />
       <source>To the start</source>
       <translation>All'inizio</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="484" />
+      <location filename="../qml/PlayerPage.qml" line="502" />
       <source>Previous bar</source>
       <translation>Misura precedente</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="485" />
+      <location filename="../qml/PlayerPage.qml" line="503" />
       <source>Pause (Space)</source>
       <translation>Pausa (Spazio)</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="485" />
+      <location filename="../qml/PlayerPage.qml" line="503" />
       <source>Play (Space)</source>
       <translation>Play (Spazio)</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="487" />
+      <location filename="../qml/PlayerPage.qml" line="505" />
       <source>Stop</source>
       <translation>Interrompi</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="488" />
+      <location filename="../qml/PlayerPage.qml" line="506" />
       <source>Next bar</source>
       <translation>Misura successiva</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="493" />
+      <location filename="../qml/PlayerPage.qml" line="511" />
       <source>bar . beat</source>
       <translation>misura . movimento</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="499" />
+      <location filename="../qml/PlayerPage.qml" line="517" />
       <source>%1 BPM</source>
       <translation>%1 BPM</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="502" />
+      <location filename="../qml/PlayerPage.qml" line="520" />
       <source>Panic</source>
       <translation>Panic</translation>
     </message>
@@ -7485,12 +7531,12 @@
       <translation>Fine del loop (B): trascina su una misura</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="348" />
+      <location filename="../qml/PlayerPage.qml" line="364" />
       <source>Double-click a song to open it. You can also drop MIDI files here.</source>
       <translation>Doppio clic su un brano per aprirlo. Puoi anche trascinare qui i file MIDI.</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="508" />
+      <location filename="../qml/PlayerPage.qml" line="526" />
       <source>Loop</source>
       <translation>Loop</translation>
     </message>
@@ -7503,173 +7549,173 @@
       <translation>alla misura</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="511" />
+      <location filename="../qml/PlayerPage.qml" line="529" />
       <source>4 bars from here</source>
       <translation>4 misure da qui</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="512" />
+      <location filename="../qml/PlayerPage.qml" line="530" />
       <source>Bars %1–%2</source>
       <translation>Misure %1–%2</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="517" />
-      <location filename="../qml/PlayerPage.qml" line="524" />
+      <location filename="../qml/PlayerPage.qml" line="535" />
+      <location filename="../qml/PlayerPage.qml" line="542" />
       <source>Tempo</source>
       <translation>Tempo</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="528" />
+      <location filename="../qml/PlayerPage.qml" line="546" />
       <source>Transpose</source>
       <translation>Trasposizione</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="531" />
+      <location filename="../qml/PlayerPage.qml" line="549" />
       <source>Plays on</source>
       <translation>Suona su</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="534" />
+      <location filename="../qml/PlayerPage.qml" line="552" />
       <source>Other port: %1</source>
       <translation>Altra porta: %1</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="534" />
+      <location filename="../qml/PlayerPage.qml" line="552" />
       <source>Other port (none chosen)</source>
       <translation>Altra porta (nessuna scelta)</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="537" />
+      <location filename="../qml/PlayerPage.qml" line="555" />
       <source>Output of the player</source>
       <translation>Uscita del player</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="539" />
+      <location filename="../qml/PlayerPage.qml" line="557" />
       <source>The other port is the auxiliary output chosen in MIDI connection: a GM module or the computer's synthesizer</source>
       <translation>L'altra porta è l'uscita ausiliaria scelta in Collegamento MIDI: un modulo GM o il sintetizzatore del computer</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="542" />
+      <location filename="../qml/PlayerPage.qml" line="560" />
       <source>Send MIDI Clock</source>
       <translation>Invia il MIDI Clock</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="544" />
+      <location filename="../qml/PlayerPage.qml" line="562" />
       <source>The arpeggio follows the song's tempo when the instrument has UTILITY › MIDI › MIDI Sync set to MIDI</source>
       <translation>L'arpeggio segue il tempo del brano se sullo strumento UTILITY › MIDI › MIDI Sync è impostato su MIDI</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="559" />
+      <location filename="../qml/PlayerPage.qml" line="577" />
       <source>Sounds of the song</source>
       <translation>Suoni del brano</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="564" />
+      <location filename="../qml/PlayerPage.qml" line="582" />
       <source>Playing on %1: a simple player. What you hear is not the S90 ES: SysEx and the instrument's sounds are not sent.</source>
       <translation>Suona su %1: un semplice player. Quello che senti non è l'S90 ES: SysEx e suoni dello strumento non vengono inviati.</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="565" />
+      <location filename="../qml/PlayerPage.qml" line="583" />
       <source>Choose the other port in MIDI connection (auxiliary output), or play on the S90 ES.</source>
       <translation>Scegli l'altra porta in Collegamento MIDI (uscita ausiliaria), oppure suona sull'S90 ES.</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="576" />
+      <location filename="../qml/PlayerPage.qml" line="594" />
       <source>Leave the instrument as it is</source>
       <translation>Lascia lo strumento com'è</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="576" />
+      <location filename="../qml/PlayerPage.qml" line="594" />
       <source>GM (Multi mode, GM System On)</source>
       <translation>GM (modo Multi, GM System On)</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="576" />
+      <location filename="../qml/PlayerPage.qml" line="594" />
       <source>A Multi of the instrument</source>
       <translation>Un Multi dello strumento</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="576" />
+      <location filename="../qml/PlayerPage.qml" line="594" />
       <source>The song's own sounds (S90 ES)</source>
       <translation>Suoni del brano (S90 ES)</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="590" />
+      <location filename="../qml/PlayerPage.qml" line="608" />
       <source>Set the instrument</source>
       <translation>Imposta lo strumento</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="591" />
+      <location filename="../qml/PlayerPage.qml" line="609" />
       <source>Switches to Multi mode and selects the sounds now</source>
       <translation>Passa al modo Multi e sceglie i suoni adesso</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="592" />
+      <location filename="../qml/PlayerPage.qml" line="610" />
       <source>When the song is opened</source>
       <translation>All'apertura del brano</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="598" />
+      <location filename="../qml/PlayerPage.qml" line="616" />
       <source>Ignore the file's program changes</source>
       <translation>Ignora i cambi di programma del file</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="599" />
+      <location filename="../qml/PlayerPage.qml" line="617" />
       <source>Bank Select and Program Change of the file are not sent: the parts keep the Multi's voices</source>
       <translation>Bank Select e Program Change del file non partono: le parti tengono le voci del Multi</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="600" />
+      <location filename="../qml/PlayerPage.qml" line="618" />
       <source>Ignore the file's volume, pan and effect sends</source>
       <translation>Ignora volume, pan e mandate effetti del file</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="601" />
+      <location filename="../qml/PlayerPage.qml" line="619" />
       <source>CC 7, 10, 71–74, 91, 93 and 94 are not sent: the Multi's mix stays as it is</source>
       <translation>I CC 7, 10, 71–74, 91, 93 e 94 non partono: il mix del Multi resta com'è</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="602" />
+      <location filename="../qml/PlayerPage.qml" line="620" />
       <source>At Stop, put the instrument back as before the song</source>
       <translation>Allo Stop rimetti lo strumento com'era prima del brano</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="605" />
+      <location filename="../qml/PlayerPage.qml" line="623" />
       <source>At Stop and at the end of the song, the volume, pan, effect sends, filter and voices that the song changed go back to the Multi's values; the whole Multi if the song sent SysEx. Pause keeps everything.</source>
       <translation>Allo Stop e a fine brano volume, pan, mandate agli effetti, filtro e voci cambiati dal brano tornano ai valori del Multi; il Multi intero se il brano ha inviato SysEx. La Pausa lascia tutto com'è.</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="609" />
+      <location filename="../qml/PlayerPage.qml" line="627" />
       <source>Like each step of the instrument's Chain: the song plays on a Multi. To change the sound of a part, edit the Multi in the Editor (Multi). The settings are sent when you ask, never at every Play.</source>
       <translation>Come ogni passo della Chain dello strumento: il brano suona su un Multi. Per cambiare il suono di una parte, modifica il Multi nell'Editor (Multi). L'impostazione parte quando lo chiedi, mai a ogni Play.</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="364" />
+      <location filename="../qml/PlayerPage.qml" line="380" />
       <source>Channels</source>
       <translation>Canali</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="367" />
+      <location filename="../qml/PlayerPage.qml" line="383" />
       <source>Show on the keyboard</source>
       <translation>Mostra sulla tastiera</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="373" />
+      <location filename="../qml/PlayerPage.qml" line="389" />
       <source>No channel</source>
       <translation>Nessun canale</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="373" />
+      <location filename="../qml/PlayerPage.qml" line="389" />
       <source>Channel %1</source>
       <translation>Canale %1</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="365" />
+      <location filename="../qml/PlayerPage.qml" line="381" />
       <source>Clear solo</source>
       <translation>Togli i solo</translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/PlayerPage.qml" line="404" />
+      <location filename="../qml/PlayerPage.qml" line="420" />
       <source>%n note(s)</source>
       <translation>
         <numerusform>%n nota</numerusform>
@@ -7677,12 +7723,12 @@
       </translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="408" />
+      <location filename="../qml/PlayerPage.qml" line="424" />
       <source>Mute channel %1</source>
       <translation>Mute del canale %1</translation>
     </message>
     <message>
-      <location filename="../qml/PlayerPage.qml" line="415" />
+      <location filename="../qml/PlayerPage.qml" line="431" />
       <source>Solo channel %1</source>
       <translation>Solo del canale %1</translation>
     </message>
@@ -9565,32 +9611,32 @@ Poi scrivi il nome che vedi sul display e premi Leggi.</translation>
       <translation>Non si imposta niente: i messaggi del file suonano su quello che lo strumento ha adesso.</translation>
     </message>
     <message>
-      <location filename="../qml/SongSetupDialog.qml" line="51" />
+      <location filename="../qml/SongSetupDialog.qml" line="52" />
       <source>Sounds of the song</source>
       <translation>Suoni del brano</translation>
     </message>
     <message>
-      <location filename="../qml/SongSetupDialog.qml" line="54" />
+      <location filename="../qml/SongSetupDialog.qml" line="55" />
       <source>How should the instrument be set to play «%1»? Without the right sounds a song plays with unrelated voices.</source>
       <translation>Come impostare lo strumento per suonare «%1»? Senza i suoni giusti un brano suona con voci che non c'entrano.</translation>
     </message>
     <message>
-      <location filename="../qml/SongSetupDialog.qml" line="72" />
+      <location filename="../qml/SongSetupDialog.qml" line="73" />
       <source>recommended</source>
       <translation>consigliata</translation>
     </message>
     <message>
-      <location filename="../qml/SongSetupDialog.qml" line="97" />
+      <location filename="../qml/SongSetupDialog.qml" line="98" />
       <source>Recommended</source>
       <translation>Consigliata</translation>
     </message>
     <message>
-      <location filename="../qml/SongSetupDialog.qml" line="111" />
+      <location filename="../qml/SongSetupDialog.qml" line="112" />
       <source>Multi USER number</source>
       <translation>Numero del Multi USER</translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/SongSetupDialog.qml" line="118" />
+      <location filename="../qml/SongSetupDialog.qml" line="119" />
       <source>The song uses %n user voice(s) (%1): they sound as the author made them only if your instrument holds the author's voices in those positions.</source>
       <translation>
         <numerusform>Il brano usa %n voce utente (%1): suona come l'ha fatta l'autore solo se nello strumento in quella posizione c'è la sua voce.</numerusform>
@@ -9598,7 +9644,7 @@ Poi scrivi il nome che vedi sul display e premi Leggi.</translation>
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/SongSetupDialog.qml" line="124" />
+      <location filename="../qml/SongSetupDialog.qml" line="125" />
       <source>The file also writes to the instrument's user memory (%n message(s)): with this choice they are sent too and replace what is in those positions.</source>
       <translation>
         <numerusform>Il file scrive anche nella memoria utente dello strumento (%n messaggio): con questa scelta parte anche quello e sostituisce quello che c'è in quella posizione.</numerusform>
@@ -9606,17 +9652,17 @@ Poi scrivi il nome che vedi sul display e premi Leggi.</translation>
       </translation>
     </message>
     <message>
-      <location filename="../qml/SongSetupDialog.qml" line="132" />
+      <location filename="../qml/SongSetupDialog.qml" line="133" />
       <source>Remember for this song</source>
       <translation>Ricorda per questo brano</translation>
     </message>
     <message>
-      <location filename="../qml/SongSetupDialog.qml" line="134" />
+      <location filename="../qml/SongSetupDialog.qml" line="135" />
       <source>Use this choice</source>
       <translation>Usa questa scelta</translation>
     </message>
     <message>
-      <location filename="../qml/SongSetupDialog.qml" line="138" />
+      <location filename="../qml/SongSetupDialog.qml" line="139" />
       <source>The instrument is set at the first Play (or now, with «When the song is opened»). You can change this later in Sounds of the song.</source>
       <translation>Lo strumento si imposta al primo Play (o subito, con «All'apertura del brano»). Puoi cambiare la scelta dopo in Suoni del brano.</translation>
     </message>

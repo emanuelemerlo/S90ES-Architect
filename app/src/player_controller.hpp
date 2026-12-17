@@ -73,6 +73,8 @@ class PlayerController : public QObject {
     Q_PROPERTY(int chainIndex READ chainIndex NOTIFY chainChanged)
     Q_PROPERTY(QString chainPath READ chainPath NOTIFY chainChanged)
     Q_PROPERTY(bool autoNext READ autoNext WRITE setAutoNext NOTIFY settingsChanged)
+    // Doppio clic (o doppio tocco) su un brano della scaletta: lo apre e lo fa partire (17/12/2026)
+    Q_PROPERTY(bool playOnOpen READ playOnOpen WRITE setPlayOnOpen NOTIFY settingsChanged)
     Q_PROPERTY(QString message READ message NOTIFY messageChanged)
     // Uscita su un'altra porta (OFF-09): l'uscita ausiliaria del Collegamento MIDI; semplice player
     Q_PROPERTY(bool outputAux READ outputAux WRITE setOutputAux NOTIFY settingsChanged)
@@ -121,6 +123,11 @@ public:
     Q_INVOKABLE void removeFromChain(int i);
     Q_INVOKABLE void moveInChain(int i, int delta);
     Q_INVOKABLE bool openChainEntry(int i);
+    Q_INVOKABLE bool playChainEntry(int i);  // doppio clic: apre e, con playOnOpen, fa partire
+    Q_INVOKABLE void closeSong();
+    // Brani dimostrativi (JayB, adattati alle voci di fabbrica): copiati nei dati dell'app e aggiunti alla scaletta
+    Q_INVOKABLE int addDemoSongs();             // ferma e chiude il brano aperto
+    Q_INVOKABLE void cancelSetup();           // finestra dei Suoni del brano chiusa senza scegliere
     Q_INVOKABLE bool saveChain(const QUrl& file);
     Q_INVOKABLE bool openChain(const QUrl& file);
     Q_INVOKABLE void newChain();
@@ -175,6 +182,8 @@ public:
     int chainIndex() const { return chainIndex_; }
     QString chainPath() const { return chainPath_; }
     bool autoNext() const { return autoNext_; }
+    bool playOnOpen() const { return playOnOpen_; }
+    void setPlayOnOpen(bool on);
     void setAutoNext(bool on);
     QString message() const { return message_; }
 
@@ -260,7 +269,8 @@ private:
     bool sysexAsk_ = false, sysexSend_ = false;
     QString setupKind_ = QStringLiteral("none");
     int setupMulti_ = 0;
-    bool setupOnOpen_ = true, autoNext_ = true;
+    bool setupOnOpen_ = true, autoNext_ = true, playOnOpen_ = true;
+    bool playAfterSetup_ = false;  // Play chiesto mentre la finestra dei Suoni del brano è aperta
     bool filterPrograms_ = false, filterMixer_ = false, clockOut_ = false, shuffle_ = false;
     std::atomic<bool> outputAux_{false};
     bool restoreOnStop_ = true;

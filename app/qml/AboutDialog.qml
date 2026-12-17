@@ -85,6 +85,8 @@ Popup {
             Caption { text: qsTr("Credits").toUpperCase() }
             Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textSoft; font.pixelSize: 13; lineHeight: 1.15
                    text: qsTr("Qt (LGPL), libremidi (BSD), Monocypher (BSD); fonts Roboto Condensed (Apache), VT323, Mr Dafoe and Montserrat (OFL). Parameter tables from the Yamaha S90 ES Data List.") }
+            Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textSoft; font.pixelSize: 13; lineHeight: 1.15
+                   text: qsTr("Demo songs: Spectrums and The Cleansing by JayB (www.jaybmusic.net), by courtesy of the author. Adapted to play with the S90 ES factory voices; JayB's versions play with his custom voices.") }
         }
         Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textDim; font.pixelSize: 11; lineHeight: 1.15
                text: qsTr("Yamaha and S90 ES are trademarks of Yamaha Corporation; this application is not affiliated with Yamaha.") }

@@ -43,6 +43,7 @@ PlayerController::PlayerController(MidiController* midi, QObject* parent) : QObj
     tempo_ = 100;
     setupOnOpen_ = st.value(QStringLiteral("player/setupOnOpen"), true).toBool();
     autoNext_ = st.value(QStringLiteral("player/autoNext"), true).toBool();
+    playOnOpen_ = st.value(QStringLiteral("player/playOnOpen"), true).toBool();
     clockOut_ = st.value(QStringLiteral("player/clock"), false).toBool();
     outputAux_ = st.value(QStringLiteral("player/outputAux"), false).toBool();
     restoreOnStop_ = st.value(QStringLiteral("player/restoreOnStop"), true).toBool();
@@ -938,6 +939,11 @@ void PlayerController::decideSetup(const QString& kind, int multi, bool remember
                   {{QStringLiteral("kind"), setupKind_}, {QStringLiteral("suggested"), suggestion_.value(QStringLiteral("kind")).toString()},
                    {QStringLiteral("remember"), remember}});
     emit setupChanged();
+    if (playAfterSetup_) {
+        playAfterSetup_ = false;
+        play();  // imposta lo strumento (primo Play) e parte
+        return;
+    }
     if (setupOnOpen_ && setupKind_ != QStringLiteral("none") && midi_->online()) applySetup();
 }
 
@@ -1016,6 +1022,8 @@ void PlayerController::addToChain(const QVariantList& urls) {
 
 void PlayerController::removeFromChain(int i) {
     if (i < 0 || i >= int(chain_.size())) return;
+    // Il brano aperto tolto dalla scaletta si chiude anche nel player (17/12/2026)
+    if (chainIndex_ == i) closeSong();
     chain_.erase(chain_.begin() + i);
     if (chainIndex_ == i) chainIndex_ = -1;
     else if (chainIndex_ > i) --chainIndex_;
@@ -1034,6 +1042,74 @@ void PlayerController::moveInChain(int i, int delta) {
 }
 
 bool PlayerController::openChainEntry(int i) { return openChainEntry(i, false); }
+
+bool PlayerController::playChainEntry(int i) {
+    if (!openChainEntry(i, false)) return false;
+    if (!playOnOpen_) return true;
+    if (setupPending_) playAfterSetup_ = true;  // parte appena si sceglie nella finestra
+    else play();
+    return true;
+}
+
+void PlayerController::setPlayOnOpen(bool on) {
+    playOnOpen_ = on;
+    QSettings().setValue(QStringLiteral("player/playOnOpen"), on);
+    emit settingsChanged();
+}
+
+void PlayerController::closeSong() {
+    if (!song_) return;
+    stop();
+    {
+        std::lock_guard l(m_);
+        player_.reset();
+        song_.reset();
+        parked_ = 0;
+    }
+    path_.clear();
+    songKey_.clear();
+    suggestion_.clear();
+    chainIndex_ = -1;
+    setupPending_ = playAfterSetup_ = false;
+    sysexAsk_ = sysexSend_ = false;
+    AppLog::event(AppLog::Level::Info, QStringLiteral("player"), QStringLiteral("player.closed"), {});
+    emit songChanged();
+    emit channelsChanged();
+    emit setupChanged();
+    emit sysexChanged();
+    emit settingsChanged();
+    emit positionChanged();
+    emit chainChanged();
+}
+
+int PlayerController::addDemoSongs() {
+    // Nei dati dell'app, non nelle risorse: la scaletta salva percorsi di file veri
+    const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/Demo");
+    QDir().mkpath(dir);
+    static const std::pair<const char*, const char*> songs[] = {
+        {"jayb_spectrums.mid", "JayB - Spectrums.mid"},
+        {"jayb_the_cleansing.mid", "JayB - The Cleansing.mid"},
+    };
+    QVariantList urls;
+    for (const auto& [res, name] : songs) {
+        QFile in(QStringLiteral(":/qt/qml/S90ES/resources/demo/") + QLatin1String(res));
+        if (!in.open(QIODevice::ReadOnly)) continue;
+        const QByteArray data = in.readAll();
+        const QString path = dir + QLatin1Char('/') + QLatin1String(name);
+        QFile out(path);
+        if (!(out.exists() && out.size() == data.size()) && out.open(QIODevice::WriteOnly | QIODevice::Truncate)) out.write(data);
+        if (QFileInfo::exists(path)) urls << QUrl::fromLocalFile(path);
+    }
+    if (!urls.isEmpty()) addToChain(urls);
+    say(urls.isEmpty() ? tr("The demo songs could not be copied to %1.").arg(dir)
+                       : tr("Demo songs added: music by JayB (www.jaybmusic.net), adapted to the S90 ES factory voices."));
+    return int(urls.size());
+}
+
+void PlayerController::cancelSetup() {
+    playAfterSetup_ = false;
+    decideSetup(QStringLiteral("none"), setupMulti_, false);
+}
 
 bool PlayerController::openChainEntry(int i, bool automatic) {
     if (i < 0 || i >= int(chain_.size())) return false;

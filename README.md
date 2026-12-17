@@ -51,4 +51,6 @@ Bug reports and suggestions are welcome: use **⚙ › Report a problem…** in 
 
 S90ES Architect is free for non-commercial use under the [PolyForm Noncommercial License 1.0.0](LICENSE). Third-party components and their licenses are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
+The MIDI Player comes with two demo songs, *Spectrums* and *The Cleansing* by [JayB](https://www.jaybmusic.net), included by courtesy of the author and adapted to play with the S90 ES factory voices (his own versions use custom voices). They are not covered by the license of S90ES Architect.
+
 "Yamaha" and "S90 ES" are trademarks of Yamaha Corporation. S90ES Architect is an independent application, neither made nor endorsed by Yamaha.
