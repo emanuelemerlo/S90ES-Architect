@@ -160,14 +160,18 @@ Popup {
                 Label2 { text: qsTr("New versions") }
                 Seg { text: qsTr("Ask"); on: updater.mode === "ask"; onClicked: updater.mode = "ask" }
                 Seg { text: qsTr("Automatic"); on: updater.mode === "auto"; onClicked: updater.mode = "auto" }
-                Seg { text: qsTr("Don't check"); on: updater.mode === "off"; onClicked: updater.mode = "off" }
+                Seg { id: dontCheck; text: qsTr("Don't check"); on: updater.mode === "off"; onClicked: updater.mode = "off" }
             }
             RowLayout {
                 Label2 { text: qsTr("Channel") }
                 Seg { text: qsTr("Final versions"); on: updater.channel === "stable"; onClicked: updater.channel = "stable" }
                 Seg { text: qsTr("Also betas"); on: updater.channel === "preview"; onClicked: updater.channel = "preview" }
-                Item { Layout.fillWidth: true }
-                Btn { text: qsTr("Check now"); onClicked: { dlg.close(); updateDlg.showCheck() } }
+                // Terza casella della griglia, sotto «Non controllare» e larga uguale
+                Seg {
+                    text: qsTr("Check now"); enabled: true
+                    Layout.preferredWidth: dontCheck.width
+                    onClicked: { dlg.close(); updateDlg.showCheck() }
+                }
             }
             Hint {
                 text: qsTr("Once a day the app reads the list of releases on GitHub; it sends nothing about you, your computer or how you use it.")
