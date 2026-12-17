@@ -590,6 +590,7 @@ void MidiController::modeChange(const QString& mode) {
                 : v == 4 ? s90es::PatchKind::Master : s90es::PatchKind::NormalVoice;
     voiceModeSure_ = v == 0;
     expectFromApp_ = true;
+    emit modeRequested(mode);
 }
 
 QString MidiController::sendEditBuffer(const s90es::Patch& p, const QString& what, std::function<void()> then) {

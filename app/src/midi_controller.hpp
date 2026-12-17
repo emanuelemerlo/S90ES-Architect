@@ -226,6 +226,9 @@ signals:
     void instrumentCurrent(const QString& mode, int bank, int number, const QString& name);
     // La rilettura di che cosa è scelto sullo strumento non è riuscita (il pannello non resta su un programma vecchio)
     void syncFailed(const QString& reason);
+    // Modo cambiato dall'app (pannello, player): il pannello lo segue subito, anche se la rilettura
+    // aspetta la fine del brano (17/12/2026)
+    void modeRequested(const QString& mode);
     void currentPatchRead();
     void arpeggioChanged();
     // Slider mossi sullo strumento: Control Change o Parameter Change in arrivo, già tradotti in 0-127

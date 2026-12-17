@@ -115,6 +115,17 @@ Item {
             root.liveName = qsTr("Not read from the instrument")
             root.say(qsTr("%1: could not read what is chosen on the instrument (%2). Choose a program, or use Align with the instrument.").arg(root.mode).arg(reason))
         }
+        // Modo cambiato dall'app fuori dal pannello (il player passa a MULTI): il pannello lo segue subito.
+        // Durante il brano lo strumento non si rilegge, quindi il nome arriva allo Stop
+        function onModeRequested(m) {
+            if (m === root.mode) return
+            var mp = root.modePrograms; mp[root.mode] = root.program; root.modePrograms = mp
+            root.mode = m; root.program = root.modePrograms[m] || 0
+            // Mentre un brano suona lo strumento non si rilegge: il nome arriva allo Stop
+            if (player.state === "playing") { root.readingMode = false; root.liveName = qsTr("Read when the song stops") }
+            else if (midi.online) root.startReading()
+            root.say(qsTr("Mode changed by the app: %1").arg(m))
+        }
         // Modo cambiato dai tasti dello strumento, se lo strumento lo trasmette (bug 6)
         function onModeEvent(m) {
             if (m === root.mode) return
