@@ -109,6 +109,7 @@ int main(int argc, char* argv[]) {
     PatchEditorController masterEditor(PatchEditorController::Kind::Master, &midi, &librarian, &catalog);
     PatchEditorController multiEditor(PatchEditorController::Kind::Multi, &midi, &librarian, &catalog);
     PlayerController player(&midi);
+    player.setPresets(&presets);
     // Multi com'era prima del brano (MPL-21): l'editor Multi se lavora sull'edit buffer dello strumento
     // ed è lo stesso multi che lo strumento ha scelto; altrimenti l'ultimo letto dallo strumento
     player.setRestoreReference([&midi, &multiEditor](std::set<int>& silent, QString& source) -> std::optional<s90es::Patch> {

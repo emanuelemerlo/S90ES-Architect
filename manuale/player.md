@@ -97,6 +97,8 @@ Alcuni file contengono messaggi di sistema (SysEx). Il player li riassume sopra 
 
 ## Canali, mute e solo
 
+Ogni canale mostra la voce che suona: con **Suoni del brano** quella della parte nel multi del file (per esempio «PRE4 051 Pd:Dark Light»), altrimenti quella scelta dai cambi di programma del file. Il LED verde si accende quando il canale suona.
+
 La colonna dei **Canali**, accanto alla scaletta, mostra per ogni canale usato il nome della traccia, il suono indicato dal file e il numero di note. **M** zittisce il canale, **S** lo mette in solo (con almeno un solo acceso suonano solo i canali in solo); **Togli i solo** li spegne tutti. Le note di un canale zittito si spengono subito. Un clic sulla riga mostra quel canale sulla tastiera.
 
 **Mostra sulla tastiera** sceglie un canale: le sue note si accendono sulla tastiera sotto l'elenco (e sul pannello dello strumento), con un colore diverso da quelle che suoni tu. Utile per imparare una parte.
