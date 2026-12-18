@@ -19,6 +19,9 @@
 using s90es::midi::State;
 
 MidiController::MidiController(Presets* presets, QObject* parent) : QObject(parent), presets_(presets) {
+    // Il canale della tastiera dipende anche dal modo dello strumento (TRACK SELECT vale in MULTI)
+    connect(this, &MidiController::settingsChanged, this, &MidiController::keyboardChannelChanged);
+    connect(this, &MidiController::currentPatchRead, this, &MidiController::keyboardChannelChanged);
     QSettings s;
     s.beginGroup(QStringLiteral("midi"));
     in_ = s.value(QStringLiteral("in")).toString();
@@ -947,31 +950,30 @@ QString MidiController::setArpeggio(bool on) {
     return {};
 }
 
-// Solo il canale delle note (tastiera dell'app, controller, slider): i cambi di programma restano sul
-// canale di ricezione di base, altrimenti lo strumento li ignora (bug del 17/12/2026: con TRACK SELECT
-// sul 5 la performance scelta dalla griglia non arrivava)
+// Solo il canale delle note della tastiera dell'app (e di controller e slider): i cambi di programma
+// restano sul canale di ricezione di base, altrimenti lo strumento li ignora (bug del 17/12/2026).
+// Dal 18/12/2026 non si manda più nulla allo strumento: prima si cambiava anche il suo canale di
+// trasmissione della tastiera (00 00 0B), e TRACK SELECT dell'app e dello strumento si toglievano
+// la tastiera a vicenda. Ora ognuno ha il suo.
 QString MidiController::setKeyboardChannel(int ch) {
     ch = std::clamp(ch, 1, 16);
-    if (ch != kbd()) allNotesOff();
+    if (ch != trackChannel()) allNotesOff();
     keyboardChannel_ = ch == channel_ ? 0 : ch;
     emit settingsChanged();
-    if (!service_.online()) return tr("the instrument is not connected: only the app's keyboard changes");
-    if (auto e = service_.parameter_change({0x00, 0x00, 0x0B}, s90es::Bytes{std::uint8_t(ch - 1)}); !e.empty()) return coreText(e);
-    AppLog::event(AppLog::Level::Info, QStringLiteral("midi"), QStringLiteral("keyboard_channel"),
-                  {{QStringLiteral("channel"), ch}, {QStringLiteral("address"), QStringLiteral("00 00 0B")}, {QStringLiteral("verified"), false}});
+    AppLog::event(AppLog::Level::Info, QStringLiteral("midi"), QStringLiteral("keyboard_channel"), {{QStringLiteral("channel"), ch}});
     setLast(tr("Keyboard channel %1").arg(ch));
     return {};
 }
 
 void MidiController::followInstrumentChannels(int basic, int keyboard) {
-    const int before = channel_, kbBefore = kbd();
+    const int before = channel_, kbBefore = trackChannel();
     if (basic >= 1 && basic <= 16) setChannel(basic);
-    if (keyboard >= 1 && keyboard <= 16 && keyboard != kbd()) {
+    if (keyboard >= 1 && keyboard <= 16 && keyboard != trackChannel()) {
         allNotesOff();
         keyboardChannel_ = keyboard == channel_ ? 0 : keyboard;
         emit settingsChanged();
     }
-    if (before != channel_ || kbBefore != kbd())
+    if (before != channel_ || kbBefore != trackChannel())
         AppLog::event(AppLog::Level::Info, QStringLiteral("midi"), QStringLiteral("channels_from_instrument"),
                       {{QStringLiteral("basic"), channel_}, {QStringLiteral("keyboard"), kbd()}});
 }

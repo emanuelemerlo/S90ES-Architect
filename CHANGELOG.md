@@ -4,6 +4,26 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 ## Unreleased
 
+- Fixed: in VOICE and PERFORM the app's keyboard and the catalogue's preview phrases played on the TRACK SELECT channel, which the instrument does not listen to in those modes, so nothing sounded. The TRACK SELECT channel now applies in MULTI; otherwise the basic receive channel is used.
+
+- Fixed: while the MIDI Player was playing, sounds chosen in the catalogue (and other sends to the edit buffer) were refused ("The MIDI player is playing"); now they go out between the song's events. Writes to memory still wait for Stop.
+- Fixed: the first sound chosen in the catalogue right after the switch to Voice mode could be lost ("Another transfer is in progress"); it is now sent once the instrument has been read.
+
+- Trying sounds on your song: in the MIDI Player each channel has **Try**, which opens the sound catalogue with a strip for that channel. Every sound you choose plays on that channel of the song, also while it plays, without writing to memory (the instrument switches to MULTI if needed; EDIT PART SELECT and the voice edit buffer, verified on the S90 ES with developer test F4). **Keep this sound…** writes it to a USER position and assigns it to the part; **Back to the sound before** restores the Multi. Normal voices only.
+- Developer tests: F4 "Sound into a Multi part".
+
+- Panel, TRACK SELECT: it now changes only the channel of the app's keyboard. It no longer changes the instrument's keyboard transmit channel, which made the app's and the instrument's TRACK SELECT disable each other's keyboard.
+
+- Sound catalogue, preview: changing the preview type while a phrase plays now starts the new one at once; Listen and the space bar replay the phrase without sending the sound again. Shorter phrases (except chords and long-chord categories).
+- Fixed: a note could stay on after a preview phrase (a note repeated before its end received two Note On and one Note Off).
+
+- Sound catalogue, preview: the "Play the selected sound" option becomes a row of **Preview** buttons: off, send only, category, slow, fast, chords, plus **▶ Play again**. With a phrase chosen, moving through the list plays each sound without touching the instrument; the space bar plays it again. The instrument is switched to Voice mode first when needed. The choice is remembered and also applies to **Listen**.
+
+- Sound catalogue, library versions: importing again a library that is already in the catalogue (same source folder or same name) is recognised. If nothing changed, nothing is imported; otherwise the proposal shows changed, new and missing files and offers **New version** (replaces the current one, which stays in the history), **Variant** (a library of its own next to the original, for example a set for live) or **Separate library**. Files no longer in the source folder are left out of the new version and listed at the end. Each version records what changed (sounds added, changed and removed) and can have a note; the history lets you show the sounds of a previous version, make it current again or delete it. Files identical between versions are stored once.
+
+- Startup: the sound catalogue is read in the background, so the window is ready sooner with large catalogues. While it is being read (or its files are checked) the small keyboard at the top right shows a green back-and-forth wave.
+- Sound catalogue: library list and totals are computed once per update instead of at every access from the interface. With tens of thousands of sounds, opening the app, searching and filtering are much faster.
+- Sound catalogue: each time it opens, the app checks that the catalogue's files are in its folder (a catalogue copied from another computer). **Check the catalogue…** lists missing and changed files; they can be found in another folder by their content and put back, or taken out of the catalogue (to the bin).
 - Fixed: with TRACK SELECT the app moved its MIDI channel, so program changes (for example a performance chosen from the grid) went to a channel the instrument ignores, and the name of the previous sound was copied to other positions of the instrument copy. TRACK SELECT now moves only the keyboard's notes; when the instrument does not take a program change, the app no longer records it in the copy.
 - Panel: with a song open in the MIDI Player, TRACK SELECT also shows that channel's notes on the keyboard.
 - The app follows the instrument's MIDI channels (Utility › MIDI): it reads them when it connects and when they change in the instrument settings; program changes go on the receive channel, the keyboard plays on the transmit channel.

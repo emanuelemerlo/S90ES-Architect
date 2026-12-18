@@ -319,9 +319,10 @@ void test_send_and_store() {
     r.svc.set_playback(true);
     CHECK(r.svc.request_edit_buffer(PatchKind::NormalVoice, nullptr, r.now).key == "midi.playback");
     CHECK(r.svc.read_current(nullptr, r.now).key == "midi.playback");
-    CHECK(r.svc.send_edit_buffer(v, nullptr, r.now).key == "midi.playback");
+    CHECK(r.svc.send_edit_buffer(v, nullptr, r.now).empty());  // ammesso: prova su una parte col brano che suona
     CHECK(r.svc.store(v, 0x08, 5, false, nullptr, r.now).key == "midi.playback");
     r.svc.set_playback(false);
+    r.run(500);  // finisce l'invio fatto durante la riproduzione
     Message done = msg("x");
     CHECK(r.svc.send_edit_buffer(v, [&](auto& e) { done = e; }, r.now).empty());
     r.run(500);

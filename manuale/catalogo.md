@@ -54,13 +54,32 @@ Un suono **adattato** viene da un altro modello della famiglia (per esempio il M
 
 ## Ascoltare e usare un suono
 
-Con **Suona il suono selezionato** acceso, ogni suono che selezioni va all'edit buffer dello strumento: lo senti subito suonando la tastiera, e scorrendo l'elenco con le frecce li provi uno dopo l'altro. Non si memorizza nulla.
+I pulsanti dell'**Anteprima**, sopra l'elenco, decidono che cosa succede quando scegli un suono. Il suono va all'edit buffer dello strumento: non si memorizza nulla. Se lo strumento non è nel modo Voice, l'app ci passa prima, perché solo lì il suono si sente.
+
+| Pulsante | Che cosa succede |
+| --- | --- |
+| **Spenta** | Nulla: scegliere un suono non manda niente allo strumento. |
+| **Solo invio** | Il suono va allo strumento e lo provi sulla tastiera. |
+| **Categoria** | L'app suona la frase adatta alla categoria, come **Ascolta**. |
+| **Lenta** | Poche note legate e l'ultima tenuta, circa 3 secondi: per attacco, timbro e coda. |
+| **Veloce** | Un'ottava su e giù in semicrome, circa 2 secondi: per la risposta sulle note rapide. |
+| **Accordi** | Do, La minore, Fa, Sol e di nuovo Do: per pad, archi e strati. |
+
+Con una frase scelta basta scorrere l'elenco con le frecce e ascoltare, senza toccare lo strumento; **▶ Riascolta**, **Ascolta** o la **barra spaziatrice** la fanno risentire senza rimandare il suono. Toccando un altro pulsante mentre una frase suona, riparte subito quella nuova. I bassi suonano due ottave sotto e negli accordi solo la fondamentale; i drum kit suonano sempre il loro ritmo. La scelta resta per le volte successive.
+
+### Provare i suoni sul tuo brano
+
+Nel [MIDI Player](player.md), accanto a ogni canale c'è **Prova**: apre il catalogo con in cima la fascia «Prova suoni sul canale N di «brano»». Da lì ogni suono che scegli suona su quel canale del brano, anche mentre il brano va avanti, senza scrivere nulla nella memoria dello strumento. Lo strumento passa a MULTI se serve: il suono va alla parte del Multi di quel canale. Con **‹ ›** cambi canale. Con il brano in riproduzione le frasi di prova tacciono. Si provano le voci normali; i drum kit no (sullo strumento una parte si può solo assegnare a un kit che c'è già).
+
+- **Tieni questo suono…** (a brano fermo) lo scrive in una posizione USER, dopo conferma: è l'unica scrittura. Poi la parte lo usa. Per tenerlo, memorizza il Multi o salva l'impostazione del brano.
+- **Torna al suono di prima** rimanda il Multi com'era prima delle prove.
+- **Torna al player** riporta al brano; **Fatto** chiude la fascia e il catalogo torna all'anteprima di sempre.
 
 Nel pannello dei dettagli del suono scelto:
 
 | Comando | Che cosa fa |
 | --- | --- |
-| **Ascolta** | Manda il suono all'edit buffer e suona una breve frase adatta alla sua categoria (melodia per pianoforte e organo, accordi per la chitarra, accordi lunghi per archi e pad, un giro di basso, un ritmo per i drum kit). Scorrendo l'elenco con l'ascolto automatico il suono va solo nell'edit buffer, per provarlo sulla tastiera. |
+| **Ascolta** | Manda il suono all'edit buffer e suona la frase scelta nell'Anteprima; con **Spenta**, **Solo invio** o **Categoria**, una breve frase adatta alla categoria (melodia per pianoforte e organo, accordi per la chitarra, accordi lunghi per archi e pad, un giro di basso, un ritmo per i drum kit). |
 | **Scrivi nello strumento…** | Lo memorizza in una posizione USER, dopo conferma. |
 | **Modifica** | Apre una copia nel Voice Editor o nel Drum Kit Editor; il catalogo non cambia. |
 | **Aggiungi alla libreria** | Lo mette nella libreria aperta nel Librarian, nella posizione che scegli (è proposta la prima libera). |
@@ -114,6 +133,26 @@ Lo stesso file importato da più cartelle (per esempio un pacchetto copiato due 
 
 **Cestino…** elenca ogni consolidamento con la data, quanti file e suoni ha tolto e quando si cancellerà. **Rimetti** riporta file, cartelle e pacchetti com'erano; **Svuota il cestino** cancella tutto subito, dopo conferma. Senza fare niente, il cestino si svuota da solo dopo **60 giorni**: la durata si sceglie in **Impostazioni › Catalogo suoni › Cestino** (30, 60, 90 o 180 giorni).
 
+## Controllare il catalogo
+
+A ogni apertura l'app controlla in sottofondo che i file del catalogo ci siano nella sua cartella. Se il catalogo è stato copiato da un altro computer o da un'altra cartella e la copia è incompleta, in cima alla pagina compare un avviso. **Controlla il catalogo…** (anche dal pulsante sotto Consolida e Cestino) mostra i file **mancanti**, quelli **con un'altra dimensione** e quelli nella cartella che il catalogo non conosce.
+
+- **Cerca in una cartella…**: indica dove sono gli originali, per esempio la copia del catalogo sull'altro computer o un disco di backup. I file si riconoscono dal contenuto, anche con altri nomi, e si rimettono al loro posto.
+- **Togli dal catalogo…**: toglie le voci dei file mancanti, con i loro suoni. Finiscono nel cestino del catalogo e si possono rimettere.
+- I file che il catalogo non conosce restano dove sono; per aggiungerli, importali.
+
+## Aggiornare una libreria: versioni e varianti
+
+Se importi di nuovo una cartella già nel catalogo (stessa cartella d'origine o libreria con lo stesso nome), l'app lo riconosce. Se nulla è cambiato lo dice e non importa niente. Se qualcosa è cambiato, nella proposta indica quanti file sono cambiati, quanti sono nuovi e quali **non ci sono più** nella cartella, e ti fa scegliere:
+
+- **Nuova versione** (proposta di solito): sostituisce la versione nel catalogo. Tra i suoni compare solo l'ultima; la precedente resta nella cronologia della libreria.
+- **Variante**: una libreria a sé accanto all'originale, con un nome tuo (per esempio una scaletta per il live). Compaiono tutte e due.
+- **Libreria separata**: nessun legame; si importano solo i file che nel catalogo non ci sono ancora.
+
+I file spariti dalla cartella d'origine non fanno parte della nuova versione: l'app li elenca alla fine dell'importazione, e restano nella versione precedente. I file identici tra le versioni sono salvati una volta sola.
+
+Una libreria con più versioni ha sotto il nome il distintivo **N versioni**; una variante ha **variante di «…»**. Un clic apre la cronologia, dalla più recente: per ogni versione la data, da dove viene, cosa cambia rispetto alla precedente (suoni aggiunti, modificati e tolti, con i nomi a richiesta) e una **nota** tua, per ricordare a cosa serve. Da qui puoi **mostrare i suoni** di una versione precedente, **renderla attuale** di nuovo o **eliminarla**.
+
 ## Togliere una libreria
 
-Il pulsante **Togli la libreria dal catalogo**, sulla riga della libreria a sinistra, la rimuove con i suoi suoni e documenti dall'archivio. I tuoi file originali non si toccano.
+Il pulsante **Togli la libreria dal catalogo**, sulla riga della libreria a sinistra, la rimuove con i suoi suoni e documenti dall'archivio, insieme alle versioni precedenti; le varianti restano. I tuoi file originali non si toccano.

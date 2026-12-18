@@ -8,6 +8,7 @@
 #include <QString>
 #include <QTimer>
 
+#include <map>
 #include <set>
 #include <vector>
 
@@ -26,6 +27,11 @@ public:
     void play(const QString& category);
     Q_INVOKABLE void stop();
     static std::vector<Note> phrase(const QString& category);
+    // Anteprima scelta dall'utente nel catalogo (18/12/2026): "slow" scala lenta, "fast" scala veloce,
+    // "chords" giro di accordi; altro = la frase della categoria.
+    // I drum kit suonano sempre il ritmo; i bassi scendono di due ottave.
+    static std::vector<Note> preview(const QString& style, const QString& category);
+    void play(const QString& category, const QString& style);
 
 signals:
     void playingChanged();
@@ -33,10 +39,11 @@ signals:
 private:
     struct Event { int at; int note; int velocity; };  // velocity 0 = Note Off
     void step();
+    void start(const std::vector<Note>& notes);
     MidiController* midi_;
     QTimer timer_;
     QElapsedTimer clock_;
     std::vector<Event> events_;
     std::size_t next_ = 0;
-    std::set<int> held_;
+    std::map<int, int> held_;  // nota -> Note On ancora da spegnere
 };

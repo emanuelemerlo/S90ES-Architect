@@ -139,7 +139,7 @@ private:
     void c3(Next); void c4(Next); void c5(Next);
     void d1(Next);
     void e1(Next); void e2(Next);
-    void f1(Next); void f2(Next); void f3(Next);
+    void f1(Next); void f2(Next); void f3(Next); void f4(Next);
     void h1(Next); void h2(Next);
     void n1(Next); void n2(Next); void n3(Next); void n4(Next); void n5(Next);
     void p1(Next); void p2(Next); void p3(Next);

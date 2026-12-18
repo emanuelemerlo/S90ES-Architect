@@ -56,10 +56,32 @@ struct ScannedFile {
     bool already = false;      // file identico già nel catalogo (ARC-75)
 };
 
+// Versioni di una libreria (ARC-81, 18/12/2026). Una libreria importata di nuovo dalla stessa cartella
+// d'origine (o con lo stesso nome) diventa una sua nuova versione: un **aggiornamento** sostituisce la
+// precedente, che resta nella cronologia ma non compare tra i suoni; una **variante** vive accanto
+// all'originale con un nome suo (per esempio una scaletta per il live). I file identici tra le versioni
+// sono condivisi: nell'archivio c'è una copia sola.
+enum class VersionMode { New, Update, Variant };
+
+// Cosa cambia una versione rispetto alla precedente: nomi dei suoni e file spariti dall'origine
+struct VersionChanges {
+    std::vector<std::string> added, changed, removed;  // suoni (per nome)
+    std::vector<std::string> missing;                  // file della versione precedente non più nell'origine
+    bool empty() const { return added.empty() && changed.empty() && removed.empty() && missing.empty(); }
+};
+
 struct ProposedPackage {
     std::string name;          // dalla cartella, modificabile
     std::string folder;        // cartella relativa, "" = la cartella scandita
     bool include = true;
+    // Versioni (ARC-81): libreria del catalogo di cui questa è una nuova versione (0 = nessuna)
+    int base = 0;
+    VersionMode mode = VersionMode::New;
+    std::string variant;       // nome della variante (mode == Variant)
+    bool unchanged = false;    // identica alla versione nel catalogo: niente da importare
+    // Anteprima per file, relativa alla versione nel catalogo
+    int new_files = 0, changed_files = 0;
+    std::vector<std::string> missing;  // file della versione nel catalogo che nella cartella non ci sono più
 };
 
 struct Proposal {
@@ -113,6 +135,15 @@ struct PackageRec {
     std::string folder;     // cartella nell'archivio, relativa
     std::string source;     // cartella di origine
     std::string added;      // data dell'importazione, AAAA-MM-GG
+    // Versioni (ARC-81)
+    int line = 0;           // prima libreria della serie (0 = questa)
+    int replaced_by = 0;    // versione che l'ha sostituita (0 = attuale)
+    std::string kind;       // "" prima importazione, "update", "variant"
+    int derived = 0;        // variante: serie da cui nasce (la variante apre una serie sua)
+    std::string note;       // nota dell'utente
+    VersionChanges changes; // rispetto alla versione da cui nasce
+    int line_id() const { return line ? line : id; }
+    bool current() const { return replaced_by == 0; }
 };
 
 struct FileRec {
@@ -178,9 +209,22 @@ struct TrashBatch {
 
 struct ImportResult {
     int packages = 0, files = 0, sounds = 0, documents = 0, duplicates = 0, excluded = 0;
+    std::vector<int> versions;  // librerie nate come nuove versioni o varianti (ARC-81)
     std::vector<Message> errors;
     bool cancelled = false;
 };
+
+// Controllo del catalogo (ARC-80): i file dell'indice ci sono nella cartella? Serve quando il catalogo
+// si apre da un'altra cartella o da un altro PC (copia incompleta, file spostati a mano).
+struct IntegrityReport {
+    std::vector<int> missing;          // FileRec::id: il file non c'è
+    std::vector<int> changed;          // FileRec::id: c'è, ma con un'altra dimensione
+    std::vector<std::string> strays;   // file nella cartella che l'indice non conosce (relativi, '/')
+    bool ok() const { return missing.empty() && changed.empty(); }
+};
+
+// Lo stesso controllo su una copia dei dati (per farlo in un altro thread)
+IntegrityReport check_integrity(const fs::path& root, const std::vector<FileRec>& files);
 
 class Catalog {
 public:
@@ -208,6 +252,21 @@ public:
     // Toglie un pacchetto e i suoi file non condivisi (ARC-78). Salva l'indice.
     void remove_package(int id);
 
+    // ---- Versioni (ARC-81) ----
+    // Collega i pacchetti della proposta alle librerie del catalogo con la stessa cartella d'origine
+    // (o, in mancanza, lo stesso nome): diventano aggiornamenti, con l'anteprima delle differenze.
+    // I loro file già nel catalogo si includono (si condividono). Da chiamare dopo mark_known.
+    void match_versions(Proposal& p) const;
+    // Cambia il modo di un pacchetto della proposta (nuova libreria, aggiornamento, variante)
+    void set_version_mode(Proposal& p, int package, VersionMode mode, const std::string& variant = {}) const;
+    // Tutte le versioni della serie di una libreria, dalla più recente
+    std::vector<const PackageRec*> versions(int package) const;
+    // Rende attuale una versione precedente (la versione attuale passa nella cronologia). Salva l'indice.
+    void make_current(int package);
+    void set_note(int package, const std::string& note);  // salva l'indice
+    // Toglie tutte le versioni della serie (non le varianti, che sono librerie a sé). Salva l'indice.
+    void remove_line(int package);
+
     // File identici presenti più volte (solo suoni, MIDI, audio e altro; i documenti seguono i loro file)
     std::vector<RedundantGroup> redundant() const;
     // Toglie dall'indice i file indicati e i loro suoni; i documenti di un pacchetto che resta senza
@@ -220,6 +279,12 @@ public:
     // Cancella le cartelle del cestino più vecchie di `days` giorni rispetto a `today` (AAAA-MM-GG)
     int purge_trash(int days, const std::string& today);
     void empty_trash();
+
+    // ARC-80: confronta l'indice con la cartella (esistenza e dimensione, senza leggere i file)
+    IntegrityReport check() const;
+    // Cerca in `folder` (e sottocartelle) i file mancanti o cambiati, per contenuto (impronta), e li
+    // rimette al loro posto nell'archivio. Restituisce quanti ne ha rimessi. L'indice non cambia.
+    int relink(const fs::path& folder, const Progress& progress = {});
 
     // Voce S90 ES del suono, letta dal file nell'archivio (per l'ascolto e l'invio).
     std::optional<Patch> sound_patch(const SoundRec& s) const;
@@ -238,6 +303,7 @@ public:
 
 private:
     void index_sounds(const FileRec& f, const FileInfo& info);
+    void recount();  // copie dei suoni, solo nelle librerie attuali
     fs::path root_;
     std::vector<PackageRec> packages_;
     std::vector<FileRec> files_;

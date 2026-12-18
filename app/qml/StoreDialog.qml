@@ -18,10 +18,12 @@ Popup {
     property int bank: 0
     property int number: 0
     property bool force: false
+    property int keepPart: 0   // Tieni questo suono: dopo la scrittura la parte del Multi lo usa
     readonly property string target: "USER" + (bank + 1) + ":" + String(number + 1).padStart(3, "0")
         + " (" + "ABCDEFGH"[Math.floor(number / 16)] + String(number % 16 + 1).padStart(2, "0") + ")"
 
     function openFor(r, name) { row = r; soundName = name; force = false; open() }
+    onClosed: keepPart = 0
 
     component Btn: Button {
         id: b
@@ -49,6 +51,7 @@ Popup {
                 id: warn
                 anchors.fill: parent; anchors.margins: 9; wrapMode: Text.WordWrap; color: Theme.text
                 text: qsTr("The voice in %1 is replaced and cannot be recovered from the instrument. If you have no safety copy yet, the application offers to make one first. After writing, the application reads the position back and checks it.").arg(dlg.target)
+                      + (dlg.keepPart > 0 ? " " + qsTr("Then part %1 of the Multi uses it.").arg(dlg.keepPart) : "")
             }
         }
         Check {
@@ -63,7 +66,11 @@ Popup {
             Btn {
                 text: qsTr("Write to %1").arg(dlg.target); primary: true
                 enabled: midi.online && (midi.canWriteMemory || dlg.force)
-                onClicked: { var r = dlg.row, b = dlg.bank, n = dlg.number, f = dlg.force; dlg.close(); backupGate.guard(function() { catalog.store(r, b, n, f) }) }
+                onClicked: {
+                    var r = dlg.row, b = dlg.bank, n = dlg.number, f = dlg.force, k = dlg.keepPart
+                    dlg.close()
+                    backupGate.guard(function() { if (k > 0) catalog.keepInPart(r, b, n, f); else catalog.store(r, b, n, f) })
+                }
             }
         }
     }

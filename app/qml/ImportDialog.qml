@@ -16,6 +16,24 @@ Popup {
     background: DialogFrame {}
 
     property string phase: "idle"   // reading, proposal, importing, done
+
+    // Differenze per file con la versione nel catalogo (ARC-81)
+    function fileChanges(m) {
+        var parts = []
+        if (m.changedFiles) parts.push(qsTr("%n file(s) changed", "", m.changedFiles))
+        if (m.newFiles) parts.push(qsTr("%n new", "", m.newFiles))
+        if ((m.missing || []).length) parts.push(qsTr("%n no longer in the folder", "", m.missing.length))
+        return parts.length ? parts.join(", ") + "." : ""
+    }
+    component ModeSeg: AbstractButton {
+        id: sg
+        property bool on: false
+        implicitHeight: 30; implicitWidth: Math.max(96, tx.implicitWidth + 20)
+        ToolTip.visible: hovered; ToolTip.delay: 400
+        Accessible.role: Accessible.RadioButton; Accessible.checked: on; Accessible.name: text
+        contentItem: Text { id: tx; text: sg.text; color: sg.on ? Theme.accentText : Theme.textSoft; font.pixelSize: 12; font.bold: sg.on; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+        background: Rectangle { radius: 5; color: sg.on ? Theme.accent : (sg.hovered ? Theme.borderStrong : Theme.surface2); border.color: sg.activeFocus ? Theme.text : sg.on ? Theme.accent : Theme.borderStrong }
+    }
     property int expanded: -1
 
     function start() { folder.open() }
@@ -135,6 +153,44 @@ Popup {
                                 onClicked: dlg.expanded = dlg.expanded === card.index ? -1 : card.index
                                 contentItem: Text { text: dlg.expanded === card.index ? "▾" : "▸"; color: Theme.text; font.pixelSize: 16; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                                 background: Rectangle { radius: 6; color: parent.hovered ? Theme.borderStrong : "transparent" }
+                            }
+                        }
+                        // Versioni (ARC-81): la libreria è già nel catalogo
+                        ColumnLayout {
+                            visible: card.modelData.base !== undefined
+                            Layout.fillWidth: true; Layout.leftMargin: 34; spacing: 6
+                            Text {
+                                Layout.fillWidth: true; wrapMode: Text.WordWrap; font.pixelSize: 12
+                                color: card.modelData.unchanged ? Theme.textDim : Theme.text
+                                text: card.modelData.unchanged
+                                      ? qsTr("Already in the catalogue as “%1” (imported %2), identical: nothing to import.").arg(card.modelData.baseName).arg(card.modelData.baseAdded)
+                                      : qsTr("Already in the catalogue as “%1” (imported %2).").arg(card.modelData.baseName || "").arg(card.modelData.baseAdded || "")
+                                        + " " + dlg.fileChanges(card.modelData)
+                            }
+                            Text {
+                                Layout.fillWidth: true; wrapMode: Text.WordWrap; font.pixelSize: 12; color: Theme.warn
+                                visible: !card.modelData.unchanged && (card.modelData.missing || []).length > 0
+                                text: qsTr("No longer in the folder, so not part of the new version: %1").arg((card.modelData.missing || []).join(", "))
+                            }
+                            RowLayout {
+                                visible: !card.modelData.unchanged
+                                spacing: 6
+                                ModeSeg { text: qsTr("New version"); on: card.modelData.mode === "update"; onClicked: catalog.setVersionMode(card.index, "update")
+                                          ToolTip.text: qsTr("Replaces the version in the catalogue, which stays in the library's history") }
+                                ModeSeg { text: qsTr("Variant"); on: card.modelData.mode === "variant"; onClicked: catalog.setVersionMode(card.index, "variant", variantName.text)
+                                          ToolTip.text: qsTr("A library of its own next to the original, with its own name (for example a set for live)") }
+                                ModeSeg { text: qsTr("Separate library"); on: card.modelData.mode === "new"; onClicked: catalog.setVersionMode(card.index, "new")
+                                          ToolTip.text: qsTr("Not related to the library in the catalogue: only the files that are not in the catalogue yet are imported") }
+                                TextField {
+                                    id: variantName
+                                    visible: card.modelData.mode === "variant"
+                                    Layout.preferredWidth: 200
+                                    placeholderText: qsTr("Name of the variant")
+                                    text: card.modelData.variant || (card.modelData.baseName + " " + qsTr("(variant)"))
+                                    color: Theme.text
+                                    onEditingFinished: catalog.setVersionMode(card.index, "variant", text)
+                                    Accessible.name: qsTr("Name of the variant")
+                                }
                             }
                         }
                         Repeater {

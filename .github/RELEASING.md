@@ -59,7 +59,7 @@ All of them need a first, manual submission; afterwards the workflow can update 
 
 | Channel | Account and cost | First step | Automatic updates |
 | --- | --- | --- | --- |
-| **winget** (Windows) | None (a GitHub token) | Submit the first manifest to `microsoft/winget-pkgs` (e.g. with `wingetcreate new` on the release `.zip`) | `stores.yml` with the secret `WINGET_TOKEN` (classic token, `public_repo`) |
+| **winget** (Windows) | None (a GitHub token) | Submit the first manifest to `microsoft/winget-pkgs` by hand (see [winget](#winget) below) | `stores.yml` with the secret `WINGET_TOKEN` (classic token, `public_repo`) |
 | **Flathub** (Linux) | None | Pull request to `flathub/flathub` with a Flatpak manifest (KDE/Qt 6 runtime, libremidi as a module, ALSA). The AppStream file is ready in `app/resources/linux/`. | Flathub builds by itself; its bot proposes updates on new tags |
 | **Snap Store** (Linux) | Free Ubuntu One account | `snapcraft register s90es-architect`, a `snap/snapcraft.yaml` with the `kde-neon-6` extension and the `alsa` plug | A job with `SNAPCRAFT_STORE_CREDENTIALS` |
 | **Microsoft Store** | Partner Center (free for individuals) | Reserve the name, MSIX package (needs a packaging step and a manifest) | `microsoft/store-submission` with the Partner Center secrets |
@@ -67,6 +67,32 @@ All of them need a first, manual submission; afterwards the workflow can update 
 | **App Store (iPad)**, **Google Play (Android)** | Apple Developer; Google Play (25 USD once) | Need the tablet ports first: Qt for iOS/Android builds, CoreMIDI/AMidi transport, touch layout | Fastlane or the store APIs from the workflow |
 
 The beta is distributed only through GitHub releases.
+
+## winget
+
+Package identifier `EmanueleMerlo.S90ESArchitect`. winget points at the Inno Setup installer of a GitHub release
+(`InstallerType: inno`, per-user by default). Pre-releases can be listed too, but the automatic job runs only on
+releases that are not marked as pre-release.
+
+First time (once, by hand):
+
+1. Publish the release (for example `v1.0.0-rc.1`) and let `release.yml` finish. Do not re-upload the setup
+   afterwards: the manifest records its SHA-256.
+2. Download the `-windows-x64-setup.exe` and generate the manifests:
+   `python3 tools/winget_manifest.py 1.0.0-rc.1 S90ES-Architect-1.0.0-rc.1-windows-x64-setup.exe out`
+3. On Windows: `winget settings --enable LocalManifestFiles` (as administrator), then
+   `winget validate --manifest out\e\EmanueleMerlo\S90ESArchitect\1.0.0-rc.1` and
+   `winget install --manifest out\e\EmanueleMerlo\S90ESArchitect\1.0.0-rc.1` to try it.
+4. Fork `microsoft/winget-pkgs` on your GitHub account.
+5. `winget install Microsoft.WingetCreate`, then
+   `wingetcreate submit --token <token> out\e\EmanueleMerlo\S90ESArchitect\1.0.0-rc.1`.
+   It opens the pull request; sign the Microsoft CLA when the bot asks. Validation and review take from a few hours
+   to a few days. Answer any comment on the pull request.
+6. Once merged: `winget install EmanueleMerlo.S90ESArchitect` works for everyone.
+
+Next releases: create a classic token with the `public_repo` scope, save it as the repository secret
+`WINGET_TOKEN`, and `stores.yml` opens the update pull request by itself on each release (or run it by hand with
+the tag).
 
 ## Tablets (iPad, Android)
 

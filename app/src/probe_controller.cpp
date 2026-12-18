@@ -253,6 +253,7 @@ void ProbeController::buildPlan() {
     add("F1", 'F', tr("Parameter Change on the edit buffer"), tr("parameters written, read back, edit buffer put back"), 3, true, false, &ProbeController::f1);
     add("F2", 'F', tr("Store on a test position"), tr("write, verification and restore of one USER2 position"), 2, true, true, &ProbeController::f2);
     add("F3", 'F', tr("Send to the edit buffer"), tr("the edit buffer sent by the app is read back the same (Send, audition, A/B)"), 1, true, false, &ProbeController::f3);
+    add("F4", 'F', tr("Sound into a Multi part"), tr("EDIT PART SELECT and the voice edit buffer: a catalogue sound tried on a part while a song plays, without storing"), 2, true, true, &ProbeController::f4);
     add("H1", 'H', tr("Instrument settings (System)"), tr("reading the UTILITY settings"), 1, false, true, &ProbeController::h1);
     add("H2", 'H', tr("Change of a setting"), tr("System Parameter Change, read back and put back"), 1, true, true, &ProbeController::h2);
     add("N1", 'N', tr("Program chosen in the app"), tr("the app aligns with one reading, in the expected time"), 1, false, false, &ProbeController::n1);
@@ -1400,6 +1401,88 @@ void ProbeController::f3(Next done) {
         record(QStringLiteral("F3"), tr("Send to the edit buffer"), same ? QStringLiteral("ok") : QStringLiteral("ko"),
                QStringLiteral("PRE1 010 «%1» sent in %2 ms (gap %3 ms), read back %4").arg(voice->patch ? q(voice->patch->name()) : voice->error).arg(*sendMs).arg(midi_->sysexGap())
                    .arg(same ? QStringLiteral("the same") : QStringLiteral("**different** ") + (after->patch ? diff : after->error)));
+        done();
+    });
+}
+
+// F4 (18/12/2026): provare un suono del catalogo su una parte del Multi mentre suona un brano, senza
+// scrivere in memoria. Data List: 0A 01 00 EDIT PART SELECT (Part 1–16, «Mixing Voice Control»); il
+// manuale descrive la Multi Voice Edit ([F5] VCE ED). Ipotesi da verificare: dopo EDIT PART SELECT il
+// Bulk della voce nell'edit buffer (0F 00) va alla voce della parte scelta. Si prova sulla parte 2
+// (canale 2) con PRE3 010; alla fine torna il Multi di prima.
+void ProbeController::f4(Next done) {
+    auto shown = std::make_shared<QString>();
+    auto multi = std::make_shared<Dump>(), voice = std::make_shared<Dump>(), voiceAfter = std::make_shared<Dump>(), multiAfter = std::make_shared<Dump>();
+    auto answer = std::make_shared<int>(-1);
+    auto note = std::make_shared<QString>();
+    auto play = [this](Next n) {  // tre note e un accordo sul canale 2
+        struct E { int at, note, vel; };
+        static const E es[] = {{0, 60, 100}, {350, 60, 0}, {400, 64, 100}, {750, 64, 0}, {800, 67, 100}, {1150, 67, 0},
+                               {1200, 60, 100}, {1200, 64, 100}, {1200, 67, 100}, {2400, 60, 0}, {2400, 64, 0}, {2400, 67, 0}};
+        for (const auto& e : es)
+            QTimer::singleShot(e.at, this, [this, e] { send(Bytes{0x91, std::uint8_t(e.note), std::uint8_t(e.vel)}); });
+        wait(2700, n);
+    };
+    seq({
+        [this, shown](Next n) {
+            ask(tr("On the instrument switch to MULTI and choose a Multi whose part 2 (receive channel 2) has a voice you know. Write the name of part 2's voice; the test plays it, then tries another sound on that part."),
+                {tr("Continue"), tr("Skip")}, [shown, n](int, QString t) { *shown = t; n(); }, tr("voice of part 2"), true);
+        },
+        [this, multi](Next n) { dump(PatchKind::Multi, sm::edit_buffer_bank(PatchKind::Multi), 0, 4000, [multi, n](const Dump& d) { *multi = d; n(); }); },
+        [this, voice](Next n) { dump(PatchKind::NormalVoice, 0x02, 9, 4000, [voice, n](const Dump& d) { *voice = d; n(); }); },
+        [this](Next n) { mark(QStringLiteral("part 2 before")); n(); },
+        play,
+        [this](Next n) {
+            mark(QStringLiteral("EDIT PART SELECT = part 2"));
+            send(sm::make_parameter_change(device(), {0x0A, 0x01, 0x00}, Bytes{0x01}));
+            wait(200, n);
+        },
+        [this, voice](Next n) {
+            if (!voice->patch) { n(); return; }
+            mark(QStringLiteral("voice edit buffer ← PRE3 010"));
+            auto e = midi_->service().send_edit_buffer(*voice->patch, [this, n](const s90es::Message&) { wait(400, n); }, midi_->now());
+            if (!e.empty()) n();
+        },
+        [this](Next n) { mark(QStringLiteral("part 2 after")); n(); },
+        play,
+        [this, voice, answer, note](Next n) {
+            ask(tr("Did part 2 change sound (the test sent PRE3 010 “%1”)?").arg(voice->patch ? q(voice->patch->name()) : QStringLiteral("?")),
+                {tr("Yes, part 2 changed"), tr("No, same sound as before"), tr("Something else changed"), tr("Play again")},
+                [answer, note, n](int c, QString t) { *answer = c; *note = t; n(); }, tr("what you heard (optional)"), true);
+        },
+        [this, answer, play](Next n) {
+            if (*answer != 3) { n(); return; }
+            play([this, answer, n] {
+                ask(tr("And now?"), {tr("Yes, part 2 changed"), tr("No, same sound as before"), tr("Something else changed")},
+                    [answer, n](int c, QString) { *answer = c; n(); });
+            });
+        },
+        [this, voiceAfter](Next n) { dump(PatchKind::NormalVoice, sm::edit_buffer_bank(PatchKind::NormalVoice), 0, 3000, [voiceAfter, n](const Dump& d) { *voiceAfter = d; n(); }); },
+        [this, multiAfter](Next n) { dump(PatchKind::Multi, sm::edit_buffer_bank(PatchKind::Multi), 0, 4000, [multiAfter, n](const Dump& d) { *multiAfter = d; n(); }); },
+        [this, multi](Next n) {  // il Multi di prima
+            if (!multi->patch) { n(); return; }
+            mark(QStringLiteral("Multi edit buffer put back"));
+            auto e = midi_->service().send_edit_buffer(*multi->patch, [this, n](const s90es::Message&) { wait(300, n); }, midi_->now());
+            if (!e.empty()) n();
+        },
+    }, [this, shown, multi, voice, voiceAfter, multiAfter, answer, note, done] {
+        QString diff;
+        const bool ebSame = voice->patch && voiceAfter->patch && sameSettings(*voiceAfter->patch, *voice->patch, &diff);
+        const bool multiSame = multi->patch && multiAfter->patch && multi->patch->data() == multiAfter->patch->data();
+        out(QStringLiteral("- Multi: %1; part 2 according to the user: %2").arg(multi->patch ? q(multi->patch->name()) : multi->error, shown->isEmpty() ? QStringLiteral("—") : *shown));
+        out(QStringLiteral("- Sent: PRE3 010 %1").arg(voice->patch ? QStringLiteral("«") + q(voice->patch->name()) + QStringLiteral("»") : voice->error));
+        out(QStringLiteral("- Voice edit buffer read back: %1").arg(voiceAfter->patch ? (ebSame ? QStringLiteral("the voice sent") : QStringLiteral("different: ") + diff) : voiceAfter->error));
+        out(QStringLiteral("- Multi edit buffer after: %1").arg(multiAfter->patch ? (multiSame ? QStringLiteral("unchanged") : QStringLiteral("**changed**")) : multiAfter->error));
+        if (multi->patch) saveSyx(QStringLiteral("F4_multi_before"), multi->patch->to_messages(device()));
+        if (multiAfter->patch) saveSyx(QStringLiteral("F4_multi_after"), multiAfter->patch->to_messages(device()));
+        if (!note->isEmpty()) out(QStringLiteral("- Note: %1").arg(*note));
+        static const char* said[] = {"part 2 changed", "part 2 unchanged", "something else changed", "played again"};
+        record(QStringLiteral("F4"), tr("Sound into a Multi part"),
+               *answer == 0 ? QStringLiteral("ok") : *answer < 0 ? QStringLiteral("info") : QStringLiteral("ko"),
+               QStringLiteral("EDIT PART SELECT 2 + voice edit buffer: %1; edit buffer %2, Multi %3")
+                   .arg(*answer >= 0 ? QString::fromLatin1(said[*answer]) : QStringLiteral("no answer"),
+                        ebSame ? QStringLiteral("holds the voice") : QStringLiteral("other"),
+                        !multiAfter->patch ? QStringLiteral("not read") : multiSame ? QStringLiteral("unchanged") : QStringLiteral("changed")));
         done();
     });
 }

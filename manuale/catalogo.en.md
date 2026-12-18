@@ -54,13 +54,32 @@ An **adapted** sound comes from another model of the family (for example the Mot
 
 ## Listening to and using a sound
 
-With **Play the selected sound** on, every sound you select goes to the instrument's edit buffer: you hear it at once by playing the keyboard, and moving through the list with the arrows you try them one after the other. Nothing is stored.
+The **Preview** buttons, above the list, decide what happens when you choose a sound. The sound goes to the instrument's edit buffer: nothing is stored. If the instrument is not in Voice mode, the app switches to it first, because only there the sound can be heard.
+
+| Button | What happens |
+| --- | --- |
+| **Off** | Nothing: choosing a sound sends nothing to the instrument. |
+| **Send only** | The sound goes to the instrument and you try it on the keyboard. |
+| **Category** | The app plays the phrase suited to the category, like **Listen**. |
+| **Slow** | A few legato notes with the last one held, about 3 seconds: for attack, tone and release. |
+| **Fast** | One octave up and down in sixteenths, about 2 seconds: for the response on fast notes. |
+| **Chords** | C, A minor, F, G and C again: for pads, strings and layers. |
+
+With a phrase chosen you just move through the list with the arrows and listen, without touching the instrument; **▶ Play again**, **Listen** or the **space bar** play it again without sending the sound again. Tapping another button while a phrase is playing starts the new one at once. Basses play two octaves lower, with only the root in the chords; drum kits always play their rhythm. The choice is kept for next time.
+
+### Trying sounds on your song
+
+In the [MIDI Player](player.md), next to each channel there is **Try**: it opens the catalogue with the strip "Trying sounds on channel N of "song"" at the top. From there every sound you choose plays on that channel of the song, also while the song goes on, without writing anything to the instrument's memory. The instrument switches to MULTI if needed: the sound goes to the Multi part of that channel. **‹ ›** change channel. While the song plays the preview phrases are silent. Normal voices can be tried; drum kits cannot (on the instrument a part can only be assigned a kit that is already there).
+
+- **Keep this sound…** (with the song stopped) writes it to a USER position, after confirmation: the only write. Then the part uses it. To keep it, store the Multi or save the song's setup.
+- **Back to the sound before** sends the Multi back as it was before the tries.
+- **Back to the player** returns to the song; **Done** closes the strip and the catalogue goes back to the usual preview.
 
 In the details panel of the chosen sound:
 
 | Command | What it does |
 | --- | --- |
-| **Listen** | Sends the sound to the edit buffer and plays a short phrase suited to its category (a melody for piano and organ, chords for guitar, long chords for strings and pads, a bass line, a rhythm for drum kits). Moving through the list with automatic listening the sound only goes to the edit buffer, to try it on the keyboard. |
+| **Listen** | Sends the sound to the edit buffer and plays the phrase chosen in Preview; with **Off**, **Send only** or **Category**, a short phrase suited to its category (a melody for piano and organ, chords for guitar, long chords for strings and pads, a bass line, a rhythm for drum kits). |
 | **Write to the instrument…** | Stores it into a USER position, after confirmation. |
 | **Edit** | Opens a copy in the Voice Editor or in the Drum Kit Editor; the catalogue does not change. |
 | **Add to the library** | Puts it into the library open in the Librarian, at the position you choose (the first free one is proposed). |
@@ -114,6 +133,26 @@ The same file imported from more than one folder (for example a package copied t
 
 **Bin…** lists every consolidation with its date, how many files and sounds it took out and when it will be deleted. **Put back** brings back files, folders and packages as they were; **Empty the bin** deletes everything at once, after confirmation. Left alone, the bin empties itself after **60 days**: the time is chosen in **Settings › Sound catalogue › Bin** (30, 60, 90 or 180 days).
 
+## Checking the catalogue
+
+Each time it opens the catalogue, the app checks in the background that its files are in its folder. If the catalogue was copied from another computer or folder and the copy is incomplete, a notice appears at the top of the page. **Check the catalogue…** (also from the button under Consolidate and Bin) shows the **missing** files, those that **changed size**, and those in the folder that the catalogue does not know.
+
+- **Look in a folder…**: point to where the originals are, for example the catalogue's copy on the other computer or a backup disk. Files are recognised by their content, also with other names, and put back in place.
+- **Take out of the catalogue…**: takes out the entries of the missing files, with their sounds. They go to the catalogue's bin and can be put back.
+- Files the catalogue does not know stay where they are; to add them, import them.
+
+## Updating a library: versions and variants
+
+If you import again a folder that is already in the catalogue (same source folder, or a library with the same name), the app recognises it. If nothing has changed it says so and imports nothing. If something has changed, the proposal shows how many files have changed, how many are new and which are **no longer** in the folder, and lets you choose:
+
+- **New version** (usually proposed): replaces the version in the catalogue. Only the latest appears among the sounds; the previous one stays in the library's history.
+- **Variant**: a library of its own next to the original, with a name you choose (for example a set for live). Both appear.
+- **Separate library**: no link; only the files that are not in the catalogue yet are imported.
+
+Files that have disappeared from the source folder are not part of the new version: the app lists them at the end of the import, and they stay in the previous version. Files identical between versions are stored once.
+
+A library with several versions shows the **N versions** badge under its name; a variant shows **variant of "…"**. A click opens the history, newest first: for each version the date, where it comes from, what changed from the previous one (sounds added, changed and removed, with the names on request) and a **note** of yours, to remember what it is for. From here you can **show the sounds** of a previous version, **make it current** again or **delete it**.
+
 ## Removing a library
 
-The **Remove the library from the catalogue** button, on the library's row on the left, removes it with its sounds and documents from the archive. Your original files are not touched.
+The **Remove the library from the catalogue** button, on the library's row on the left, removes it with its sounds and documents from the archive, together with its previous versions; its variants stay. Your original files are not touched.

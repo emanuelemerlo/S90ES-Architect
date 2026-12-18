@@ -7,7 +7,6 @@ Item {
     id: page
     property int current: -1
     property var info: ({})
-    property bool autoAudition: true
 
     property var versions: []
     // Più suoni scelti (ARC-60): Ctrl+clic e Maiusc+clic, Ctrl+A
@@ -40,7 +39,15 @@ Item {
         current = row
         list.currentIndex = row
         refreshInfo()
-        if (autoAudition && midi.online) catalog.auditionLater(row)
+        if (catalog.previewStyle !== "off" && midi.online) catalog.auditionLater(row)
+    }
+    // Ascolta e barra spaziatrice: la frase scelta nell'Anteprima, senza rimandare il suono se è già
+    // nell'edit buffer; con l'anteprima spenta o «solo invio» la frase della categoria
+    function listen() {
+        if (page.current < 0 || !midi.online) return
+        var s = catalog.previewStyle
+        if (s === "off" || s === "send") catalog.audition(page.current, true)
+        else catalog.previewAgain(page.current)
     }
 
     // Dopo un aggiornamento dell'elenco (filtri, versioni aperte) resta scelto lo stesso suono
@@ -83,25 +90,58 @@ Item {
             radius: 8; color: Theme.surface; border.color: Theme.border
             ColumnLayout {
                 anchors.fill: parent; anchors.margins: 10; spacing: 8
+                // ARC-80: file dell'indice che non ci sono nella cartella (catalogo copiato da un altro PC)
+                Rectangle {
+                    Layout.fillWidth: true
+                    visible: catalog.integrityProblems > 0
+                    implicitHeight: ib.implicitHeight + 16
+                    radius: 6; color: Theme.warnBg; border.color: Theme.warn
+                    ColumnLayout {
+                        id: ib
+                        anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 8
+                        spacing: 6
+                        Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.text; font.pixelSize: 12
+                               text: qsTr("%n file(s) of the catalogue are missing or changed in its folder.", "", catalog.integrityProblems) }
+                        Btn { Layout.fillWidth: true; implicitHeight: 28; text: qsTr("Check…"); onClicked: integrityDlg.open() }
+                    }
+                }
                 Btn { Layout.fillWidth: true; text: qsTr("Import a folder…"); primary: true; enabled: !catalog.busy; onClicked: importer.start() }
                 Text { text: qsTr("LIBRARIES"); color: Theme.textDim; font.pixelSize: 12; font.bold: true; font.letterSpacing: 0.8; topPadding: 4 }
                 ListView {
                     id: pkgList
                     Layout.fillWidth: true; Layout.fillHeight: true
                     clip: true; spacing: 2
-                    model: [{ id: 0, name: qsTr("All sounds"), sounds: catalog.totalSounds, documents: 0 }].concat(catalog.packages)
+                    // Solo le versioni attuali; le altre stanno nella cronologia della libreria (ARC-81)
+                    model: [{ id: 0, name: qsTr("All sounds"), sounds: catalog.totalSounds, documents: 0 }].concat(catalog.packages.filter(function(p) { return p.current }))
                     delegate: Rectangle {
                         required property var modelData
-                        width: pkgList.width; height: 44; radius: 6
+                        width: pkgList.width; height: modelData.id !== 0 && (modelData.versions > 1 || modelData.variantOf) ? 62 : 44; radius: 6
                         color: catalog.packageFilter === modelData.id && catalog.collectionFilter < 0 ? Theme.selected : (pma.containsMouse ? Theme.surface2 : "transparent")
                         MouseArea { id: pma; anchors.fill: parent; hoverEnabled: true; onClicked: { catalog.collectionFilter = -1; catalog.packageFilter = modelData.id } }
                         Column {
                             anchors.verticalCenter: parent.verticalCenter; x: 8; width: parent.width - 44
                             Text { width: parent.width; text: modelData.name; color: Theme.text; elide: Text.ElideRight; font.bold: modelData.id === 0 }
                             Text {
-                                text: modelData.id === 0 ? qsTr("%1 sounds, %2 different").arg(catalog.totalSounds).arg(catalog.distinctSounds)
+                                text: modelData.id === 0 ? (catalog.loading ? qsTr("Reading…") : qsTr("%1 sounds, %2 different").arg(catalog.totalSounds).arg(catalog.distinctSounds))
                                                          : qsTr("%1 sounds").arg(modelData.sounds) + (modelData.documents ? " · " + qsTr("documents: %1").arg(modelData.documents) : "")
                                 color: Theme.textDim; font.pixelSize: 12
+                            }
+                            // Versioni e varianti (ARC-81): un tocco apre la cronologia
+                            Rectangle {
+                                visible: modelData.id !== 0 && (modelData.versions > 1 || !!modelData.variantOf)
+                                width: Math.min(parent.width, vtx.implicitWidth + 16); height: 18; radius: 9
+                                color: vma.containsMouse ? Theme.borderStrong : Theme.surface2; border.color: Theme.border
+                                Text {
+                                    id: vtx; anchors.centerIn: parent; width: Math.min(implicitWidth, parent.width - 12); elide: Text.ElideRight
+                                    font.pixelSize: 11; color: Theme.textSoft
+                                    text: modelData.variantOf ? qsTr("variant of “%1”").arg(modelData.variantOf)
+                                                              : qsTr("%1 versions").arg(modelData.versions)
+                                }
+                                MouseArea { id: vma; anchors.fill: parent; anchors.margins: -4; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                            onClicked: versionsDlg.openFor(modelData.id, modelData.name) }
+                                Accessible.role: Accessible.Button
+                                Accessible.name: vtx.text
+                                Accessible.onPressAction: versionsDlg.openFor(modelData.id, modelData.name)
                             }
                         }
                         ToolButton {
@@ -129,6 +169,13 @@ Item {
                         ToolTip.visible: hovered; ToolTip.delay: 500
                         ToolTip.text: qsTr("Files taken out when consolidating: they can be put back for %n day(s)", "", catalog.trashDays)
                     }
+                }
+                Btn {
+                    Layout.fillWidth: true; implicitHeight: 28; text: qsTr("Check the catalogue…")
+                    enabled: !catalog.loading
+                    onClicked: { catalog.checkIntegrity(); integrityDlg.open() }
+                    ToolTip.visible: hovered; ToolTip.delay: 500
+                    ToolTip.text: qsTr("Is every file of the catalogue in its folder? Useful after copying the catalogue from another computer")
                 }
                 // ---- Raccolte (ARC-61) ----
                 RowLayout {
@@ -217,7 +264,8 @@ Item {
                 RowLayout {
                     Layout.fillWidth: true
                     Text {
-                        text: catalog.groupCopies && catalog.shownNames !== catalog.shownSounds
+                        text: catalog.loading ? qsTr("Reading…")
+                              : catalog.groupCopies && catalog.shownNames !== catalog.shownSounds
                               ? qsTr("%1 names, %2 sounds").arg(catalog.shownNames).arg(catalog.shownSounds)
                               : qsTr("%1 sounds").arg(catalog.shownSounds)
                         color: Theme.textDim; font.pixelSize: 12
@@ -242,14 +290,110 @@ Item {
                         contentItem: Text { text: verToggle.text; color: Theme.accent; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                         background: Rectangle { radius: 6; color: verToggle.down ? Theme.borderStrong : verToggle.hovered ? Theme.surface2 : "transparent"; border.color: Theme.borderStrong }
                     }
-                    Check {
-                        text: qsTr("Play the selected sound")
-                        checked: page.autoAudition; onToggled: page.autoAudition = checked
-                        enabled: midi.online
-                        ToolTip.visible: hovered
-                        ToolTip.text: midi.online ? qsTr("Selecting a sound sends it to the instrument's edit buffer; nothing is stored") : midi.offlineReason
+                }
+                // Anteprima alla scelta di un suono (18/12/2026): pulsanti, comodi anche col dito. Passa al
+                // modo Voice, manda il suono e, se è una frase, la suona; cambiando tipo riparte subito.
+                RowLayout {
+                    id: previewRow
+                    Layout.fillWidth: true; spacing: 4
+                    enabled: midi.online
+                    Text { text: qsTr("Preview"); color: Theme.textDim; font.pixelSize: 12; Layout.rightMargin: 4 }
+                    Repeater {
+                        model: [
+                            { value: "off", text: qsTr("Off"), tip: qsTr("Choosing a sound sends nothing to the instrument") },
+                            { value: "send", text: qsTr("Send only"), tip: qsTr("The sound goes to the instrument and you play it") },
+                            { value: "category", text: qsTr("Category"), tip: qsTr("A phrase suited to the sound's category") },
+                            { value: "slow", text: qsTr("Slow"), tip: qsTr("A few legato notes, the last one held") },
+                            { value: "fast", text: qsTr("Fast"), tip: qsTr("One octave up and down in sixteenths") },
+                            { value: "chords", text: qsTr("Chords"), tip: qsTr("C, A minor, F, G and C again") }
+                        ]
+                        delegate: AbstractButton {
+                            id: pb
+                            required property var modelData
+                            readonly property bool on: catalog.previewStyle === modelData.value
+                            implicitHeight: 30; implicitWidth: Math.max(58, ptx.implicitWidth + 18)
+                            text: modelData.text
+                            onClicked: { catalog.previewStyle = modelData.value; catalog.previewAgain(page.current) }
+                            ToolTip.visible: hovered; ToolTip.delay: 500; ToolTip.text: modelData.tip
+                            Accessible.role: Accessible.RadioButton; Accessible.checked: on; Accessible.name: qsTr("Preview") + ": " + text
+                            contentItem: Text { id: ptx; text: pb.text; color: pb.on ? Theme.accentText : Theme.textSoft; font.pixelSize: 12; font.bold: pb.on; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; opacity: pb.enabled ? 1 : 0.45 }
+                            background: Rectangle { radius: 5; color: pb.on ? Theme.accent : (pb.down ? Theme.borderStrong : pb.hovered ? Theme.surface2 : "transparent"); border.color: pb.visualFocus ? Theme.text : pb.on ? Theme.accent : Theme.borderStrong }
+                        }
+                    }
+                    AbstractButton {
+                        id: replay
+                        Layout.leftMargin: 8
+                        implicitHeight: 30; implicitWidth: rtx.implicitWidth + 22
+                        enabled: page.current >= 0
+                        text: "▶ " + qsTr("Play again")
+                        onClicked: page.listen()
+                        ToolTip.visible: hovered; ToolTip.delay: 500
+                        ToolTip.text: midi.online ? qsTr("Plays the phrase again without sending the sound again (space bar)") : midi.offlineReason
+                        Accessible.role: Accessible.Button; Accessible.name: text
+                        contentItem: Text { id: rtx; text: replay.text; color: Theme.accent; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; opacity: replay.enabled ? 1 : 0.45 }
+                        background: Rectangle { radius: 5; color: replay.down ? Theme.borderStrong : replay.hovered ? Theme.surface2 : "transparent"; border.color: replay.visualFocus ? Theme.text : Theme.borderStrong }
+                    }
+                    Item { Layout.fillWidth: true }
+                }
+                // Prova suoni sul brano (18/12/2026): si avvia dal pulsante «Prova» di un canale nel player.
+                // Il suono scelto va alla parte del Multi di quel canale, anche mentre il brano suona,
+                // senza scrivere in memoria; lo strumento passa a MULTI se serve.
+                Rectangle {
+                    id: partBanner
+                    visible: catalog.partTarget > 0
+                    Layout.fillWidth: true
+                    radius: 8; color: Theme.surface2; border.color: Theme.accent
+                    implicitHeight: bannerCol.implicitHeight + 16
+                    component PartBtn: AbstractButton {
+                        id: qb
+                        property bool accent: false
+                        implicitHeight: 30; implicitWidth: Math.max(34, qtx.implicitWidth + 18)
+                        ToolTip.visible: hovered && ToolTip.text !== ""; ToolTip.delay: 500
+                        Accessible.role: Accessible.Button; Accessible.name: text
+                        contentItem: Text { id: qtx; text: qb.text; color: qb.accent ? Theme.accentText : Theme.text; font.pixelSize: 12; font.bold: qb.accent; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; opacity: qb.enabled ? 1 : 0.45 }
+                        background: Rectangle { radius: 5; color: qb.accent && qb.enabled ? Theme.accent : (qb.down ? Theme.borderStrong : qb.hovered ? Theme.surface : "transparent"); border.color: qb.visualFocus ? Theme.text : qb.accent ? Theme.accent : Theme.borderStrong }
+                    }
+                    ColumnLayout {
+                        id: bannerCol
+                        x: 10; y: 8; width: parent.width - 20; spacing: 6
+                        RowLayout {
+                            Layout.fillWidth: true; spacing: 4
+                            Text {
+                                Layout.fillWidth: true; elide: Text.ElideRight; color: Theme.text; font.bold: true
+                                text: player.loaded ? qsTr("Trying sounds on channel %1 of “%2”").arg(catalog.partTarget).arg(player.fileName)
+                                                    : qsTr("Trying sounds on part %1 of the Multi").arg(catalog.partTarget)
+                            }
+                            PartBtn { text: "‹"; enabled: catalog.partTarget > 1; onClicked: catalog.partTarget = catalog.partTarget - 1; Accessible.name: qsTr("Previous channel") }
+                            PartBtn { text: "›"; enabled: catalog.partTarget < 16; onClicked: catalog.partTarget = catalog.partTarget + 1; Accessible.name: qsTr("Next channel") }
+                            PartBtn { visible: player.loaded; text: qsTr("Back to the player"); onClicked: win.showPlayer() }
+                            PartBtn { text: qsTr("Done"); onClicked: catalog.partTarget = 0
+                                      ToolTip.text: qsTr("The catalogue goes back to the usual preview; what you tried stays on the part until you go back to the sound before or change Multi") }
+                        }
+                        Text {
+                            Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textSoft; font.pixelSize: 12
+                            text: catalog.partTried !== "" ? qsTr("Now on the part: “%1”. Choose another sound, keep this one or go back to the sound before.").arg(catalog.partTried)
+                                                           : qsTr("Choose a sound in the list: it plays on this channel of the song, without storing anything. The instrument switches to MULTI if needed. Normal voices only.")
+                        }
+                        RowLayout {
+                            visible: catalog.partTried !== ""
+                            spacing: 6
+                            PartBtn {
+                                text: qsTr("Keep this sound…"); accent: true
+                                enabled: page.current >= 0 && player.state !== "playing"
+                                onClicked: { storeDialog.keepPart = catalog.partTarget; storeDialog.openFor(page.current, page.info.name) }
+                                ToolTip.text: player.state === "playing" ? qsTr("Stop the song to write the sound to the instrument's memory")
+                                                                         : qsTr("Writes the sound to a USER position and the part uses it")
+                            }
+                            PartBtn {
+                                enabled: catalog.partCanRevert
+                                text: qsTr("Back to the sound before")
+                                onClicked: catalog.revertPart()
+                                ToolTip.text: qsTr("Sends the Multi back as it was before the tries")
+                            }
+                        }
                     }
                 }
+                Binding { target: catalog; property: "quietPhrases"; value: player.state === "playing" }
                 // Azioni sui suoni scelti (ARC-60)
                 RowLayout {
                     Layout.fillWidth: true; spacing: 6
@@ -341,6 +485,7 @@ Item {
                     highlightMoveDuration: 0
                     ScrollBar.vertical: ScrollBar { }
                     onCurrentIndexChanged: if (currentIndex !== page.current && currentIndex >= 0) page.pick(currentIndex)
+                    Keys.onSpacePressed: page.listen()  // riascolta
                     Keys.onRightPressed: if (currentItem && currentItem.head && !currentItem.expanded) catalog.toggleVersions(currentIndex)
                     Keys.onLeftPressed: if (currentItem && currentItem.head && currentItem.expanded) catalog.toggleVersions(currentIndex)
                     Keys.onPressed: function(e) { if (e.matches(StandardKey.SelectAll)) { page.selectAll(); e.accepted = true } }
@@ -465,7 +610,8 @@ Item {
                         visible: list.count === 0
                         width: parent.width * 0.7; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
                         color: Theme.textDim
-                        text: catalog.busy ? catalog.progressText
+                        text: catalog.loading ? qsTr("Reading the sound catalogue…")
+                              : catalog.busy ? catalog.progressText
                               : catalog.totalSounds === 0 ? qsTr("The catalogue is empty. Use “Import a folder…” and choose the folder with your libraries: the application finds the sounds for the S90 ES, groups them by library and shows you a proposal before copying anything.")
                               : qsTr("No sound matches the filters.")
                     }
@@ -498,7 +644,7 @@ Item {
                         spacing: 8
                         Btn {
                             text: qsTr("Listen"); enabled: midi.online
-                            onClicked: catalog.audition(page.current, true)
+                            onClicked: page.listen()
                             ToolTip.visible: hovered; ToolTip.text: midi.online ? qsTr("Puts the sound in the edit buffer (nothing is stored) and plays a short phrase suited to its category") : midi.offlineReason
                         }
                         Btn {
@@ -710,10 +856,12 @@ Item {
     // Agganci di prova (Main.qml, "consolidate", "trash", "consolidate-apply")
     function testDialog(which) {
         if (which === "trash") { trashDlg.open(); return }
+        if (which === "integrity") { integrityDlg.open(); return }
         consolidateDlg.openFor("", "")
         if (which === "consolidate-apply") { consolidateDlg.apply(); console.log("CONSOLIDATE", JSON.stringify(consolidateDlg.result)) }
     }
     TrashDialog { id: trashDlg }
+    IntegrityDialog { id: integrityDlg }
 
     // Dove si trova il suono: copie identiche e altre versioni con lo stesso nome (bug 11)
     Popup {
@@ -850,7 +998,7 @@ Item {
                 Text {
                     Layout.fillWidth: true; font.pixelSize: 12; elide: Text.ElideRight
                     readonly property var pkg: catalog.packages.filter(function(p) { return p.id === catalog.packageFilter })[0]
-                    text: pkg ? pkg.name : qsTr("all")
+                    text: pkg ? pkg.name + (pkg.current ? "" : " · " + qsTr("version of %1").arg(pkg.addedText)) : qsTr("all")
                     color: pkg ? Theme.warn : Theme.textDim
                 }
                 ClearX { kind: "library"; active: catalog.packageFilter !== 0 }
@@ -879,7 +1027,14 @@ Item {
     }
 
     ImportDialog { id: importer }
+    VersionsDialog {
+        id: versionsDlg
+        onShowSounds: function(id) { catalog.collectionFilter = -1; catalog.packageFilter = id }
+    }
     Timer { id: importDups; interval: 9000; onTriggered: importer.showDuplicates() }  // aggancio di prova "import|<cartella>|dups"
+    Timer { id: partTry; interval: 1000; onTriggered: { win.trySoundsOnChannel(1); page.pick(3) } }  // aggancio di prova "parttry"
+    Timer { id: importVariant; interval: 4000; onTriggered: catalog.setVersionMode(0, "variant", "Air Live") }
+    Timer { id: importRun; interval: 5000; onTriggered: { importer.phase = "importing"; catalog.runImport() } }  // "import|<cartella>|run[|variant]"
 
     // Prove automatiche e immagini della documentazione (S90ES_UI_TEST)
     Timer {
@@ -887,8 +1042,9 @@ Item {
         onTriggered: {
             var t = appSettings.uiTest.split("|")
             if (t[0] === "select") page.pick(Number(t[1] || 0))
+            if (t[0] === "parttry") partTry.start()
             if (t[0] === "store") { page.pick(Number(t[1] || 0)); storeDialog.openFor(page.current, page.info.name) }
-            if (t[0] === "import") { importer.phase = "reading"; importer.open(); catalog.scanFolder("file://" + t[1]); if (t[2] === "dups") importDups.start() }
+            if (t[0] === "import") { importer.phase = "reading"; importer.open(); catalog.scanFolder("file://" + t[1]); if (t[2] === "dups") importDups.start(); if (t[2] === "run") { if (t[3] === "variant") Qt.callLater(function() { importVariant.start() }); importRun.start() } }
             if (t[0] === "search") { catalog.search = t[1]; page.pick(0) }
             if (t[0] === "coll") {
                 // Raccolta di prova con i primi suoni; "add" apre anche la finestra per la libreria
@@ -898,6 +1054,7 @@ Item {
                 catalog.collectionFilter = c
                 Qt.callLater(function() { page.choose(1, 0); page.choose(2, Qt.ShiftModifier); if (t[1] === "add") { if (t[2]) librarian.open("file://" + t[2]); addDialog.openFor(page.rows()); if (t[3]) { addDialog.replace = t[4] === "replace"; addDialog.pick(Number(t[3])) } } if (t[1] === "do") console.log("ADD", librarian.addCatalogSounds(page.rows(), -1, -1, 0, true), JSON.stringify(librarian.details(0))) })
             }
+            if (t[0] === "libversions") { var cur = catalog.packages.filter(function(p) { return p.current && p.versions > 1 })[0]; if (cur) versionsDlg.openFor(cur.id, cur.name) }
             if (t[0] === "versions") { catalog.search = t[1] || ""; catalog.expandAll(true); page.pick(Number(t[2] || 0)); if (t[3] === "occ") occurrences.open() }
             if (t[0] === "filters") {
                 catalog.origin = Number(t[1] || 0); catalog.minRating = 0
@@ -918,7 +1075,7 @@ Item {
         Overlay.modal: Rectangle { color: Theme.scrim }
         title: qsTr("Remove “%1”?").arg(pkg.name || "")
         standardButtons: Dialog.Cancel | Dialog.Ok
-        Label { width: 380; wrapMode: Text.WordWrap; text: qsTr("The library's sounds and documents leave the catalogue and its copy in the archive is deleted. The original files in your folders are not touched.") }
+        Label { width: 380; wrapMode: Text.WordWrap; text: qsTr("The library's sounds and documents leave the catalogue and its copy in the archive is deleted, with its previous versions. Its variants stay. The original files in your folders are not touched.") }
         onAccepted: catalog.removePackage(pkg.id)
     }
 }

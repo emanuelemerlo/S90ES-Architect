@@ -93,6 +93,22 @@ class CatalogController : public QObject {
     Q_PROPERTY(int trashDays READ trashDays WRITE setTrashDays NOTIFY trashChanged)
     Q_PROPERTY(int trashCount READ trashCount NOTIFY trashChanged)
     Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
+    // All'avvio l'indice si legge in sottofondo: finché dura il catalogo è vuoto (18/12/2026)
+    Q_PROPERTY(bool loading READ loading NOTIFY loadingChanged)
+    // Anteprima alla scelta di un suono (18/12/2026): "off", "send" (solo invio), "category",
+    // "slow", "fast", "chords", "all". Si ricorda tra le sessioni.
+    Q_PROPERTY(QString previewStyle READ previewStyle WRITE setPreviewStyle NOTIFY previewStyleChanged)
+    // Prova nella parte del Multi (18/12/2026, verificata con la prova F4): con una parte scelta e lo
+    // strumento in MULTI, il suono scelto va a quella parte (EDIT PART SELECT + edit buffer della voce),
+    // anche mentre suona un brano, senza scrivere in memoria. 0 = spenta.
+    Q_PROPERTY(int partTarget READ partTarget WRITE setPartTarget NOTIFY partChanged)
+    Q_PROPERTY(QString partTried READ partTried NOTIFY partChanged)
+    Q_PROPERTY(bool partCanRevert READ partCanRevert NOTIFY partChanged)
+    Q_PROPERTY(bool quietPhrases MEMBER quietPhrases_)  // un brano suona: niente frasi di prova
+    // ARC-80: file dell'indice mancanti o cambiati nella cartella (catalogo copiato da un altro PC)
+    Q_PROPERTY(int integrityProblems READ integrityProblems NOTIFY integrityChanged)
+    Q_PROPERTY(int integrityStrays READ integrityStrays NOTIFY integrityChanged)
+    Q_PROPERTY(bool integrityChecking READ integrityChecking NOTIFY integrityChanged)
     Q_PROPERTY(double progress READ progress NOTIFY progressChanged)
     Q_PROPERTY(QString progressText READ progressText NOTIFY progressChanged)
     Q_PROPERTY(QVariantList proposal READ proposal NOTIFY proposalChanged)
@@ -167,6 +183,15 @@ public:
     void setGroupCopies(bool on);
 
     bool busy() const { return busy_; }
+    bool loading() const { return loading_; }
+    QString previewStyle() const { return previewStyle_; }
+    int partTarget() const { return partTarget_; }
+    void setPartTarget(int part);
+    QString partTried() const { return partTried_; }
+    bool partCanRevert() const { return partOriginal_.has_value() && !partTried_.isEmpty(); }
+    Q_INVOKABLE void revertPart();
+    Q_INVOKABLE void keepInPart(int row, int userBank, int number, bool force);
+    void setPreviewStyle(const QString& s);
     double progress() const { return progress_; }
     QString progressText() const { return progressText_; }
     QVariantList proposal() const;
@@ -186,10 +211,25 @@ public:
     Q_INVOKABLE void discardProposal();
     Q_INVOKABLE void cancel();
     Q_INVOKABLE void removePackage(int id);
+    // Versioni di una libreria (ARC-81)
+    Q_INVOKABLE void previewAgain(int row);
+    Q_INVOKABLE void setVersionMode(int index, const QString& mode, const QString& variant = {});
+    Q_INVOKABLE QVariantList packageVersions(int id) const;
+    Q_INVOKABLE void makeVersionCurrent(int id);
+    Q_INVOKABLE void setVersionNote(int id, const QString& note);
+    Q_INVOKABLE void removeVersion(int id);
     // Consolidamento (ARC-45): file identici byte per byte presenti più volte. key: solo i gruppi con
     // quel suono. Ogni gruppo: {hash, name, size, files: [{id, package, path, original, keep}]}
     Q_INVOKABLE QVariantList redundantGroups(const QString& key = QString()) const;
     Q_INVOKABLE QVariantMap consolidate(const QVariantList& fileIds);  // {files, sounds, packages, folders, errors}
+    // ARC-80
+    int integrityProblems() const { return int(integrity_.missing.size() + integrity_.changed.size()); }
+    int integrityStrays() const { return int(integrity_.strays.size()); }
+    bool integrityChecking() const { return checking_; }
+    Q_INVOKABLE void checkIntegrity();                    // in un altro thread
+    Q_INVOKABLE QVariantMap integrity() const;            // {missing:[{id,file,package}], changed:[…], strays:[…]}
+    Q_INVOKABLE void relinkFrom(const QUrl& folder);      // rimette i file cercandoli per contenuto
+    Q_INVOKABLE QVariantMap forgetMissing();              // toglie dall'indice le voci dei file mancanti (cestino)
     Q_INVOKABLE QVariantList trashBatches() const;  // {id, date, expires, files, sounds, packages, size, paths}
     Q_INVOKABLE void restoreTrash(const QString& id);
     Q_INVOKABLE void emptyTrash();
@@ -230,6 +270,10 @@ signals:
     void trashChanged();
     void filterChanged();
     void busyChanged();
+    void loadingChanged();
+    void previewStyleChanged();
+    void partChanged();
+    void integrityChanged();
     void progressChanged();
     void proposalChanged();
     void resultChanged();
@@ -252,6 +296,27 @@ private:
     std::vector<Collection> colls_;
     int collection_ = -1;
     bool openArchive(const QString& dir);
+    void afterOpen(const QString& dir);
+    void refreshTotals();
+    static QString dateText(const QString& iso);
+    static QString changesText(const s90es::catalog::VersionChanges& c);
+    QVariantList computePackages() const;
+    QVariantList packagesCache_;
+    int total_ = 0, distinct_ = 0;
+    void loadAtStart(const QString& dir, const QString& def, bool chosen);
+    bool loading_ = false;
+    QString previewStyle_;
+    int partTarget_ = 0;
+    QString partTried_;
+    std::optional<s90es::Patch> partOriginal_;  // il Multi com'era prima delle prove
+    bool quietPhrases_ = false;
+    struct PendingKeep { QString label; int part = 0; int userBank = 0; int number = 0; QString name; };
+    std::optional<PendingKeep> pendingKeep_;
+    void whenIdle(std::function<void()> f, int firstDelay);
+    bool auditionPart(const s90es::Patch& v, const QString& name, const QString& cat, bool phrase);
+    std::string sentKey_;    // suono già nell'edit buffer
+    QString sentCategory_;
+    QString loadingRoot_;
     void rekey();
     QString versionDiff(int refSound, int otherSound) const;
     void setBusy(bool b);
@@ -279,6 +344,8 @@ private:
     void changed();
     bool favorites_ = false, group_ = true;
     bool busy_ = false;
+    s90es::catalog::IntegrityReport integrity_;
+    bool checking_ = false, recheck_ = false;
     std::atomic<bool> importing_{false};
     double progress_ = 0;
     QString progressText_, lastResult_;

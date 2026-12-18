@@ -1,6 +1,7 @@
 #include "s90es/catalog.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <chrono>
 #include <cstdio>
 #include <fstream>
@@ -449,12 +450,55 @@ constexpr const char* kLegacyHeaderV1 = "S90ES-STUDIO-CATALOG\t1";
 constexpr const char* kLegacyHeaderV2 = "S90ES-STUDIO-CATALOG\t2";
 constexpr const char* kLegacyHeaderV3 = "S90ES-STUDIO-CATALOG\t3";
 
+// Elenchi di nomi in un campo dell'indice, separati da U+001F
+std::string join_list(const std::vector<std::string>& v) {
+    std::string o;
+    for (const auto& x : v) {
+        if (!o.empty()) o += '\x1f';
+        o += x;
+    }
+    return o;
+}
+std::vector<std::string> split_list(const std::string& s) {
+    std::vector<std::string> v;
+    if (s.empty()) return v;
+    std::string cur;
+    for (char c : s) {
+        if (c == '\x1f') {
+            v.push_back(cur);
+            cur.clear();
+        } else {
+            cur += c;
+        }
+    }
+    v.push_back(cur);
+    return v;
+}
+
 // Un record P, F o S dell'indice (anche nel file del cestino). Vero se la riga è uno di questi.
 bool parse_record(const std::vector<std::string>& v, std::vector<PackageRec>& packages, std::vector<FileRec>& files,
                   std::vector<SoundRec>& sounds) {
     if (v[0] == "P" && v.size() >= 6) {
         if (!safe_archive_path(v[3])) throw std::invalid_argument("unsafe package path");
-        packages.push_back({std::stoi(v[1]), v[2], v[3], v[4], v[5]});
+        PackageRec p;
+        p.id = std::stoi(v[1]);
+        p.name = v[2];
+        p.folder = v[3];
+        p.source = v[4];
+        p.added = v[5];
+        // Versioni (ARC-81): campi in più, che le versioni precedenti dell'app ignorano
+        if (v.size() >= 15) {
+            p.line = std::stoi(v[6]);
+            p.replaced_by = std::stoi(v[7]);
+            p.kind = v[8];
+            p.derived = std::stoi(v[9]);
+            p.note = v[10];
+            p.changes.added = split_list(v[11]);
+            p.changes.changed = split_list(v[12]);
+            p.changes.removed = split_list(v[13]);
+            p.changes.missing = split_list(v[14]);
+        }
+        packages.push_back(std::move(p));
         return true;
     }
     if (v[0] == "F" && v.size() >= 10) {
@@ -491,7 +535,10 @@ bool parse_record(const std::vector<std::string>& v, std::vector<PackageRec>& pa
 }
 
 void write_package(std::ostream& o, const PackageRec& p) {
-    o << "P\t" << p.id << "\t" << esc(p.name) << "\t" << esc(p.folder) << "\t" << esc(p.source) << "\t" << p.added << "\n";
+    o << "P\t" << p.id << "\t" << esc(p.name) << "\t" << esc(p.folder) << "\t" << esc(p.source) << "\t" << p.added;
+    o << "\t" << p.line << "\t" << p.replaced_by << "\t" << esc(p.kind) << "\t" << p.derived << "\t" << esc(p.note) << "\t"
+      << esc(join_list(p.changes.added)) << "\t" << esc(join_list(p.changes.changed)) << "\t" << esc(join_list(p.changes.removed))
+      << "\t" << esc(join_list(p.changes.missing)) << "\n";
 }
 void write_file(std::ostream& o, const FileRec& f) {
     o << "F\t" << f.id << "\t" << f.package << "\t" << esc(f.archived) << "\t" << esc(f.original) << "\t" << f.hash << "\t"
@@ -539,7 +586,6 @@ Catalog Catalog::open(const fs::path& root) {
             if (parse_record(v, c.packages_, c.files_, c.sounds_)) {
                 if (v[0] == "P") c.next_package_ = std::max(c.next_package_, c.packages_.back().id + 1);
                 if (v[0] == "F") c.next_file_ = std::max(c.next_file_, c.files_.back().id + 1);
-                if (v[0] == "S" && !c.sounds_.back().empty) ++c.copies_[c.sounds_.back().key];
             } else if (v[0] == "N" && v.size() >= 3) {
                 // Numeri già usati: non si riusano dopo una rimozione (il cestino può riportarli)
                 c.next_package_ = std::max(c.next_package_, std::stoi(v[1]));
@@ -551,7 +597,22 @@ Catalog Catalog::open(const fs::path& root) {
             throw FormatError(msg("catalog.bad_index"));
         }
     }
+    c.recount();
     return c;
+}
+
+void Catalog::recount() {
+    // Le versioni sostituite non contano: i loro suoni non compaiono nel catalogo (ARC-81)
+    std::set<int> old;
+    for (const auto& p : packages_)
+        if (!p.current()) old.insert(p.id);
+    std::set<int> hidden;
+    if (!old.empty())
+        for (const auto& f : files_)
+            if (old.count(f.package)) hidden.insert(f.id);
+    copies_.clear();
+    for (const auto& s : sounds_)
+        if (!s.empty && !hidden.count(s.file)) ++copies_[s.key];
 }
 
 void Catalog::save() const {
@@ -607,6 +668,122 @@ void Catalog::mark_known(Proposal& p) const {
         if (!left[i]) p.packages[i].include = false;
 }
 
+// ---- Versioni di una libreria (ARC-81) ----
+
+namespace {
+std::string fold_name(std::string n) {
+    while (!n.empty() && n.back() == ' ') n.pop_back();
+    for (auto& c : n) c = char(std::tolower(static_cast<unsigned char>(c)));
+    return n;
+}
+// Percorso relativo alla cartella d'origine, con '/'
+std::string rel_to(const std::string& path, const std::string& folder) {
+    std::string a = path, b = folder;
+    std::replace(a.begin(), a.end(), '\\', '/');
+    std::replace(b.begin(), b.end(), '\\', '/');
+    while (!b.empty() && b.back() == '/') b.pop_back();
+    if (!b.empty() && a.rfind(b + "/", 0) == 0) return a.substr(b.size() + 1);
+    return a;
+}
+std::string norm_dir(std::string d) {
+    std::replace(d.begin(), d.end(), '\\', '/');
+    while (d.size() > 1 && d.back() == '/') d.pop_back();
+    return d;
+}
+}  // namespace
+
+void Catalog::match_versions(Proposal& p) const {
+    for (std::size_t i = 0; i < p.packages.size(); ++i) {
+        auto& pp = p.packages[i];
+        const std::string src = norm_dir(utf8(p.root / from_utf8(pp.folder)));
+        const PackageRec* base = nullptr;
+        for (const auto& q : packages_)
+            if (q.current() && norm_dir(q.source) == src && (!base || q.id > base->id)) base = &q;
+        if (!base)
+            for (const auto& q : packages_)
+                if (q.current() && fold_name(q.name) == fold_name(pp.name) && (!base || q.id > base->id)) base = &q;
+        if (!base) continue;
+        pp.base = base->id;
+        pp.mode = VersionMode::Update;
+        pp.name = base->name;
+        // Anteprima per file: nuovi, cambiati (stesso percorso, altro contenuto), spariti dall'origine
+        std::map<std::string, std::string> old;  // percorso relativo -> impronta
+        std::set<std::string> oldHashes;
+        for (const auto& f : files_)
+            if (f.package == base->id) {
+                old[rel_to(f.original, base->source)] = f.hash;
+                oldHashes.insert(f.hash);
+            }
+        std::set<std::string> newRels, newHashes;
+        pp.new_files = pp.changed_files = 0;
+        for (const auto& f : p.files) {
+            if (f.package != int(i)) continue;
+            const std::string rel = rel_to(f.rel, pp.folder);
+            newRels.insert(rel);
+            newHashes.insert(f.hash);
+            if (f.role != Role::Sounds && f.role != Role::Document) continue;
+            if (oldHashes.count(f.hash)) continue;
+            if (old.count(rel)) ++pp.changed_files;
+            else if (f.role == Role::Sounds) ++pp.new_files;
+        }
+        pp.missing.clear();
+        for (const auto& [rel, hash] : old)
+            if (!newRels.count(rel) && !newHashes.count(hash)) pp.missing.push_back(rel);
+        pp.unchanged = pp.new_files == 0 && pp.changed_files == 0 && pp.missing.empty();
+        set_version_mode(p, int(i), pp.unchanged ? VersionMode::New : VersionMode::Update);
+        if (pp.unchanged) pp.mode = VersionMode::Update;  // resta collegata, ma non si importa
+        pp.include = !pp.unchanged;
+    }
+}
+
+void Catalog::set_version_mode(Proposal& p, int package, VersionMode mode, const std::string& variant) const {
+    if (package < 0 || std::size_t(package) >= p.packages.size()) return;
+    auto& pp = p.packages[std::size_t(package)];
+    if (!pp.base) mode = VersionMode::New;
+    pp.mode = mode;
+    pp.variant = variant;
+    // I file già nel catalogo: in una nuova versione si condividono, in una libreria nuova si lasciano fuori
+    bool any = false;
+    for (auto& f : p.files) {
+        if (f.package != package) continue;
+        if (f.already && (f.role == Role::Sounds || f.role == Role::Document)) f.include = mode != VersionMode::New;
+        any = any || (f.include && f.role == Role::Sounds);
+    }
+    pp.include = any;
+}
+
+std::vector<const PackageRec*> Catalog::versions(int id) const {
+    std::vector<const PackageRec*> v;
+    const auto* p = package(id);
+    if (!p) return v;
+    for (const auto& q : packages_)
+        if (q.line_id() == p->line_id()) v.push_back(&q);
+    std::sort(v.begin(), v.end(), [](const PackageRec* a, const PackageRec* b) { return a->id > b->id; });
+    return v;
+}
+
+void Catalog::make_current(int id) {
+    const auto* p = package(id);
+    if (!p || p->current()) return;
+    const int line = p->line_id();
+    for (auto& q : packages_)
+        if (q.line_id() == line) q.replaced_by = q.id == id ? 0 : (q.current() ? id : q.replaced_by);
+    recount();
+    save();
+}
+
+void Catalog::set_note(int id, const std::string& note) {
+    for (auto& q : packages_)
+        if (q.id == id) q.note = note;
+    save();
+}
+
+void Catalog::remove_line(int id) {
+    std::vector<int> ids;
+    for (const auto* q : versions(id)) ids.push_back(q->id);
+    for (int i : ids) remove_package(i);
+}
+
 std::size_t Catalog::rekey(const Progress& progress) {
     Catalog updated = *this;
     std::size_t skipped = 0;
@@ -645,9 +822,7 @@ std::size_t Catalog::rekey(const Progress& progress) {
             d.comment = d.comment.empty() ? m.comment : d.comment + "\n" + m.comment;
     }
     updated.meta_ = std::move(meta);
-    updated.copies_.clear();
-    for (const auto& s : updated.sounds_)
-        if (!s.empty) ++updated.copies_[s.key];
+    updated.recount();
     updated.needs_rekey_ = false;
     updated.save();
     *this = std::move(updated);
@@ -696,10 +871,19 @@ ImportResult Catalog::import(const Proposal& p, const Progress& progress) {
             break;
         }
         ++done;
+        const PackageRec* basePkg = pp.mode != VersionMode::New && pp.base ? package(pp.base) : nullptr;
         if (!pkg_id.count(f.package)) {
             PackageRec rec;
             rec.id = next_package_++;
             rec.name = pp.name;
+            if (basePkg && pp.mode == VersionMode::Variant) {
+                if (!pp.variant.empty()) rec.name = pp.variant;
+                rec.kind = "variant";
+                rec.derived = basePkg->line_id();
+            } else if (basePkg) {
+                rec.kind = "update";
+                rec.line = basePkg->line_id();
+            }
             std::string folder = "packages/" + safe_name(pp.name);
             for (int n = 2; used_folders.count(folder); ++n) folder = "packages/" + safe_name(pp.name) + " (" + std::to_string(n) + ")";
             used_folders.insert(folder);
@@ -708,12 +892,42 @@ ImportResult Catalog::import(const Proposal& p, const Progress& progress) {
             rec.added = today();
             packages_.push_back(rec);
             pkg_id[f.package] = rec.id;
+            if (basePkg) r.versions.push_back(rec.id);
             ++r.packages;
         }
         const int pid = pkg_id[f.package];
         const auto& prec = *package(pid);
         if (!f.hash.empty() && has_file(f.hash) && !stored.count(f.hash)) {
-            ++r.duplicates;  // già nell'archivio da un'importazione precedente
+            if (!basePkg) {
+                ++r.duplicates;  // già nell'archivio da un'importazione precedente
+                continue;
+            }
+            // Nuova versione (ARC-81): il file identico già nell'archivio si condivide
+            try {
+                FileRec rec;
+                for (const auto& g : files_)
+                    if (g.hash == f.hash) {
+                        rec = g;
+                        break;
+                    }
+                rec.id = next_file_++;
+                rec.package = pid;
+                rec.original = utf8(f.path);
+                if (!inside_archive(root_, rec.archived)) throw FormatError(msg("file.cannot_open", rec.archived));
+                const Bytes data = rec.role == Role::Sounds ? read_path(root_ / from_utf8(rec.archived)) : Bytes{};
+                files_.push_back(rec);
+                ++r.files;
+                if (rec.role == Role::Sounds) {
+                    FileInfo info = analyze(data, utf8(f.path.filename()));
+                    const auto before = sounds_.size();
+                    index_sounds(files_.back(), info);
+                    r.sounds += int(sounds_.size() - before);
+                } else if (rec.role == Role::Document) {
+                    ++r.documents;
+                }
+            } catch (const FormatError& e) {
+                r.errors.push_back(e.message());
+            }
             continue;
         }
         try {
@@ -765,6 +979,37 @@ ImportResult Catalog::import(const Proposal& p, const Progress& progress) {
             r.errors.push_back(e.message());
         }
     }
+    // Versioni (ARC-81): differenze con la versione di partenza; un aggiornamento la sostituisce
+    for (const auto& [index, pid] : pkg_id) {
+        const auto& pp = p.packages[std::size_t(index)];
+        if (pp.mode == VersionMode::New || !pp.base || !package(pp.base)) continue;
+        auto names = [&](int pkg) {
+            std::map<std::string, std::multiset<std::string>> m;
+            std::set<int> ids;
+            for (const auto& f : files_)
+                if (f.package == pkg) ids.insert(f.id);
+            for (const auto& s : sounds_)
+                if (!s.empty && ids.count(s.file)) m[s.name].insert(s.key);
+            return m;
+        };
+        const auto before = names(pp.base), after = names(pid);
+        VersionChanges ch;
+        for (const auto& [n, keys] : after) {
+            auto it = before.find(n);
+            if (it == before.end()) ch.added.push_back(n);
+            else if (it->second != keys) ch.changed.push_back(n);
+        }
+        for (const auto& [n, keys] : before)
+            if (!after.count(n)) ch.removed.push_back(n);
+        ch.missing = pp.missing;
+        for (auto& q : packages_) {
+            if (q.id == pid) q.changes = std::move(ch);
+        }
+        if (pp.mode == VersionMode::Update)
+            for (auto& q : packages_)
+                if (q.id == pp.base || (q.current() && q.line_id() == package(pp.base)->line_id() && q.id != pid)) q.replaced_by = pid;
+    }
+    recount();
     save();
     return r;
 }
@@ -795,10 +1040,27 @@ void Catalog::remove_package(int id) {
         for (const auto& d : dirs) fs::remove(d, ec);  // remove() non cancella cartelle non vuote
         fs::remove(dir, ec);
     }
+    // Versioni (ARC-81): senza la versione attuale, torna attuale la più recente rimasta
+    int line = 0;
+    bool wasCurrent = false;
+    if (const auto* p = package(id)) {
+        line = p->line_id();
+        wasCurrent = p->current();
+    }
     std::erase_if(packages_, [&](const PackageRec& p) { return p.id == id; });
-    copies_.clear();
-    for (const auto& s : sounds_)
-        if (!s.empty) ++copies_[s.key];
+    if (line) {
+        PackageRec* newest = nullptr;
+        PackageRec* cur = nullptr;
+        for (auto& q : packages_)
+            if (q.line_id() == line) {
+                if (!newest || q.id > newest->id) newest = &q;
+                if (q.current()) cur = &q;
+            }
+        if (wasCurrent && !cur && newest) cur = newest;
+        for (auto& q : packages_)
+            if (q.line_id() == line) q.replaced_by = &q == cur ? 0 : (q.replaced_by == id || q.current() ? (cur ? cur->id : 0) : q.replaced_by);
+    }
+    recount();
     save();
 }
 
@@ -876,9 +1138,19 @@ std::vector<std::string> prune_empty(const fs::path& root, fs::path dir) {
 }  // namespace
 
 std::vector<RedundantGroup> Catalog::redundant() const {
+    // Le versioni e le varianti di una libreria condividono di proposito i file identici (ARC-81)
+    std::map<int, int> members;
+    for (const auto& p : packages_) ++members[p.line_id()];
+    std::set<int> versioned;
+    for (const auto& p : packages_)
+        if (members[p.line_id()] > 1 || p.derived) versioned.insert(p.id);
+    for (const auto& p : packages_)
+        if (p.derived)
+            for (const auto& q : packages_)
+                if (q.line_id() == p.derived) versioned.insert(q.id);
     std::map<std::string, std::vector<const FileRec*>> by;
     for (const auto& f : files_)
-        if (f.role != Role::Document && !f.hash.empty()) by[f.hash].push_back(&f);
+        if (f.role != Role::Document && !f.hash.empty() && !versioned.count(f.package)) by[f.hash].push_back(&f);
     auto docs = [&](int pkg) { return int(documents(pkg).size()); };
     auto added = [&](int pkg) { const auto* p = package(pkg); return p ? p->added : std::string(); };
     std::vector<RedundantGroup> out;
@@ -980,9 +1252,7 @@ TrashResult Catalog::consolidate(const std::vector<int>& file_ids, const std::st
     for (const auto& g : r.folders) o << "G\t" << esc(g) << "\n";
     const auto text = o.str();
     write_atomic(batch / kTrashIndex, ByteView(reinterpret_cast<const std::uint8_t*>(text.data()), text.size()), false);
-    copies_.clear();
-    for (const auto& s : sounds_)
-        if (!s.empty) ++copies_[s.key];
+    recount();
     save();
     return r;
 }
@@ -1106,9 +1376,7 @@ TrashResult Catalog::restore(const std::string& batchId) {
         sounds_.push_back(t);
         ++r.sounds;
     }
-    copies_.clear();
-    for (const auto& s : sounds_)
-        if (!s.empty) ++copies_[s.key];
+    recount();
     save();
     fs::remove_all(batch, ec);
     return r;
@@ -1133,4 +1401,78 @@ void Catalog::empty_trash() {
     fs::remove_all(root_ / kTrash, ec);
 }
 
+// ---- Controllo del catalogo (ARC-80) ----
+
+IntegrityReport Catalog::check() const { return check_integrity(root_, files_); }
+
+IntegrityReport check_integrity(const fs::path& root_, const std::vector<FileRec>& files_) {
+    IntegrityReport r;
+    std::error_code ec;
+    std::set<std::string> known;
+    for (const auto& f : files_) {
+        known.insert(f.archived);
+        const fs::path p = root_ / from_utf8(f.archived);
+        if (!fs::exists(p, ec)) {
+            r.missing.push_back(f.id);
+        } else if (f.size && fs::file_size(p, ec) != f.size && !ec) {
+            r.changed.push_back(f.id);
+        }
+    }
+    // File che l'indice non conosce: nelle sottocartelle (in cima ci sono indice e collezioni), fuori dal cestino
+    for (auto it = fs::recursive_directory_iterator(root_, fs::directory_options::skip_permission_denied, ec);
+         !ec && it != fs::recursive_directory_iterator(); it.increment(ec)) {
+        const fs::path rel = it->path().lexically_relative(root_);
+        const std::string first = utf8(*rel.begin());
+        if (!first.empty() && first[0] == '.') {
+            if (it->is_directory(ec)) it.disable_recursion_pending();
+            continue;
+        }
+        if (!it->is_regular_file(ec) || std::distance(rel.begin(), rel.end()) < 2) continue;
+        std::string name = utf8(rel);
+        std::replace(name.begin(), name.end(), '\\', '/');
+        if (!known.count(name)) r.strays.push_back(name);
+    }
+    std::sort(r.strays.begin(), r.strays.end());
+    return r;
+}
+
+int Catalog::relink(const fs::path& folder, const Progress& progress) {
+    const auto rep = check();
+    std::map<std::string, std::vector<const FileRec*>> wanted;  // impronta → file da rimettere
+    for (const int id : rep.missing)
+        if (const auto* f = file(id)) wanted[f->hash].push_back(f);
+    for (const int id : rep.changed)
+        if (const auto* f = file(id)) wanted[f->hash].push_back(f);
+    if (wanted.empty()) return 0;
+    std::set<std::uintmax_t> sizes;
+    for (const auto& [h, v] : wanted)
+        for (const auto* f : v) sizes.insert(f->size);
+    std::vector<fs::path> candidates;
+    std::error_code ec;
+    for (auto it = fs::recursive_directory_iterator(folder, fs::directory_options::skip_permission_denied, ec);
+         !ec && it != fs::recursive_directory_iterator(); it.increment(ec))
+        if (it->is_regular_file(ec) && sizes.count(it->file_size(ec))) candidates.push_back(it->path());
+    int put = 0;
+    for (std::size_t i = 0; i < candidates.size() && !wanted.empty(); ++i) {
+        if (progress && !progress(i, candidates.size(), utf8(candidates[i].filename()))) break;
+        Bytes data;
+        try {
+            data = read_path(candidates[i]);
+        } catch (const std::exception&) {
+            continue;
+        }
+        const auto hit = wanted.find(content_hash(ByteView(data.data(), data.size())));
+        if (hit == wanted.end()) continue;
+        for (const auto* f : hit->second) {
+            const fs::path to = root_ / from_utf8(f->archived);
+            fs::create_directories(to.parent_path(), ec);
+            write_atomic(to, ByteView(data.data(), data.size()), false);
+            if (fs::exists(to, ec)) ++put;
+        }
+        wanted.erase(hit);
+    }
+    return put;
+}
+
 }  // namespace s90es::catalog
+
