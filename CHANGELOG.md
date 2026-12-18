@@ -4,6 +4,8 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 ## Unreleased
 
+- Startup: the sound catalogue is read in the background, so the window is ready sooner with large catalogues. While it is being read (or its files are checked) the small keyboard at the top right shows a green back-and-forth wave.
+- Sound catalogue: library list and totals are computed once per update instead of at every access from the interface. With tens of thousands of sounds, opening the app, searching and filtering are much faster.
 - Sound catalogue: each time it opens, the app checks that the catalogue's files are in its folder (a catalogue copied from another computer). **Check the catalogue…** lists missing and changed files; they can be found in another folder by their content and put back, or taken out of the catalogue (to the bin).
 - Fixed: with TRACK SELECT the app moved its MIDI channel, so program changes (for example a performance chosen from the grid) went to a channel the instrument ignores, and the name of the previous sound was copied to other positions of the instrument copy. TRACK SELECT now moves only the keyboard's notes; when the instrument does not take a program change, the app no longer records it in the copy.
 - Panel: with a song open in the MIDI Player, TRACK SELECT also shows that channel's notes on the keyboard.

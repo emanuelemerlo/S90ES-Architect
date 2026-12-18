@@ -1945,4 +1945,8 @@ IT = {
     "Check…": "Controlla…",
     "Check the catalogue…": "Controlla il catalogo…",
     "Is every file of the catalogue in its folder? Useful after copying the catalogue from another computer": "Tutti i file del catalogo sono nella sua cartella? Utile dopo aver copiato il catalogo da un altro computer",
+    "Reading the sound catalogue…": "Lettura del catalogo dei suoni…",
+    "Checking the catalogue files…": "Controllo dei file del catalogo…",
+    "The app is still getting ready: the sound catalogue and what uses it will be available in a moment.": "L'app si sta ancora preparando: il catalogo dei suoni e ciò che lo usa saranno pronti tra un attimo.",
+    "Reading…": "Lettura…",
 }

@@ -9,6 +9,8 @@
 #include "app_log.hpp"
 
 #include <QDate>
+#include <QElapsedTimer>
+#include <QThread>
 #include <QLocale>
 #include <QDateTime>
 #include <QDesktopServices>
@@ -30,6 +32,7 @@
 #include <functional>
 #include <map>
 #include <set>
+#include <unordered_set>
 
 namespace cat = s90es::catalog;
 
@@ -262,21 +265,83 @@ bool CatalogController::openArchive(const QString& dir) {
     QDir().mkpath(dir);
     try {
         cat_ = cat::Catalog::open(cat::from_utf8(QDir::cleanPath(dir).toStdString()));
-        if (cat_.needs_rekey()) QMetaObject::invokeMethod(this, [this] { rekey(); }, Qt::QueuedConnection);
-        purgeTrash();
-        // ARC-80: a ogni apertura, in sottofondo (solo esistenza e dimensione dei file)
-        QMetaObject::invokeMethod(this, [this] { checkIntegrity(); }, Qt::QueuedConnection);
-        if (cat_.recovered()) {
-            lastResult_ = tr("The catalogue index was missing and has been restored from its backup copy.");
-            AppLog::event(AppLog::Level::Warning, QStringLiteral("catalog"), QStringLiteral("index.recovered_from_backup"),
-                          {{QStringLiteral("folder"), dir}});
-        }
+        afterOpen(dir);
         return true;
     } catch (const s90es::FormatError& e) {
         lastResult_ = coreText(e.message());
         emit resultChanged();
         return false;
     }
+}
+
+void CatalogController::afterOpen(const QString& dir) {
+    if (cat_.needs_rekey()) QMetaObject::invokeMethod(this, [this] { rekey(); }, Qt::QueuedConnection);
+    purgeTrash();
+    // ARC-80: a ogni apertura, in sottofondo (solo esistenza e dimensione dei file)
+    QMetaObject::invokeMethod(this, [this] { checkIntegrity(); }, Qt::QueuedConnection);
+    if (cat_.recovered()) {
+        lastResult_ = tr("The catalogue index was missing and has been restored from its backup copy.");
+        AppLog::event(AppLog::Level::Warning, QStringLiteral("catalog"), QStringLiteral("index.recovered_from_backup"),
+                      {{QStringLiteral("folder"), dir}});
+    }
+}
+
+// Avvio (18/12/2026): con decine di migliaia di suoni la lettura dell'indice richiede qualche secondo.
+// Si fa in un altro thread; finché dura il catalogo è vuoto e occupato (loading), e l'intestazione
+// mostra la tastierina dell'attività. Le cartelle si provano nello stesso ordine di prima.
+void CatalogController::loadAtStart(const QString& dir, const QString& def, bool chosen) {
+    struct Loaded {
+        std::optional<cat::Catalog> cat;
+        QString dir, message;
+    };
+    auto out = std::make_shared<Loaded>();
+    loading_ = true;
+    loadingRoot_ = dir;
+    setBusy(true);
+    QElapsedTimer t;
+    t.start();
+    worker_ = QThread::create([out, dir, def, chosen] {
+        auto attempt = [&](const QString& d) {
+            QDir().mkpath(d);
+            try {
+                out->cat = cat::Catalog::open(cat::from_utf8(QDir::cleanPath(d).toStdString()));
+                out->dir = d;
+                return true;
+            } catch (const s90es::FormatError& e) {
+                out->message = coreText(e.message());
+                return false;
+            } catch (const std::exception&) {
+                return false;
+            }
+        };
+        if (attempt(dir)) return;
+        if (chosen && attempt(def)) {
+            out->message = tr("The catalogue in %1 cannot be read: the default folder is in use.").arg(dir);
+            return;
+        }
+        attempt(dir + QStringLiteral("/nuovo"));
+    });
+    worker_->setParent(this);
+    connect(worker_, &QThread::finished, this, [this, out, t] {
+        const qint64 readMs = t.elapsed();
+        worker_->deleteLater();
+        worker_ = nullptr;
+        if (out->cat) cat_ = std::move(*out->cat);
+        if (!out->message.isEmpty()) lastResult_ = out->message;
+        loading_ = false;
+        loadingRoot_.clear();
+        if (out->cat) afterOpen(out->dir);
+        loadCollections();
+        setBusy(false);
+        rebuild();
+        emit loadingChanged();
+        if (!lastResult_.isEmpty()) emit resultChanged();
+        AppLog::event(AppLog::Level::Info, QStringLiteral("catalog"), QStringLiteral("loaded"),
+                      {{QStringLiteral("ms"), qint64(t.elapsed())}, {QStringLiteral("read_ms"), readMs},
+                       {QStringLiteral("sounds"), qint64(cat_.sounds().size())}});
+    });
+    emit loadingChanged();
+    worker_->start();
 }
 
 CatalogController::CatalogController(MidiController* midi, QObject* parent) : QObject(parent), midi_(midi) {
@@ -300,14 +365,7 @@ CatalogController::CatalogController(MidiController* midi, QObject* parent) : QO
         }
     }
     const QString dir = chosen.isEmpty() ? def : chosen;
-    if (!openArchive(dir)) {
-        if (!chosen.isEmpty() && openArchive(def)) {
-            lastResult_ = tr("The catalogue in %1 cannot be read: the default folder is in use.").arg(dir);
-        } else {
-            openArchive(dir + QStringLiteral("/nuovo"));
-        }
-    }
-    loadCollections();
+    loadAtStart(dir, def, !chosen.isEmpty());
     auditionTimer_.setSingleShot(true);
     auditionTimer_.setInterval(150);
     connect(&auditionTimer_, &QTimer::timeout, this, [this] { audition(pendingAudition_); });
@@ -323,7 +381,10 @@ CatalogController::~CatalogController() {
     }
 }
 
-QString CatalogController::archivePath() const { return QDir::cleanPath(q(cat::utf8(cat_.root()))); }
+QString CatalogController::archivePath() const {
+    if (loading_) return QDir::cleanPath(loadingRoot_);
+    return QDir::cleanPath(q(cat::utf8(cat_.root())));
+}
 
 static QString localPath(const QUrl& u) { return QDir::cleanPath(u.isLocalFile() ? u.toLocalFile() : u.toString()); }
 
@@ -431,7 +492,21 @@ void CatalogController::useDefaultArchive(bool move) { changeArchive(defaultArch
 
 void CatalogController::openArchiveFolder() const { QDesktopServices::openUrl(QUrl::fromLocalFile(archivePath())); }
 
-QVariantList CatalogController::packages() const {
+// Librerie e totali si calcolano una volta per ricostruzione (18/12/2026): il QML rilegge la
+// proprietà a ogni accesso a un elemento, e con 200 mila suoni ogni lettura costava decine di ms.
+void CatalogController::refreshTotals() {
+    packagesCache_ = computePackages();
+    total_ = int(std::count_if(cat_.sounds().begin(), cat_.sounds().end(), [](const auto& s) { return !s.empty; }));
+    std::unordered_set<std::string> k;
+    k.reserve(cat_.sounds().size());
+    for (const auto& s : cat_.sounds())
+        if (!s.empty) k.insert(s.key);
+    distinct_ = int(k.size());
+}
+
+QVariantList CatalogController::packages() const { return importing_ ? QVariantList{} : packagesCache_; }
+
+QVariantList CatalogController::computePackages() const {
     if (importing_) return {};
     std::map<int, int> sounds, docs;
     std::map<int, int> per_file_pkg;
@@ -567,16 +642,9 @@ void CatalogController::sortBy(const QString& key) {
     changed();
 }
 
-int CatalogController::totalSounds() const {
-    return int(std::count_if(cat_.sounds().begin(), cat_.sounds().end(), [](const auto& s) { return !s.empty; }));
-}
+int CatalogController::totalSounds() const { return total_; }
 
-int CatalogController::distinctSounds() const {
-    std::set<std::string> k;
-    for (const auto& s : cat_.sounds())
-        if (!s.empty) k.insert(s.key);
-    return int(k.size());
-}
+int CatalogController::distinctSounds() const { return distinct_; }
 
 void CatalogController::setSearch(const QString& s) {
     if (s == search_) return;
@@ -605,6 +673,7 @@ void CatalogController::setGroupCopies(bool on) {
 
 void CatalogController::rebuild() {
     if (importing_) return;  // durante l'importazione l'indice cambia: si ricostruisce alla fine
+    refreshTotals();
     const auto& sounds = cat_.sounds();
     std::map<int, const cat::FileRec*> files;
     for (const auto& f : cat_.files()) files[f.id] = &f;
@@ -632,13 +701,17 @@ void CatalogController::rebuild() {
         if (!f) continue;
         if (package_ && f->package != package_) continue;
         if (coll && !inColl.count(int(i))) continue;
-        const auto& meta = cat_.meta(s.key);
-        if (favorites_ && !meta.favorite) continue;
         const bool native = f->compat == s90es::Compatibility::NativeS90ES && !s.converted;
         if (origin_ == 1 && !native) continue;
         if (origin_ == 2 && native) continue;
-        if (minRating_ > 0 && meta.rating < minRating_) continue;
-        if (withComment_ && meta.comment.empty()) continue;
+        // Preferiti, stelle e commenti si leggono solo con quei filtri attivi (18/12/2026: con
+        // decine di migliaia di suoni la copia dei metadati di ogni suono pesava)
+        if (favorites_ || minRating_ > 0 || withComment_) {
+            const auto meta = cat_.meta(s.key);
+            if (favorites_ && !meta.favorite) continue;
+            if (minRating_ > 0 && meta.rating < minRating_) continue;
+            if (withComment_ && meta.comment.empty()) continue;
+        }
         if (!needle.isEmpty()) {
             const auto* p = cat_.package(f->package);
             QString hay = q(s.name) + QLatin1Char(' ') + q(cat_.meta(s.key).comment) + QLatin1Char(' ') + (p ? q(p->name) : QString()) +
@@ -671,7 +744,11 @@ void CatalogController::rebuild() {
     // Predefinito: prima i nativi, poi gli adattati (ARC-22); a parità, per nome.
     // Con una colonna scelta si ordina per quella, poi per nome.
     auto nativeOf = [&](const cat::SoundRec& x) { return files[x.file]->compat == s90es::Compatibility::NativeS90ES && !x.converted; };
-    auto nameLess = [&](const cat::SoundRec& x, const cat::SoundRec& y) { return QString::compare(q(x.name), q(y.name), Qt::CaseInsensitive); };
+    // Nomi convertiti una volta sola: nell'ordinamento la conversione a ogni confronto costava secondi
+    std::vector<QString> names(sounds.size());
+    for (int i : rows) names[std::size_t(i)] = q(sounds[std::size_t(i)].name);
+    auto nameOf = [&](const cat::SoundRec& x) -> const QString& { return names[std::size_t(&x - sounds.data())]; };
+    auto nameLess = [&](const cat::SoundRec& x, const cat::SoundRec& y) { return QString::compare(nameOf(x), nameOf(y), Qt::CaseInsensitive); };
     auto libName = [&](const cat::SoundRec& x) { const auto* p = cat_.package(files[x.file]->package); return p ? q(p->name) : QString(); };
     const QString key = sortKey_;
     std::stable_sort(rows.begin(), rows.end(), [&](int a, int b) {
@@ -704,7 +781,9 @@ void CatalogController::rebuild() {
         for (int i : rows) out.push_back({i});
         shownNames_ = int(rows.size());
     } else {
-        auto nameKey = [&](int i) { return q(sounds[std::size_t(i)].name).trimmed().toCaseFolded(); };
+        std::vector<QString> keys(sounds.size());
+        for (int i : rows) keys[std::size_t(i)] = names[std::size_t(i)].trimmed().toCaseFolded();
+        auto nameKey = [&](int i) -> const QString& { return keys[std::size_t(i)]; };
         std::map<QString, std::vector<int>> soundsByName;
         for (int i : rows) soundsByName[nameKey(i)].push_back(i);
         std::set<QString> done;
@@ -832,7 +911,7 @@ void CatalogController::setBusy(bool b) {
 // ---- Controllo del catalogo (ARC-80, 18/12/2026) ----
 
 void CatalogController::checkIntegrity() {
-    if (checking_) return;
+    if (checking_ || loading_) return;
     checking_ = true;
     emit integrityChanged();
     auto root = cat_.root();
@@ -1325,6 +1404,7 @@ void CatalogController::loadCollections() {
 }
 
 void CatalogController::saveCollections() {
+    if (loading_) return;  // le raccolte del catalogo non sono ancora lette
     QJsonArray arr;
     for (const auto& c : colls_) {
         QJsonArray items;

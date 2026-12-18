@@ -114,7 +114,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter; x: 8; width: parent.width - 44
                             Text { width: parent.width; text: modelData.name; color: Theme.text; elide: Text.ElideRight; font.bold: modelData.id === 0 }
                             Text {
-                                text: modelData.id === 0 ? qsTr("%1 sounds, %2 different").arg(catalog.totalSounds).arg(catalog.distinctSounds)
+                                text: modelData.id === 0 ? (catalog.loading ? qsTr("Reading…") : qsTr("%1 sounds, %2 different").arg(catalog.totalSounds).arg(catalog.distinctSounds))
                                                          : qsTr("%1 sounds").arg(modelData.sounds) + (modelData.documents ? " · " + qsTr("documents: %1").arg(modelData.documents) : "")
                                 color: Theme.textDim; font.pixelSize: 12
                             }
@@ -147,6 +147,7 @@ Item {
                 }
                 Btn {
                     Layout.fillWidth: true; implicitHeight: 28; text: qsTr("Check the catalogue…")
+                    enabled: !catalog.loading
                     onClicked: { catalog.checkIntegrity(); integrityDlg.open() }
                     ToolTip.visible: hovered; ToolTip.delay: 500
                     ToolTip.text: qsTr("Is every file of the catalogue in its folder? Useful after copying the catalogue from another computer")
@@ -238,7 +239,8 @@ Item {
                 RowLayout {
                     Layout.fillWidth: true
                     Text {
-                        text: catalog.groupCopies && catalog.shownNames !== catalog.shownSounds
+                        text: catalog.loading ? qsTr("Reading…")
+                              : catalog.groupCopies && catalog.shownNames !== catalog.shownSounds
                               ? qsTr("%1 names, %2 sounds").arg(catalog.shownNames).arg(catalog.shownSounds)
                               : qsTr("%1 sounds").arg(catalog.shownSounds)
                         color: Theme.textDim; font.pixelSize: 12
@@ -486,7 +488,8 @@ Item {
                         visible: list.count === 0
                         width: parent.width * 0.7; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
                         color: Theme.textDim
-                        text: catalog.busy ? catalog.progressText
+                        text: catalog.loading ? qsTr("Reading the sound catalogue…")
+                              : catalog.busy ? catalog.progressText
                               : catalog.totalSounds === 0 ? qsTr("The catalogue is empty. Use “Import a folder…” and choose the folder with your libraries: the application finds the sounds for the S90 ES, groups them by library and shows you a proposal before copying anything.")
                               : qsTr("No sound matches the filters.")
                     }

@@ -93,6 +93,8 @@ class CatalogController : public QObject {
     Q_PROPERTY(int trashDays READ trashDays WRITE setTrashDays NOTIFY trashChanged)
     Q_PROPERTY(int trashCount READ trashCount NOTIFY trashChanged)
     Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
+    // All'avvio l'indice si legge in sottofondo: finché dura il catalogo è vuoto (18/12/2026)
+    Q_PROPERTY(bool loading READ loading NOTIFY loadingChanged)
     // ARC-80: file dell'indice mancanti o cambiati nella cartella (catalogo copiato da un altro PC)
     Q_PROPERTY(int integrityProblems READ integrityProblems NOTIFY integrityChanged)
     Q_PROPERTY(int integrityStrays READ integrityStrays NOTIFY integrityChanged)
@@ -171,6 +173,7 @@ public:
     void setGroupCopies(bool on);
 
     bool busy() const { return busy_; }
+    bool loading() const { return loading_; }
     double progress() const { return progress_; }
     QString progressText() const { return progressText_; }
     QVariantList proposal() const;
@@ -242,6 +245,7 @@ signals:
     void trashChanged();
     void filterChanged();
     void busyChanged();
+    void loadingChanged();
     void integrityChanged();
     void progressChanged();
     void proposalChanged();
@@ -265,6 +269,14 @@ private:
     std::vector<Collection> colls_;
     int collection_ = -1;
     bool openArchive(const QString& dir);
+    void afterOpen(const QString& dir);
+    void refreshTotals();
+    QVariantList computePackages() const;
+    QVariantList packagesCache_;
+    int total_ = 0, distinct_ = 0;
+    void loadAtStart(const QString& dir, const QString& def, bool chosen);
+    bool loading_ = false;
+    QString loadingRoot_;
     void rekey();
     QString versionDiff(int refSound, int otherSound) const;
     void setBusy(bool b);
