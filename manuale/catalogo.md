@@ -54,25 +54,24 @@ Un suono **adattato** viene da un altro modello della famiglia (per esempio il M
 
 ## Ascoltare e usare un suono
 
-L'**Anteprima**, sopra l'elenco, decide che cosa succede quando scegli un suono. Il suono va all'edit buffer dello strumento: non si memorizza nulla. Se lo strumento non è nel modo Voice, l'app ci passa prima, perché solo lì il suono si sente.
+I pulsanti dell'**Anteprima**, sopra l'elenco, decidono che cosa succede quando scegli un suono. Il suono va all'edit buffer dello strumento: non si memorizza nulla. Se lo strumento non è nel modo Voice, l'app ci passa prima, perché solo lì il suono si sente.
 
-| Anteprima | Che cosa succede |
+| Pulsante | Che cosa succede |
 | --- | --- |
 | **Spenta** | Nulla: scegliere un suono non manda niente allo strumento. |
-| **Solo invio (suoni tu)** | Il suono va allo strumento e lo provi sulla tastiera. |
-| **Per categoria** | L'app suona la frase adatta alla categoria, come **Ascolta**. |
-| **Scala lenta** | Poche note legate e l'ultima tenuta, circa 3 secondi: per attacco, timbro e coda. |
-| **Scala veloce** | Un'ottava su e giù in semicrome, circa 2 secondi: per la risposta sulle note rapide. |
+| **Solo invio** | Il suono va allo strumento e lo provi sulla tastiera. |
+| **Categoria** | L'app suona la frase adatta alla categoria, come **Ascolta**. |
+| **Lenta** | Poche note legate e l'ultima tenuta, circa 3 secondi: per attacco, timbro e coda. |
+| **Veloce** | Un'ottava su e giù in semicrome, circa 2 secondi: per la risposta sulle note rapide. |
 | **Accordi** | Do, La minore, Fa, Sol e di nuovo Do: per pad, archi e strati. |
-| **Tutte e tre** | Le tre frasi di seguito. |
 
-Con una frase scelta basta scorrere l'elenco con le frecce e ascoltare, senza toccare lo strumento; **Ascolta** o la **barra spaziatrice** la fanno risentire senza rimandare il suono. Cambiando anteprima mentre una frase suona, riparte subito quella nuova. I bassi suonano due ottave sotto e negli accordi solo la fondamentale; i drum kit suonano sempre il loro ritmo. La scelta resta per le volte successive.
+Con una frase scelta basta scorrere l'elenco con le frecce e ascoltare, senza toccare lo strumento; **▶ Riascolta**, **Ascolta** o la **barra spaziatrice** la fanno risentire senza rimandare il suono. Toccando un altro pulsante mentre una frase suona, riparte subito quella nuova. I bassi suonano due ottave sotto e negli accordi solo la fondamentale; i drum kit suonano sempre il loro ritmo. La scelta resta per le volte successive.
 
 Nel pannello dei dettagli del suono scelto:
 
 | Comando | Che cosa fa |
 | --- | --- |
-| **Ascolta** | Manda il suono all'edit buffer e suona la frase scelta nell'Anteprima; con **Spenta**, **Solo invio** o **Per categoria**, una breve frase adatta alla categoria (melodia per pianoforte e organo, accordi per la chitarra, accordi lunghi per archi e pad, un giro di basso, un ritmo per i drum kit). |
+| **Ascolta** | Manda il suono all'edit buffer e suona la frase scelta nell'Anteprima; con **Spenta**, **Solo invio** o **Categoria**, una breve frase adatta alla categoria (melodia per pianoforte e organo, accordi per la chitarra, accordi lunghi per archi e pad, un giro di basso, un ritmo per i drum kit). |
 | **Scrivi nello strumento…** | Lo memorizza in una posizione USER, dopo conferma. |
 | **Modifica** | Apre una copia nel Voice Editor o nel Drum Kit Editor; il catalogo non cambia. |
 | **Aggiungi alla libreria** | Lo mette nella libreria aperta nel Librarian, nella posizione che scegli (è proposta la prima libera). |

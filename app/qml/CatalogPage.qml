@@ -290,31 +290,50 @@ Item {
                         contentItem: Text { text: verToggle.text; color: Theme.accent; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                         background: Rectangle { radius: 6; color: verToggle.down ? Theme.borderStrong : verToggle.hovered ? Theme.surface2 : "transparent"; border.color: Theme.borderStrong }
                     }
-                    // Anteprima alla scelta di un suono (18/12/2026): passa al modo Voice, manda il suono
-                    // e, se scelta, suona una frase. La scelta si ricorda e vale anche per «Ascolta».
-                    Text { text: qsTr("Preview"); color: Theme.textDim; font.pixelSize: 12 }
-                    ComboBox {
-                        id: previewBox
-                        implicitHeight: 28; implicitWidth: 190
-                        enabled: midi.online
-                        textRole: "text"; valueRole: "value"
+                }
+                // Anteprima alla scelta di un suono (18/12/2026): pulsanti, comodi anche col dito. Passa al
+                // modo Voice, manda il suono e, se è una frase, la suona; cambiando tipo riparte subito.
+                RowLayout {
+                    id: previewRow
+                    Layout.fillWidth: true; spacing: 4
+                    enabled: midi.online
+                    Text { text: qsTr("Preview"); color: Theme.textDim; font.pixelSize: 12; Layout.rightMargin: 4 }
+                    Repeater {
                         model: [
-                            { value: "off", text: qsTr("Off") },
-                            { value: "send", text: qsTr("Send only (you play)") },
-                            { value: "category", text: qsTr("By category") },
-                            { value: "slow", text: qsTr("Slow scale") },
-                            { value: "fast", text: qsTr("Fast scale") },
-                            { value: "chords", text: qsTr("Chords") },
-                            { value: "all", text: qsTr("All three") }
+                            { value: "off", text: qsTr("Off"), tip: qsTr("Choosing a sound sends nothing to the instrument") },
+                            { value: "send", text: qsTr("Send only"), tip: qsTr("The sound goes to the instrument and you play it") },
+                            { value: "category", text: qsTr("Category"), tip: qsTr("A phrase suited to the sound's category") },
+                            { value: "slow", text: qsTr("Slow"), tip: qsTr("A few legato notes, the last one held") },
+                            { value: "fast", text: qsTr("Fast"), tip: qsTr("One octave up and down in sixteenths") },
+                            { value: "chords", text: qsTr("Chords"), tip: qsTr("C, A minor, F, G and C again") }
                         ]
-                        Component.onCompleted: currentIndex = Math.max(0, indexOfValue(catalog.previewStyle))
-                        onActivated: { catalog.previewStyle = currentValue; catalog.previewAgain(page.current) }
-                        contentItem: Text { leftPadding: 10; text: previewBox.displayText; color: Theme.text; font.pixelSize: 12; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
-                        background: Rectangle { radius: 6; color: Theme.surface2; border.color: previewBox.activeFocus ? Theme.accent : Theme.borderStrong }
-                        Accessible.name: qsTr("Preview")
-                        ToolTip.visible: hovered; ToolTip.delay: 500
-                        ToolTip.text: midi.online ? qsTr("When you choose a sound it goes to the instrument (in Voice mode, without storing anything). With a phrase chosen the app also plays it: you only listen.") : midi.offlineReason
+                        delegate: AbstractButton {
+                            id: pb
+                            required property var modelData
+                            readonly property bool on: catalog.previewStyle === modelData.value
+                            implicitHeight: 30; implicitWidth: Math.max(58, ptx.implicitWidth + 18)
+                            text: modelData.text
+                            onClicked: { catalog.previewStyle = modelData.value; catalog.previewAgain(page.current) }
+                            ToolTip.visible: hovered; ToolTip.delay: 500; ToolTip.text: modelData.tip
+                            Accessible.role: Accessible.RadioButton; Accessible.checked: on; Accessible.name: qsTr("Preview") + ": " + text
+                            contentItem: Text { id: ptx; text: pb.text; color: pb.on ? Theme.accentText : Theme.textSoft; font.pixelSize: 12; font.bold: pb.on; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; opacity: pb.enabled ? 1 : 0.45 }
+                            background: Rectangle { radius: 5; color: pb.on ? Theme.accent : (pb.down ? Theme.borderStrong : pb.hovered ? Theme.surface2 : "transparent"); border.color: pb.visualFocus ? Theme.text : pb.on ? Theme.accent : Theme.borderStrong }
+                        }
                     }
+                    AbstractButton {
+                        id: replay
+                        Layout.leftMargin: 8
+                        implicitHeight: 30; implicitWidth: rtx.implicitWidth + 22
+                        enabled: page.current >= 0
+                        text: "▶ " + qsTr("Play again")
+                        onClicked: page.listen()
+                        ToolTip.visible: hovered; ToolTip.delay: 500
+                        ToolTip.text: midi.online ? qsTr("Plays the phrase again without sending the sound again (space bar)") : midi.offlineReason
+                        Accessible.role: Accessible.Button; Accessible.name: text
+                        contentItem: Text { id: rtx; text: replay.text; color: Theme.accent; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; opacity: replay.enabled ? 1 : 0.45 }
+                        background: Rectangle { radius: 5; color: replay.down ? Theme.borderStrong : replay.hovered ? Theme.surface2 : "transparent"; border.color: replay.visualFocus ? Theme.text : Theme.borderStrong }
+                    }
+                    Item { Layout.fillWidth: true }
                 }
                 // Azioni sui suoni scelti (ARC-60)
                 RowLayout {

@@ -127,7 +127,7 @@ std::vector<Note> Audition::phrase(const QString& c) {
 }
 
 std::vector<Note> Audition::preview(const QString& style, const QString& c) {
-    if (c == "Dr" || (style != "slow" && style != "fast" && style != "chords" && style != "all")) return phrase(c);
+    if (c == "Dr" || (style != "slow" && style != "fast" && style != "chords")) return phrase(c);
     const bool bass = c == "Ba";
     const int shift = bass ? -24 : 0;
     std::vector<Note> v;
@@ -165,8 +165,7 @@ std::vector<Note> Audition::preview(const QString& style, const QString& c) {
     };
     if (style == "slow") slow(0);
     else if (style == "fast") fast(0);
-    else if (style == "chords") chords(0);
-    else chords(fast(slow(0) + 300) + 300);
+    else chords(0);
     return v;
 }
 

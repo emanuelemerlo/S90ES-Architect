@@ -28,7 +28,7 @@ public:
     Q_INVOKABLE void stop();
     static std::vector<Note> phrase(const QString& category);
     // Anteprima scelta dall'utente nel catalogo (18/12/2026): "slow" scala lenta, "fast" scala veloce,
-    // "chords" giro di accordi, "all" le tre di seguito; altro = la frase della categoria.
+    // "chords" giro di accordi; altro = la frase della categoria.
     // I drum kit suonano sempre il ritmo; i bassi scendono di due ottave.
     static std::vector<Note> preview(const QString& style, const QString& category);
     void play(const QString& category, const QString& style);

@@ -369,6 +369,7 @@ CatalogController::CatalogController(MidiController* midi, QObject* parent) : QO
     auditionTimer_.setSingleShot(true);
     auditionTimer_.setInterval(150);
     previewStyle_ = QSettings().value(QStringLiteral("catalog/previewStyle"), QStringLiteral("send")).toString();
+    if (previewStyle_ == QLatin1String("all")) previewStyle_ = QStringLiteral("category");  // tolta il 18/12/2026
     // Scelta di un suono: con l'anteprima accesa il suono va allo strumento e, se è una frase, suona
     connect(&auditionTimer_, &QTimer::timeout, this, [this] {
         if (previewStyle_ == QLatin1String("off")) return;
