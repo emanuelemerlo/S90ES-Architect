@@ -40,7 +40,11 @@ class MidiController : public QObject, private s90es::midi::Service::Listener {
     Q_PROPERTY(int deviceNumber READ deviceNumber NOTIFY settingsChanged)
     Q_PROPERTY(int channel READ channel WRITE setChannel NOTIFY settingsChanged)
     // Canale delle note della tastiera dell'app: di solito quello di base, TRACK SELECT lo cambia
-    Q_PROPERTY(int keyboardChannel READ kbd NOTIFY settingsChanged)
+    // Canale delle note della tastiera dell'app e delle frasi di prova. Il canale di TRACK SELECT vale
+    // solo in MULTI: in VOICE e PERFORM lo strumento ascolta solo il canale di ricezione di base, e una
+    // traccia diversa lo lasciava muto (18/12/2026). trackChannel è quello scelto con TRACK SELECT.
+    Q_PROPERTY(int keyboardChannel READ kbd NOTIFY keyboardChannelChanged)
+    Q_PROPERTY(int trackChannel READ trackChannel NOTIFY keyboardChannelChanged)
     // Canali che stanno suonando (bit 0 = canale 1): note tenute o appena attaccate, in uscita verso lo
     // strumento (player, tastiera dell'app, controller esterno) o in arrivo dallo strumento. Per i LED del mixer.
     Q_PROPERTY(int activeChannels READ activeChannels NOTIFY activityChanged)
@@ -74,7 +78,9 @@ public:
     QString outPort() const { return out_; }
     int deviceNumber() const { return device_; }
     int channel() const { return channel_; }
-    int kbd() const { return keyboardChannel_ ? keyboardChannel_ : channel_; }
+    int kbd() const { return keyboardChannel_ && multiMode() ? keyboardChannel_ : channel_; }
+    int trackChannel() const { return keyboardChannel_ ? keyboardChannel_ : channel_; }
+    bool multiMode() const { return current_ && current_->kind() == s90es::PatchKind::Multi; }
     void setChannel(int ch);
     int sysexGap() const { return gap_; }
     bool autoReconnect() const { return autoReconnect_; }
@@ -233,6 +239,7 @@ signals:
     // aspetta la fine del brano (17/12/2026)
     void modeRequested(const QString& mode);
     void currentPatchRead();
+    void keyboardChannelChanged();
     void arpeggioChanged();
     // Slider mossi sullo strumento: Control Change o Parameter Change in arrivo, già tradotti in 0-127
     void sliderEvent(const QString& group, int index, int value);

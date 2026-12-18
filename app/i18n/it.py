@@ -2050,4 +2050,5 @@ IT = {
     "The catalogue goes back to the usual preview; what you tried stays on the part until you go back to the sound before or change Multi": "Il catalogo torna all'anteprima di sempre; il suono provato resta sulla parte finché non torni al suono di prima o cambi Multi",
     "Now on the part: “%1”. Choose another sound, keep this one or go back to the sound before.": "Ora sulla parte: «%1». Scegli un altro suono, tieni questo o torna al suono di prima.",
     "Choose a sound in the list: it plays on this channel of the song, without storing anything. The instrument switches to MULTI if needed. Normal voices only.": "Scegli un suono nell'elenco: suona su questo canale del brano, senza memorizzare niente. Se serve lo strumento passa a MULTI. Solo voci normali.",
+    "TRACK SELECT: channel %1 is used in MULTI. In %2 the instrument listens only to its basic channel, so the app's keyboard stays on channel %3.": "TRACK SELECT: il canale %1 vale in MULTI. In %2 lo strumento ascolta solo il suo canale di base, quindi la tastiera dell'app resta sul canale %3.",
 }

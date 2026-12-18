@@ -323,7 +323,7 @@ Item {
         for (var n = 0; n < 16; n++) {
             var x = 422 + (n % 8) * 74.3, y = n < 8 ? 398 : 500
             T("C", x + 6, y, String(n + 1), "#e8e8ea", 0.44)
-            var on = trackSelect && !editing ? n === midi.keyboardChannel - 1
+            var on = trackSelect && !editing ? n === midi.trackChannel - 1
                    : mute && !editing ? (n < muteParts && editor && editor.hasVoice && editor.silenced.indexOf(n) < 0)
                    : editing && editor ? (editor.instancePage && n - 8 === editor.instanceIndex) : n === num
             L("C", x - 28, y, on); B("C", x, y + 34, "Number " + (n + 1), "number#" + n, { lit: on })
@@ -370,8 +370,9 @@ Item {
                 if (ps && ps.channel && !isNaN(Number(ps.channel)) && Number(ps.channel) !== kc) rx = qsTr(" Part %1 receives on channel %2: the part that receives on %3 plays.").arg(kc).arg(ps.channel).arg(kc)
             }
             // Solo la tastiera dell'app: lo strumento tiene il suo TRACK SELECT (18/12/2026)
+            // Fuori da MULTI lo strumento ascolta solo il canale di base: la tastiera resta lì (18/12/2026)
             say((mode === "MULTI/SEQPLAY" ? qsTr("TRACK SELECT: part %1, the app's keyboard plays on channel %1.").arg(kc)
-                                          : qsTr("TRACK SELECT: the app's keyboard plays on channel %1.").arg(kc))
+                                          : qsTr("TRACK SELECT: channel %1 is used in MULTI. In %2 the instrument listens only to its basic channel, so the app's keyboard stays on channel %3.").arg(kc).arg(mode).arg(midi.channel))
                 + rx)
         } else if (a.indexOf("number#") === 0 && mute) {
             var part = Number(p[1])

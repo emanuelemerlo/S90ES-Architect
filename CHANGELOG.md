@@ -4,6 +4,8 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 ## Unreleased
 
+- Fixed: in VOICE and PERFORM the app's keyboard and the catalogue's preview phrases played on the TRACK SELECT channel, which the instrument does not listen to in those modes, so nothing sounded. The TRACK SELECT channel now applies in MULTI; otherwise the basic receive channel is used.
+
 - Fixed: while the MIDI Player was playing, sounds chosen in the catalogue (and other sends to the edit buffer) were refused ("The MIDI player is playing"); now they go out between the song's events. Writes to memory still wait for Stop.
 - Fixed: the first sound chosen in the catalogue right after the switch to Voice mode could be lost ("Another transfer is in progress"); it is now sent once the instrument has been read.
 

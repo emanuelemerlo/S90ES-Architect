@@ -19,6 +19,9 @@
 using s90es::midi::State;
 
 MidiController::MidiController(Presets* presets, QObject* parent) : QObject(parent), presets_(presets) {
+    // Il canale della tastiera dipende anche dal modo dello strumento (TRACK SELECT vale in MULTI)
+    connect(this, &MidiController::settingsChanged, this, &MidiController::keyboardChannelChanged);
+    connect(this, &MidiController::currentPatchRead, this, &MidiController::keyboardChannelChanged);
     QSettings s;
     s.beginGroup(QStringLiteral("midi"));
     in_ = s.value(QStringLiteral("in")).toString();
@@ -954,7 +957,7 @@ QString MidiController::setArpeggio(bool on) {
 // la tastiera a vicenda. Ora ognuno ha il suo.
 QString MidiController::setKeyboardChannel(int ch) {
     ch = std::clamp(ch, 1, 16);
-    if (ch != kbd()) allNotesOff();
+    if (ch != trackChannel()) allNotesOff();
     keyboardChannel_ = ch == channel_ ? 0 : ch;
     emit settingsChanged();
     AppLog::event(AppLog::Level::Info, QStringLiteral("midi"), QStringLiteral("keyboard_channel"), {{QStringLiteral("channel"), ch}});
@@ -963,14 +966,14 @@ QString MidiController::setKeyboardChannel(int ch) {
 }
 
 void MidiController::followInstrumentChannels(int basic, int keyboard) {
-    const int before = channel_, kbBefore = kbd();
+    const int before = channel_, kbBefore = trackChannel();
     if (basic >= 1 && basic <= 16) setChannel(basic);
-    if (keyboard >= 1 && keyboard <= 16 && keyboard != kbd()) {
+    if (keyboard >= 1 && keyboard <= 16 && keyboard != trackChannel()) {
         allNotesOff();
         keyboardChannel_ = keyboard == channel_ ? 0 : keyboard;
         emit settingsChanged();
     }
-    if (before != channel_ || kbBefore != kbd())
+    if (before != channel_ || kbBefore != trackChannel())
         AppLog::event(AppLog::Level::Info, QStringLiteral("midi"), QStringLiteral("channels_from_instrument"),
                       {{QStringLiteral("basic"), channel_}, {QStringLiteral("keyboard"), kbd()}});
 }
