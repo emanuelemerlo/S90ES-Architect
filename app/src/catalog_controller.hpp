@@ -193,6 +193,12 @@ public:
     Q_INVOKABLE void discardProposal();
     Q_INVOKABLE void cancel();
     Q_INVOKABLE void removePackage(int id);
+    // Versioni di una libreria (ARC-81)
+    Q_INVOKABLE void setVersionMode(int index, const QString& mode, const QString& variant = {});
+    Q_INVOKABLE QVariantList packageVersions(int id) const;
+    Q_INVOKABLE void makeVersionCurrent(int id);
+    Q_INVOKABLE void setVersionNote(int id, const QString& note);
+    Q_INVOKABLE void removeVersion(int id);
     // Consolidamento (ARC-45): file identici byte per byte presenti più volte. key: solo i gruppi con
     // quel suono. Ogni gruppo: {hash, name, size, files: [{id, package, path, original, keep}]}
     Q_INVOKABLE QVariantList redundantGroups(const QString& key = QString()) const;
@@ -271,6 +277,8 @@ private:
     bool openArchive(const QString& dir);
     void afterOpen(const QString& dir);
     void refreshTotals();
+    static QString dateText(const QString& iso);
+    static QString changesText(const s90es::catalog::VersionChanges& c);
     QVariantList computePackages() const;
     QVariantList packagesCache_;
     int total_ = 0, distinct_ = 0;

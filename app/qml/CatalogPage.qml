@@ -104,10 +104,11 @@ Item {
                     id: pkgList
                     Layout.fillWidth: true; Layout.fillHeight: true
                     clip: true; spacing: 2
-                    model: [{ id: 0, name: qsTr("All sounds"), sounds: catalog.totalSounds, documents: 0 }].concat(catalog.packages)
+                    // Solo le versioni attuali; le altre stanno nella cronologia della libreria (ARC-81)
+                    model: [{ id: 0, name: qsTr("All sounds"), sounds: catalog.totalSounds, documents: 0 }].concat(catalog.packages.filter(function(p) { return p.current }))
                     delegate: Rectangle {
                         required property var modelData
-                        width: pkgList.width; height: 44; radius: 6
+                        width: pkgList.width; height: modelData.id !== 0 && (modelData.versions > 1 || modelData.variantOf) ? 62 : 44; radius: 6
                         color: catalog.packageFilter === modelData.id && catalog.collectionFilter < 0 ? Theme.selected : (pma.containsMouse ? Theme.surface2 : "transparent")
                         MouseArea { id: pma; anchors.fill: parent; hoverEnabled: true; onClicked: { catalog.collectionFilter = -1; catalog.packageFilter = modelData.id } }
                         Column {
@@ -117,6 +118,23 @@ Item {
                                 text: modelData.id === 0 ? (catalog.loading ? qsTr("Reading…") : qsTr("%1 sounds, %2 different").arg(catalog.totalSounds).arg(catalog.distinctSounds))
                                                          : qsTr("%1 sounds").arg(modelData.sounds) + (modelData.documents ? " · " + qsTr("documents: %1").arg(modelData.documents) : "")
                                 color: Theme.textDim; font.pixelSize: 12
+                            }
+                            // Versioni e varianti (ARC-81): un tocco apre la cronologia
+                            Rectangle {
+                                visible: modelData.id !== 0 && (modelData.versions > 1 || !!modelData.variantOf)
+                                width: Math.min(parent.width, vtx.implicitWidth + 16); height: 18; radius: 9
+                                color: vma.containsMouse ? Theme.borderStrong : Theme.surface2; border.color: Theme.border
+                                Text {
+                                    id: vtx; anchors.centerIn: parent; width: Math.min(implicitWidth, parent.width - 12); elide: Text.ElideRight
+                                    font.pixelSize: 11; color: Theme.textSoft
+                                    text: modelData.variantOf ? qsTr("variant of “%1”").arg(modelData.variantOf)
+                                                              : qsTr("%1 versions").arg(modelData.versions)
+                                }
+                                MouseArea { id: vma; anchors.fill: parent; anchors.margins: -4; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                            onClicked: versionsDlg.openFor(modelData.id, modelData.name) }
+                                Accessible.role: Accessible.Button
+                                Accessible.name: vtx.text
+                                Accessible.onPressAction: versionsDlg.openFor(modelData.id, modelData.name)
                             }
                         }
                         ToolButton {
@@ -876,7 +894,7 @@ Item {
                 Text {
                     Layout.fillWidth: true; font.pixelSize: 12; elide: Text.ElideRight
                     readonly property var pkg: catalog.packages.filter(function(p) { return p.id === catalog.packageFilter })[0]
-                    text: pkg ? pkg.name : qsTr("all")
+                    text: pkg ? pkg.name + (pkg.current ? "" : " · " + qsTr("version of %1").arg(pkg.addedText)) : qsTr("all")
                     color: pkg ? Theme.warn : Theme.textDim
                 }
                 ClearX { kind: "library"; active: catalog.packageFilter !== 0 }
@@ -905,7 +923,13 @@ Item {
     }
 
     ImportDialog { id: importer }
+    VersionsDialog {
+        id: versionsDlg
+        onShowSounds: function(id) { catalog.collectionFilter = -1; catalog.packageFilter = id }
+    }
     Timer { id: importDups; interval: 9000; onTriggered: importer.showDuplicates() }  // aggancio di prova "import|<cartella>|dups"
+    Timer { id: importVariant; interval: 4000; onTriggered: catalog.setVersionMode(0, "variant", "Air Live") }
+    Timer { id: importRun; interval: 5000; onTriggered: { importer.phase = "importing"; catalog.runImport() } }  // "import|<cartella>|run[|variant]"
 
     // Prove automatiche e immagini della documentazione (S90ES_UI_TEST)
     Timer {
@@ -914,7 +938,7 @@ Item {
             var t = appSettings.uiTest.split("|")
             if (t[0] === "select") page.pick(Number(t[1] || 0))
             if (t[0] === "store") { page.pick(Number(t[1] || 0)); storeDialog.openFor(page.current, page.info.name) }
-            if (t[0] === "import") { importer.phase = "reading"; importer.open(); catalog.scanFolder("file://" + t[1]); if (t[2] === "dups") importDups.start() }
+            if (t[0] === "import") { importer.phase = "reading"; importer.open(); catalog.scanFolder("file://" + t[1]); if (t[2] === "dups") importDups.start(); if (t[2] === "run") { if (t[3] === "variant") Qt.callLater(function() { importVariant.start() }); importRun.start() } }
             if (t[0] === "search") { catalog.search = t[1]; page.pick(0) }
             if (t[0] === "coll") {
                 // Raccolta di prova con i primi suoni; "add" apre anche la finestra per la libreria
@@ -924,6 +948,7 @@ Item {
                 catalog.collectionFilter = c
                 Qt.callLater(function() { page.choose(1, 0); page.choose(2, Qt.ShiftModifier); if (t[1] === "add") { if (t[2]) librarian.open("file://" + t[2]); addDialog.openFor(page.rows()); if (t[3]) { addDialog.replace = t[4] === "replace"; addDialog.pick(Number(t[3])) } } if (t[1] === "do") console.log("ADD", librarian.addCatalogSounds(page.rows(), -1, -1, 0, true), JSON.stringify(librarian.details(0))) })
             }
+            if (t[0] === "libversions") { var cur = catalog.packages.filter(function(p) { return p.current && p.versions > 1 })[0]; if (cur) versionsDlg.openFor(cur.id, cur.name) }
             if (t[0] === "versions") { catalog.search = t[1] || ""; catalog.expandAll(true); page.pick(Number(t[2] || 0)); if (t[3] === "occ") occurrences.open() }
             if (t[0] === "filters") {
                 catalog.origin = Number(t[1] || 0); catalog.minRating = 0
@@ -944,7 +969,7 @@ Item {
         Overlay.modal: Rectangle { color: Theme.scrim }
         title: qsTr("Remove “%1”?").arg(pkg.name || "")
         standardButtons: Dialog.Cancel | Dialog.Ok
-        Label { width: 380; wrapMode: Text.WordWrap; text: qsTr("The library's sounds and documents leave the catalogue and its copy in the archive is deleted. The original files in your folders are not touched.") }
+        Label { width: 380; wrapMode: Text.WordWrap; text: qsTr("The library's sounds and documents leave the catalogue and its copy in the archive is deleted, with its previous versions. Its variants stay. The original files in your folders are not touched.") }
         onAccepted: catalog.removePackage(pkg.id)
     }
 }

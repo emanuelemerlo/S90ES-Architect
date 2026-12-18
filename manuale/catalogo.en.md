@@ -122,6 +122,18 @@ Each time it opens the catalogue, the app checks in the background that its file
 - **Take out of the catalogue…**: takes out the entries of the missing files, with their sounds. They go to the catalogue's bin and can be put back.
 - Files the catalogue does not know stay where they are; to add them, import them.
 
+## Updating a library: versions and variants
+
+If you import again a folder that is already in the catalogue (same source folder, or a library with the same name), the app recognises it. If nothing has changed it says so and imports nothing. If something has changed, the proposal shows how many files have changed, how many are new and which are **no longer** in the folder, and lets you choose:
+
+- **New version** (usually proposed): replaces the version in the catalogue. Only the latest appears among the sounds; the previous one stays in the library's history.
+- **Variant**: a library of its own next to the original, with a name you choose (for example a set for live). Both appear.
+- **Separate library**: no link; only the files that are not in the catalogue yet are imported.
+
+Files that have disappeared from the source folder are not part of the new version: the app lists them at the end of the import, and they stay in the previous version. Files identical between versions are stored once.
+
+A library with several versions shows the **N versions** badge under its name; a variant shows **variant of "…"**. A click opens the history, newest first: for each version the date, where it comes from, what changed from the previous one (sounds added, changed and removed, with the names on request) and a **note** of yours, to remember what it is for. From here you can **show the sounds** of a previous version, **make it current** again or **delete it**.
+
 ## Removing a library
 
-The **Remove the library from the catalogue** button, on the library's row on the left, removes it with its sounds and documents from the archive. Your original files are not touched.
+The **Remove the library from the catalogue** button, on the library's row on the left, removes it with its sounds and documents from the archive, together with its previous versions; its variants stay. Your original files are not touched.

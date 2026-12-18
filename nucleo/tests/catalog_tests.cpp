@@ -57,6 +57,25 @@ Bytes voice_file(std::uint8_t seed, int count) {
     return build_ysfc(" 8E24", "VOICE", {{"NVC", items}});
 }
 
+// Come voice_file, con il nome scritto anche nei dati della voce (da lì lo legge il catalogo)
+Bytes named_voice_file(std::uint8_t seed, int count) {
+    std::vector<YsfcItem> items;
+    for (int i = 0; i < count; ++i) {
+        YsfcItem v;
+        v.name = "Voice " + std::to_string(i + 1);
+        v.category = 1;
+        v.bank = 0x08;
+        v.root_bank = 0x08;
+        v.number = std::uint8_t(i);
+        v.data.resize(data_size(PatchKind::NormalVoice));
+        for (std::size_t k = 0; k < v.data.size(); ++k)
+            v.data[k] = std::uint8_t((k * 7 + std::size_t(seed) + std::size_t(i) * 13) & 0x3F);
+        for (std::size_t k = 0; k < 10; ++k) v.data[k] = std::uint8_t(k < v.name.size() ? v.name[k] : ' ');
+        items.push_back(std::move(v));
+    }
+    return build_ysfc(" 8E24", "VOICE", {{"NVC", items}});
+}
+
 int synthetic(const fs::path& work) {
     const fs::path src = work / "sorgente";
     write_bytes(src / "Libreria A" / "LIBA.S7V", voice_file(1, 4));
@@ -293,6 +312,94 @@ void integrity(const fs::path& work) {
     CHECK(cat.check().ok());
 }
 
+// Versioni di una libreria (ARC-81): aggiornamento dalla stessa cartella, file spariti, variante
+void versions(const fs::path& work) {
+    std::error_code ec;
+    fs::remove_all(work, ec);
+    const fs::path src = work / "sorgente";
+    write_bytes(src / "Lib" / "A.S7V", named_voice_file(1, 4));
+    write_bytes(src / "Lib" / "B.S7V", named_voice_file(10, 2));
+    write_bytes(src / "Lib" / "Note.txt", Bytes{'n', 'o', 't', 'e', '\n'});
+    const fs::path arch = work / "archivio";
+    Catalog cat = Catalog::open(arch);
+    auto prepare = [&] {
+        Proposal p = scan(src);
+        cat.mark_known(p);
+        cat.match_versions(p);
+        return p;
+    };
+    Proposal p = prepare();
+    CHECK(p.packages.size() == 1 && p.packages[0].base == 0);
+    CHECK(cat.import(p).errors.empty());
+    const int first = cat.packages()[0].id;
+    const std::size_t sounds1 = cat.sounds().size();
+
+    // Di nuovo, identica: collegata, niente da importare
+    p = prepare();
+    CHECK(p.packages[0].base == first && p.packages[0].unchanged && !p.packages[0].include);
+
+    // Un file cambiato, uno sparito: aggiornamento
+    write_bytes(src / "Lib" / "A.S7V", named_voice_file(2, 5));
+    fs::remove(src / "Lib" / "B.S7V", ec);
+    p = prepare();
+    CHECK(p.packages[0].base == first && p.packages[0].mode == VersionMode::Update && p.packages[0].include);
+    CHECK(p.packages[0].changed_files == 1 && p.packages[0].new_files == 0);
+    CHECK(p.packages[0].missing.size() == 1 && p.packages[0].missing[0] == "B.S7V");
+    const auto r = cat.import(p);
+    CHECK(r.errors.empty() && r.versions.size() == 1);
+    const int second = r.versions[0];
+    const auto* v2 = cat.package(second);
+    CHECK(v2 && v2->kind == "update" && v2->line == first && v2->current());
+    CHECK(!cat.package(first)->current() && cat.package(first)->replaced_by == second);
+    CHECK(v2->changes.added == std::vector<std::string>{"Voice 5"});
+    CHECK(v2->changes.missing == std::vector<std::string>{"B.S7V"});
+    CHECK((v2->changes.changed == std::vector<std::string>{"Voice 1", "Voice 2", "Voice 3", "Voice 4"}));
+    CHECK(v2->changes.removed.empty());
+    // Il documento identico è condiviso: una copia sola nell'archivio
+    int notes = 0;
+    std::set<std::string> where;
+    for (const auto& f : cat.files())
+        if (f.role == Role::Document) {
+            ++notes;
+            where.insert(f.archived);
+        }
+    CHECK(notes == 2 && where.size() == 1);
+    // Le copie contano solo la versione attuale; le versioni condivise non sono doppioni
+    CHECK(cat.sounds().size() == sounds1 + 5);
+    for (const auto& s : cat.sounds())
+        if (!s.empty) CHECK(cat.copies(s.key) <= 1);
+    CHECK(cat.redundant().empty());
+    CHECK(cat.versions(first).size() == 2 && cat.versions(first)[0]->id == second);
+
+    // L'indice conserva le versioni
+    cat.set_note(second, "pad rifatti");
+    Catalog again = Catalog::open(arch);
+    CHECK(again.package(second) && again.package(second)->note == "pad rifatti");
+    CHECK(again.package(second)->changes.missing == std::vector<std::string>{"B.S7V"});
+    CHECK(again.package(first)->replaced_by == second);
+
+    // Si torna alla versione precedente
+    cat.make_current(first);
+    CHECK(cat.package(first)->current() && !cat.package(second)->current());
+    cat.make_current(second);
+
+    // Variante: accanto all'originale, con un nome suo
+    write_bytes(src / "Lib" / "A.S7V", named_voice_file(3, 5));
+    p = prepare();
+    CHECK(p.packages[0].base == second);
+    cat.set_version_mode(p, 0, VersionMode::Variant, "Lib Live");
+    const auto rv = cat.import(p);
+    CHECK(rv.versions.size() == 1);
+    const auto* var = cat.package(rv.versions[0]);
+    CHECK(var && var->name == "Lib Live" && var->kind == "variant" && var->derived == first && var->current());
+    CHECK(cat.package(second)->current());
+
+    // Togliere la serie lascia la variante
+    cat.remove_line(second);
+    CHECK(!cat.package(first) && !cat.package(second) && cat.package(rv.versions[0]));
+    CHECK(cat.check().ok());
+}
+
 int main(int argc, char** argv) {
     const fs::path examples = from_utf8(argc > 1 ? argv[1] : "Example Files");
     const fs::path work = fs::temp_directory_path() / "s90es_catalog_test";
@@ -300,6 +407,7 @@ int main(int argc, char** argv) {
     fs::remove_all(work, ec);
     consolidation(work);
     integrity(work);
+    versions(work);
     source_duplicates_at_import(work);
     if (!fs::is_directory(examples)) return synthetic(work);
 

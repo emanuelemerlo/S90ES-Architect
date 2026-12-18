@@ -496,11 +496,21 @@ void CatalogController::openArchiveFolder() const { QDesktopServices::openUrl(QU
 // proprietà a ogni accesso a un elemento, e con 200 mila suoni ogni lettura costava decine di ms.
 void CatalogController::refreshTotals() {
     packagesCache_ = computePackages();
-    total_ = int(std::count_if(cat_.sounds().begin(), cat_.sounds().end(), [](const auto& s) { return !s.empty; }));
+    // Le versioni sostituite non contano (ARC-81)
+    std::set<int> old, hidden;
+    for (const auto& p : cat_.packages())
+        if (!p.current()) old.insert(p.id);
+    if (!old.empty())
+        for (const auto& f : cat_.files())
+            if (old.count(f.package)) hidden.insert(f.id);
+    total_ = 0;
     std::unordered_set<std::string> k;
     k.reserve(cat_.sounds().size());
     for (const auto& s : cat_.sounds())
-        if (!s.empty) k.insert(s.key);
+        if (!s.empty && !hidden.count(s.file)) {
+            ++total_;
+            k.insert(s.key);
+        }
     distinct_ = int(k.size());
 }
 
@@ -517,9 +527,15 @@ QVariantList CatalogController::computePackages() const {
     for (const auto& s : cat_.sounds())
         if (!s.empty) ++sounds[per_file_pkg[s.file]];
     QVariantList l;
-    for (const auto& p : cat_.packages())
+    std::map<int, int> series;  // serie -> versioni
+    for (const auto& p : cat_.packages()) ++series[p.line_id()];
+    for (const auto& p : cat_.packages()) {
+        const auto* from = p.derived ? cat_.package(p.derived) : nullptr;
         l << QVariantMap{{"id", p.id}, {"name", q(p.name)}, {"sounds", sounds[p.id]}, {"documents", docs[p.id]},
-                         {"added", q(p.added)}, {"source", q(p.source)}};
+                         {"added", q(p.added)}, {"source", q(p.source)}, {"current", p.current()},
+                         {"versions", series[p.line_id()]}, {"variantOf", from ? q(from->name) : QString()},
+                         {"addedText", dateText(q(p.added))}};
+    }
     return l;
 }
 
@@ -677,6 +693,12 @@ void CatalogController::rebuild() {
     const auto& sounds = cat_.sounds();
     std::map<int, const cat::FileRec*> files;
     for (const auto& f : cat_.files()) files[f.id] = &f;
+    std::set<int> oldPackages, hiddenFiles;
+    for (const auto& p : cat_.packages())
+        if (!p.current()) oldPackages.insert(p.id);
+    if (!oldPackages.empty())
+        for (const auto& f : cat_.files())
+            if (oldPackages.count(f.package)) hiddenFiles.insert(f.id);
     const QString needle = search_.trimmed().toCaseFolded();
     std::vector<int> rows;
     std::map<std::string, int> best;  // impronta -> riga scelta (preferenza alla copia nativa)
@@ -700,6 +722,7 @@ void CatalogController::rebuild() {
         const auto* f = files[s.file];
         if (!f) continue;
         if (package_ && f->package != package_) continue;
+        if (!package_ && hiddenFiles.count(s.file)) continue;  // versioni sostituite (ARC-81)
         if (coll && !inColl.count(int(i))) continue;
         const bool native = f->compat == s90es::Compatibility::NativeS90ES && !s.converted;
         if (origin_ == 1 && !native) continue;
@@ -1045,6 +1068,7 @@ void CatalogController::scanFolder(const QUrl& folder) {
             if (proposal) {
                 proposal_ = std::make_unique<cat::Proposal>(std::move(*proposal));
                 cat_.mark_known(*proposal_);
+                cat_.match_versions(*proposal_);  // ARC-81: nuove versioni di librerie già nel catalogo
                 // File identici nella cartella: se ne propone uno per gruppo (ARC-79)
                 const auto dups = cat::source_duplicates(*proposal_);
                 cat::preselect_duplicates(*proposal_);
@@ -1099,8 +1123,18 @@ QVariantList CatalogController::proposal() const {
                                  {"model", q(f.model)}, {"sounds", f.sounds}, {"include", f.include}, {"already", f.already},
                                  {"note", coreText(f.note)}, {"size", double(f.size)}, {"dups", dupCount.value(int(j))}};
         }
-        l << QVariantMap{{"index", int(i)}, {"name", q(pk.name)}, {"folder", q(pk.folder)}, {"include", pk.include},
-                         {"sounds", sounds}, {"soundFiles", soundFiles}, {"documents", docs}, {"known", known}, {"files", files}};
+        QVariantMap m{{"index", int(i)}, {"name", q(pk.name)}, {"folder", q(pk.folder)}, {"include", pk.include},
+                      {"sounds", sounds}, {"soundFiles", soundFiles}, {"documents", docs}, {"known", known}, {"files", files}};
+        // ARC-81: libreria già nel catalogo di cui questa è una nuova versione
+        if (const auto* b = pk.base ? cat_.package(pk.base) : nullptr) {
+            QStringList missing;
+            for (const auto& x : pk.missing) missing << q(x);
+            m.insert({{"base", b->id}, {"baseName", q(b->name)}, {"baseAdded", dateText(q(b->added))},
+                      {"mode", pk.mode == cat::VersionMode::Update ? "update" : pk.mode == cat::VersionMode::Variant ? "variant" : "new"},
+                      {"variant", q(pk.variant)}, {"unchanged", pk.unchanged}, {"newFiles", pk.new_files},
+                      {"changedFiles", pk.changed_files}, {"missing", missing}});
+        }
+        l << m;
     }
     return l;
 }
@@ -1114,6 +1148,14 @@ QString CatalogController::proposalSummary() const {
         .arg(proposal_->count(cat::Role::Sounds, true))
         .arg(proposal_->sounds(true))
         .arg(proposal_->count(cat::Role::Document, true));
+}
+
+void CatalogController::setVersionMode(int i, const QString& mode, const QString& variant) {
+    if (!proposal_ || i < 0 || i >= int(proposal_->packages.size())) return;
+    const auto m = mode == QLatin1String("update") ? cat::VersionMode::Update
+                 : mode == QLatin1String("variant") ? cat::VersionMode::Variant : cat::VersionMode::New;
+    cat_.set_version_mode(*proposal_, i, m, variant.trimmed().toStdString());
+    emit proposalChanged();
 }
 
 void CatalogController::setPackageIncluded(int i, bool on) {
@@ -1174,6 +1216,20 @@ void CatalogController::runImport() {
                 cat_ = std::move(working);
                 QString t = tr("Imported %1 packages: %2 files, %3 sounds, %4 documents. Identical files skipped: %5.")
                                 .arg(result->packages).arg(result->files).arg(result->sounds).arg(result->documents).arg(result->duplicates);
+                // ARC-81: nuove versioni e file spariti dall'origine
+                for (int id : result->versions) {
+                    const auto* v = cat_.package(id);
+                    if (!v) continue;
+                    t += QStringLiteral("\n\n") + (v->kind == "variant" ? tr("“%1”: new variant.").arg(q(v->name))
+                                                                       : tr("“%1”: new version.").arg(q(v->name)))
+                         + QLatin1Char(' ') + changesText(v->changes);
+                    if (!v->changes.missing.empty()) {
+                        QStringList names;
+                        for (const auto& x : v->changes.missing) names << q(x);
+                        t += QLatin1Char(' ') + tr("%n file(s) are no longer in the source folder and are not part of this version: %1.", "",
+                                                   int(names.size())).arg(names.join(QStringLiteral(", ")));
+                    }
+                }
                 if (result->cancelled) t += QLatin1Char(' ') + tr("Import cancelled: what was copied so far is in the catalogue.");
                 if (!result->errors.empty()) t += QLatin1Char(' ') + tr("Errors: %1 (first: %2).").arg(result->errors.size()).arg(coreText(result->errors.front()));
                 lastResult_ = t;
@@ -1199,13 +1255,81 @@ void CatalogController::runImport() {
 
 void CatalogController::cancel() { cancel_ = true; }
 
+// ---- Versioni di una libreria (ARC-81, 18/12/2026) ----
+
+QString CatalogController::dateText(const QString& iso) {
+    const QDate d = QDate::fromString(iso, Qt::ISODate);
+    return d.isValid() ? QLocale().toString(d, QLocale::ShortFormat) : iso;
+}
+
+QString CatalogController::changesText(const cat::VersionChanges& c) {
+    QStringList parts;
+    if (!c.added.empty()) parts << tr("%n sound(s) added", "", int(c.added.size()));
+    if (!c.changed.empty()) parts << tr("%n changed", "", int(c.changed.size()));
+    if (!c.removed.empty()) parts << tr("%n removed", "", int(c.removed.size()));
+    if (parts.isEmpty()) return tr("Same sounds as before.");
+    return parts.join(QStringLiteral(", ")) + QLatin1Char('.');
+}
+
+QVariantList CatalogController::packageVersions(int id) const {
+    QVariantList out;
+    auto list = [](const std::vector<std::string>& v) {
+        QStringList l;
+        for (const auto& x : v) l << q(x);
+        return l;
+    };
+    std::map<int, int> sounds;
+    std::map<int, int> pkgOf;
+    for (const auto& f : cat_.files()) pkgOf[f.id] = f.package;
+    for (const auto& s : cat_.sounds())
+        if (!s.empty) ++sounds[pkgOf[s.file]];
+    for (const auto* v : cat_.versions(id)) {
+        out << QVariantMap{{"id", v->id}, {"name", q(v->name)}, {"kind", q(v->kind)}, {"current", v->current()},
+                           {"added", dateText(q(v->added))}, {"source", q(v->source)}, {"note", q(v->note)},
+                           {"sounds", sounds[v->id]}, {"summary", v->kind.empty() ? QString() : changesText(v->changes)},
+                           {"addedNames", list(v->changes.added)}, {"changedNames", list(v->changes.changed)},
+                           {"removedNames", list(v->changes.removed)}, {"missing", list(v->changes.missing)}};
+    }
+    // Varianti nate da questa serie: librerie a sé, elencate per sapere che esistono
+    const auto* p = cat_.package(id);
+    if (p)
+        for (const auto& q2 : cat_.packages())
+            if (q2.derived == p->line_id() && q2.current())
+                out << QVariantMap{{"id", q2.id}, {"name", q(q2.name)}, {"kind", QStringLiteral("variantLink")},
+                                   {"added", dateText(q(q2.added))}, {"current", true}, {"note", q(q2.note)}};
+    return out;
+}
+
+void CatalogController::makeVersionCurrent(int id) {
+    if (busy_) return;
+    cat_.make_current(id);
+    AppLog::event(AppLog::Level::Info, QStringLiteral("catalog"), QStringLiteral("version.made_current"), {{QStringLiteral("package_id"), id}});
+    if (package_ && package_ != id) package_ = 0;
+    rebuild();
+}
+
+void CatalogController::setVersionNote(int id, const QString& note) {
+    const auto* p = cat_.package(id);
+    if (!p || q(p->note) == note) return;
+    cat_.set_note(id, note.toStdString());
+    rebuild();
+}
+
+void CatalogController::removeVersion(int id) {
+    if (busy_) return;
+    cat_.remove_package(id);
+    AppLog::event(AppLog::Level::Info, QStringLiteral("catalog"), QStringLiteral("version.removed"), {{QStringLiteral("package_id"), id}});
+    if (package_ == id) package_ = 0;
+    rebuild();
+}
+
 void CatalogController::removePackage(int id) {
     if (busy_) return;
     const auto trace = AppLog::begin(QStringLiteral("catalog"), QStringLiteral("remove_package"),
                                      {{QStringLiteral("package_id"), id}});
     try {
-        cat_.remove_package(id);
-        if (package_ == id) package_ = 0;
+        cat_.remove_line(id);  // con le versioni precedenti (ARC-81); le varianti restano
+        package_ = 0;
         rebuild();
         AppLog::end(trace, QStringLiteral("catalog"), QStringLiteral("remove_package"), true);
     } catch (const std::exception&) {
@@ -1230,6 +1354,7 @@ QVariantMap CatalogController::details(int row) const {
         if (o.key != s.key || o.empty) continue;
         const auto* of = cat_.file(o.file);
         const auto* op = of ? cat_.package(of->package) : nullptr;
+        if (op && !op->current() && &o != &s) continue;  // versioni sostituite (ARC-81)
         copies << QVariantMap{{"name", q(o.name)}, {"package", op ? q(op->name) : QString()},
                               {"file", of ? q(of->archived) : QString()}, {"where", q(o.where)},
                               {"native", of && of->compat == s90es::Compatibility::NativeS90ES}, {"converted", o.converted}};
@@ -1257,6 +1382,7 @@ QVariantList CatalogController::versionsOf(int row) const {
     for (std::size_t k = 0; k < sounds.size(); ++k) {
         const auto& o = sounds[k];
         if (o.empty || o.key == s.key || q(o.name).trimmed().toCaseFolded() != name) continue;
+        if (const auto* of = cat_.file(o.file); of && cat_.package(of->package) && !cat_.package(of->package)->current()) continue;
         auto [it, fresh] = firstOf.emplace(o.key, int(k));
         if (!fresh) {  // preferenza alla copia nativa come rappresentante
             const auto* cur = cat_.file(sounds[std::size_t(it->second)].file);

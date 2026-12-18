@@ -122,6 +122,18 @@ A ogni apertura l'app controlla in sottofondo che i file del catalogo ci siano n
 - **Togli dal catalogo…**: toglie le voci dei file mancanti, con i loro suoni. Finiscono nel cestino del catalogo e si possono rimettere.
 - I file che il catalogo non conosce restano dove sono; per aggiungerli, importali.
 
+## Aggiornare una libreria: versioni e varianti
+
+Se importi di nuovo una cartella già nel catalogo (stessa cartella d'origine o libreria con lo stesso nome), l'app lo riconosce. Se nulla è cambiato lo dice e non importa niente. Se qualcosa è cambiato, nella proposta indica quanti file sono cambiati, quanti sono nuovi e quali **non ci sono più** nella cartella, e ti fa scegliere:
+
+- **Nuova versione** (proposta di solito): sostituisce la versione nel catalogo. Tra i suoni compare solo l'ultima; la precedente resta nella cronologia della libreria.
+- **Variante**: una libreria a sé accanto all'originale, con un nome tuo (per esempio una scaletta per il live). Compaiono tutte e due.
+- **Libreria separata**: nessun legame; si importano solo i file che nel catalogo non ci sono ancora.
+
+I file spariti dalla cartella d'origine non fanno parte della nuova versione: l'app li elenca alla fine dell'importazione, e restano nella versione precedente. I file identici tra le versioni sono salvati una volta sola.
+
+Una libreria con più versioni ha sotto il nome il distintivo **N versioni**; una variante ha **variante di «…»**. Un clic apre la cronologia, dalla più recente: per ogni versione la data, da dove viene, cosa cambia rispetto alla precedente (suoni aggiunti, modificati e tolti, con i nomi a richiesta) e una **nota** tua, per ricordare a cosa serve. Da qui puoi **mostrare i suoni** di una versione precedente, **renderla attuale** di nuovo o **eliminarla**.
+
 ## Togliere una libreria
 
-Il pulsante **Togli la libreria dal catalogo**, sulla riga della libreria a sinistra, la rimuove con i suoi suoni e documenti dall'archivio. I tuoi file originali non si toccano.
+Il pulsante **Togli la libreria dal catalogo**, sulla riga della libreria a sinistra, la rimuove con i suoi suoni e documenti dall'archivio, insieme alle versioni precedenti; le varianti restano. I tuoi file originali non si toccano.

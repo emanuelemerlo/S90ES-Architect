@@ -4,6 +4,8 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 ## Unreleased
 
+- Sound catalogue, library versions: importing again a library that is already in the catalogue (same source folder or same name) is recognised. If nothing changed, nothing is imported; otherwise the proposal shows changed, new and missing files and offers **New version** (replaces the current one, which stays in the history), **Variant** (a library of its own next to the original, for example a set for live) or **Separate library**. Files no longer in the source folder are left out of the new version and listed at the end. Each version records what changed (sounds added, changed and removed) and can have a note; the history lets you show the sounds of a previous version, make it current again or delete it. Files identical between versions are stored once.
+
 - Startup: the sound catalogue is read in the background, so the window is ready sooner with large catalogues. While it is being read (or its files are checked) the small keyboard at the top right shows a green back-and-forth wave.
 - Sound catalogue: library list and totals are computed once per update instead of at every access from the interface. With tens of thousands of sounds, opening the app, searching and filtering are much faster.
 - Sound catalogue: each time it opens, the app checks that the catalogue's files are in its folder (a catalogue copied from another computer). **Check the catalogue…** lists missing and changed files; they can be found in another folder by their content and put back, or taken out of the catalogue (to the bin).
