@@ -4,6 +4,8 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 ## Unreleased
 
+- Panel, TRACK SELECT: it now changes only the channel of the app's keyboard. It no longer changes the instrument's keyboard transmit channel, which made the app's and the instrument's TRACK SELECT disable each other's keyboard.
+
 - Sound catalogue, preview: changing the preview type while a phrase plays now starts the new one at once; Listen and the space bar replay the phrase without sending the sound again. Shorter phrases (except chords and long-chord categories).
 - Fixed: a note could stay on after a preview phrase (a note repeated before its end received two Note On and one Note Off).
 

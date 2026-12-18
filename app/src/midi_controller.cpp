@@ -947,18 +947,17 @@ QString MidiController::setArpeggio(bool on) {
     return {};
 }
 
-// Solo il canale delle note (tastiera dell'app, controller, slider): i cambi di programma restano sul
-// canale di ricezione di base, altrimenti lo strumento li ignora (bug del 17/12/2026: con TRACK SELECT
-// sul 5 la performance scelta dalla griglia non arrivava)
+// Solo il canale delle note della tastiera dell'app (e di controller e slider): i cambi di programma
+// restano sul canale di ricezione di base, altrimenti lo strumento li ignora (bug del 17/12/2026).
+// Dal 18/12/2026 non si manda più nulla allo strumento: prima si cambiava anche il suo canale di
+// trasmissione della tastiera (00 00 0B), e TRACK SELECT dell'app e dello strumento si toglievano
+// la tastiera a vicenda. Ora ognuno ha il suo.
 QString MidiController::setKeyboardChannel(int ch) {
     ch = std::clamp(ch, 1, 16);
     if (ch != kbd()) allNotesOff();
     keyboardChannel_ = ch == channel_ ? 0 : ch;
     emit settingsChanged();
-    if (!service_.online()) return tr("the instrument is not connected: only the app's keyboard changes");
-    if (auto e = service_.parameter_change({0x00, 0x00, 0x0B}, s90es::Bytes{std::uint8_t(ch - 1)}); !e.empty()) return coreText(e);
-    AppLog::event(AppLog::Level::Info, QStringLiteral("midi"), QStringLiteral("keyboard_channel"),
-                  {{QStringLiteral("channel"), ch}, {QStringLiteral("address"), QStringLiteral("00 00 0B")}, {QStringLiteral("verified"), false}});
+    AppLog::event(AppLog::Level::Info, QStringLiteral("midi"), QStringLiteral("keyboard_channel"), {{QStringLiteral("channel"), ch}});
     setLast(tr("Keyboard channel %1").arg(ch));
     return {};
 }

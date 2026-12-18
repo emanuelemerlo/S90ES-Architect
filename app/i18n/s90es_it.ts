@@ -2463,22 +2463,18 @@
       <translation> La parte %1 riceve sul canale %2: suona la parte che riceve sul %3.</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="372" />
       <source>TRACK SELECT: part %1, the keyboard plays on channel %1.</source>
       <translation>TRACK SELECT: parte %1, la tastiera suona sul canale %1.</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="373" />
       <source>TRACK SELECT: the keyboard plays on channel %1.</source>
       <translation>TRACK SELECT: la tastiera suona sul canale %1.</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="374" />
       <source>Not sent to the instrument: %1.</source>
       <translation>Non inviato allo strumento: %1.</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="374" />
       <source>Sent to the instrument too (to be verified).</source>
       <translation>Inviato anche allo strumento (da verificare).</translation>
     </message>
@@ -2531,6 +2527,16 @@
     <message>
       <source>UTILITY: the instrument's general settings are changed on the instrument; the application does not send this mode. Choose another mode to go on.</source>
       <translation>UTILITY: le impostazioni generali dello strumento si cambiano sullo strumento; l'applicazione non invia questo modo. Scegli un altro modo per continuare.</translation>
+    </message>
+    <message>
+      <location filename="../qml/FullPanel.qml" line="373" />
+      <source>TRACK SELECT: part %1, the app's keyboard plays on channel %1.</source>
+      <translation>TRACK SELECT: parte %1, la tastiera dell'app suona sul canale %1.</translation>
+    </message>
+    <message>
+      <location filename="../qml/FullPanel.qml" line="374" />
+      <source>TRACK SELECT: the app's keyboard plays on channel %1.</source>
+      <translation>TRACK SELECT: la tastiera dell'app suona sul canale %1.</translation>
     </message>
     <message>
       <location filename="../qml/FullPanel.qml" line="419" />
@@ -5492,17 +5498,16 @@
       <translation>ARPEGGIO %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="958" />
       <source>the instrument is not connected: only the app's keyboard changes</source>
       <translation>lo strumento non è collegato: cambia solo la tastiera dell'app</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="962" />
+      <location filename="../src/midi_controller.cpp" line="961" />
       <source>Keyboard channel %1</source>
       <translation>Canale della tastiera %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="1054" />
+      <location filename="../src/midi_controller.cpp" line="1053" />
       <source>%1 %2 = %3</source>
       <translation>%1 %2 = %3</translation>
     </message>

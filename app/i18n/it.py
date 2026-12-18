@@ -2020,4 +2020,6 @@ IT = {
     "Something else changed": "È cambiato qualcos'altro",
     "what you heard (optional)": "che cosa hai sentito (facoltativo)",
     "And now?": "E adesso?",
+    "TRACK SELECT: part %1, the app's keyboard plays on channel %1.": "TRACK SELECT: parte %1, la tastiera dell'app suona sul canale %1.",
+    "TRACK SELECT: the app's keyboard plays on channel %1.": "TRACK SELECT: la tastiera dell'app suona sul canale %1.",
 }

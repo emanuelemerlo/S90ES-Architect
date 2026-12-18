@@ -20,7 +20,7 @@ The instrument transmits little: when you change something on the instrument, th
 | ARP FX, EQ, VOLUME and Tempo sliders | The patch parameter in the mode in use | The slider shows the patch's value and follows the instrument |
 | [ARPEGGIO] | Switches the arpeggio of the voice, kit, performance or multi on and off | The instrument does not transmit it: the app checks it again every second and a half |
 | [MUTE] and number buttons | In PERFORM and MULTI they mute and unmute the parts | A mute made on the instrument does not show |
-| [TRACK SELECT] and number buttons | They choose the keyboard's channel; in MULTI the part you play | Sending it to the instrument is to be verified; a change made on the instrument does not show |
+| [TRACK SELECT] and number buttons | They choose the app keyboard's channel; in MULTI the part you play | The instrument keeps its own TRACK SELECT; a change made on the instrument does not show |
 | MEF, [EFFECT BYPASS], [MASTER VOLUME] | They have no MIDI message: they are used on the instrument | — |
 | [EDIT] [JOB] [STORE] [COMPARE], [F1]–[F6], [SF1]–[SF5], cursor, [EXIT] [ENTER] | They drive the **app's editor** (see [EDIT mode](#edit-mode)) | — |
 | [FILE], [REMOTE], [TRACK SELECT], playback buttons | Informative only: on the instrument they serve functions that in the app are elsewhere | — |
@@ -86,7 +86,7 @@ The four sliders change function with the buttons on their left, as printed on t
 
 ## TRACK SELECT
 
-With [TRACK SELECT] on, the number buttons 1–16 choose the **keyboard's channel**: the app's and, with the instrument connected, the instrument's too (Keyboard Transmit Channel). In **MULTI** it is the part you play, and the mixer highlights it; if that part receives on another channel, the part that receives on that channel plays, and the message under the panel says so. With a song open in the [MIDI Player](player.md) the keyboard also shows the notes the song plays on that channel. The lit LED shows the chosen channel. [TRACK SELECT] and [MUTE] exclude each other, as on the instrument. When it connects, the app reads the instrument's channels (Utility › MIDI): the basic receive channel for program changes, the keyboard transmit channel for notes; TCH on the display is the notes' channel.
+With [TRACK SELECT] on, the number buttons 1–16 choose the **app keyboard's channel**. The instrument does not change: its own TRACK SELECT stays independent, so the two keyboards do not get in each other's way. In **MULTI** it is the part you play, and the mixer highlights it; if that part receives on another channel, the part that receives on that channel plays, and the message under the panel says so. With a song open in the [MIDI Player](player.md) the keyboard also shows the notes the song plays on that channel. The lit LED shows the chosen channel. [TRACK SELECT] and [MUTE] exclude each other, as on the instrument. When it connects, the app reads the instrument's channels (Utility › MIDI): the basic receive channel for program changes, the keyboard transmit channel for notes; TCH on the display is the notes' channel.
 
 ## MUTE
 
