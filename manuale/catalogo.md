@@ -67,6 +67,13 @@ I pulsanti dell'**Anteprima**, sopra l'elenco, decidono che cosa succede quando 
 
 Con una frase scelta basta scorrere l'elenco con le frecce e ascoltare, senza toccare lo strumento; **▶ Riascolta**, **Ascolta** o la **barra spaziatrice** la fanno risentire senza rimandare il suono. Toccando un altro pulsante mentre una frase suona, riparte subito quella nuova. I bassi suonano due ottave sotto e negli accordi solo la fondamentale; i drum kit suonano sempre il loro ritmo. La scelta resta per le volte successive.
 
+### Provare un suono su una parte del Multi
+
+Con lo strumento in **MULTI** compare la riga **Prova nel Multi**: scegli **Su una parte** (parte proposta: quella di TRACK SELECT) e con **‹ ›** la parte giusta. Da lì ogni suono che scegli va a quella parte, anche mentre il [MIDI Player](player.md) suona il tuo brano: senti subito il suono nel contesto, senza scrivere nulla nella memoria dello strumento. Con un brano in riproduzione le frasi di prova tacciono; da fermo suonano sulla parte. Si provano le voci normali; i drum kit no (sullo strumento una parte si può solo assegnare a un kit che c'è già).
+
+- **Tieni questo suono…** lo scrive in una posizione USER, dopo conferma: è l'unica scrittura. Poi la parte lo usa. Per tenerlo nel Multi, memorizza il Multi o salva l'impostazione del brano.
+- **Torna al suono di prima** rimanda il Multi com'era prima delle prove.
+
 Nel pannello dei dettagli del suono scelto:
 
 | Comando | Che cosa fa |

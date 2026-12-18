@@ -369,6 +369,32 @@ CatalogController::CatalogController(MidiController* midi, QObject* parent) : QO
     auditionTimer_.setSingleShot(true);
     auditionTimer_.setInterval(150);
     previewStyle_ = QSettings().value(QStringLiteral("catalog/previewStyle"), QStringLiteral("send")).toString();
+    // Un altro Multi sullo strumento: le prove fatte non valgono più
+    connect(midi_, &MidiController::currentPatchRead, this, [this] {
+        if (!partOriginal_) return;
+        const auto& cur = midi_->currentPatch();
+        if (cur && cur->kind() == s90es::PatchKind::Multi && cur->data() == partOriginal_->data()) return;
+        partOriginal_.reset();
+        partTried_.clear();
+        emit partChanged();
+    });
+    // Tieni questo suono: scritto in memoria, la parte lo usa
+    connect(midi_, &MidiController::transferFinished, this, [this](const QString& what, const QString& err) {
+        if (!pendingKeep_ || what != pendingKeep_->label) return;
+        const auto k = *pendingKeep_;
+        pendingKeep_.reset();
+        if (!err.isEmpty()) return;
+        const std::uint8_t three[3] = {63, std::uint8_t(k.userBank ? 9 : 8), std::uint8_t(k.number)};
+        for (int b = 0; b < 3; ++b)
+            midi_->service().parameter_change({0x37, std::uint8_t(k.part - 1), std::uint8_t(b)}, s90es::ByteView(&three[b], 1));
+        AppLog::event(AppLog::Level::Info, QStringLiteral("catalog"), QStringLiteral("part.keep"),
+                      {{QStringLiteral("part"), k.part}, {QStringLiteral("where"), k.label}});
+        partTried_.clear();
+        partOriginal_.reset();
+        emit partChanged();
+        emit message(tr("“%1” is now in USER%2:%3 and part %4 uses it. To keep it in the Multi, store the Multi (or save the song's setup).")
+                         .arg(k.name).arg(k.userBank + 1).arg(k.number + 1, 3, 10, QLatin1Char('0')).arg(k.part));
+    });
     if (previewStyle_ == QLatin1String("all")) previewStyle_ = QStringLiteral("category");  // tolta il 18/12/2026
     // Scelta di un suono: con l'anteprima accesa il suono va allo strumento e, se è una frase, suona
     connect(&auditionTimer_, &QTimer::timeout, this, [this] {
@@ -1470,6 +1496,11 @@ void CatalogController::audition(int row, bool phrase) {
     const auto& d = v->data();
     if (v->kind() == s90es::PatchKind::DrumKit) cat = QStringLiteral("Dr");
     else if (d.size() > 12 && d[12] > 0 && d[12] < s90es::catalog::category_count()) cat = q(s90es::catalog::category_code(d[12]));
+    // Prova nella parte del Multi: il suono va alla parte scelta, lo strumento resta in MULTI
+    if (partTarget_ > 0 && midi_->instrumentMode() == QLatin1String("MULTI/SEQPLAY")) {
+        auditionPart(*v, q(s.name), cat, phrase);
+        return;
+    }
     // Il suono si sente solo nel modo Voice: se lo strumento è in un altro modo ci si passa prima
     // (18/12/2026); un attimo di pausa perché il cambio di modo ricarica l'edit buffer della voce.
     const QString style = previewStyle_;
@@ -1503,6 +1534,78 @@ void CatalogController::previewAgain(int row) {
         return;
     }
     audition(row, phrase);
+}
+
+// ---- Prova nella parte del Multi (18/12/2026) ----
+// Prova F4 sulla S90 ES: dopo EDIT PART SELECT (0A 01 00) il Bulk della voce nell'edit buffer (0F 00)
+// suona sulla parte scelta, anche se prima era un drum kit; il Multi (bank/program delle parti) non
+// cambia, e rimandandolo la parte torna com'era. Solo voci normali.
+bool CatalogController::auditionPart(const s90es::Patch& v, const QString& name, const QString& cat, bool phrase) {
+    if (v.kind() != s90es::PatchKind::NormalVoice) {
+        emit message(tr("Only normal voices can be tried on a part of the Multi: a drum kit can only be chosen among those in the instrument."));
+        return false;
+    }
+    if (!partOriginal_) {
+        const auto& cur = midi_->currentPatch();
+        if (cur && cur->kind() == s90es::PatchKind::Multi) partOriginal_ = *cur;
+    }
+    const int part = partTarget_;
+    midi_->service().parameter_change({0x0A, 0x01, 0x00}, s90es::Bytes{std::uint8_t(part - 1)});
+    AppLog::event(AppLog::Level::Info, QStringLiteral("catalog"), QStringLiteral("part.try"),
+                  {{QStringLiteral("part"), part}, {QStringLiteral("name"), name}});
+    const QString style = previewStyle_;
+    const bool play = phrase && !quietPhrases_;
+    auto e = midi_->sendEditBuffer(v, tr("%1 → part %2").arg(name).arg(part), std::function<void()>([this, name, cat, style, play] {
+        partTried_ = name;
+        emit partChanged();
+        if (play) phrase_->play(cat, style);
+    }));
+    if (!e.isEmpty()) emit message(e);
+    return e.isEmpty();
+}
+
+void CatalogController::setPartTarget(int part) {
+    part = std::clamp(part, 0, 16);
+    if (part == partTarget_) return;
+    partTarget_ = part;
+    // La tastiera e le frasi suonano sul canale della parte (come TRACK SELECT)
+    if (part > 0) midi_->setKeyboardChannel(part);
+    emit partChanged();
+}
+
+void CatalogController::revertPart() {
+    if (!partOriginal_) return;
+    phrase_->stop();
+    auto e = midi_->sendEditBuffer(*partOriginal_, tr("Multi as before"));
+    if (!e.isEmpty()) {
+        emit message(e);
+        return;
+    }
+    AppLog::event(AppLog::Level::Info, QStringLiteral("catalog"), QStringLiteral("part.revert"), {{QStringLiteral("part"), partTarget_}});
+    partTried_.clear();
+    partOriginal_.reset();
+    emit partChanged();
+}
+
+// Tieni questo suono: si scrive in una posizione USER (l'unica scrittura, confermata) e la parte la
+// usa: banco e numero con tre Parameter Change di un byte (come setPartVoice dell'editor)
+void CatalogController::keepInPart(int row, int userBank, int number, bool force) {
+    int i = model_.soundAt(row);
+    if (i < 0 || partTarget_ <= 0) return;
+    const auto& s = cat_.sounds()[std::size_t(i)];
+    auto v = cat_.sound_patch(s);
+    if (!v) {
+        emit message(tr("The sound cannot be read from the archive."));
+        return;
+    }
+    const QString where = QStringLiteral("USER%1:%2").arg(userBank + 1).arg(number + 1, 3, 10, QLatin1Char('0'));
+    const QString label = QStringLiteral("%1 → %2").arg(q(s.name), where);
+    pendingKeep_ = PendingKeep{label, partTarget_, userBank, number, q(s.name)};
+    auto e = midi_->storePatch(*v, std::uint8_t(userBank ? 0x09 : 0x08), std::uint8_t(number), force, label);
+    if (!e.isEmpty()) {
+        pendingKeep_.reset();
+        emit message(e);
+    }
 }
 
 void CatalogController::setPreviewStyle(const QString& st) {

@@ -98,6 +98,13 @@ class CatalogController : public QObject {
     // Anteprima alla scelta di un suono (18/12/2026): "off", "send" (solo invio), "category",
     // "slow", "fast", "chords", "all". Si ricorda tra le sessioni.
     Q_PROPERTY(QString previewStyle READ previewStyle WRITE setPreviewStyle NOTIFY previewStyleChanged)
+    // Prova nella parte del Multi (18/12/2026, verificata con la prova F4): con una parte scelta e lo
+    // strumento in MULTI, il suono scelto va a quella parte (EDIT PART SELECT + edit buffer della voce),
+    // anche mentre suona un brano, senza scrivere in memoria. 0 = spenta.
+    Q_PROPERTY(int partTarget READ partTarget WRITE setPartTarget NOTIFY partChanged)
+    Q_PROPERTY(QString partTried READ partTried NOTIFY partChanged)
+    Q_PROPERTY(bool partCanRevert READ partCanRevert NOTIFY partChanged)
+    Q_PROPERTY(bool quietPhrases MEMBER quietPhrases_)  // un brano suona: niente frasi di prova
     // ARC-80: file dell'indice mancanti o cambiati nella cartella (catalogo copiato da un altro PC)
     Q_PROPERTY(int integrityProblems READ integrityProblems NOTIFY integrityChanged)
     Q_PROPERTY(int integrityStrays READ integrityStrays NOTIFY integrityChanged)
@@ -178,6 +185,12 @@ public:
     bool busy() const { return busy_; }
     bool loading() const { return loading_; }
     QString previewStyle() const { return previewStyle_; }
+    int partTarget() const { return partTarget_; }
+    void setPartTarget(int part);
+    QString partTried() const { return partTried_; }
+    bool partCanRevert() const { return partOriginal_.has_value() && !partTried_.isEmpty(); }
+    Q_INVOKABLE void revertPart();
+    Q_INVOKABLE void keepInPart(int row, int userBank, int number, bool force);
     void setPreviewStyle(const QString& s);
     double progress() const { return progress_; }
     QString progressText() const { return progressText_; }
@@ -259,6 +272,7 @@ signals:
     void busyChanged();
     void loadingChanged();
     void previewStyleChanged();
+    void partChanged();
     void integrityChanged();
     void progressChanged();
     void proposalChanged();
@@ -292,6 +306,13 @@ private:
     void loadAtStart(const QString& dir, const QString& def, bool chosen);
     bool loading_ = false;
     QString previewStyle_;
+    int partTarget_ = 0;
+    QString partTried_;
+    std::optional<s90es::Patch> partOriginal_;  // il Multi com'era prima delle prove
+    bool quietPhrases_ = false;
+    struct PendingKeep { QString label; int part = 0; int userBank = 0; int number = 0; QString name; };
+    std::optional<PendingKeep> pendingKeep_;
+    bool auditionPart(const s90es::Patch& v, const QString& name, const QString& cat, bool phrase);
     std::string sentKey_;    // suono già nell'edit buffer
     QString sentCategory_;
     QString loadingRoot_;

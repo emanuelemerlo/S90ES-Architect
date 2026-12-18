@@ -335,6 +335,65 @@ Item {
                     }
                     Item { Layout.fillWidth: true }
                 }
+                // Prova nella parte del Multi (18/12/2026): con lo strumento in MULTI il suono scelto va
+                // alla parte, anche mentre suona un brano; nulla si scrive finché non si tiene
+                RowLayout {
+                    id: partRow
+                    visible: midi.online && midi.instrumentMode === "MULTI/SEQPLAY"
+                    Layout.fillWidth: true; spacing: 4
+                    component PartBtn: AbstractButton {
+                        id: qb
+                        property bool on: false
+                        property bool accent: false
+                        implicitHeight: 30; implicitWidth: Math.max(34, qtx.implicitWidth + 18)
+                        ToolTip.visible: hovered && ToolTip.text !== ""; ToolTip.delay: 500
+                        Accessible.role: Accessible.Button; Accessible.name: text
+                        contentItem: Text { id: qtx; text: qb.text; color: qb.on ? Theme.accentText : qb.accent ? Theme.accent : Theme.textSoft; font.pixelSize: 12; font.bold: qb.on; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; opacity: qb.enabled ? 1 : 0.45 }
+                        background: Rectangle { radius: 5; color: qb.on ? Theme.accent : (qb.down ? Theme.borderStrong : qb.hovered ? Theme.surface2 : "transparent"); border.color: qb.visualFocus ? Theme.text : qb.on ? Theme.accent : Theme.borderStrong }
+                    }
+                    Text { text: qsTr("Try in the Multi"); color: Theme.textDim; font.pixelSize: 12; Layout.rightMargin: 4 }
+                    PartBtn {
+                        text: qsTr("Off"); on: catalog.partTarget === 0
+                        onClicked: catalog.partTarget = 0
+                        ToolTip.text: qsTr("Choosing a sound sends it to the instrument as the Preview says")
+                    }
+                    PartBtn {
+                        text: "‹"; enabled: catalog.partTarget > 1
+                        onClicked: catalog.partTarget = catalog.partTarget - 1
+                        Accessible.name: qsTr("Previous part")
+                    }
+                    PartBtn {
+                        text: catalog.partTarget > 0 ? qsTr("Part %1").arg(catalog.partTarget) : qsTr("On a part")
+                        on: catalog.partTarget > 0
+                        onClicked: if (catalog.partTarget === 0) catalog.partTarget = Math.max(1, midi.keyboardChannel)
+                        ToolTip.text: qsTr("The chosen sound goes to this part of the Multi, also while a song plays, without storing anything")
+                    }
+                    PartBtn {
+                        text: "›"; enabled: catalog.partTarget > 0 && catalog.partTarget < 16
+                        onClicked: catalog.partTarget = catalog.partTarget + 1
+                        Accessible.name: qsTr("Next part")
+                    }
+                    Text {
+                        visible: catalog.partTried !== ""
+                        Layout.leftMargin: 8; Layout.maximumWidth: 220; elide: Text.ElideRight
+                        text: qsTr("Trying “%1”").arg(catalog.partTried); color: Theme.text; font.pixelSize: 12
+                    }
+                    PartBtn {
+                        visible: catalog.partTried !== "" && page.current >= 0
+                        text: qsTr("Keep this sound…"); accent: true
+                        onClicked: { storeDialog.keepPart = catalog.partTarget; storeDialog.openFor(page.current, page.info.name) }
+                        ToolTip.text: qsTr("Writes the sound to a USER position and the part uses it")
+                    }
+                    PartBtn {
+                        visible: catalog.partTried !== ""
+                        enabled: catalog.partCanRevert
+                        text: qsTr("Back to the sound before")
+                        onClicked: catalog.revertPart()
+                        ToolTip.text: qsTr("Sends the Multi back as it was before the tries")
+                    }
+                    Item { Layout.fillWidth: true }
+                }
+                Binding { target: catalog; property: "quietPhrases"; value: player.state === "playing" }
                 // Azioni sui suoni scelti (ARC-60)
                 RowLayout {
                     Layout.fillWidth: true; spacing: 6
@@ -973,6 +1032,7 @@ Item {
         onShowSounds: function(id) { catalog.collectionFilter = -1; catalog.packageFilter = id }
     }
     Timer { id: importDups; interval: 9000; onTriggered: importer.showDuplicates() }  // aggancio di prova "import|<cartella>|dups"
+    Timer { id: partTry; interval: 3000; onTriggered: { catalog.partTarget = 2; page.pick(3) } }  // aggancio di prova "parttry"
     Timer { id: importVariant; interval: 4000; onTriggered: catalog.setVersionMode(0, "variant", "Air Live") }
     Timer { id: importRun; interval: 5000; onTriggered: { importer.phase = "importing"; catalog.runImport() } }  // "import|<cartella>|run[|variant]"
 
@@ -982,6 +1042,7 @@ Item {
         onTriggered: {
             var t = appSettings.uiTest.split("|")
             if (t[0] === "select") page.pick(Number(t[1] || 0))
+            if (t[0] === "parttry") { midi.modeChange("MULTI/SEQPLAY"); partTry.start() }
             if (t[0] === "store") { page.pick(Number(t[1] || 0)); storeDialog.openFor(page.current, page.info.name) }
             if (t[0] === "import") { importer.phase = "reading"; importer.open(); catalog.scanFolder("file://" + t[1]); if (t[2] === "dups") importDups.start(); if (t[2] === "run") { if (t[3] === "variant") Qt.callLater(function() { importVariant.start() }); importRun.start() } }
             if (t[0] === "search") { catalog.search = t[1]; page.pick(0) }
