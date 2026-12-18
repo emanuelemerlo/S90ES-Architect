@@ -312,6 +312,7 @@ private:
     bool quietPhrases_ = false;
     struct PendingKeep { QString label; int part = 0; int userBank = 0; int number = 0; QString name; };
     std::optional<PendingKeep> pendingKeep_;
+    void whenIdle(std::function<void()> f, int firstDelay);
     bool auditionPart(const s90es::Patch& v, const QString& name, const QString& cat, bool phrase);
     std::string sentKey_;    // suono già nell'edit buffer
     QString sentCategory_;

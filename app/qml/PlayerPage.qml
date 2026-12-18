@@ -428,6 +428,19 @@ Item {
                                 Text { Layout.fillWidth: true; text: ch.modelData.name || ch.modelData.sound || "—"; color: ch.modelData.audible ? Theme.text : Theme.textDim; elide: Text.ElideRight }
                                 Text { Layout.fillWidth: true; text: (ch.modelData.name && ch.modelData.sound ? ch.modelData.sound + " · " : "") + qsTr("%n note(s)", "", ch.modelData.notes); color: Theme.textDim; font.pixelSize: 11; elide: Text.ElideRight }
                             }
+                            // Prova suoni: apre il catalogo, i suoni scelti vanno a questa parte del Multi
+                            AbstractButton {
+                                id: tryBtn
+                                implicitWidth: Math.max(44, tryTx.implicitWidth + 12); implicitHeight: 24
+                                readonly property bool on: catalog.partTarget === ch.modelData.channel + 1
+                                text: qsTr("Try")
+                                Accessible.name: qsTr("Try sounds on channel %1").arg(ch.modelData.channel + 1)
+                                ToolTip.visible: hovered; ToolTip.delay: 500
+                                ToolTip.text: qsTr("Opens the sound catalogue: the sounds you choose play on this channel of the song, without storing anything")
+                                onClicked: win.trySoundsOnChannel(ch.modelData.channel)
+                                contentItem: Text { id: tryTx; text: tryBtn.text; color: tryBtn.on ? Theme.accentText : Theme.accent; font.pixelSize: 12; font.bold: tryBtn.on; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                                background: Rectangle { radius: 4; color: tryBtn.on ? Theme.accent : (tryBtn.down ? Theme.borderStrong : Theme.surface2); border.color: tryBtn.visualFocus ? Theme.text : Theme.borderStrong }
+                            }
                             AbstractButton {
                                 implicitWidth: 28; implicitHeight: 24
                                 Accessible.name: qsTr("Mute channel %1").arg(ch.modelData.channel + 1)

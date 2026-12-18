@@ -7,7 +7,7 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 - Fixed: while the MIDI Player was playing, sounds chosen in the catalogue (and other sends to the edit buffer) were refused ("The MIDI player is playing"); now they go out between the song's events. Writes to memory still wait for Stop.
 - Fixed: the first sound chosen in the catalogue right after the switch to Voice mode could be lost ("Another transfer is in progress"); it is now sent once the instrument has been read.
 
-- Sound catalogue: **Try in the Multi**. With the instrument in MULTI, the chosen sound goes to a part of the Multi, also while a song plays in the MIDI Player, without writing to memory (EDIT PART SELECT and the voice edit buffer, verified on the S90 ES with developer test F4). **Keep this sound…** writes it to a USER position and assigns it to the part; **Back to the sound before** restores the Multi. Normal voices only.
+- Trying sounds on your song: in the MIDI Player each channel has **Try**, which opens the sound catalogue with a strip for that channel. Every sound you choose plays on that channel of the song, also while it plays, without writing to memory (the instrument switches to MULTI if needed; EDIT PART SELECT and the voice edit buffer, verified on the S90 ES with developer test F4). **Keep this sound…** writes it to a USER position and assigns it to the part; **Back to the sound before** restores the Multi. Normal voices only.
 - Developer tests: F4 "Sound into a Multi part".
 
 - Panel, TRACK SELECT: it now changes only the channel of the app's keyboard. It no longer changes the instrument's keyboard transmit channel, which made the app's and the instrument's TRACK SELECT disable each other's keyboard.

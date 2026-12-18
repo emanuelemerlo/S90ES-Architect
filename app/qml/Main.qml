@@ -436,7 +436,6 @@ ApplicationWindow {
             Item { implicitWidth: 6; implicitHeight: 52 }
         }
     }
-    Timer { id: backToCatalog; interval: 3500; onTriggered: pages.currentIndex = 3 }  // aggancio di prova "parttry"
     Timer {
         interval: 1200; running: true
         onTriggered: if (librarian.recoveryItems.length > 0 && (appSettings.uiTest === "" || appSettings.uiTest.indexOf("recovery") >= 0)) recoveryDlg.open()
@@ -503,7 +502,7 @@ ApplicationWindow {
     }
     // Immagini della documentazione: S90ES_UI_TEST="librarian|<file .all>"
     Timer {
-        interval: 200; running: appSettings.uiTest.indexOf("librarian") === 0 || appSettings.uiTest.indexOf("consolidate") === 0 || appSettings.uiTest.indexOf("trash") === 0 || appSettings.uiTest.indexOf("integrity") === 0 || appSettings.uiTest.indexOf("editor") === 0 || appSettings.uiTest.indexOf("drum") === 0 || appSettings.uiTest.indexOf("perf") === 0 || appSettings.uiTest.indexOf("panel-edit") === 0 || appSettings.uiTest.indexOf("panel-mute") === 0 || appSettings.uiTest.indexOf("panel-act") === 0 || appSettings.uiTest.indexOf("instr") === 0 || appSettings.uiTest.indexOf("mirror") === 0 || appSettings.uiTest.indexOf("conn") === 0 || appSettings.uiTest.indexOf("lens") === 0 || appSettings.uiTest.indexOf("ab") === 0 || appSettings.uiTest.indexOf("settings") === 0 || appSettings.uiTest.indexOf("grid") === 0 || appSettings.uiTest.indexOf("gridcat") === 0 || appSettings.uiTest.indexOf("partvoice") === 0 || appSettings.uiTest.indexOf("master-new") === 0 || appSettings.uiTest.indexOf("multi-new") === 0 || appSettings.uiTest.indexOf("voice-new") === 0 || appSettings.uiTest.indexOf("catsearch") === 0 || appSettings.uiTest.indexOf("about") === 0 || appSettings.uiTest.indexOf("menu") === 0 || appSettings.uiTest.indexOf("editops") === 0 || appSettings.uiTest.indexOf("monitor") === 0 || appSettings.uiTest.indexOf("player") === 0 || appSettings.uiTest.indexOf("page") === 0 || appSettings.uiTest.indexOf("catalog-import") === 0 || appSettings.uiTest.indexOf("log") === 0 || appSettings.uiTest.indexOf("backup") === 0 || appSettings.uiTest.indexOf("probe") === 0 || appSettings.uiTest.indexOf("parttry") === 0
+        interval: 200; running: appSettings.uiTest.indexOf("librarian") === 0 || appSettings.uiTest.indexOf("consolidate") === 0 || appSettings.uiTest.indexOf("trash") === 0 || appSettings.uiTest.indexOf("integrity") === 0 || appSettings.uiTest.indexOf("editor") === 0 || appSettings.uiTest.indexOf("drum") === 0 || appSettings.uiTest.indexOf("perf") === 0 || appSettings.uiTest.indexOf("panel-edit") === 0 || appSettings.uiTest.indexOf("panel-mute") === 0 || appSettings.uiTest.indexOf("panel-act") === 0 || appSettings.uiTest.indexOf("instr") === 0 || appSettings.uiTest.indexOf("mirror") === 0 || appSettings.uiTest.indexOf("conn") === 0 || appSettings.uiTest.indexOf("lens") === 0 || appSettings.uiTest.indexOf("ab") === 0 || appSettings.uiTest.indexOf("settings") === 0 || appSettings.uiTest.indexOf("grid") === 0 || appSettings.uiTest.indexOf("gridcat") === 0 || appSettings.uiTest.indexOf("partvoice") === 0 || appSettings.uiTest.indexOf("master-new") === 0 || appSettings.uiTest.indexOf("multi-new") === 0 || appSettings.uiTest.indexOf("voice-new") === 0 || appSettings.uiTest.indexOf("catsearch") === 0 || appSettings.uiTest.indexOf("about") === 0 || appSettings.uiTest.indexOf("menu") === 0 || appSettings.uiTest.indexOf("editops") === 0 || appSettings.uiTest.indexOf("monitor") === 0 || appSettings.uiTest.indexOf("player") === 0 || appSettings.uiTest.indexOf("page") === 0 || appSettings.uiTest.indexOf("catalog-import") === 0 || appSettings.uiTest.indexOf("log") === 0 || appSettings.uiTest.indexOf("backup") === 0 || appSettings.uiTest.indexOf("probe") === 0
         onTriggered: {
             var t = appSettings.uiTest.split("|")
             // MIDI Player: "player|<file .mid>|play|<ms>" apre il brano, suona per <ms> e si ferma
@@ -530,7 +529,6 @@ ApplicationWindow {
             }
             // Schermate del manuale: "page|<scheda>" apre una scheda; "catalog-import|<cartella>" riempie il Catalogo
             if (t[0] === "page") pages.currentIndex = Number(t[1] || 0)
-            if (t[0] === "parttry") backToCatalog.start()
             // Visualizzatore dei log: "log" (avvisi ed errori) o "log|day" (tutto il giorno)
             // Copia di sicurezza: "backup" apre il dialogo come prima di uno Store
             if (t[0] === "backup") {
@@ -760,6 +758,14 @@ ApplicationWindow {
     property var returnTo: null    // {editor, index, target, name, kindName, label}
     property int fromPlayer: -1    // editor aperto dal player per il mixer (indice in editorStack)
     // Dal MIDI Player al mixer del modo in cui suona il brano (Multi, o Performance se lo strumento è lì)
+    // Prova suoni dal player (18/12/2026): il canale del brano diventa la parte del Multi su cui vanno
+    // i suoni scelti nel catalogo; lo strumento passa a MULTI se serve (lo fa il catalogo al primo suono)
+    function trySoundsOnChannel(ch) {
+        catalog.partTarget = ch + 1
+        player.keyboardChannel = ch
+        pages.currentIndex = pages.tabCatalog
+    }
+    function showPlayer() { pages.currentIndex = pages.tabPlayer }
     function openMixerFromPlayer(kind) {
         var idx = kind === "performance" ? 2 : 4
         var ed = [voiceEditor, drumEditor, perfEditor, masterEditor, multiEditor][idx]

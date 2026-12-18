@@ -1497,7 +1497,7 @@ void CatalogController::audition(int row, bool phrase) {
     if (v->kind() == s90es::PatchKind::DrumKit) cat = QStringLiteral("Dr");
     else if (d.size() > 12 && d[12] > 0 && d[12] < s90es::catalog::category_count()) cat = q(s90es::catalog::category_code(d[12]));
     // Prova nella parte del Multi: il suono va alla parte scelta, lo strumento resta in MULTI
-    if (partTarget_ > 0 && midi_->instrumentMode() == QLatin1String("MULTI/SEQPLAY")) {
+    if (partTarget_ > 0) {
         auditionPart(*v, q(s.name), cat, phrase);
         return;
     }
@@ -1518,16 +1518,7 @@ void CatalogController::audition(int row, bool phrase) {
         midi_->modeChange(QStringLiteral("VOICE"));
         // Dopo il cambio di modo l'app rilegge lo strumento: si manda il suono quando ha finito
         // (log del 18/12/2026: «Another transfer is in progress» e il primo suono perso)
-        auto tries = std::make_shared<int>(0);
-        auto attempt = std::make_shared<std::function<void()>>();
-        *attempt = [this, send, tries, w = std::weak_ptr<std::function<void()>>(attempt)] {
-            if (midi_->transferBusy() && ++*tries < 40) {
-                if (auto a = w.lock()) QTimer::singleShot(100, this, [a] { (*a)(); });
-                return;
-            }
-            send();
-        };
-        QTimer::singleShot(250, this, [attempt] { (*attempt)(); });
+        whenIdle(send, 250);
     } else {
         send();
     }
@@ -1556,23 +1547,46 @@ bool CatalogController::auditionPart(const s90es::Patch& v, const QString& name,
         emit message(tr("Only normal voices can be tried on a part of the Multi: a drum kit can only be chosen among those in the instrument."));
         return false;
     }
-    if (!partOriginal_) {
-        const auto& cur = midi_->currentPatch();
-        if (cur && cur->kind() == s90es::PatchKind::Multi) partOriginal_ = *cur;
-    }
     const int part = partTarget_;
-    midi_->service().parameter_change({0x0A, 0x01, 0x00}, s90es::Bytes{std::uint8_t(part - 1)});
-    AppLog::event(AppLog::Level::Info, QStringLiteral("catalog"), QStringLiteral("part.try"),
-                  {{QStringLiteral("part"), part}, {QStringLiteral("name"), name}});
     const QString style = previewStyle_;
     const bool play = phrase && !quietPhrases_;
-    auto e = midi_->sendEditBuffer(v, tr("%1 → part %2").arg(name).arg(part), std::function<void()>([this, name, cat, style, play] {
-        partTried_ = name;
-        emit partChanged();
-        if (play) phrase_->play(cat, style);
-    }));
-    if (!e.isEmpty()) emit message(e);
-    return e.isEmpty();
+    auto send = [this, v, name, cat, style, play, part] {
+        if (!partOriginal_) {  // il Multi edit buffer non cambia con le prove: si può prendere anche dopo
+            const auto& cur = midi_->currentPatch();
+            if (cur && cur->kind() == s90es::PatchKind::Multi) partOriginal_ = *cur;
+        }
+        midi_->service().parameter_change({0x0A, 0x01, 0x00}, s90es::Bytes{std::uint8_t(part - 1)});
+        AppLog::event(AppLog::Level::Info, QStringLiteral("catalog"), QStringLiteral("part.try"),
+                      {{QStringLiteral("part"), part}, {QStringLiteral("name"), name}});
+        auto e = midi_->sendEditBuffer(v, tr("%1 → part %2").arg(name).arg(part), std::function<void()>([this, name, cat, style, play] {
+            partTried_ = name;
+            emit partChanged();
+            if (play) phrase_->play(cat, style);
+        }));
+        if (!e.isEmpty()) emit message(e);
+    };
+    // Lo strumento deve essere in MULTI: se non lo è ci si passa, e si manda quando l'app l'ha riletto
+    if (midi_->instrumentMode() != QLatin1String("MULTI/SEQPLAY")) {
+        midi_->modeChange(QStringLiteral("MULTI/SEQPLAY"));
+        whenIdle(send, 600);
+    } else {
+        send();
+    }
+    return true;
+}
+
+// Esegue quando lo strumento non ha trasferimenti in corso (al più 4 s), dopo un primo ritardo
+void CatalogController::whenIdle(std::function<void()> f, int firstDelay) {
+    auto tries = std::make_shared<int>(0);
+    auto attempt = std::make_shared<std::function<void()>>();
+    *attempt = [this, f, tries, w = std::weak_ptr<std::function<void()>>(attempt)] {
+        if (midi_->transferBusy() && ++*tries < 40) {
+            if (auto a = w.lock()) QTimer::singleShot(100, this, [a] { (*a)(); });
+            return;
+        }
+        f();
+    };
+    QTimer::singleShot(firstDelay, this, [attempt] { (*attempt)(); });
 }
 
 void CatalogController::setPartTarget(int part) {

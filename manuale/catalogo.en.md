@@ -67,12 +67,13 @@ The **Preview** buttons, above the list, decide what happens when you choose a s
 
 With a phrase chosen you just move through the list with the arrows and listen, without touching the instrument; **▶ Play again**, **Listen** or the **space bar** play it again without sending the sound again. Tapping another button while a phrase is playing starts the new one at once. Basses play two octaves lower, with only the root in the chords; drum kits always play their rhythm. The choice is kept for next time.
 
-### Trying a sound on a part of the Multi
+### Trying sounds on your song
 
-With the instrument in **MULTI** the **Try in the Multi** row appears: choose **On a part** (the part proposed is TRACK SELECT's) and the right part with **‹ ›**. From then on every sound you choose goes to that part, also while the [MIDI Player](player.md) plays your song: you hear the sound in context at once, without writing anything to the instrument's memory. While a song plays the preview phrases are silent; when stopped they play on the part. Normal voices can be tried; drum kits cannot (on the instrument a part can only be assigned a kit that is already there).
+In the [MIDI Player](player.md), next to each channel there is **Try**: it opens the catalogue with the strip "Trying sounds on channel N of "song"" at the top. From there every sound you choose plays on that channel of the song, also while the song goes on, without writing anything to the instrument's memory. The instrument switches to MULTI if needed: the sound goes to the Multi part of that channel. **‹ ›** change channel. While the song plays the preview phrases are silent. Normal voices can be tried; drum kits cannot (on the instrument a part can only be assigned a kit that is already there).
 
-- **Keep this sound…** writes it to a USER position, after confirmation: the only write. Then the part uses it. To keep it in the Multi, store the Multi or save the song's setup.
+- **Keep this sound…** (with the song stopped) writes it to a USER position, after confirmation: the only write. Then the part uses it. To keep it, store the Multi or save the song's setup.
 - **Back to the sound before** sends the Multi back as it was before the tries.
+- **Back to the player** returns to the song; **Done** closes the strip and the catalogue goes back to the usual preview.
 
 In the details panel of the chosen sound:
 
