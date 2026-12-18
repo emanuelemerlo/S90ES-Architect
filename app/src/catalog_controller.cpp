@@ -264,6 +264,8 @@ bool CatalogController::openArchive(const QString& dir) {
         cat_ = cat::Catalog::open(cat::from_utf8(QDir::cleanPath(dir).toStdString()));
         if (cat_.needs_rekey()) QMetaObject::invokeMethod(this, [this] { rekey(); }, Qt::QueuedConnection);
         purgeTrash();
+        // ARC-80: a ogni apertura, in sottofondo (solo esistenza e dimensione dei file)
+        QMetaObject::invokeMethod(this, [this] { checkIntegrity(); }, Qt::QueuedConnection);
         if (cat_.recovered()) {
             lastResult_ = tr("The catalogue index was missing and has been restored from its backup copy.");
             AppLog::event(AppLog::Level::Warning, QStringLiteral("catalog"), QStringLiteral("index.recovered_from_backup"),
@@ -827,6 +829,82 @@ void CatalogController::setBusy(bool b) {
     emit busyChanged();
 }
 
+// ---- Controllo del catalogo (ARC-80, 18/12/2026) ----
+
+void CatalogController::checkIntegrity() {
+    if (checking_) return;
+    checking_ = true;
+    emit integrityChanged();
+    auto root = cat_.root();
+    auto files = cat_.files();
+    auto* t = QThread::create([this, root = std::move(root), files = std::move(files)] {
+        auto rep = cat::check_integrity(root, files);
+        QMetaObject::invokeMethod(this, [this, rep = std::move(rep)]() mutable {
+            integrity_ = std::move(rep);
+            checking_ = false;
+            if (!integrity_.ok() || !integrity_.strays.empty())
+                AppLog::event(integrity_.ok() ? AppLog::Level::Info : AppLog::Level::Warning, QStringLiteral("catalog"),
+                              QStringLiteral("integrity"),
+                              {{QStringLiteral("missing"), int(integrity_.missing.size())}, {QStringLiteral("changed"), int(integrity_.changed.size())},
+                               {QStringLiteral("strays"), int(integrity_.strays.size())}, {QStringLiteral("folder"), archivePath()}});
+            emit integrityChanged();
+        });
+    });
+    connect(t, &QThread::finished, t, &QObject::deleteLater);
+    t->setParent(this);
+    t->start();
+}
+
+QVariantMap CatalogController::integrity() const {
+    auto list = [this](const std::vector<int>& ids) {
+        QVariantList out;
+        for (const int id : ids)
+            if (const auto* f = cat_.file(id)) {
+                const auto* p = cat_.package(f->package);
+                out << QVariantMap{{"id", id}, {"file", q(f->archived)}, {"package", p ? q(p->name) : QString()}};
+            }
+        return out;
+    };
+    QStringList strays;
+    for (const auto& s : integrity_.strays) strays << q(s);
+    return {{"missing", list(integrity_.missing)}, {"changed", list(integrity_.changed)}, {"strays", strays}};
+}
+
+void CatalogController::relinkFrom(const QUrl& folder) {
+    if (!folder.isLocalFile() || busy_ || importing_) return;
+    const auto path = cat::from_utf8(QDir::cleanPath(folder.toLocalFile()).toStdString());
+    setProgress(0, tr("Looking for the missing files…"));
+    const auto trace = AppLog::begin(QStringLiteral("catalog"), QStringLiteral("relink"), {{QStringLiteral("folder"), folder.toLocalFile()}});
+    recheck_ = true;
+    runInThread([this, path, trace] {
+        int put = 0;
+        try {
+            put = cat_.relink(path, [this](std::size_t done, std::size_t total, const std::string&) {
+                QMetaObject::invokeMethod(this, [this, done, total] {
+                    setProgress(total ? double(done) / double(total) : 0, tr("Looking for the missing files… %1 of %2").arg(done).arg(total));
+                });
+                return !cancel_.load();
+            });
+        } catch (const std::exception&) {
+        }
+        QMetaObject::invokeMethod(this, [this, put, trace] {
+            lastResult_ = put ? tr("%n file(s) put back into the catalogue.", "", put) : tr("None of the missing files was found in that folder.");
+            AppLog::end(trace, QStringLiteral("catalog"), QStringLiteral("relink"), true, QString(), {{QStringLiteral("put_back"), put}});
+            setProgress(0, QString());
+            emit resultChanged();
+        });
+    });
+}
+
+QVariantMap CatalogController::forgetMissing() {
+    QVariantList ids;
+    for (const int id : integrity_.missing) ids << id;
+    if (ids.isEmpty()) return {};
+    const auto r = consolidate(ids);  // come il consolidamento: voci nel cestino, ripristinabili
+    checkIntegrity();
+    return r;
+}
+
 void CatalogController::setProgress(double p, const QString& text) {
     progress_ = p;
     progressText_ = text;
@@ -845,6 +923,10 @@ void CatalogController::runInThread(F work) {
         worker_ = nullptr;
         setBusy(false);
         rebuild();
+        if (recheck_) {
+            recheck_ = false;
+            checkIntegrity();
+        }
     });
     worker_->start();
 }

@@ -114,6 +114,14 @@ The same file imported from more than one folder (for example a package copied t
 
 **Bin…** lists every consolidation with its date, how many files and sounds it took out and when it will be deleted. **Put back** brings back files, folders and packages as they were; **Empty the bin** deletes everything at once, after confirmation. Left alone, the bin empties itself after **60 days**: the time is chosen in **Settings › Sound catalogue › Bin** (30, 60, 90 or 180 days).
 
+## Checking the catalogue
+
+Each time it opens the catalogue, the app checks in the background that its files are in its folder. If the catalogue was copied from another computer or folder and the copy is incomplete, a notice appears at the top of the page. **Check the catalogue…** (also from the button under Consolidate and Bin) shows the **missing** files, those that **changed size**, and those in the folder that the catalogue does not know.
+
+- **Look in a folder…**: point to where the originals are, for example the catalogue's copy on the other computer or a backup disk. Files are recognised by their content, also with other names, and put back in place.
+- **Take out of the catalogue…**: takes out the entries of the missing files, with their sounds. They go to the catalogue's bin and can be put back.
+- Files the catalogue does not know stay where they are; to add them, import them.
+
 ## Removing a library
 
 The **Remove the library from the catalogue** button, on the library's row on the left, removes it with its sounds and documents from the archive. Your original files are not touched.

@@ -83,6 +83,21 @@ Item {
             radius: 8; color: Theme.surface; border.color: Theme.border
             ColumnLayout {
                 anchors.fill: parent; anchors.margins: 10; spacing: 8
+                // ARC-80: file dell'indice che non ci sono nella cartella (catalogo copiato da un altro PC)
+                Rectangle {
+                    Layout.fillWidth: true
+                    visible: catalog.integrityProblems > 0
+                    implicitHeight: ib.implicitHeight + 16
+                    radius: 6; color: Theme.warnBg; border.color: Theme.warn
+                    ColumnLayout {
+                        id: ib
+                        anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 8
+                        spacing: 6
+                        Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.text; font.pixelSize: 12
+                               text: qsTr("%n file(s) of the catalogue are missing or changed in its folder.", "", catalog.integrityProblems) }
+                        Btn { Layout.fillWidth: true; implicitHeight: 28; text: qsTr("Check…"); onClicked: integrityDlg.open() }
+                    }
+                }
                 Btn { Layout.fillWidth: true; text: qsTr("Import a folder…"); primary: true; enabled: !catalog.busy; onClicked: importer.start() }
                 Text { text: qsTr("LIBRARIES"); color: Theme.textDim; font.pixelSize: 12; font.bold: true; font.letterSpacing: 0.8; topPadding: 4 }
                 ListView {
@@ -129,6 +144,12 @@ Item {
                         ToolTip.visible: hovered; ToolTip.delay: 500
                         ToolTip.text: qsTr("Files taken out when consolidating: they can be put back for %n day(s)", "", catalog.trashDays)
                     }
+                }
+                Btn {
+                    Layout.fillWidth: true; implicitHeight: 28; text: qsTr("Check the catalogue…")
+                    onClicked: { catalog.checkIntegrity(); integrityDlg.open() }
+                    ToolTip.visible: hovered; ToolTip.delay: 500
+                    ToolTip.text: qsTr("Is every file of the catalogue in its folder? Useful after copying the catalogue from another computer")
                 }
                 // ---- Raccolte (ARC-61) ----
                 RowLayout {
@@ -710,10 +731,12 @@ Item {
     // Agganci di prova (Main.qml, "consolidate", "trash", "consolidate-apply")
     function testDialog(which) {
         if (which === "trash") { trashDlg.open(); return }
+        if (which === "integrity") { integrityDlg.open(); return }
         consolidateDlg.openFor("", "")
         if (which === "consolidate-apply") { consolidateDlg.apply(); console.log("CONSOLIDATE", JSON.stringify(consolidateDlg.result)) }
     }
     TrashDialog { id: trashDlg }
+    IntegrityDialog { id: integrityDlg }
 
     // Dove si trova il suono: copie identiche e altre versioni con lo stesso nome (bug 11)
     Popup {

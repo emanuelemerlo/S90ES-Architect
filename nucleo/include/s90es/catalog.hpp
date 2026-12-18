@@ -182,6 +182,18 @@ struct ImportResult {
     bool cancelled = false;
 };
 
+// Controllo del catalogo (ARC-80): i file dell'indice ci sono nella cartella? Serve quando il catalogo
+// si apre da un'altra cartella o da un altro PC (copia incompleta, file spostati a mano).
+struct IntegrityReport {
+    std::vector<int> missing;          // FileRec::id: il file non c'è
+    std::vector<int> changed;          // FileRec::id: c'è, ma con un'altra dimensione
+    std::vector<std::string> strays;   // file nella cartella che l'indice non conosce (relativi, '/')
+    bool ok() const { return missing.empty() && changed.empty(); }
+};
+
+// Lo stesso controllo su una copia dei dati (per farlo in un altro thread)
+IntegrityReport check_integrity(const fs::path& root, const std::vector<FileRec>& files);
+
 class Catalog {
 public:
     // Apre (o crea, se manca) l'archivio nella cartella indicata; l'indice è catalog.idx.
@@ -220,6 +232,12 @@ public:
     // Cancella le cartelle del cestino più vecchie di `days` giorni rispetto a `today` (AAAA-MM-GG)
     int purge_trash(int days, const std::string& today);
     void empty_trash();
+
+    // ARC-80: confronta l'indice con la cartella (esistenza e dimensione, senza leggere i file)
+    IntegrityReport check() const;
+    // Cerca in `folder` (e sottocartelle) i file mancanti o cambiati, per contenuto (impronta), e li
+    // rimette al loro posto nell'archivio. Restituisce quanti ne ha rimessi. L'indice non cambia.
+    int relink(const fs::path& folder, const Progress& progress = {});
 
     // Voce S90 ES del suono, letta dal file nell'archivio (per l'ascolto e l'invio).
     std::optional<Patch> sound_patch(const SoundRec& s) const;

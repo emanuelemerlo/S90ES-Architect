@@ -93,6 +93,10 @@ class CatalogController : public QObject {
     Q_PROPERTY(int trashDays READ trashDays WRITE setTrashDays NOTIFY trashChanged)
     Q_PROPERTY(int trashCount READ trashCount NOTIFY trashChanged)
     Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
+    // ARC-80: file dell'indice mancanti o cambiati nella cartella (catalogo copiato da un altro PC)
+    Q_PROPERTY(int integrityProblems READ integrityProblems NOTIFY integrityChanged)
+    Q_PROPERTY(int integrityStrays READ integrityStrays NOTIFY integrityChanged)
+    Q_PROPERTY(bool integrityChecking READ integrityChecking NOTIFY integrityChanged)
     Q_PROPERTY(double progress READ progress NOTIFY progressChanged)
     Q_PROPERTY(QString progressText READ progressText NOTIFY progressChanged)
     Q_PROPERTY(QVariantList proposal READ proposal NOTIFY proposalChanged)
@@ -190,6 +194,14 @@ public:
     // quel suono. Ogni gruppo: {hash, name, size, files: [{id, package, path, original, keep}]}
     Q_INVOKABLE QVariantList redundantGroups(const QString& key = QString()) const;
     Q_INVOKABLE QVariantMap consolidate(const QVariantList& fileIds);  // {files, sounds, packages, folders, errors}
+    // ARC-80
+    int integrityProblems() const { return int(integrity_.missing.size() + integrity_.changed.size()); }
+    int integrityStrays() const { return int(integrity_.strays.size()); }
+    bool integrityChecking() const { return checking_; }
+    Q_INVOKABLE void checkIntegrity();                    // in un altro thread
+    Q_INVOKABLE QVariantMap integrity() const;            // {missing:[{id,file,package}], changed:[…], strays:[…]}
+    Q_INVOKABLE void relinkFrom(const QUrl& folder);      // rimette i file cercandoli per contenuto
+    Q_INVOKABLE QVariantMap forgetMissing();              // toglie dall'indice le voci dei file mancanti (cestino)
     Q_INVOKABLE QVariantList trashBatches() const;  // {id, date, expires, files, sounds, packages, size, paths}
     Q_INVOKABLE void restoreTrash(const QString& id);
     Q_INVOKABLE void emptyTrash();
@@ -230,6 +242,7 @@ signals:
     void trashChanged();
     void filterChanged();
     void busyChanged();
+    void integrityChanged();
     void progressChanged();
     void proposalChanged();
     void resultChanged();
@@ -279,6 +292,8 @@ private:
     void changed();
     bool favorites_ = false, group_ = true;
     bool busy_ = false;
+    s90es::catalog::IntegrityReport integrity_;
+    bool checking_ = false, recheck_ = false;
     std::atomic<bool> importing_{false};
     double progress_ = 0;
     QString progressText_, lastResult_;

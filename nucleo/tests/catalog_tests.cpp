@@ -261,12 +261,45 @@ void source_duplicates_at_import(const fs::path& work) {
 
 }  // namespace
 
+// ARC-80: catalogo aperto altrove con file mancanti, cambiati o in più; rimessi da una cartella
+void integrity(const fs::path& work) {
+    std::error_code ec;
+    fs::remove_all(work, ec);
+    const fs::path src = work / "sorgente";
+    write_bytes(src / "Pack A" / "LIBA.S7V", voice_file(1, 4));
+    write_bytes(src / "Pack B" / "LIBB.S7V", voice_file(2, 3));
+    const fs::path arch = work / "archivio";
+    Catalog cat = Catalog::open(arch);
+    Proposal p = scan(src);
+    for (auto& pk : p.packages) pk.include = true;
+    for (auto& f : p.files) f.include = true;
+    CHECK(cat.import(p).errors.empty());
+    CHECK(cat.check().ok() && cat.check().strays.empty());
+    // Copia incompleta su un altro PC: un file manca, un altro è troncato, uno in più
+    const auto& fa = cat.files()[0];
+    const auto& fb = cat.files()[1];
+    fs::remove(arch / fs::path(fa.archived), ec);
+    write_bytes(arch / fs::path(fb.archived), Bytes{1, 2, 3});
+    write_bytes(arch / "Pack A" / "estraneo.txt", Bytes{'x'});
+    const auto r = cat.check();
+    CHECK(r.missing.size() == 1 && r.missing[0] == fa.id);
+    CHECK(r.changed.size() == 1 && r.changed[0] == fb.id);
+    CHECK(r.strays.size() == 1 && r.strays[0] == "Pack A/estraneo.txt");
+    // Una cartella con gli originali (anche con altri nomi): si rimettono per contenuto
+    write_bytes(work / "backup" / "x" / "copia di A.S7V", voice_file(1, 4));
+    write_bytes(work / "backup" / "B.S7V", voice_file(2, 3));
+    write_bytes(work / "backup" / "altro.S7V", voice_file(5, 3));
+    CHECK(cat.relink(work / "backup") == 2);
+    CHECK(cat.check().ok());
+}
+
 int main(int argc, char** argv) {
     const fs::path examples = from_utf8(argc > 1 ? argv[1] : "Example Files");
     const fs::path work = fs::temp_directory_path() / "s90es_catalog_test";
     std::error_code ec;
     fs::remove_all(work, ec);
     consolidation(work);
+    integrity(work);
     source_duplicates_at_import(work);
     if (!fs::is_directory(examples)) return synthetic(work);
 

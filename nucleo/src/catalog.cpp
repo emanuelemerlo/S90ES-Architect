@@ -1133,4 +1133,78 @@ void Catalog::empty_trash() {
     fs::remove_all(root_ / kTrash, ec);
 }
 
+// ---- Controllo del catalogo (ARC-80) ----
+
+IntegrityReport Catalog::check() const { return check_integrity(root_, files_); }
+
+IntegrityReport check_integrity(const fs::path& root_, const std::vector<FileRec>& files_) {
+    IntegrityReport r;
+    std::error_code ec;
+    std::set<std::string> known;
+    for (const auto& f : files_) {
+        known.insert(f.archived);
+        const fs::path p = root_ / from_utf8(f.archived);
+        if (!fs::exists(p, ec)) {
+            r.missing.push_back(f.id);
+        } else if (f.size && fs::file_size(p, ec) != f.size && !ec) {
+            r.changed.push_back(f.id);
+        }
+    }
+    // File che l'indice non conosce: nelle sottocartelle (in cima ci sono indice e collezioni), fuori dal cestino
+    for (auto it = fs::recursive_directory_iterator(root_, fs::directory_options::skip_permission_denied, ec);
+         !ec && it != fs::recursive_directory_iterator(); it.increment(ec)) {
+        const fs::path rel = it->path().lexically_relative(root_);
+        const std::string first = utf8(*rel.begin());
+        if (!first.empty() && first[0] == '.') {
+            if (it->is_directory(ec)) it.disable_recursion_pending();
+            continue;
+        }
+        if (!it->is_regular_file(ec) || std::distance(rel.begin(), rel.end()) < 2) continue;
+        std::string name = utf8(rel);
+        std::replace(name.begin(), name.end(), '\\', '/');
+        if (!known.count(name)) r.strays.push_back(name);
+    }
+    std::sort(r.strays.begin(), r.strays.end());
+    return r;
+}
+
+int Catalog::relink(const fs::path& folder, const Progress& progress) {
+    const auto rep = check();
+    std::map<std::string, std::vector<const FileRec*>> wanted;  // impronta → file da rimettere
+    for (const int id : rep.missing)
+        if (const auto* f = file(id)) wanted[f->hash].push_back(f);
+    for (const int id : rep.changed)
+        if (const auto* f = file(id)) wanted[f->hash].push_back(f);
+    if (wanted.empty()) return 0;
+    std::set<std::uintmax_t> sizes;
+    for (const auto& [h, v] : wanted)
+        for (const auto* f : v) sizes.insert(f->size);
+    std::vector<fs::path> candidates;
+    std::error_code ec;
+    for (auto it = fs::recursive_directory_iterator(folder, fs::directory_options::skip_permission_denied, ec);
+         !ec && it != fs::recursive_directory_iterator(); it.increment(ec))
+        if (it->is_regular_file(ec) && sizes.count(it->file_size(ec))) candidates.push_back(it->path());
+    int put = 0;
+    for (std::size_t i = 0; i < candidates.size() && !wanted.empty(); ++i) {
+        if (progress && !progress(i, candidates.size(), utf8(candidates[i].filename()))) break;
+        Bytes data;
+        try {
+            data = read_path(candidates[i]);
+        } catch (const std::exception&) {
+            continue;
+        }
+        const auto hit = wanted.find(content_hash(ByteView(data.data(), data.size())));
+        if (hit == wanted.end()) continue;
+        for (const auto* f : hit->second) {
+            const fs::path to = root_ / from_utf8(f->archived);
+            fs::create_directories(to.parent_path(), ec);
+            write_atomic(to, ByteView(data.data(), data.size()), false);
+            if (fs::exists(to, ec)) ++put;
+        }
+        wanted.erase(hit);
+    }
+    return put;
+}
+
 }  // namespace s90es::catalog
+

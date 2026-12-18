@@ -4,6 +4,7 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 ## Unreleased
 
+- Sound catalogue: each time it opens, the app checks that the catalogue's files are in its folder (a catalogue copied from another computer). **Check the catalogue…** lists missing and changed files; they can be found in another folder by their content and put back, or taken out of the catalogue (to the bin).
 - Fixed: with TRACK SELECT the app moved its MIDI channel, so program changes (for example a performance chosen from the grid) went to a channel the instrument ignores, and the name of the previous sound was copied to other positions of the instrument copy. TRACK SELECT now moves only the keyboard's notes; when the instrument does not take a program change, the app no longer records it in the copy.
 - Panel: with a song open in the MIDI Player, TRACK SELECT also shows that channel's notes on the keyboard.
 - The app follows the instrument's MIDI channels (Utility › MIDI): it reads them when it connects and when they change in the instrument settings; program changes go on the receive channel, the keyboard plays on the transmit channel.

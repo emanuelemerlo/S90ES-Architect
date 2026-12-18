@@ -114,6 +114,14 @@ Lo stesso file importato da più cartelle (per esempio un pacchetto copiato due 
 
 **Cestino…** elenca ogni consolidamento con la data, quanti file e suoni ha tolto e quando si cancellerà. **Rimetti** riporta file, cartelle e pacchetti com'erano; **Svuota il cestino** cancella tutto subito, dopo conferma. Senza fare niente, il cestino si svuota da solo dopo **60 giorni**: la durata si sceglie in **Impostazioni › Catalogo suoni › Cestino** (30, 60, 90 o 180 giorni).
 
+## Controllare il catalogo
+
+A ogni apertura l'app controlla in sottofondo che i file del catalogo ci siano nella sua cartella. Se il catalogo è stato copiato da un altro computer o da un'altra cartella e la copia è incompleta, in cima alla pagina compare un avviso. **Controlla il catalogo…** (anche dal pulsante sotto Consolida e Cestino) mostra i file **mancanti**, quelli **con un'altra dimensione** e quelli nella cartella che il catalogo non conosce.
+
+- **Cerca in una cartella…**: indica dove sono gli originali, per esempio la copia del catalogo sull'altro computer o un disco di backup. I file si riconoscono dal contenuto, anche con altri nomi, e si rimettono al loro posto.
+- **Togli dal catalogo…**: toglie le voci dei file mancanti, con i loro suoni. Finiscono nel cestino del catalogo e si possono rimettere.
+- I file che il catalogo non conosce restano dove sono; per aggiungerli, importali.
+
 ## Togliere una libreria
 
 Il pulsante **Togli la libreria dal catalogo**, sulla riga della libreria a sinistra, la rimuove con i suoi suoni e documenti dall'archivio. I tuoi file originali non si toccano.
