@@ -2,7 +2,7 @@
 
 All notable changes to S90ES Architect. Versions follow [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 1.0.0-rc.1 — 18 December 2026
 
 - Fixed: in VOICE and PERFORM the app's keyboard and the catalogue's preview phrases played on the TRACK SELECT channel, which the instrument does not listen to in those modes, so nothing sounded. The TRACK SELECT channel now applies in MULTI; otherwise the basic receive channel is used.
 
@@ -28,7 +28,7 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 - Panel: with a song open in the MIDI Player, TRACK SELECT also shows that channel's notes on the keyboard.
 - The app follows the instrument's MIDI channels (Utility › MIDI): it reads them when it connects and when they change in the instrument settings; program changes go on the receive channel, the keyboard plays on the transmit channel.
 - Panel: when the MIDI Player (or the editor) changes the instrument's mode, the panel follows at once. At the first Play the player waits for the instrument to be read again after the setup (within the pause it already made), so the panel and the editor show the song's Multi before the notes start.
-- Panel: [TRACK SELECT] works. With it on, the number buttons choose the keyboard's channel (in MULTI, the part you play) in the app and on the instrument (Keyboard Transmit Channel, to be verified).
+- Panel: [TRACK SELECT] works. With it on, the number buttons choose the channel of the app's keyboard (in MULTI, the part you play).
 - Log: the MIDI loop's small delays (tens of milliseconds) are no longer warnings; they go to the detailed log. A real stall (half a second) is still a warning.
 
 ## 1.0.0-beta.3 — 17 December 2026
