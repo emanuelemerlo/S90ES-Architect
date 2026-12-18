@@ -126,6 +126,56 @@ std::vector<Note> Audition::phrase(const QString& c) {
     return v;
 }
 
+std::vector<Note> Audition::preview(const QString& style, const QString& c) {
+    if (c == "Dr" || (style != "slow" && style != "fast" && style != "chords" && style != "all")) return phrase(c);
+    const bool bass = c == "Ba";
+    const int shift = bass ? -24 : 0;
+    std::vector<Note> v;
+    auto slow = [&](int t0) {  // due battute a 100 bpm, legato
+        const int q = 600;
+        const int m[] = {60, 62, 64, 65, 67, 69, 71, 72};
+        for (int i = 0; i < 8; ++i) v.push_back({t0 + i * q, m[i] + shift, i == 7 ? 1400 : q - 20, 88});
+        return t0 + 7 * q + 1400;
+    };
+    auto fast = [&](int t0) {  // semicrome a 120 bpm, due ottave su e giù
+        const int d = 125;
+        const int up[] = {0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19, 21, 23, 24};
+        int t = t0;
+        for (int x : up) { v.push_back({t, 60 + x + shift, d - 15, 92}); t += d; }
+        for (int i = int(std::size(up)) - 2; i >= 0; --i) { v.push_back({t, 60 + up[i] + shift, i ? d - 15 : 900, i ? 84 : 92}); t += d; }
+        return t - d + 900;
+    };
+    auto chords = [&](int t0) {  // Do, La minore, Fa, Sol: mezza battuta ciascuno a 100 bpm
+        const int d = 1200;
+        const std::initializer_list<int> ch[] = {{48, 60, 64, 67}, {45, 60, 64, 69}, {41, 60, 65, 69}, {43, 59, 62, 67}};
+        int t = t0;
+        for (const auto& c4 : ch) {
+            int k = 0;
+            for (int n : c4) {
+                if (bass && k++) break;  // il basso suona solo la fondamentale
+                v.push_back({t, n + shift, d - 40, 84});
+            }
+            t += d;
+        }
+        for (int n : {48, 60, 64, 67, 72}) {
+            v.push_back({t, n + shift, 2000, 84});
+            if (bass) break;
+        }
+        return t + 2000;
+    };
+    if (style == "slow") slow(0);
+    else if (style == "fast") fast(0);
+    else if (style == "chords") chords(0);
+    else chords(fast(slow(0) + 300) + 300);
+    return v;
+}
+
+void Audition::play(const QString& category, const QString& style) {
+    stop();
+    if (!midi_->online()) return;
+    start(preview(style, category));
+}
+
 Audition::Audition(MidiController* midi, QObject* parent) : QObject(parent), midi_(midi) {
     timer_.setTimerType(Qt::PreciseTimer);
     timer_.setInterval(5);
@@ -135,8 +185,12 @@ Audition::Audition(MidiController* midi, QObject* parent) : QObject(parent), mid
 void Audition::play(const QString& category) {
     stop();
     if (!midi_->online()) return;
+    start(phrase(category));
+}
+
+void Audition::start(const std::vector<Note>& notes) {
     events_.clear();
-    for (const auto& n : phrase(category)) {
+    for (const auto& n : notes) {
         events_.push_back({n.at, n.note, std::clamp(n.velocity, 1, 127)});
         events_.push_back({n.at + std::max(30, n.length), n.note, 0});
     }

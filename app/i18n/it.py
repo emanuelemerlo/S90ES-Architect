@@ -1995,4 +1995,13 @@ IT = {
     "variant of “%1”": "variante di «%1»",
     "version of %1": "versione del %1",
     "The library's sounds and documents leave the catalogue and its copy in the archive is deleted, with its previous versions. Its variants stay. The original files in your folders are not touched.": "Suoni e documenti della libreria escono dal catalogo e la sua copia nell'archivio si cancella, con le versioni precedenti. Le sue varianti restano. I file originali nelle tue cartelle non si toccano.",
+    "Preview": "Anteprima",
+    "Send only (you play)": "Solo invio (suoni tu)",
+    "By category": "Per categoria",
+    "Slow scale": "Scala lenta",
+    "Fast scale": "Scala veloce",
+    "Chords": "Accordi",
+    "All three": "Tutte e tre",
+    "When you choose a sound it goes to the instrument (in Voice mode, without storing anything). With a phrase chosen the app also plays it: you only listen.": "Quando scegli un suono va allo strumento (nel modo Voice, senza salvare niente). Se scegli una frase l'app la suona anche: tu ascolti e basta.",
+    "Off": "Spenta",
 }

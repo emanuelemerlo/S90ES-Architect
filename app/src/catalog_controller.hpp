@@ -95,6 +95,9 @@ class CatalogController : public QObject {
     Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
     // All'avvio l'indice si legge in sottofondo: finché dura il catalogo è vuoto (18/12/2026)
     Q_PROPERTY(bool loading READ loading NOTIFY loadingChanged)
+    // Anteprima alla scelta di un suono (18/12/2026): "off", "send" (solo invio), "category",
+    // "slow", "fast", "chords", "all". Si ricorda tra le sessioni.
+    Q_PROPERTY(QString previewStyle READ previewStyle WRITE setPreviewStyle NOTIFY previewStyleChanged)
     // ARC-80: file dell'indice mancanti o cambiati nella cartella (catalogo copiato da un altro PC)
     Q_PROPERTY(int integrityProblems READ integrityProblems NOTIFY integrityChanged)
     Q_PROPERTY(int integrityStrays READ integrityStrays NOTIFY integrityChanged)
@@ -174,6 +177,8 @@ public:
 
     bool busy() const { return busy_; }
     bool loading() const { return loading_; }
+    QString previewStyle() const { return previewStyle_; }
+    void setPreviewStyle(const QString& s);
     double progress() const { return progress_; }
     QString progressText() const { return progressText_; }
     QVariantList proposal() const;
@@ -252,6 +257,7 @@ signals:
     void filterChanged();
     void busyChanged();
     void loadingChanged();
+    void previewStyleChanged();
     void integrityChanged();
     void progressChanged();
     void proposalChanged();
@@ -284,6 +290,7 @@ private:
     int total_ = 0, distinct_ = 0;
     void loadAtStart(const QString& dir, const QString& def, bool chosen);
     bool loading_ = false;
+    QString previewStyle_;
     QString loadingRoot_;
     void rekey();
     QString versionDiff(int refSound, int otherSound) const;

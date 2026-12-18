@@ -54,13 +54,25 @@ An **adapted** sound comes from another model of the family (for example the Mot
 
 ## Listening to and using a sound
 
-With **Play the selected sound** on, every sound you select goes to the instrument's edit buffer: you hear it at once by playing the keyboard, and moving through the list with the arrows you try them one after the other. Nothing is stored.
+The **Preview**, above the list, decides what happens when you choose a sound. The sound goes to the instrument's edit buffer: nothing is stored. If the instrument is not in Voice mode, the app switches to it first, because only there the sound can be heard.
+
+| Preview | What happens |
+| --- | --- |
+| **Off** | Nothing: choosing a sound sends nothing to the instrument. |
+| **Send only (you play)** | The sound goes to the instrument and you try it on the keyboard. |
+| **By category** | The app plays the phrase suited to the category, like **Listen**. |
+| **Slow scale** | A legato scale over two bars: for attack, tone and release. |
+| **Fast scale** | Two octaves up and down in sixteenths: for the response on fast notes. |
+| **Chords** | C, A minor, F, G and C again: for pads, strings and layers. |
+| **All three** | The three phrases one after the other. |
+
+With a phrase chosen you just move through the list with the arrows and listen, without touching the instrument; the **space bar** plays it again. Basses play two octaves lower, with only the root in the chords; drum kits always play their rhythm. The choice is kept for next time.
 
 In the details panel of the chosen sound:
 
 | Command | What it does |
 | --- | --- |
-| **Listen** | Sends the sound to the edit buffer and plays a short phrase suited to its category (a melody for piano and organ, chords for guitar, long chords for strings and pads, a bass line, a rhythm for drum kits). Moving through the list with automatic listening the sound only goes to the edit buffer, to try it on the keyboard. |
+| **Listen** | Sends the sound to the edit buffer and plays the phrase chosen in Preview; with **Off**, **Send only** or **By category**, a short phrase suited to its category (a melody for piano and organ, chords for guitar, long chords for strings and pads, a bass line, a rhythm for drum kits). |
 | **Write to the instrument…** | Stores it into a USER position, after confirmation. |
 | **Edit** | Opens a copy in the Voice Editor or in the Drum Kit Editor; the catalogue does not change. |
 | **Add to the library** | Puts it into the library open in the Librarian, at the position you choose (the first free one is proposed). |

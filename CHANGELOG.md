@@ -4,6 +4,8 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 ## Unreleased
 
+- Sound catalogue, preview: the "Play the selected sound" option becomes a **Preview** choice: off, send only (you play), by category, slow scale, fast scale, chords or all three. With a phrase chosen, moving through the list plays each sound without touching the instrument; the space bar plays it again. The instrument is switched to Voice mode first when needed. The choice is remembered and also applies to **Listen**.
+
 - Sound catalogue, library versions: importing again a library that is already in the catalogue (same source folder or same name) is recognised. If nothing changed, nothing is imported; otherwise the proposal shows changed, new and missing files and offers **New version** (replaces the current one, which stays in the history), **Variant** (a library of its own next to the original, for example a set for live) or **Separate library**. Files no longer in the source folder are left out of the new version and listed at the end. Each version records what changed (sounds added, changed and removed) and can have a note; the history lets you show the sounds of a previous version, make it current again or delete it. Files identical between versions are stored once.
 
 - Startup: the sound catalogue is read in the background, so the window is ready sooner with large catalogues. While it is being read (or its files are checked) the small keyboard at the top right shows a green back-and-forth wave.

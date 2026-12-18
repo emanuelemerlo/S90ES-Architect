@@ -26,6 +26,11 @@ public:
     void play(const QString& category);
     Q_INVOKABLE void stop();
     static std::vector<Note> phrase(const QString& category);
+    // Anteprima scelta dall'utente nel catalogo (18/12/2026): "slow" scala lenta, "fast" scala veloce,
+    // "chords" giro di accordi, "all" le tre di seguito; altro = la frase della categoria.
+    // I drum kit suonano sempre il ritmo; i bassi scendono di due ottave.
+    static std::vector<Note> preview(const QString& style, const QString& category);
+    void play(const QString& category, const QString& style);
 
 signals:
     void playingChanged();
@@ -33,6 +38,7 @@ signals:
 private:
     struct Event { int at; int note; int velocity; };  // velocity 0 = Note Off
     void step();
+    void start(const std::vector<Note>& notes);
     MidiController* midi_;
     QTimer timer_;
     QElapsedTimer clock_;

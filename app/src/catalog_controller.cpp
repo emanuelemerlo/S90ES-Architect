@@ -368,7 +368,12 @@ CatalogController::CatalogController(MidiController* midi, QObject* parent) : QO
     loadAtStart(dir, def, !chosen.isEmpty());
     auditionTimer_.setSingleShot(true);
     auditionTimer_.setInterval(150);
-    connect(&auditionTimer_, &QTimer::timeout, this, [this] { audition(pendingAudition_); });
+    previewStyle_ = QSettings().value(QStringLiteral("catalog/previewStyle"), QStringLiteral("send")).toString();
+    // Scelta di un suono: con l'anteprima accesa il suono va allo strumento e, se è una frase, suona
+    connect(&auditionTimer_, &QTimer::timeout, this, [this] {
+        if (previewStyle_ == QLatin1String("off")) return;
+        audition(pendingAudition_, previewStyle_ != QLatin1String("send"));
+    });
     rebuild();
 }
 
@@ -1464,8 +1469,28 @@ void CatalogController::audition(int row, bool phrase) {
     const auto& d = v->data();
     if (v->kind() == s90es::PatchKind::DrumKit) cat = QStringLiteral("Dr");
     else if (d.size() > 12 && d[12] > 0 && d[12] < s90es::catalog::category_count()) cat = q(s90es::catalog::category_code(d[12]));
-    auto e = midi_->sendEditBuffer(*v, q(s.name), phrase ? std::function<void()>([this, cat] { phrase_->play(cat); }) : std::function<void()>());
-    if (!e.isEmpty()) emit message(e);
+    // Il suono si sente solo nel modo Voice: se lo strumento è in un altro modo ci si passa prima
+    // (18/12/2026); un attimo di pausa perché il cambio di modo ricarica l'edit buffer della voce.
+    const QString style = previewStyle_;
+    const QString name = q(s.name);
+    auto send = [this, v = *v, name, cat, phrase, style] {
+        auto e = midi_->sendEditBuffer(v, name, phrase ? std::function<void()>([this, cat, style] { phrase_->play(cat, style); })
+                                                       : std::function<void()>());
+        if (!e.isEmpty()) emit message(e);
+    };
+    if (midi_->instrumentMode() != QLatin1String("VOICE")) {
+        midi_->modeChange(QStringLiteral("VOICE"));
+        QTimer::singleShot(250, this, send);
+    } else {
+        send();
+    }
+}
+
+void CatalogController::setPreviewStyle(const QString& st) {
+    if (st == previewStyle_) return;
+    previewStyle_ = st;
+    QSettings().setValue(QStringLiteral("catalog/previewStyle"), st);
+    emit previewStyleChanged();
 }
 
 void CatalogController::store(int row, int userBank, int number, bool force) {

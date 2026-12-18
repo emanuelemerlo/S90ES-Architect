@@ -489,22 +489,22 @@
       <translation>Il catalogo in %1 non si legge: è in uso la cartella predefinita.</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="418" />
+      <location filename="../src/catalog_controller.cpp" line="423" />
       <source>The catalogue is now in %1.</source>
       <translation>Il catalogo ora è in %1.</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="421" />
+      <location filename="../src/catalog_controller.cpp" line="426" />
       <source>The catalogue in %1 cannot be read: nothing changed.</source>
       <translation>Il catalogo in %1 non si legge: non è cambiato niente.</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="434" />
+      <location filename="../src/catalog_controller.cpp" line="439" />
       <source>Moving the catalogue to %1…</source>
       <translation>Spostamento del catalogo in %1…</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="441" />
+      <location filename="../src/catalog_controller.cpp" line="446" />
       <source>Copy failed (%1): the catalogue stays in %2.</source>
       <translation>Copia non riuscita (%1): il catalogo resta in %2.</translation>
     </message>
@@ -533,32 +533,32 @@
       <translation>Non è stato possibile spostare il Catalogo Suoni in %1 (%2): resta in %3.</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="438" />
+      <location filename="../src/catalog_controller.cpp" line="443" />
       <source>The catalogue was copied to %1, but the old folder could not be removed (%2).</source>
       <translation>Il catalogo è stato copiato in %1, ma non è stato possibile togliere la vecchia cartella (%2).</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="440" />
+      <location filename="../src/catalog_controller.cpp" line="445" />
       <source>Moving the catalogue was cancelled; the original remains in %1.</source>
       <translation>Spostamento del catalogo annullato: l'originale resta in %1.</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="450" />
+      <location filename="../src/catalog_controller.cpp" line="455" />
       <source>Updating the sound fingerprints…</source>
       <translation>Aggiornamento delle impronte dei suoni…</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="461" />
+      <location filename="../src/catalog_controller.cpp" line="466" />
       <source>Updating the sound fingerprints… %1 of %2 files</source>
       <translation>Aggiornamento delle impronte dei suoni… %1 di %2 file</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="477" />
+      <location filename="../src/catalog_controller.cpp" line="482" />
       <source>Sound fingerprints updated: copies of the same sound are now recognised even when they differ only in bytes that do not change the sound.</source>
       <translation>Impronte dei suoni aggiornate: le copie dello stesso suono si riconoscono anche quando differiscono solo in byte che non cambiano il suono.</translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/catalog_controller.cpp" line="478" />
+      <location filename="../src/catalog_controller.cpp" line="483" />
       <source>%n archive file(s) could not be read: their sounds keep the old fingerprint.</source>
       <translation>
         <numerusform>%n file dell'archivio non si è potuto leggere: i suoi suoni mantengono l'impronta precedente.</numerusform>
@@ -566,12 +566,12 @@
       </translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="480" />
+      <location filename="../src/catalog_controller.cpp" line="485" />
       <source>Updating sound fingerprints was cancelled.</source>
       <translation>L'aggiornamento delle impronte dei suoni è stato annullato.</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="480" />
+      <location filename="../src/catalog_controller.cpp" line="485" />
       <source>Updating sound fingerprints failed.</source>
       <translation>L'aggiornamento delle impronte dei suoni non è riuscito.</translation>
     </message>
@@ -669,57 +669,57 @@
       <translation>non compilata</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="831" />
+      <location filename="../src/catalog_controller.cpp" line="836" />
       <source>reference version</source>
       <translation>versione di riferimento</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="850" />
+      <location filename="../src/catalog_controller.cpp" line="855" />
       <source>different type</source>
       <translation>tipo diverso</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="874" />
+      <location filename="../src/catalog_controller.cpp" line="879" />
       <source>Element %1</source>
       <translation>Element %1</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="875" />
+      <location filename="../src/catalog_controller.cpp" line="880" />
       <source>arpeggio</source>
       <translation>arpeggio</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="876" />
+      <location filename="../src/catalog_controller.cpp" line="881" />
       <source>effects</source>
       <translation>effetti</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="877" />
+      <location filename="../src/catalog_controller.cpp" line="882" />
       <source>controllers</source>
       <translation>controller</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="878" />
+      <location filename="../src/catalog_controller.cpp" line="883" />
       <source>LFO</source>
       <translation>LFO</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="884" />
+      <location filename="../src/catalog_controller.cpp" line="889" />
       <source>same sound</source>
       <translation>stesso suono</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="978" />
+      <location filename="../src/catalog_controller.cpp" line="983" />
       <source>Looking for the missing files…</source>
       <translation>Ricerca dei file mancanti…</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="986" />
+      <location filename="../src/catalog_controller.cpp" line="991" />
       <source>Looking for the missing files… %1 of %2</source>
       <translation>Ricerca dei file mancanti… %1 di %2</translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/catalog_controller.cpp" line="993" />
+      <location filename="../src/catalog_controller.cpp" line="998" />
       <source>%n file(s) put back into the catalogue.</source>
       <translation>
         <numerusform>%n file rimesso nel catalogo.</numerusform>
@@ -727,33 +727,33 @@
       </translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="993" />
+      <location filename="../src/catalog_controller.cpp" line="998" />
       <source>None of the missing files was found in that folder.</source>
       <translation>In quella cartella non c'è nessuno dei file mancanti.</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1041" />
+      <location filename="../src/catalog_controller.cpp" line="1046" />
       <source>Choose a local folder to scan.</source>
       <translation>Scegli una cartella locale da leggere.</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1050" />
+      <location filename="../src/catalog_controller.cpp" line="1055" />
       <source>Reading %1…</source>
       <translation>Lettura di %1…</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1057" />
-      <location filename="../src/catalog_controller.cpp" line="1201" />
+      <location filename="../src/catalog_controller.cpp" line="1062" />
+      <location filename="../src/catalog_controller.cpp" line="1206" />
       <source>%1 of %2 · %3</source>
       <translation>%1 di %2 · %3</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1081" />
+      <location filename="../src/catalog_controller.cpp" line="1086" />
       <source>Reading cancelled: the proposal covers only the files read so far.</source>
       <translation>Lettura interrotta: la proposta comprende solo i file letti finora.</translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/catalog_controller.cpp" line="1082" />
+      <location filename="../src/catalog_controller.cpp" line="1087" />
       <source>Reading incomplete: %n file(s) or folder(s) could not be read (details in the log). The proposal covers only what was read.</source>
       <translation>
         <numerusform>Lettura incompleta: %n file o cartella non si è potuto leggere (dettagli nel log). La proposta copre solo ciò che è stato letto.</numerusform>
@@ -761,42 +761,42 @@
       </translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1083" />
+      <location filename="../src/catalog_controller.cpp" line="1088" />
       <source>Reading finished.</source>
       <translation>Lettura terminata.</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1094" />
+      <location filename="../src/catalog_controller.cpp" line="1099" />
       <source>Folder scan failed.</source>
       <translation>Lettura della cartella non riuscita.</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1146" />
+      <location filename="../src/catalog_controller.cpp" line="1151" />
       <source>Selected: packages %1, sound files %2 with %3 sounds, documents %4</source>
       <translation>Selezionati: pacchetti %1, file di suoni %2 con %3 suoni, documenti %4</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1186" />
+      <location filename="../src/catalog_controller.cpp" line="1191" />
       <source>Importing…</source>
       <translation>Importazione…</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1217" />
+      <location filename="../src/catalog_controller.cpp" line="1222" />
       <source>Imported %1 packages: %2 files, %3 sounds, %4 documents. Identical files skipped: %5.</source>
       <translation>Importati %1 pacchetti: %2 file, %3 suoni, %4 documenti. File identici saltati: %5.</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1223" />
+      <location filename="../src/catalog_controller.cpp" line="1228" />
       <source>“%1”: new variant.</source>
       <translation>«%1»: nuova variante.</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1224" />
+      <location filename="../src/catalog_controller.cpp" line="1229" />
       <source>“%1”: new version.</source>
       <translation>«%1»: nuova versione.</translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/catalog_controller.cpp" line="1229" />
+      <location filename="../src/catalog_controller.cpp" line="1234" />
       <source>%n file(s) are no longer in the source folder and are not part of this version: %1.</source>
       <translation>
         <numerusform>%n file non è più nella cartella d'origine e non fa parte di questa versione: %1.</numerusform>
@@ -804,22 +804,22 @@
       </translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1233" />
+      <location filename="../src/catalog_controller.cpp" line="1238" />
       <source>Import cancelled: what was copied so far is in the catalogue.</source>
       <translation>Importazione interrotta: quanto copiato finora è nel catalogo.</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1234" />
+      <location filename="../src/catalog_controller.cpp" line="1239" />
       <source>Errors: %1 (first: %2).</source>
       <translation>Errori: %1 (il primo: %2).</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1247" />
+      <location filename="../src/catalog_controller.cpp" line="1252" />
       <source>Import failed.</source>
       <translation>Importazione non riuscita.</translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/catalog_controller.cpp" line="1267" />
+      <location filename="../src/catalog_controller.cpp" line="1272" />
       <source>%n sound(s) added</source>
       <translation>
         <numerusform>%n suono aggiunto</numerusform>
@@ -827,7 +827,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/catalog_controller.cpp" line="1268" />
+      <location filename="../src/catalog_controller.cpp" line="1273" />
       <source>%n changed</source>
       <translation>
         <numerusform>%n modificato</numerusform>
@@ -835,7 +835,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/catalog_controller.cpp" line="1269" />
+      <location filename="../src/catalog_controller.cpp" line="1274" />
       <source>%n removed</source>
       <translation>
         <numerusform>%n tolto</numerusform>
@@ -843,33 +843,33 @@
       </translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1270" />
+      <location filename="../src/catalog_controller.cpp" line="1275" />
       <source>Same sounds as before.</source>
       <translation>Gli stessi suoni di prima.</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1336" />
+      <location filename="../src/catalog_controller.cpp" line="1341" />
       <source>The package could not be removed.</source>
       <translation>Non è stato possibile togliere il pacchetto.</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1459" />
-      <location filename="../src/catalog_controller.cpp" line="1477" />
+      <location filename="../src/catalog_controller.cpp" line="1464" />
+      <location filename="../src/catalog_controller.cpp" line="1502" />
       <source>The sound cannot be read from the archive.</source>
       <translation>Il suono non si legge dall'archivio.</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1546" />
+      <location filename="../src/catalog_controller.cpp" line="1571" />
       <source>The collections could not be saved: %1</source>
       <translation>Non è stato possibile salvare le raccolte: %1</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1583" />
+      <location filename="../src/catalog_controller.cpp" line="1608" />
       <source>Collection %1</source>
       <translation>Raccolta %1</translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/catalog_controller.cpp" line="1628" />
+      <location filename="../src/catalog_controller.cpp" line="1653" />
       <source>%n sound(s) added to “%1”</source>
       <translation>
         <numerusform>%n suono aggiunto a «%1»</numerusform>
@@ -877,7 +877,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/catalog_controller.cpp" line="1629" />
+      <location filename="../src/catalog_controller.cpp" line="1654" />
       <source>%n already there</source>
       <translation>
         <numerusform>%n c'era già</numerusform>
@@ -885,7 +885,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/catalog_controller.cpp" line="1649" />
+      <location filename="../src/catalog_controller.cpp" line="1674" />
       <source>%n sound(s) taken out of “%1”: the catalogue does not change</source>
       <translation>
         <numerusform>%n suono tolto da «%1»: il catalogo non cambia</numerusform>
@@ -893,7 +893,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/catalog_controller.cpp" line="1755" />
+      <location filename="../src/catalog_controller.cpp" line="1780" />
       <source>%n catalogue entry(ies) taken out, in the bin</source>
       <translation>
         <numerusform>%n voce del catalogo tolta, nel cestino</numerusform>
@@ -908,7 +908,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/catalog_controller.cpp" line="1756" />
+      <location filename="../src/catalog_controller.cpp" line="1781" />
       <source>; %n package(s) left empty removed</source>
       <translation>
         <numerusform>; tolto %n pacchetto rimasto vuoto</numerusform>
@@ -916,17 +916,17 @@
       </translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1757" />
+      <location filename="../src/catalog_controller.cpp" line="1782" />
       <source>; empty folders: %1</source>
       <translation>; cartelle rimaste vuote: %1</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1763" />
+      <location filename="../src/catalog_controller.cpp" line="1788" />
       <source>The catalogue could not be consolidated.</source>
       <translation>Non è stato possibile consolidare il catalogo.</translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/catalog_controller.cpp" line="1792" />
+      <location filename="../src/catalog_controller.cpp" line="1817" />
       <source>%n file(s) are back in the catalogue.</source>
       <translation>
         <numerusform>%n file è tornato nel catalogo.</numerusform>
@@ -934,17 +934,17 @@
       </translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1796" />
+      <location filename="../src/catalog_controller.cpp" line="1821" />
       <source>Some files could not go back, because a different file is now in their place: %1. They stay in the bin.</source>
       <translation>Alcuni file non possono tornare perché al loro posto ora c'è un file diverso: %1. Restano nel cestino.</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1801" />
+      <location filename="../src/catalog_controller.cpp" line="1826" />
       <source>The files could not be put back.</source>
       <translation>Non è stato possibile rimettere i file.</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1813" />
+      <location filename="../src/catalog_controller.cpp" line="1838" />
       <source>The catalogue bin is empty.</source>
       <translation>Il cestino del catalogo è vuoto.</translation>
     </message>
@@ -952,59 +952,59 @@
   <context>
     <name>CatalogPage</name>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="101" />
+      <location filename="../qml/CatalogPage.qml" line="100" />
       <source>Import a folder…</source>
       <translation>Importa una cartella…</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="102" />
+      <location filename="../qml/CatalogPage.qml" line="101" />
       <source>LIBRARIES</source>
       <translation>LIBRERIE</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="108" />
+      <location filename="../qml/CatalogPage.qml" line="107" />
       <source>All sounds</source>
       <translation>Tutti i suoni</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="118" />
+      <location filename="../qml/CatalogPage.qml" line="117" />
       <source>%1 sounds, %2 different</source>
       <translation>%1 suoni, %2 diversi</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="119" />
-      <location filename="../qml/CatalogPage.qml" line="263" />
+      <location filename="../qml/CatalogPage.qml" line="118" />
+      <location filename="../qml/CatalogPage.qml" line="262" />
       <source>%1 sounds</source>
       <translation>%1 suoni</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="119" />
+      <location filename="../qml/CatalogPage.qml" line="118" />
       <source>documents: %1</source>
       <translation>documenti: %1</translation>
     </message>
     <message>
+      <location filename="../qml/CatalogPage.qml" line="142" />
       <location filename="../qml/CatalogPage.qml" line="143" />
-      <location filename="../qml/CatalogPage.qml" line="144" />
       <source>Remove the library from the catalogue</source>
       <translation>Togli la libreria dal catalogo</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="176" />
+      <location filename="../qml/CatalogPage.qml" line="175" />
       <source>COLLECTIONS</source>
       <translation>RACCOLTE</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="181" />
+      <location filename="../qml/CatalogPage.qml" line="180" />
       <source>New collection: your own selection of sounds from any library, with no limit</source>
       <translation>Nuova raccolta: una tua scelta di suoni da qualunque libreria, senza limiti</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="187" />
+      <location filename="../qml/CatalogPage.qml" line="186" />
       <source>A collection gathers sounds from different libraries, in your order. Then you can put it into a library for the instrument.</source>
       <translation>Una raccolta mette insieme suoni di librerie diverse, nel tuo ordine. Poi puoi metterla in una libreria per lo strumento.</translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/CatalogPage.qml" line="209" />
+      <location filename="../qml/CatalogPage.qml" line="208" />
       <source>%n sound(s)</source>
       <translation>
         <numerusform>%n suono</numerusform>
@@ -1012,7 +1012,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/CatalogPage.qml" line="209" />
+      <location filename="../qml/CatalogPage.qml" line="208" />
       <source>%n no longer in the catalogue</source>
       <translation>
         <numerusform>%n non è più nel catalogo</numerusform>
@@ -1020,22 +1020,22 @@
       </translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="216" />
+      <location filename="../qml/CatalogPage.qml" line="215" />
       <source>Rename</source>
       <translation>Rinomina</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="218" />
+      <location filename="../qml/CatalogPage.qml" line="217" />
       <source>Delete the collection (the sounds stay in the catalogue)</source>
       <translation>Elimina la raccolta (i suoni restano nel catalogo)</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="224" />
+      <location filename="../qml/CatalogPage.qml" line="223" />
       <source>Archive: %1</source>
       <translation>Archivio: %1</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="240" />
+      <location filename="../qml/CatalogPage.qml" line="239" />
       <source>Search name, comment, library, category…</source>
       <translation>Cerca nome, commento, libreria, categoria…</translation>
     </message>
@@ -1044,48 +1044,48 @@
       <translation>Tutte le categorie</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="875" />
+      <location filename="../qml/CatalogPage.qml" line="893" />
       <source>Favourites</source>
       <translation>Preferiti</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="252" />
+      <location filename="../qml/CatalogPage.qml" line="251" />
       <source>One row per sound</source>
       <translation>Una riga per suono</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="247" />
+      <location filename="../qml/CatalogPage.qml" line="246" />
       <source>Categories: all</source>
       <translation>Categorie: tutte</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="247" />
+      <location filename="../qml/CatalogPage.qml" line="246" />
       <source>Categories: %1 of %2</source>
       <translation>Categorie: %1 di %2</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="249" />
+      <location filename="../qml/CatalogPage.qml" line="248" />
       <source>Choose which categories to see</source>
       <translation>Scegli quali categorie vedere</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="254" />
+      <location filename="../qml/CatalogPage.qml" line="253" />
       <source>Copies of the same sound (same parameters, any name) appear as one row</source>
       <translation>Le copie dello stesso suono (stessi parametri, qualunque nome) appaiono in una riga sola</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="262" />
+      <location filename="../qml/CatalogPage.qml" line="261" />
       <source>%1 names, %2 sounds</source>
       <translation>%1 nomi, %2 suoni</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="268" />
+      <location filename="../qml/CatalogPage.qml" line="267" />
       <source>active filters: %1</source>
       <translation>filtri attivi: %1</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="272" />
-      <location filename="../qml/CatalogPage.qml" line="847" />
+      <location filename="../qml/CatalogPage.qml" line="271" />
+      <location filename="../qml/CatalogPage.qml" line="865" />
       <source>Clear all</source>
       <translation>Azzera tutto</translation>
     </message>
@@ -1098,50 +1098,48 @@
       <translation>Chiudi tutte</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="287" />
       <source>Play the selected sound</source>
       <translation>Suona il suono selezionato</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="291" />
       <source>Selecting a sound sends it to the instrument's edit buffer; nothing is stored</source>
       <translation>Selezionando un suono lo invii all'edit buffer dello strumento; non si memorizza nulla</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="353" />
+      <location filename="../qml/CatalogPage.qml" line="370" />
       <source>Name</source>
       <translation>Nome</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="353" />
+      <location filename="../qml/CatalogPage.qml" line="370" />
       <source>Category</source>
       <translation>Categoria</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="353" />
-      <location filename="../qml/CatalogPage.qml" line="893" />
+      <location filename="../qml/CatalogPage.qml" line="370" />
+      <location filename="../qml/CatalogPage.qml" line="911" />
       <source>Library</source>
       <translation>Libreria</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="354" />
+      <location filename="../qml/CatalogPage.qml" line="371" />
       <source>Position</source>
       <translation>Posizione</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="354" />
+      <location filename="../qml/CatalogPage.qml" line="371" />
       <source>Copies</source>
       <translation>Copie</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="354" />
-      <location filename="../qml/CatalogPage.qml" line="851" />
+      <location filename="../qml/CatalogPage.qml" line="371" />
+      <location filename="../qml/CatalogPage.qml" line="869" />
       <source>Origin</source>
       <translation>Origine</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="131" />
-      <location filename="../qml/CatalogPage.qml" line="461" />
+      <location filename="../qml/CatalogPage.qml" line="130" />
+      <location filename="../qml/CatalogPage.qml" line="479" />
       <source>%1 versions</source>
       <translation>%1 versioni</translation>
     </message>
@@ -1150,17 +1148,17 @@
       <translation>Suoni con questo nome ma parametri diversi: apri per vedere in cosa differiscono</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="470" />
+      <location filename="../qml/CatalogPage.qml" line="488" />
       <source>reference version</source>
       <translation>versione di riferimento</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="495" />
+      <location filename="../qml/CatalogPage.qml" line="513" />
       <source>Copies of all the versions: click to see where they are</source>
       <translation>Copie di tutte le versioni: fai clic per vedere dove si trovano</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="495" />
+      <location filename="../qml/CatalogPage.qml" line="513" />
       <source>Identical copies: click to see where they are</source>
       <translation>Copie identiche: fai clic per vedere dove si trovano</translation>
     </message>
@@ -1169,27 +1167,27 @@
       <translation>riferimento</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="499" />
+      <location filename="../qml/CatalogPage.qml" line="517" />
       <source>adapted</source>
       <translation>adattato</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="511" />
+      <location filename="../qml/CatalogPage.qml" line="529" />
       <source>The catalogue is empty. Use “Import a folder…” and choose the folder with your libraries: the application finds the sounds for the S90 ES, groups them by library and shows you a proposal before copying anything.</source>
       <translation>Il catalogo è vuoto. Usa «Importa una cartella…» e scegli la cartella con le tue librerie: l'applicazione trova i suoni per l'S90 ES, li raggruppa per libreria e ti mostra una proposta prima di copiare qualsiasi cosa.</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="512" />
+      <location filename="../qml/CatalogPage.qml" line="530" />
       <source>No sound matches the filters.</source>
       <translation>Nessun suono corrisponde ai filtri.</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="537" />
+      <location filename="../qml/CatalogPage.qml" line="555" />
       <source>Adapted from %1 for the S90 ES</source>
       <translation>Adattato da %1 per l'S90 ES</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="542" />
+      <location filename="../qml/CatalogPage.qml" line="560" />
       <source>Listen</source>
       <translation>Ascolta</translation>
     </message>
@@ -1198,32 +1196,32 @@
       <translation>Invia il suono all'edit buffer: non si memorizza nulla</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="547" />
+      <location filename="../qml/CatalogPage.qml" line="565" />
       <source>Write to the instrument…</source>
       <translation>Scrivi nello strumento…</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="549" />
+      <location filename="../qml/CatalogPage.qml" line="567" />
       <source>Stores the sound in a USER position, after confirmation</source>
       <translation>Memorizza il suono in una posizione USER, dopo conferma</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="553" />
+      <location filename="../qml/CatalogPage.qml" line="571" />
       <source>Edit</source>
       <translation>Modifica</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="557" />
+      <location filename="../qml/CatalogPage.qml" line="575" />
       <source>Opens a copy in the Voice Editor: the catalogue does not change</source>
       <translation>Apre una copia nel Voice Editor: il catalogo non cambia</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="557" />
+      <location filename="../qml/CatalogPage.qml" line="575" />
       <source>Opens a copy in the Drum Kit Editor: the catalogue does not change</source>
       <translation>Apre una copia nel Drum Kit Editor: il catalogo non cambia</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="562" />
+      <location filename="../qml/CatalogPage.qml" line="580" />
       <source>Add to the library</source>
       <translation>Aggiungi alla libreria</translation>
     </message>
@@ -1232,18 +1230,18 @@
       <translation>Mette il suono nella prima posizione USER libera della libreria aperta nel Librarian</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="570" />
-      <location filename="../qml/CatalogPage.qml" line="859" />
+      <location filename="../qml/CatalogPage.qml" line="588" />
+      <location filename="../qml/CatalogPage.qml" line="877" />
       <source>Rating</source>
       <translation>Valutazione</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="581" />
+      <location filename="../qml/CatalogPage.qml" line="599" />
       <source>Favourite</source>
       <translation>Preferito</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="583" />
+      <location filename="../qml/CatalogPage.qml" line="601" />
       <source>Comment</source>
       <translation>Commento</translation>
     </message>
@@ -1252,18 +1250,18 @@
       <translation>Copie di questo suono: %1</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="281" />
+      <location filename="../qml/CatalogPage.qml" line="280" />
       <source>Collapse versions</source>
       <translation>Comprimi versioni</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="281" />
+      <location filename="../qml/CatalogPage.qml" line="280" />
       <source>Expand versions</source>
       <translation>Espandi versioni</translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/CatalogPage.qml" line="300" />
-      <location filename="../qml/CatalogPage.qml" line="301" />
+      <location filename="../qml/CatalogPage.qml" line="317" />
+      <location filename="../qml/CatalogPage.qml" line="318" />
       <source>%n chosen</source>
       <translation>
         <numerusform>%n scelto</numerusform>
@@ -1271,105 +1269,105 @@
       </translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="305" />
+      <location filename="../qml/CatalogPage.qml" line="322" />
       <source>Add to a library…</source>
       <translation>Aggiungi a una libreria…</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="307" />
+      <location filename="../qml/CatalogPage.qml" line="324" />
       <source>Puts the chosen sounds into a library open in the Librarian (or a new one)</source>
       <translation>Mette i suoni scelti in una libreria aperta nel Librarian (o in una nuova)</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="311" />
+      <location filename="../qml/CatalogPage.qml" line="328" />
       <source>Put in a collection ▾</source>
       <translation>Metti in una raccolta ▾</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="325" />
+      <location filename="../qml/CatalogPage.qml" line="342" />
       <source>New collection…</source>
       <translation>Nuova raccolta…</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="330" />
+      <location filename="../qml/CatalogPage.qml" line="347" />
       <source>Take out of the collection</source>
       <translation>Togli dalla raccolta</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="336" />
+      <location filename="../qml/CatalogPage.qml" line="353" />
       <source>Move up: the order of the collection is the order in the banks</source>
       <translation>Sposta su: l'ordine della raccolta è l'ordine nei banchi</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="344" />
+      <location filename="../qml/CatalogPage.qml" line="361" />
       <source>Ctrl+click, Shift+click or Ctrl+A to choose more; drag them onto a collection</source>
       <translation>Ctrl+clic, Maiusc+clic o Ctrl+A per sceglierne di più; trascinali su una raccolta</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="463" />
+      <location filename="../qml/CatalogPage.qml" line="481" />
       <source>Sounds with this name but different parameters. This row stands for the whole group; open it to see each version: the first is the reference version (native, with most copies), the others say how they differ from it.</source>
       <translation>Suoni con questo nome ma parametri diversi. Questa riga rappresenta tutto il gruppo; aprila per vedere ogni versione: la prima è la versione di riferimento (nativa, con più copie), le altre dicono in cosa differiscono da quella.</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="544" />
+      <location filename="../qml/CatalogPage.qml" line="562" />
       <source>Puts the sound in the edit buffer (nothing is stored) and plays a short phrase suited to its category</source>
       <translation>Mette il suono nell'edit buffer (niente viene memorizzato) e suona una breve frase adatta alla sua categoria</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="564" />
+      <location filename="../qml/CatalogPage.qml" line="582" />
       <source>Add “%1” to the library</source>
       <translation>Aggiungi «%1» alla libreria</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="565" />
+      <location filename="../qml/CatalogPage.qml" line="583" />
       <source>Choose the position in the library open in the Librarian (the first free one is proposed)</source>
       <translation>Scegli la posizione nella libreria aperta nel Librarian (viene proposta la prima libera)</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="595" />
+      <location filename="../qml/CatalogPage.qml" line="613" />
       <source>Only copy of this sound</source>
       <translation>Unica copia di questo suono</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="595" />
-      <location filename="../qml/CatalogPage.qml" line="788" />
+      <location filename="../qml/CatalogPage.qml" line="613" />
+      <location filename="../qml/CatalogPage.qml" line="806" />
       <source>Identical copies: %1</source>
       <translation>Copie identiche: %1</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="601" />
+      <location filename="../qml/CatalogPage.qml" line="619" />
       <source>The same sound, with the same parameters, in other libraries or positions.</source>
       <translation>Lo stesso suono, con gli stessi parametri, in altre librerie o posizioni.</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="614" />
-      <location filename="../qml/CatalogPage.qml" line="805" />
+      <location filename="../qml/CatalogPage.qml" line="632" />
+      <location filename="../qml/CatalogPage.qml" line="823" />
       <source>Other versions with this name: %1</source>
       <translation>Altre versioni con questo nome: %1</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="620" />
+      <location filename="../qml/CatalogPage.qml" line="638" />
       <source>Same name, different parameters. For each: how it differs from this sound.</source>
       <translation>Stesso nome, parametri diversi. Per ognuna: in cosa differisce da questo suono.</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="631" />
+      <location filename="../qml/CatalogPage.qml" line="649" />
       <source>Library documents</source>
       <translation>Documenti della libreria</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="646" />
+      <location filename="../qml/CatalogPage.qml" line="664" />
       <source>Choose a sound</source>
       <translation>Scegli un suono</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="179" />
-      <location filename="../qml/CatalogPage.qml" line="664" />
+      <location filename="../qml/CatalogPage.qml" line="178" />
+      <location filename="../qml/CatalogPage.qml" line="682" />
       <source>New collection</source>
       <translation>Nuova raccolta</translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/CatalogPage.qml" line="97" />
+      <location filename="../qml/CatalogPage.qml" line="96" />
       <source>%n file(s) of the catalogue are missing or changed in its folder.</source>
       <translation>
         <numerusform>%n file del catalogo manca o è cambiato nella sua cartella.</numerusform>
@@ -1377,44 +1375,44 @@
       </translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="98" />
+      <location filename="../qml/CatalogPage.qml" line="97" />
       <source>Check…</source>
       <translation>Controlla…</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="118" />
-      <location filename="../qml/CatalogPage.qml" line="260" />
+      <location filename="../qml/CatalogPage.qml" line="117" />
+      <location filename="../qml/CatalogPage.qml" line="259" />
       <source>Reading…</source>
       <translation>Lettura…</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="130" />
+      <location filename="../qml/CatalogPage.qml" line="129" />
       <source>variant of “%1”</source>
       <translation>variante di «%1»</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="153" />
-      <location filename="../qml/CatalogPage.qml" line="791" />
+      <location filename="../qml/CatalogPage.qml" line="152" />
+      <location filename="../qml/CatalogPage.qml" line="809" />
       <source>Consolidate…</source>
       <translation>Consolida…</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="156" />
+      <location filename="../qml/CatalogPage.qml" line="155" />
       <source>Files imported more than once, identical byte for byte: choose which ones to take out</source>
       <translation>File importati più volte, identici byte per byte: scegli quali togliere</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="160" />
+      <location filename="../qml/CatalogPage.qml" line="159" />
       <source>Bin (%1)…</source>
       <translation>Cestino (%1)…</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="160" />
+      <location filename="../qml/CatalogPage.qml" line="159" />
       <source>Bin…</source>
       <translation>Cestino…</translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/CatalogPage.qml" line="163" />
+      <location filename="../qml/CatalogPage.qml" line="162" />
       <source>Files taken out when consolidating: they can be put back for %n day(s)</source>
       <translation>
         <numerusform>File tolti consolidando: si possono rimettere per %n giorno</numerusform>
@@ -1422,57 +1420,103 @@
       </translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="167" />
+      <location filename="../qml/CatalogPage.qml" line="166" />
       <source>Check the catalogue…</source>
       <translation>Controlla il catalogo…</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="171" />
+      <location filename="../qml/CatalogPage.qml" line="170" />
       <source>Is every file of the catalogue in its folder? Useful after copying the catalogue from another computer</source>
       <translation>Tutti i file del catalogo sono nella sua cartella? Utile dopo aver copiato il catalogo da un altro computer</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="217" />
+      <location filename="../qml/CatalogPage.qml" line="216" />
       <source>Delete</source>
       <translation>Elimina</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="335" />
+      <location filename="../qml/CatalogPage.qml" line="287" />
+      <location filename="../qml/CatalogPage.qml" line="306" />
+      <source>Preview</source>
+      <translation>Anteprima</translation>
+    </message>
+    <message>
+      <location filename="../qml/CatalogPage.qml" line="294" />
+      <source>Off</source>
+      <translation>Spenta</translation>
+    </message>
+    <message>
+      <location filename="../qml/CatalogPage.qml" line="295" />
+      <source>Send only (you play)</source>
+      <translation>Solo invio (suoni tu)</translation>
+    </message>
+    <message>
+      <location filename="../qml/CatalogPage.qml" line="296" />
+      <source>By category</source>
+      <translation>Per categoria</translation>
+    </message>
+    <message>
+      <location filename="../qml/CatalogPage.qml" line="297" />
+      <source>Slow scale</source>
+      <translation>Scala lenta</translation>
+    </message>
+    <message>
+      <location filename="../qml/CatalogPage.qml" line="298" />
+      <source>Fast scale</source>
+      <translation>Scala veloce</translation>
+    </message>
+    <message>
+      <location filename="../qml/CatalogPage.qml" line="299" />
+      <source>Chords</source>
+      <translation>Accordi</translation>
+    </message>
+    <message>
+      <location filename="../qml/CatalogPage.qml" line="300" />
+      <source>All three</source>
+      <translation>Tutte e tre</translation>
+    </message>
+    <message>
+      <location filename="../qml/CatalogPage.qml" line="308" />
+      <source>When you choose a sound it goes to the instrument (in Voice mode, without storing anything). With a phrase chosen the app also plays it: you only listen.</source>
+      <translation>Quando scegli un suono va allo strumento (nel modo Voice, senza salvare niente). Se scegli una frase l'app la suona anche: tu ascolti e basta.</translation>
+    </message>
+    <message>
+      <location filename="../qml/CatalogPage.qml" line="352" />
       <source>Move up</source>
       <translation>Sposta su</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="340" />
+      <location filename="../qml/CatalogPage.qml" line="357" />
       <source>Move down</source>
       <translation>Sposta giù</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="509" />
+      <location filename="../qml/CatalogPage.qml" line="527" />
       <source>Reading the sound catalogue…</source>
       <translation>Lettura del catalogo dei suoni…</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="664" />
+      <location filename="../qml/CatalogPage.qml" line="682" />
       <source>Rename the collection</source>
       <translation>Rinomina la raccolta</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="671" />
+      <location filename="../qml/CatalogPage.qml" line="689" />
       <source>Name, for example “Live 2027” or “Pads”</source>
       <translation>Nome, per esempio «Live 2027» o «Pad»</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="687" />
+      <location filename="../qml/CatalogPage.qml" line="705" />
       <source>Delete “%1”?</source>
       <translation>Eliminare «%1»?</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="689" />
+      <location filename="../qml/CatalogPage.qml" line="707" />
       <source>Only the collection is deleted: its sounds stay in the catalogue and in the libraries where you put them.</source>
       <translation>Si elimina solo la raccolta: i suoni restano nel catalogo e nelle librerie dove li hai messi.</translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/CatalogPage.qml" line="741" />
+      <location filename="../qml/CatalogPage.qml" line="759" />
       <source>Put %n sound(s) in “%1”</source>
       <translation>
         <numerusform>Metti %n suono in «%1»</numerusform>
@@ -1480,7 +1524,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/CatalogPage.qml" line="742" />
+      <location filename="../qml/CatalogPage.qml" line="760" />
       <source>Move %n sound(s)</source>
       <translation>
         <numerusform>Sposta %n suono</numerusform>
@@ -1488,7 +1532,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../qml/CatalogPage.qml" line="743" />
+      <location filename="../qml/CatalogPage.qml" line="761" />
       <source>Drop %n sound(s) on a collection</source>
       <translation>
         <numerusform>Rilascia %n suono su una raccolta</numerusform>
@@ -1496,113 +1540,113 @@
       </translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="778" />
+      <location filename="../qml/CatalogPage.qml" line="796" />
       <source>Where “%1” is</source>
       <translation>Dove si trova «%1»</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="779" />
+      <location filename="../qml/CatalogPage.qml" line="797" />
       <source>Close</source>
       <translation>Chiudi</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="783" />
+      <location filename="../qml/CatalogPage.qml" line="801" />
       <source>A copy is the same sound with the same parameters in another library or position. A version has the same name but different parameters.</source>
       <translation>Una copia è lo stesso suono, con gli stessi parametri, in un'altra libreria o posizione. Una versione ha lo stesso nome ma parametri diversi.</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="794" />
+      <location filename="../qml/CatalogPage.qml" line="812" />
       <source>Some copies come from files imported more than once, identical byte for byte</source>
       <translation>Alcune copie vengono da file importati più volte, identici byte per byte</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="825" />
+      <location filename="../qml/CatalogPage.qml" line="843" />
       <source>Clear this filter</source>
       <translation>Azzera questo filtro</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="846" />
+      <location filename="../qml/CatalogPage.qml" line="864" />
       <source>VIEW FILTERS</source>
       <translation>FILTRI DI VISUALIZZAZIONE</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="852" />
+      <location filename="../qml/CatalogPage.qml" line="870" />
       <source>All</source>
       <translation>Tutte</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="854" />
+      <location filename="../qml/CatalogPage.qml" line="872" />
       <source>Adapted</source>
       <translation>Adattati</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="869" />
+      <location filename="../qml/CatalogPage.qml" line="887" />
       <source>or more</source>
       <translation>o più</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="869" />
+      <location filename="../qml/CatalogPage.qml" line="887" />
       <source>any</source>
       <translation>qualsiasi</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="874" />
+      <location filename="../qml/CatalogPage.qml" line="892" />
       <source>Only</source>
       <translation>Solo</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="876" />
+      <location filename="../qml/CatalogPage.qml" line="894" />
       <source>Commented</source>
       <translation>Commentati</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="882" />
+      <location filename="../qml/CatalogPage.qml" line="900" />
       <source>Categories</source>
       <translation>Categorie</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="885" />
-      <location filename="../qml/CatalogPage.qml" line="897" />
+      <location filename="../qml/CatalogPage.qml" line="903" />
+      <location filename="../qml/CatalogPage.qml" line="915" />
       <source>all</source>
       <translation>tutte</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="885" />
+      <location filename="../qml/CatalogPage.qml" line="903" />
       <source>%1 of %2</source>
       <translation>%1 di %2</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="888" />
+      <location filename="../qml/CatalogPage.qml" line="906" />
       <source>Choose…</source>
       <translation>Scegli…</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="897" />
+      <location filename="../qml/CatalogPage.qml" line="915" />
       <source>version of %1</source>
       <translation>versione del %1</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="905" />
+      <location filename="../qml/CatalogPage.qml" line="923" />
       <source>Collection</source>
       <translation>Raccolta</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="914" />
+      <location filename="../qml/CatalogPage.qml" line="932" />
       <source>Search</source>
       <translation>Cerca</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="917" />
+      <location filename="../qml/CatalogPage.qml" line="935" />
       <source>none</source>
       <translation>nessuna</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="970" />
+      <location filename="../qml/CatalogPage.qml" line="988" />
       <source>Remove “%1”?</source>
       <translation>Togliere «%1»?</translation>
     </message>
     <message>
-      <location filename="../qml/CatalogPage.qml" line="972" />
+      <location filename="../qml/CatalogPage.qml" line="990" />
       <source>The library's sounds and documents leave the catalogue and its copy in the archive is deleted, with its previous versions. Its variants stay. The original files in your folders are not touched.</source>
       <translation>Suoni e documenti della libreria escono dal catalogo e la sua copia nell'archivio si cancella, con le versioni precedenti. Le sue varianti restano. I file originali nelle tue cartelle non si toccano.</translation>
     </message>

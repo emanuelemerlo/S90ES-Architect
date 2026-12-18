@@ -7,7 +7,6 @@ Item {
     id: page
     property int current: -1
     property var info: ({})
-    property bool autoAudition: true
 
     property var versions: []
     // Più suoni scelti (ARC-60): Ctrl+clic e Maiusc+clic, Ctrl+A
@@ -40,7 +39,7 @@ Item {
         current = row
         list.currentIndex = row
         refreshInfo()
-        if (autoAudition && midi.online) catalog.auditionLater(row)
+        if (catalog.previewStyle !== "off" && midi.online) catalog.auditionLater(row)
     }
 
     // Dopo un aggiornamento dell'elenco (filtri, versioni aperte) resta scelto lo stesso suono
@@ -283,12 +282,30 @@ Item {
                         contentItem: Text { text: verToggle.text; color: Theme.accent; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                         background: Rectangle { radius: 6; color: verToggle.down ? Theme.borderStrong : verToggle.hovered ? Theme.surface2 : "transparent"; border.color: Theme.borderStrong }
                     }
-                    Check {
-                        text: qsTr("Play the selected sound")
-                        checked: page.autoAudition; onToggled: page.autoAudition = checked
+                    // Anteprima alla scelta di un suono (18/12/2026): passa al modo Voice, manda il suono
+                    // e, se scelta, suona una frase. La scelta si ricorda e vale anche per «Ascolta».
+                    Text { text: qsTr("Preview"); color: Theme.textDim; font.pixelSize: 12 }
+                    ComboBox {
+                        id: previewBox
+                        implicitHeight: 28; implicitWidth: 190
                         enabled: midi.online
-                        ToolTip.visible: hovered
-                        ToolTip.text: midi.online ? qsTr("Selecting a sound sends it to the instrument's edit buffer; nothing is stored") : midi.offlineReason
+                        textRole: "text"; valueRole: "value"
+                        model: [
+                            { value: "off", text: qsTr("Off") },
+                            { value: "send", text: qsTr("Send only (you play)") },
+                            { value: "category", text: qsTr("By category") },
+                            { value: "slow", text: qsTr("Slow scale") },
+                            { value: "fast", text: qsTr("Fast scale") },
+                            { value: "chords", text: qsTr("Chords") },
+                            { value: "all", text: qsTr("All three") }
+                        ]
+                        Component.onCompleted: currentIndex = Math.max(0, indexOfValue(catalog.previewStyle))
+                        onActivated: catalog.previewStyle = currentValue
+                        contentItem: Text { leftPadding: 10; text: previewBox.displayText; color: Theme.text; font.pixelSize: 12; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
+                        background: Rectangle { radius: 6; color: Theme.surface2; border.color: previewBox.activeFocus ? Theme.accent : Theme.borderStrong }
+                        Accessible.name: qsTr("Preview")
+                        ToolTip.visible: hovered; ToolTip.delay: 500
+                        ToolTip.text: midi.online ? qsTr("When you choose a sound it goes to the instrument (in Voice mode, without storing anything). With a phrase chosen the app also plays it: you only listen.") : midi.offlineReason
                     }
                 }
                 // Azioni sui suoni scelti (ARC-60)
@@ -382,6 +399,7 @@ Item {
                     highlightMoveDuration: 0
                     ScrollBar.vertical: ScrollBar { }
                     onCurrentIndexChanged: if (currentIndex !== page.current && currentIndex >= 0) page.pick(currentIndex)
+                    Keys.onSpacePressed: if (page.current >= 0 && midi.online) catalog.audition(page.current, true)  // riascolta
                     Keys.onRightPressed: if (currentItem && currentItem.head && !currentItem.expanded) catalog.toggleVersions(currentIndex)
                     Keys.onLeftPressed: if (currentItem && currentItem.head && currentItem.expanded) catalog.toggleVersions(currentIndex)
                     Keys.onPressed: function(e) { if (e.matches(StandardKey.SelectAll)) { page.selectAll(); e.accepted = true } }
