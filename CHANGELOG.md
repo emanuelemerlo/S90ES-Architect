@@ -4,6 +4,9 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 ## Unreleased
 
+- Fixed: while the MIDI Player was playing, sounds chosen in the catalogue (and other sends to the edit buffer) were refused ("The MIDI player is playing"); now they go out between the song's events. Writes to memory still wait for Stop.
+- Fixed: the first sound chosen in the catalogue right after the switch to Voice mode could be lost ("Another transfer is in progress"); it is now sent once the instrument has been read.
+
 - Sound catalogue: **Try in the Multi**. With the instrument in MULTI, the chosen sound goes to a part of the Multi, also while a song plays in the MIDI Player, without writing to memory (EDIT PART SELECT and the voice edit buffer, verified on the S90 ES with developer test F4). **Keep this sound…** writes it to a USER position and assigns it to the part; **Back to the sound before** restores the Multi. Normal voices only.
 - Developer tests: F4 "Sound into a Multi part".
 

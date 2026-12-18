@@ -2038,4 +2038,5 @@ IT = {
     "Back to the sound before": "Torna al suono di prima",
     "Sends the Multi back as it was before the tries": "Rimanda il Multi com'era prima delle prove",
     "Then part %1 of the Multi uses it.": "Poi la parte %1 del Multi la usa.",
+    "Stop the song to write the sound to the instrument's memory": "Ferma il brano per scrivere il suono nella memoria dello strumento",
 }

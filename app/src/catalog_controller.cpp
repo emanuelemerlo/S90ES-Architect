@@ -1516,7 +1516,18 @@ void CatalogController::audition(int row, bool phrase) {
     sentKey_.clear();
     if (midi_->instrumentMode() != QLatin1String("VOICE")) {
         midi_->modeChange(QStringLiteral("VOICE"));
-        QTimer::singleShot(250, this, send);
+        // Dopo il cambio di modo l'app rilegge lo strumento: si manda il suono quando ha finito
+        // (log del 18/12/2026: «Another transfer is in progress» e il primo suono perso)
+        auto tries = std::make_shared<int>(0);
+        auto attempt = std::make_shared<std::function<void()>>();
+        *attempt = [this, send, tries, w = std::weak_ptr<std::function<void()>>(attempt)] {
+            if (midi_->transferBusy() && ++*tries < 40) {
+                if (auto a = w.lock()) QTimer::singleShot(100, this, [a] { (*a)(); });
+                return;
+            }
+            send();
+        };
+        QTimer::singleShot(250, this, [attempt] { (*attempt)(); });
     } else {
         send();
     }

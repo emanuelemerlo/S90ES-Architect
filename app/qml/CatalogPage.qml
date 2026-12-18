@@ -381,8 +381,10 @@ Item {
                     PartBtn {
                         visible: catalog.partTried !== "" && page.current >= 0
                         text: qsTr("Keep this sound…"); accent: true
+                        enabled: player.state !== "playing"
                         onClicked: { storeDialog.keepPart = catalog.partTarget; storeDialog.openFor(page.current, page.info.name) }
-                        ToolTip.text: qsTr("Writes the sound to a USER position and the part uses it")
+                        ToolTip.text: player.state === "playing" ? qsTr("Stop the song to write the sound to the instrument's memory")
+                                                                 : qsTr("Writes the sound to a USER position and the part uses it")
                     }
                     PartBtn {
                         visible: catalog.partTried !== ""

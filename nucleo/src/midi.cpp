@@ -454,7 +454,9 @@ Message Service::probe_edit_buffer(PatchKind k, PatchCallback cb, Clock now) {
 
 Message Service::send_edit_buffer(const Patch& p, DoneCallback cb, Clock now) {
     if (auto e = precheck(false, false); !e.empty()) return e;
-    if (playback_) return msg("midi.playback");
+    // Anche durante la riproduzione del MIDI Player (18/12/2026): è il modo di provare un suono su una
+    // parte mentre suona il brano. Il trasporto invia un messaggio intero alla volta, tra un evento e
+    // l'altro del brano; restano escluse letture e scritture in memoria.
     if (job_ && defer_done(cb, [this, p](DoneCallback c, Clock t) { return send_edit_buffer(p, std::move(c), t); }))
         return {};
     if (job_) return msg("midi.busy");
