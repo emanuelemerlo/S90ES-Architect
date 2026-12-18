@@ -199,6 +199,7 @@ public:
     Q_INVOKABLE void cancel();
     Q_INVOKABLE void removePackage(int id);
     // Versioni di una libreria (ARC-81)
+    Q_INVOKABLE void previewAgain(int row);
     Q_INVOKABLE void setVersionMode(int index, const QString& mode, const QString& variant = {});
     Q_INVOKABLE QVariantList packageVersions(int id) const;
     Q_INVOKABLE void makeVersionCurrent(int id);
@@ -291,6 +292,8 @@ private:
     void loadAtStart(const QString& dir, const QString& def, bool chosen);
     bool loading_ = false;
     QString previewStyle_;
+    std::string sentKey_;    // suono già nell'edit buffer
+    QString sentCategory_;
     QString loadingRoot_;
     void rekey();
     QString versionDiff(int refSound, int otherSound) const;

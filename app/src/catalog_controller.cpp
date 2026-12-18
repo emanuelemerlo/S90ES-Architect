@@ -1473,17 +1473,35 @@ void CatalogController::audition(int row, bool phrase) {
     // (18/12/2026); un attimo di pausa perché il cambio di modo ricarica l'edit buffer della voce.
     const QString style = previewStyle_;
     const QString name = q(s.name);
-    auto send = [this, v = *v, name, cat, phrase, style] {
-        auto e = midi_->sendEditBuffer(v, name, phrase ? std::function<void()>([this, cat, style] { phrase_->play(cat, style); })
-                                                       : std::function<void()>());
+    auto send = [this, v = *v, name, cat, phrase, style, key = s.key] {
+        auto e = midi_->sendEditBuffer(v, name, std::function<void()>([this, cat, style, phrase, key] {
+            sentKey_ = key;  // ora nell'edit buffer: cambiando anteprima basta rifare la frase
+            sentCategory_ = cat;
+            if (phrase) phrase_->play(cat, style);
+        }));
         if (!e.isEmpty()) emit message(e);
     };
+    sentKey_.clear();
     if (midi_->instrumentMode() != QLatin1String("VOICE")) {
         midi_->modeChange(QStringLiteral("VOICE"));
         QTimer::singleShot(250, this, send);
     } else {
         send();
     }
+}
+
+// Cambio del tipo d'anteprima (18/12/2026): la frase in corso si ferma e riparte quella nuova; se il
+// suono è già nell'edit buffer non si rimanda
+void CatalogController::previewAgain(int row) {
+    phrase_->stop();
+    if (row < 0 || !midi_->online() || previewStyle_ == QLatin1String("off")) return;
+    const bool phrase = previewStyle_ != QLatin1String("send");
+    const int i = model_.soundAt(row);
+    if (i >= 0 && !sentKey_.empty() && cat_.sounds()[std::size_t(i)].key == sentKey_) {
+        if (phrase) phrase_->play(sentCategory_, previewStyle_);
+        return;
+    }
+    audition(row, phrase);
 }
 
 void CatalogController::setPreviewStyle(const QString& st) {

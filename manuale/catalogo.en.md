@@ -61,12 +61,12 @@ The **Preview**, above the list, decides what happens when you choose a sound. T
 | **Off** | Nothing: choosing a sound sends nothing to the instrument. |
 | **Send only (you play)** | The sound goes to the instrument and you try it on the keyboard. |
 | **By category** | The app plays the phrase suited to the category, like **Listen**. |
-| **Slow scale** | A legato scale over two bars: for attack, tone and release. |
-| **Fast scale** | Two octaves up and down in sixteenths: for the response on fast notes. |
+| **Slow scale** | A few legato notes with the last one held, about 3 seconds: for attack, tone and release. |
+| **Fast scale** | One octave up and down in sixteenths, about 2 seconds: for the response on fast notes. |
 | **Chords** | C, A minor, F, G and C again: for pads, strings and layers. |
 | **All three** | The three phrases one after the other. |
 
-With a phrase chosen you just move through the list with the arrows and listen, without touching the instrument; the **space bar** plays it again. Basses play two octaves lower, with only the root in the chords; drum kits always play their rhythm. The choice is kept for next time.
+With a phrase chosen you just move through the list with the arrows and listen, without touching the instrument; **Listen** or the **space bar** play it again without sending the sound again. Changing the preview while a phrase is playing starts the new one at once. Basses play two octaves lower, with only the root in the chords; drum kits always play their rhythm. The choice is kept for next time.
 
 In the details panel of the chosen sound:
 

@@ -8,6 +8,7 @@
 #include <QString>
 #include <QTimer>
 
+#include <map>
 #include <set>
 #include <vector>
 
@@ -44,5 +45,5 @@ private:
     QElapsedTimer clock_;
     std::vector<Event> events_;
     std::size_t next_ = 0;
-    std::set<int> held_;
+    std::map<int, int> held_;  // nota -> Note On ancora da spegnere
 };

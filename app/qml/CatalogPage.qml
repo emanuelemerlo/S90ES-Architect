@@ -41,6 +41,14 @@ Item {
         refreshInfo()
         if (catalog.previewStyle !== "off" && midi.online) catalog.auditionLater(row)
     }
+    // Ascolta e barra spaziatrice: la frase scelta nell'Anteprima, senza rimandare il suono se è già
+    // nell'edit buffer; con l'anteprima spenta o «solo invio» la frase della categoria
+    function listen() {
+        if (page.current < 0 || !midi.online) return
+        var s = catalog.previewStyle
+        if (s === "off" || s === "send") catalog.audition(page.current, true)
+        else catalog.previewAgain(page.current)
+    }
 
     // Dopo un aggiornamento dell'elenco (filtri, versioni aperte) resta scelto lo stesso suono
     Connections {
@@ -300,7 +308,7 @@ Item {
                             { value: "all", text: qsTr("All three") }
                         ]
                         Component.onCompleted: currentIndex = Math.max(0, indexOfValue(catalog.previewStyle))
-                        onActivated: catalog.previewStyle = currentValue
+                        onActivated: { catalog.previewStyle = currentValue; catalog.previewAgain(page.current) }
                         contentItem: Text { leftPadding: 10; text: previewBox.displayText; color: Theme.text; font.pixelSize: 12; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
                         background: Rectangle { radius: 6; color: Theme.surface2; border.color: previewBox.activeFocus ? Theme.accent : Theme.borderStrong }
                         Accessible.name: qsTr("Preview")
@@ -399,7 +407,7 @@ Item {
                     highlightMoveDuration: 0
                     ScrollBar.vertical: ScrollBar { }
                     onCurrentIndexChanged: if (currentIndex !== page.current && currentIndex >= 0) page.pick(currentIndex)
-                    Keys.onSpacePressed: if (page.current >= 0 && midi.online) catalog.audition(page.current, true)  // riascolta
+                    Keys.onSpacePressed: page.listen()  // riascolta
                     Keys.onRightPressed: if (currentItem && currentItem.head && !currentItem.expanded) catalog.toggleVersions(currentIndex)
                     Keys.onLeftPressed: if (currentItem && currentItem.head && currentItem.expanded) catalog.toggleVersions(currentIndex)
                     Keys.onPressed: function(e) { if (e.matches(StandardKey.SelectAll)) { page.selectAll(); e.accepted = true } }
@@ -558,7 +566,7 @@ Item {
                         spacing: 8
                         Btn {
                             text: qsTr("Listen"); enabled: midi.online
-                            onClicked: catalog.audition(page.current, true)
+                            onClicked: page.listen()
                             ToolTip.visible: hovered; ToolTip.text: midi.online ? qsTr("Puts the sound in the edit buffer (nothing is stored) and plays a short phrase suited to its category") : midi.offlineReason
                         }
                         Btn {

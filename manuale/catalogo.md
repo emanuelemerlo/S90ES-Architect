@@ -61,12 +61,12 @@ L'**Anteprima**, sopra l'elenco, decide che cosa succede quando scegli un suono.
 | **Spenta** | Nulla: scegliere un suono non manda niente allo strumento. |
 | **Solo invio (suoni tu)** | Il suono va allo strumento e lo provi sulla tastiera. |
 | **Per categoria** | L'app suona la frase adatta alla categoria, come **Ascolta**. |
-| **Scala lenta** | Una scala legata di due battute: per attacco, timbro e coda. |
-| **Scala veloce** | Due ottave su e giù in semicrome: per la risposta sulle note rapide. |
+| **Scala lenta** | Poche note legate e l'ultima tenuta, circa 3 secondi: per attacco, timbro e coda. |
+| **Scala veloce** | Un'ottava su e giù in semicrome, circa 2 secondi: per la risposta sulle note rapide. |
 | **Accordi** | Do, La minore, Fa, Sol e di nuovo Do: per pad, archi e strati. |
 | **Tutte e tre** | Le tre frasi di seguito. |
 
-Con una frase scelta basta scorrere l'elenco con le frecce e ascoltare, senza toccare lo strumento; la **barra spaziatrice** la fa risentire. I bassi suonano due ottave sotto e negli accordi solo la fondamentale; i drum kit suonano sempre il loro ritmo. La scelta resta per le volte successive.
+Con una frase scelta basta scorrere l'elenco con le frecce e ascoltare, senza toccare lo strumento; **Ascolta** o la **barra spaziatrice** la fanno risentire senza rimandare il suono. Cambiando anteprima mentre una frase suona, riparte subito quella nuova. I bassi suonano due ottave sotto e negli accordi solo la fondamentale; i drum kit suonano sempre il loro ritmo. La scelta resta per le volte successive.
 
 Nel pannello dei dettagli del suono scelto:
 

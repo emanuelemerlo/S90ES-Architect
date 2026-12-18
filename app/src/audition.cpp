@@ -2,6 +2,8 @@
 
 #include "midi_controller.hpp"
 
+#include <QCoreApplication>
+
 #include <algorithm>
 
 namespace {
@@ -9,15 +11,13 @@ namespace {
 using Note = Audition::Note;
 
 // «Inno alla gioia» (Beethoven, pubblico dominio): prima frase, semiminima = q ms
+// Accorciata il 18/12/2026: la prima metà della frase, chiusa sulla tonica (otto semiminime)
 std::vector<Note> ode(int base, int q, int vel, bool legato) {
-    const int m[] = {4, 4, 5, 7, 7, 5, 4, 2, 0, 0, 2, 4, 4, 2, 2};
-    const int len[] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2};
+    const int m[] = {4, 4, 5, 7, 7, 5, 4, 2, 0};
     std::vector<Note> out;
     int t = 0;
     for (std::size_t i = 0; i < std::size(m); ++i) {
-        int d = len[i] * q;
-        if (i == 12) d = q * 3 / 2;          // E puntata
-        if (i == 13) d = q / 2;              // D croma
+        const int d = i + 1 == std::size(m) ? 2 * q : q;
         out.push_back({t, base + m[i], legato ? d + 15 : d * 9 / 10, vel});
         t += d;
     }
@@ -37,15 +37,15 @@ std::vector<Note> Audition::phrase(const QString& c) {
     // Pianoforte, tastiere, percussioni cromatiche: melodia con il basso a ogni battuta
     if (c == "Ap" || c == "Kb" || c == "Cp") {
         v = ode(64, q, 88, false);
-        for (auto [bar, root] : {std::pair{0, 48}, {1, 43}, {2, 48}, {3, 43}}) chord(v, bar * 4 * q, {root, root + 7, root + 12}, 4 * q - 40, 70);
+        for (auto [bar, root] : {std::pair{0, 48}, {1, 43}, {2, 48}}) chord(v, bar * 4 * q, {root, root + 7, root + 12}, bar == 2 ? 2 * q : 4 * q - 40, 70);
         return v;
     }
     // Organo: melodia con gli accordi tenuti
     if (c == "Or") {
         v = ode(72, q, 90, true);
-        chord(v, 0, {55, 60, 64}, 8 * q, 78);
-        chord(v, 8 * q, {55, 59, 62}, 4 * q, 78);
-        chord(v, 12 * q, {55, 60, 64}, 4 * q + 400, 78);
+        chord(v, 0, {55, 60, 64}, 4 * q, 78);
+        chord(v, 4 * q, {55, 59, 62}, 4 * q, 78);
+        chord(v, 8 * q, {55, 60, 64}, 2 * q + 300, 78);
         return v;
     }
     // Chitarra: accordi arpeggiati dal basso (Do, La minore, Fa, Sol)
@@ -58,10 +58,10 @@ std::vector<Note> Audition::phrase(const QString& c) {
     }
     // Basso: un giro di due battute in crome
     if (c == "Ba") {
-        const int line[] = {36, 36, 43, 36, 45, 43, 40, 43, 41, 41, 48, 41, 43, 43, 47, 43, 36};
+        const int line[] = {36, 36, 43, 36, 41, 41, 43, 47, 36};
         int t = 0;
-        for (int n : line) { v.push_back({t, n, 260, 96}); t += 300; }
-        v.back().length = 1200;
+        for (int n : line) { v.push_back({t, n, 260, 96}); t += 300; }  // una battuta e la tonica
+        v.back().length = 900;
         return v;
     }
     // Archi, ottoni, ance, cori: accordi lunghi con la voce in alto che si muove
@@ -93,30 +93,30 @@ std::vector<Note> Audition::phrase(const QString& c) {
     if (c == "Dr") {
         const int e = 273;  // croma
         v.push_back({0, 49, 900, 100});
-        for (int i = 0; i < 16; ++i) {
+        for (int i = 0; i < 8; ++i) {
             v.push_back({i * e, 42, 120, i % 2 ? 70 : 90});
             if (i % 4 == 0) v.push_back({i * e, 36, 150, 110});
             if (i % 4 == 2) v.push_back({i * e, 38, 150, 105});
         }
-        v.push_back({16 * e, 36, 300, 115});
-        v.push_back({16 * e, 49, 1200, 110});
+        v.push_back({8 * e, 36, 300, 115});
+        v.push_back({8 * e, 49, 1200, 110});
         return v;
     }
     // Effetti sonori e Musical FX: una nota lunga in mezzo e una in basso
     if (c == "Se" || c == "Me") {
-        v.push_back({0, 60, 3000, 100});
-        v.push_back({3300, 48, 2500, 100});
+        v.push_back({0, 60, 2200, 100});
+        v.push_back({2400, 48, 1800, 100});
         return v;
     }
     // Performance, multi, master: basso, accordo e melodia insieme, per sentire strati e divisioni
     if (c == "perf") {
         v = ode(76, q, 90, false);
-        chord(v, 0, {36}, 8 * q, 96);
+        chord(v, 0, {36}, 4 * q, 96);
         chord(v, 0, {60, 64, 67}, 4 * q, 80);
+        chord(v, 4 * q, {31}, 4 * q, 96);
         chord(v, 4 * q, {59, 62, 67}, 4 * q, 80);
-        chord(v, 8 * q, {31}, 8 * q, 96);
-        chord(v, 8 * q, {60, 64, 67}, 4 * q, 80);
-        chord(v, 12 * q, {59, 62, 67}, 4 * q + 300, 80);
+        chord(v, 8 * q, {36}, 2 * q + 300, 96);
+        chord(v, 8 * q, {60, 64, 67}, 2 * q + 300, 80);
         return v;
     }
     // Categoria sconosciuta: arpeggio e accordo
@@ -131,19 +131,19 @@ std::vector<Note> Audition::preview(const QString& style, const QString& c) {
     const bool bass = c == "Ba";
     const int shift = bass ? -24 : 0;
     std::vector<Note> v;
-    auto slow = [&](int t0) {  // due battute a 100 bpm, legato
-        const int q = 600;
-        const int m[] = {60, 62, 64, 65, 67, 69, 71, 72};
-        for (int i = 0; i < 8; ++i) v.push_back({t0 + i * q, m[i] + shift, i == 7 ? 1400 : q - 20, 88});
-        return t0 + 7 * q + 1400;
+    auto slow = [&](int t0) {  // cinque note legate e la tonica tenuta (circa 3 s)
+        const int q = 480;
+        const int m[] = {60, 62, 64, 67, 69, 72};
+        for (int i = 0; i < 6; ++i) v.push_back({t0 + i * q, m[i] + shift, i == 5 ? 1000 : q - 20, 88});
+        return t0 + 5 * q + 1000;
     };
-    auto fast = [&](int t0) {  // semicrome a 120 bpm, due ottave su e giù
-        const int d = 125;
-        const int up[] = {0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19, 21, 23, 24};
+    auto fast = [&](int t0) {  // semicrome, un'ottava su e giù (circa 2 s)
+        const int d = 115;
+        const int up[] = {0, 2, 4, 5, 7, 9, 11, 12};
         int t = t0;
         for (int x : up) { v.push_back({t, 60 + x + shift, d - 15, 92}); t += d; }
-        for (int i = int(std::size(up)) - 2; i >= 0; --i) { v.push_back({t, 60 + up[i] + shift, i ? d - 15 : 900, i ? 84 : 92}); t += d; }
-        return t - d + 900;
+        for (int i = int(std::size(up)) - 2; i >= 0; --i) { v.push_back({t, 60 + up[i] + shift, i ? d - 15 : 700, i ? 84 : 92}); t += d; }
+        return t - d + 700;
     };
     auto chords = [&](int t0) {  // Do, La minore, Fa, Sol: mezza battuta ciascuno a 100 bpm
         const int d = 1200;
@@ -180,6 +180,8 @@ Audition::Audition(MidiController* midi, QObject* parent) : QObject(parent), mid
     timer_.setTimerType(Qt::PreciseTimer);
     timer_.setInterval(5);
     connect(&timer_, &QTimer::timeout, this, &Audition::step);
+    // Chiudendo l'app a metà frase le note accese si spengono
+    connect(qApp, &QCoreApplication::aboutToQuit, this, &Audition::stop);
 }
 
 void Audition::play(const QString& category) {
@@ -208,8 +210,20 @@ void Audition::step() {
     const qint64 now = clock_.elapsed();
     while (next_ < events_.size() && events_[next_].at <= now) {
         const auto& e = events_[next_++];
-        if (e.velocity > 0) { midi_->noteOn(e.note, e.velocity); held_.insert(e.note); }
-        else if (held_.count(e.note)) { midi_->noteOff(e.note); held_.erase(e.note); }
+        // Una nota che riparte prima di spegnersi (melodie legate, accordi che si toccano) si spegne
+        // prima di riaccendersi, e il suo Note Off parte solo con l'ultima: con due Note On e un
+        // solo Note Off lo strumento teneva accesa una voce (18/12/2026)
+        if (e.velocity > 0) {
+            int& n = held_[e.note];
+            if (n > 0) midi_->noteOff(e.note);
+            midi_->noteOn(e.note, e.velocity);
+            ++n;
+        } else if (auto it = held_.find(e.note); it != held_.end()) {
+            if (--it->second <= 0) {
+                midi_->noteOff(e.note);
+                held_.erase(it);
+            }
+        }
     }
     if (next_ >= events_.size()) { timer_.stop(); emit playingChanged(); }
 }
@@ -217,7 +231,7 @@ void Audition::step() {
 void Audition::stop() {
     const bool was = timer_.isActive();
     timer_.stop();
-    for (int n : held_) midi_->noteOff(n);
+    for (const auto& [n, count] : held_) midi_->noteOff(n);
     held_.clear();
     events_.clear();
     next_ = 0;
