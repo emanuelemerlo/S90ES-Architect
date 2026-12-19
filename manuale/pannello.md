@@ -112,12 +112,15 @@ Premendo [EDIT] il display mostra subito il primo parametro della pagina, con il
 | --- | --- |
 | [EDIT] | Entra ed esce dal modo EDIT. Se l'editor è vuoto e lo strumento è collegato, legge il suono dallo strumento. Con il suono modificato, fa da [COMPARE] come sullo strumento. |
 | [EXIT] | Spegne COMPARE, poi esce da EDIT. |
-| [F1]–[F6] | Pagine (Common, oppure Element, tasto o parte). |
+| [F1]–[F6] | Pagine (Common, oppure Element, tasto o parte): i titoli sono nella riga in basso del display. |
 | [SF1]–[SF5] | Primo parametro del gruppo 1–5 della pagina. |
+| [INFORMATION] | Il display spiega il parametro scelto: intervallo, valore predefinito, valore prima delle modifiche e descrizione. Qualsiasi altro tasto torna alla pagina. |
 | Cursori | Parametro precedente o successivo. |
 | Data dial, [INC/YES] [DEC/NO] | Cambiano il parametro scelto. |
 | [COMMON] e Number 9–12 | Livello Common o Element, parte, zona 1–4. |
 | [STORE] | Apre lo Store dell'editor. |
+
+Fuori dal modo EDIT [F1]–[F6], [SF1]–[SF5] e [INFORMATION] non entrano in EDIT da soli: la riga in basso dell'app dice a cosa servono. Sullo strumento, in VOICE, [SF1]–[SF5] scelgono i tipi di arpeggio ARP1–ARP5: nell'app non c'è ancora.
 
 Fuori dal modo EDIT, scegliere un programma dal pannello fa rileggere all'editor il suono dallo strumento, se quello aperto non ha modifiche.
 

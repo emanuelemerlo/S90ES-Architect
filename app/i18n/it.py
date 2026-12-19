@@ -2051,4 +2051,11 @@ IT = {
     "Now on the part: “%1”. Choose another sound, keep this one or go back to the sound before.": "Ora sulla parte: «%1». Scegli un altro suono, tieni questo o torna al suono di prima.",
     "Choose a sound in the list: it plays on this channel of the song, without storing anything. The instrument switches to MULTI if needed. Normal voices only.": "Scegli un suono nell'elenco: suona su questo canale del brano, senza memorizzare niente. Se serve lo strumento passa a MULTI. Solo voci normali.",
     "TRACK SELECT: channel %1 is used in MULTI. In %2 the instrument listens only to its basic channel, so the app's keyboard stays on channel %3.": "TRACK SELECT: il canale %1 vale in MULTI. In %2 lo strumento ascolta solo il suo canale di base, quindi la tastiera dell'app resta sul canale %3.",
+    "%1: in EDIT it chooses the page; the page titles appear at the bottom of the display. Press EDIT to start.": "%1: in EDIT sceglie la pagina; i titoli delle pagine compaiono in basso nel display. Premi EDIT per cominciare.",
+    "%1: in EDIT it chooses the group of parameters on the page. On the instrument, outside EDIT, it chooses arpeggio type ARP%2: not in the app yet.": "%1: in EDIT sceglie il gruppo di parametri della pagina. Sullo strumento, fuori da EDIT, sceglie il tipo di arpeggio ARP%2: nell'app non c'è ancora.",
+    "INFORMATION: in EDIT the display explains the chosen parameter (range, default value, description).": "INFORMATION: in EDIT il display spiega il parametro scelto (intervallo, valore predefinito, descrizione).",
+    "INFORMATION: choose a parameter with the cursor buttons first": "INFORMATION: prima scegli un parametro con i tasti cursore",
+    "%1 to %2": "da %1 a %2",
+    "before %1": "prima %1",
+    "No description for this parameter yet.": "Ancora nessuna descrizione per questo parametro.",
 }

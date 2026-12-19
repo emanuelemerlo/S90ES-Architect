@@ -4,6 +4,7 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 ## Unreleased
 
+- Panel: in EDIT, [INFORMATION] shows on the display the explanation of the chosen parameter (range, default value, value before the changes, description); any other button goes back to the page. Outside EDIT, [F1]–[F6], [SF1]–[SF5] and [INFORMATION] say what they are for instead of a generic message, and do not enter EDIT by themselves.
 - Panel: the pitch bend and modulation wheels look like the instrument's: slightly rough, with the smooth half-moon notch that shows their position (in the middle for pitch bend, towards the player for modulation at zero) and turns with the wheel.
 
 ## 1.0.0-rc.1 — 18 December 2026

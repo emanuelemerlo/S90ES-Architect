@@ -50,6 +50,11 @@ Item {
                                 : mode === "VOICE" ? (presets.isDrum(bank) ? drumEditor : voiceEditor) : null
     readonly property var ef: editor ? editor.editFocus : ({})
     onEditorChanged: editing = false
+    // INFORMATION in EDIT: il display spiega il parametro scelto; qualsiasi altro tasto lo chiude
+    property bool info: false
+    onEditingChanged: info = false
+    readonly property var paramInfo: { if (!info || !editor) return ({}); editor.revision; editor.selected
+        return editor.selected ? editor.paramInfo(editor.selected, editor.instanceIndex, appSettings.effectiveLanguage) : ({}) }
     property var sliders: ({ "PAN/SEND": [64, 0, 0, 64], "TONE": [64, 64, 64, 64], "ASSIGN": [64, 64, 64, 64],
                              "ARP FX": [64, 64, 64, 64], "MEF": [64, 64, 64, 64], "EQ": [64, 64, 64, 64], "VOLUME": [100, 100, 100, 100] })
     property int slidersVersion: 0
@@ -349,6 +354,7 @@ Item {
     function act(a, title) {
         if (a === "") { say(title); return }
         var p = a.split(/[:#]/)
+        if (a !== "app:INFORMATION") info = false
         if (editAct(a, p)) return
         if (p[0] === "group" && a.indexOf("group:") === 0) {
             // Ogni tasto sceglie il suo gruppo; ASSIGN e MEF (i due tasti insieme) dalla scritta tra i tasti
@@ -438,6 +444,14 @@ Item {
             say(qsTr("%1: works in EDIT mode, press EDIT").arg(qsTr("Cursor")))
         } else if (a === "app:CATEGORY SEARCH") {
             categorySearchRequested(presets.name(bank, program).substring(0, 2))
+        } else if (/^app:F[1-6]$/.test(a)) {
+            // Fuori da EDIT i tasti F non fanno niente sullo strumento: si spiega a cosa servono, senza
+            // entrare in EDIT da soli (un clic per sbaglio non deve cambiare modo, 19/12/2026)
+            say(qsTr("%1: in EDIT it chooses the page; the page titles appear at the bottom of the display. Press EDIT to start.").arg(p[1]))
+        } else if (/^app:SF[1-5]$/.test(a)) {
+            say(qsTr("%1: in EDIT it chooses the group of parameters on the page. On the instrument, outside EDIT, it chooses arpeggio type ARP%2: not in the app yet.").arg(p[1]).arg(p[1].substr(2)))
+        } else if (a === "app:INFORMATION") {
+            say(qsTr("INFORMATION: in EDIT the display explains the chosen parameter (range, default value, description)."))
         } else if (p[0] === "app") {
             say(editor ? qsTr("%1: works in EDIT mode, press EDIT").arg(p[1])
                        : qsTr("%1: works in EDIT mode, with a patch of this mode").arg(p[1]))
@@ -472,6 +486,11 @@ Item {
         if (!editing || !editor) return false
         if (a === "app:EXIT") { if (editor.comparing) editor.compare(false); else editing = false; return true }
         if (a === "app:ENTER") return true
+        if (a === "app:INFORMATION") {
+            info = !info && editor.selected !== ""
+            if (!info && editor.selected === "") say(qsTr("INFORMATION: choose a parameter with the cursor buttons first"))
+            return true
+        }
         if (/^app:F[1-6]$/.test(a)) { editor.selectPageAt(Number(a.substr(5)) - 1); return true }
         if (/^app:SF[1-5]$/.test(a)) { editor.selectGroupAt(Number(a.substr(6)) - 1); return true }
         if (p[0] === "cursor") { editor.moveSelection(Number(p[1])); return true }
@@ -679,8 +698,41 @@ Item {
         Accessible.name: qsTr("Display: %1").arg((presets.revision, presets.name(root.bank, root.program)))
         readonly property real cq: root.width / 100
         // Modo EDIT: pagina, parametro scelto e titoli di F1-F6, come sullo strumento
+        // INFORMATION: spiegazione del parametro scelto al posto della pagina
         Column {
-            visible: root.editing && root.editor !== null
+            visible: root.editing && root.info && root.paramInfo.name !== undefined
+            anchors.fill: parent; anchors.leftMargin: 0.35 * lcd.cq; anchors.rightMargin: 0.35 * lcd.cq; anchors.topMargin: 0.1 * lcd.cq
+            spacing: 0.1 * lcd.cq
+            readonly property var pi: root.paramInfo
+            Item {
+                width: parent.width; height: 0.8 * lcd.cq
+                Rectangle { color: Theme.panelLcdText; width: it.implicitWidth + 0.4 * lcd.cq; height: parent.height
+                    Text { id: it; anchors.centerIn: parent; text: "INFORMATION"; color: Theme.panelLcd; font.family: "VT323"; font.pixelSize: 0.8 * lcd.cq } }
+                Text { x: it.implicitWidth + 0.9 * lcd.cq; width: parent.width - x; elide: Text.ElideRight
+                    text: parent.parent.pi.section || ""; color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 0.8 * lcd.cq }
+            }
+            Text {
+                width: parent.width; elide: Text.ElideRight
+                readonly property var pi: parent.pi
+                text: (pi.name || "") + "  " + (pi.text || "")
+                color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 1.1 * lcd.cq
+            }
+            Text {
+                width: parent.width; elide: Text.ElideRight
+                readonly property var pi: parent.pi
+                text: qsTr("%1 to %2").arg(pi.minText || "").arg(pi.maxText || "")
+                      + (pi.defaultText !== undefined ? "  ·  " + qsTr("default %1").arg(pi.defaultText) : "")
+                      + (pi.originalText !== undefined ? "  ·  " + qsTr("before %1").arg(pi.originalText) : "")
+                color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 0.75 * lcd.cq
+            }
+            Text {
+                width: parent.width; wrapMode: Text.Wrap; maximumLineCount: 3; elide: Text.ElideRight
+                text: parent.pi.description || qsTr("No description for this parameter yet.")
+                color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 0.72 * lcd.cq; lineHeight: 0.9
+            }
+        }
+        Column {
+            visible: root.editing && root.editor !== null && !(root.info && root.paramInfo.name !== undefined)
             anchors.fill: parent; anchors.leftMargin: 0.35 * lcd.cq; anchors.rightMargin: 0.35 * lcd.cq; anchors.topMargin: 0.1 * lcd.cq
             spacing: 0
             Item {

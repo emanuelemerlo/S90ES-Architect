@@ -684,6 +684,7 @@ ApplicationWindow {
                 panel.act("app:EDIT", "EDIT"); panel.act("number#8", ""); panel.act("app:F3", "")
                 panel.act("cursor:1", ""); panel.act("cursor:1", ""); panel.act("inc", ""); panel.act("inc", "")
                 if (t[2] === "editor") pages.currentIndex = pages.tabEditor
+                if (t[2] === "info") panel.act("app:INFORMATION", "INFORMATION")
             }
                         if (t[0] === "drum-new") { drumEditor.newVoice(); pages.currentIndex = pages.tabEditor; editorStack.currentIndex = 1 }
             if (t[0] === "master-new" || t[0] === "multi-new" || t[0] === "voice-new") {

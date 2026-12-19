@@ -112,12 +112,15 @@ When you press [EDIT] the display at once shows the first parameter of the page,
 | --- | --- |
 | [EDIT] | Enters and leaves EDIT mode. If the editor is empty and the instrument is connected, it reads the sound from the instrument. With the sound changed, it works as [COMPARE] as on the instrument. |
 | [EXIT] | Turns COMPARE off, then leaves EDIT. |
-| [F1]–[F6] | Pages (Common, or Element, key or part). |
+| [F1]–[F6] | Pages (Common, or Element, key or part): the titles are in the bottom row of the display. |
 | [SF1]–[SF5] | First parameter of group 1–5 of the page. |
+| [INFORMATION] | The display explains the chosen parameter: range, default value, value before the changes and description. Any other button goes back to the page. |
 | Cursor | Previous or next parameter. |
 | Data dial, [INC/YES] [DEC/NO] | Change the chosen parameter. |
 | [COMMON] and Number 9–12 | Common or Element level, part, zone 1–4. |
 | [STORE] | Opens the editor's Store. |
+
+Outside EDIT mode [F1]–[F6], [SF1]–[SF5] and [INFORMATION] do not enter EDIT by themselves: the app's bottom line says what they are for. On the instrument, in VOICE, [SF1]–[SF5] choose arpeggio types ARP1–ARP5: not in the app yet.
 
 Outside EDIT mode, choosing a program from the panel makes the editor read the sound again from the instrument, if the one open has no changes.
 
