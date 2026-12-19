@@ -25,6 +25,7 @@ IDENTIFIER = "EmanueleMerlo.S90ESArchitect"
 REPO = "https://github.com/emanuelemerlo/S90ES-Architect"
 SCHEMA = "1.9.0"
 # AppId del programma di installazione Inno Setup (installer/windows/s90es-architect.iss) + "_is1"
+# Tags: no "sysex", the winget content check flags it as adult content (Policy-Test-2.7).
 PRODUCT_CODE = "{F6F452E2-A544-4533-8218-36C63EAD1D65}_is1"
 
 
@@ -90,7 +91,7 @@ def main() -> int:
         + "  a catalogue of sound libraries with preview, a MIDI player and the instrument's front panel.\n"
         + "  Communicates with the instrument over MIDI (USB or interface).\n"
         + "Moniker: s90es-architect\n"
-        + "Tags:\n  - yamaha\n  - s90es\n  - synthesizer\n  - midi\n  - sysex\n  - editor\n  - librarian\n"
+        + "Tags:\n  - yamaha\n  - s90es\n  - synthesizer\n  - midi\n  - editor\n  - librarian\n"
         + f"ReleaseNotesUrl: {REPO}/releases/tag/v{version}\n"
         + "ManifestType: defaultLocale\n"
         + f"ManifestVersion: {SCHEMA}\n", encoding="utf-8")
