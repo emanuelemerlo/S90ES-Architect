@@ -2,6 +2,10 @@
 
 All notable changes to S90ES Architect. Versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+- Panel: the pitch bend and modulation wheels look like the instrument's: slightly rough, with the smooth half-moon notch that shows their position (in the middle for pitch bend, towards the player for modulation at zero) and turns with the wheel.
+
 ## 1.0.0-rc.1 — 18 December 2026
 
 - Fixed: in VOICE and PERFORM the app's keyboard and the catalogue's preview phrases played on the TRACK SELECT channel, which the instrument does not listen to in those modes, so nothing sounded. The TRACK SELECT channel now applies in MULTI; otherwise the basic receive channel is used.
