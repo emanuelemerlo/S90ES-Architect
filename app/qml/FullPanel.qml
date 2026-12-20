@@ -772,13 +772,20 @@ Item {
                 text: root.editor && root.editor.hasVoice ? root.editor.name + (root.ef.group ? "  ·  " + root.ef.group : "") : qsTr("nothing open: EDIT reads the instrument")
                 color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 0.9 * lcd.cq
             }
+            // Nome a sinistra e valore a destra non si sovrappongono: un valore lungo (tipo di arpeggio,
+            // waveform) prende al massimo metà riga, poi rimpicciolisce e si accorcia; il nome usa il resto
             Item {
                 width: parent.width; height: 1.7 * lcd.cq
-                Text { anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; width: parent.width * 0.66; elide: Text.ElideRight
+                Text { id: efName; anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter
+                    width: Math.max(0, parent.width - efValue.width - 0.6 * lcd.cq); elide: Text.ElideRight
                     fontSizeMode: Text.HorizontalFit; minimumPixelSize: 0.8 * lcd.cq
                     text: root.ef.param || qsTr("◀ ▶ choose a parameter"); color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 1.45 * lcd.cq }
-                Text { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                Text { id: efValue; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                    width: Math.min(efValueFull.implicitWidth, parent.width * (efName.text.length > 0 ? 0.55 : 1))
+                    horizontalAlignment: Text.AlignRight; elide: Text.ElideRight
+                    fontSizeMode: Text.HorizontalFit; minimumPixelSize: 0.8 * lcd.cq
                     text: root.ef.value !== undefined ? root.ef.value : ""; color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 1.55 * lcd.cq }
+                Text { id: efValueFull; visible: false; text: efValue.text; font: efValue.font }
             }
             Row {
                 width: parent.width
