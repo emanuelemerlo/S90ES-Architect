@@ -227,6 +227,20 @@ Item {
         function L(z, cx, cy, on, color) { var p = at(z, cx, cy); leds.push({ x: p[0], y: p[1], on: on, c: color || orange }) }
         function BOX(z, cx, cy, cw, ch, c) { var p = at(z, cx, cy), q = zones[z]; boxes.push({ x: p[0], y: p[1], w: cw * q[2] * kx, h: ch * q[3] * ky, c: c }) }
 
+        // Serigrafie dei connettori posteriori lungo il bordo dietro, a sinistra (foto del 20/12/2026): solo
+        // estetica. Posizioni in unità del pannello, dalle proporzioni della foto; riga del gruppo, nome del
+        // gruppo, poi i connettori (sotto SUSTAIN, separato da una riga, FOOT PEDAL)
+        function RT(x, y, s, f) { texts.push({ x: x, y: y, s: s, c: "#d6d7da", f: (f || 0.27) * fs }) }
+        function RL(x0, x1, y) { boxes.push({ x: x0, y: y, w: x1 - x0, h: 0.9, c: line }) }
+        function px(v) { return 70 + (v - 740) * 0.524 }   // dalla foto al pannello
+        ;[["FOOT CONTROLLER", 740, 900, [["1", 762], ["2", 870]]], ["FOOT SWITCH", 908, 1045, [["SUSTAIN", 936], ["ASSIGNABLE", 1020]]],
+          ["", 0, 0, [["BREATH", 1125]]], ["MIDI", 1205, 1560, [["IN", 1265], ["OUT", 1390], ["THRU", 1505]]],
+          ["USB", 1580, 1795, [["TO HOST", 1640], ["TO DEVICE", 1742]]]].forEach(function(g) {
+            if (g[0] !== "") { RL(px(g[1]), px(g[2]), 14); RT((px(g[1]) + px(g[2])) / 2, 21.5, g[0]) }
+            g[3].forEach(function(c) { RT(px(c[1]), 30, c[0]) })
+        })
+        RL(px(936) - 11, px(936) + 11, 34.8); RT(px(936), 39.5, "FOOT PEDAL")
+
         // Zona A: Control function e Control slider
         var groups = { "PAN/SEND": [["PAN", "REVERB", "CHORUS", "TEMPO"], [43]], "ASSIGN": [["ASSIGN A", "ASSIGN B", "ASSIGN 1", "ASSIGN 2"], [43, 113]],
                        "TONE": [["CUTOFF", "RESONANCE", "ATTACK", "RELEASE"], [113]], "ARP FX": [["SWING", "GATETIME", "VELOCITY", "UNIT MULTIPLY"], [185]],

@@ -4,6 +4,7 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 ## Unreleased
 
+- Panel: the labels of the rear connectors (FOOT CONTROLLER, FOOT SWITCH, BREATH, MIDI, USB) along the back edge, as printed on the instrument.
 - Panel: [INFORMATION] shows its text in pages that fit the display, turned with the data dial or DEC/INC; the cursor buttons move to another parameter with the information open. The range is shown only for numeric values, and the path is shortened from the start.
 - Panel: long page titles in EDIT (MASTER EQ, EFFECT) no longer overlap; they get smaller to fit their place.
 - MASTER mode: the panel's ARPEGGIO lamp and the in-time preview follow the arpeggio of the program the master recalls, when it is a USER voice, performance or multi in the copy of the instrument's memory.
