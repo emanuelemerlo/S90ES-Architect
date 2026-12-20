@@ -39,7 +39,7 @@ Il **data dial** si usa in più modi:
 
 ![La griglia dei suoni](img/pannello-griglia.png){ .schermata }
 
-La griglia è disposta come sullo strumento: colonne A–H, righe 1–16. Puoi cambiare banco in alto, cercare per nome, segnare i **preferiti** con la stella e vedere **Solo preferiti** di tutti i banchi. Un clic (o tocco) sceglie il suono e lo manda allo strumento, e la griglia resta aperta per provarne altri; il **doppio clic** sceglie e chiude. Da tastiera: frecce e Spazio per provare, Invio per scegliere e chiudere. Nei banchi dei drum kit le categorie non compaiono: valgono per le voci degli strumenti. Lo stesso vale quando scegli la voce di una parte negli editor.
+La griglia è disposta come sullo strumento: colonne A–H, righe 1–16. Puoi cambiare banco in alto, cercare per nome, segnare i **preferiti** con la stella e vedere **Solo preferiti** di tutti i banchi. Un clic (o tocco) sceglie il suono e lo manda allo strumento, e la griglia resta aperta per provarne altri; il **doppio clic** sceglie e chiude. Da tastiera: frecce e Spazio per provare, Invio per scegliere e chiudere. In basso, **Frase** fa suonare all'app una breve frase dopo ogni suono provato, utile quando niente è in riproduzione: Categoria, Lenta, Veloce o Accordi, oppure Nessuna se suoni tu sullo strumento. È la stessa impostazione dell'anteprima del catalogo; ▶ Riascolta ripete la frase. Mentre suona un brano la frase tace. Nei banchi dei drum kit le categorie non compaiono: valgono per le voci degli strumenti. Lo stesso vale quando scegli la voce di una parte negli editor.
 
 Sotto i banchi c'è la riga delle **categorie** (Ap, Kb, Or…; passandoci sopra si legge il nome esteso) e la scelta di **dove cercare**:
 
@@ -112,12 +112,15 @@ Premendo [EDIT] il display mostra subito il primo parametro della pagina, con il
 | --- | --- |
 | [EDIT] | Entra ed esce dal modo EDIT. Se l'editor è vuoto e lo strumento è collegato, legge il suono dallo strumento. Con il suono modificato, fa da [COMPARE] come sullo strumento. |
 | [EXIT] | Spegne COMPARE, poi esce da EDIT. |
-| [F1]–[F6] | Pagine (Common, oppure Element, tasto o parte). |
+| [F1]–[F6] | Pagine (Common, oppure Element, tasto o parte): i titoli sono nella riga in basso del display. |
 | [SF1]–[SF5] | Primo parametro del gruppo 1–5 della pagina. |
+| [INFORMATION] | Il display spiega il parametro scelto, in pagine: la prima con nome, valore, valore prima delle modifiche e, per i valori numerici, intervallo e predefinito; le altre con la descrizione. Il data dial e DEC/INC girano pagina (in alto «1/3»), le frecce del cursore passano a un altro parametro con le informazioni aperte; qualsiasi altro tasto torna alla pagina. |
 | Cursori | Parametro precedente o successivo. |
 | Data dial, [INC/YES] [DEC/NO] | Cambiano il parametro scelto. |
 | [COMMON] e Number 9–12 | Livello Common o Element, parte, zona 1–4. |
 | [STORE] | Apre lo Store dell'editor. |
+
+Fuori dal modo EDIT [F1]–[F6] e [INFORMATION] non entrano in EDIT da soli: la riga in basso dell'app dice a cosa servono. In VOICE, PERFORM e MULTI [SF1]–[SF5] scelgono il tipo di arpeggio, come sullo strumento: ognuno richiama il tipo assegnato a quel tasto nella Voice, Performance o Multi (ARP1–ARP5). Nel display la nota ♪ segna i tasti con un tipo assegnato e quello in uso è evidenziato. Il tipo va nell'edit buffer dello strumento e non conta come modifica: per tenerlo si memorizza con STORE. I tipi si assegnano ai tasti nell'editor, pagina Arpeggio.
 
 Fuori dal modo EDIT, scegliere un programma dal pannello fa rileggere all'editor il suono dallo strumento, se quello aperto non ha modifiche.
 

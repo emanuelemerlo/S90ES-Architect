@@ -31,7 +31,11 @@ public:
     // "chords" giro di accordi; altro = la frase della categoria.
     // I drum kit suonano sempre il ritmo; i bassi scendono di due ottave.
     static std::vector<Note> preview(const QString& style, const QString& category);
-    void play(const QString& category, const QString& style);
+    // arpTempo > 0: la patch ha l'arpeggio acceso a quel tempo, si suona arpPhrase
+    void play(const QString& category, const QString& style, int arpTempo = 0);
+    // Con l'arpeggio acceso (20/12/2026): accordi tenuti una battuta ciascuno al tempo dell'arpeggiatore e
+    // cambiati sul battere, legati, così l'arpeggio non riparte e resta a tempo. Basso e drum kit: una nota.
+    static std::vector<Note> arpPhrase(int tempo, const QString& category);
 
 signals:
     void playingChanged();

@@ -606,6 +606,15 @@ ApplicationWindow {
             if (t[0] === "catsearch") panel.categorySearchRequested(t[1] || "Pd")
             if (t[0] === "lens") { pages.currentIndex = pages.tabPanel; magnifier.testPoint = Qt.point(Number(t[1]), Number(t[2])) }
             if (t[0] === "settings") { if (t[3]) height = Number(t[3]); if (t[1] && t[1] !== "ask") catalog.changeArchive(t[1], t[2] === "move"); settingsDlg.open(); if (t[1] === "ask") settingsDlg.askArchive(t[2] === "shared" ? catalog.sharedArchivePath : t[2]) }
+            // Frase di prova dalla griglia: "gridphrase|<stile>" (prova il quarto suono di PRE1)
+            // Frase a tempo con l'arpeggio acceso (senza cambio di programma): "gridarp"
+            if (t[0] === "gridarp") {
+                catalog.previewStyle = "chords"
+                var at = Qt.createQmlObject('import QtQuick; Timer { interval: 4000 }', win)
+                at.triggered.connect(function() { console.log("ARP", midi.setArpeggio(true)); catalog.phraseFor("Ap", 0) })
+                at.start()
+            }
+            if (t[0] === "gridphrase") { pages.currentIndex = pages.tabPanel; catalog.previewStyle = t[1] || "slow"; soundGrid.openFor(0, 0); soundGrid.pick(0, 3, false) }
             if (t[0] === "grid") {
                 pages.currentIndex = pages.tabPanel
                 var gb = presets.banks.indexOf(t[1] || "PRE1")
@@ -684,6 +693,11 @@ ApplicationWindow {
                 panel.act("app:EDIT", "EDIT"); panel.act("number#8", ""); panel.act("app:F3", "")
                 panel.act("cursor:1", ""); panel.act("cursor:1", ""); panel.act("inc", ""); panel.act("inc", "")
                 if (t[2] === "editor") pages.currentIndex = pages.tabEditor
+                if (t[2] === "info") panel.act("app:INFORMATION", "INFORMATION")
+                if (t[2] === "arpinfo" || t[2] === "arpinfo2") { panel.act("common", "COMMON"); panel.act("app:F2", "F2"); panel.act("app:SF1", "SF1"); panel.act("app:INFORMATION", "INFORMATION"); if (t[2] === "arpinfo2") panel.act("inc", "INC") }
+                if (t[2] === "pages") { panel.act("common", "COMMON"); panel.act("app:F5", "F5") }
+                if (t[2] === "arptype") { panel.act("common", "COMMON"); panel.act("app:F2", "F2"); panel.act("app:SF1", "SF1") }   // valore lungo: Main Type
+                if (t[2] === "sf") { panel.act("app:EXIT", "EXIT"); voiceEditor.setValue("40702A", 0, 3); voiceEditor.setValue("40702C", 0, 120); voiceEditor.setValue("407030", 0, 8195); panel.act("app:SF2", "SF2") }   // fuori da EDIT, tre tipi assegnati, poi ARP2
             }
                         if (t[0] === "drum-new") { drumEditor.newVoice(); pages.currentIndex = pages.tabEditor; editorStack.currentIndex = 1 }
             if (t[0] === "master-new" || t[0] === "multi-new" || t[0] === "voice-new") {

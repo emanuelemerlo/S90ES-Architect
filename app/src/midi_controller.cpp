@@ -738,6 +738,7 @@ void MidiController::syncWithInstrument() {
             if (const auto* sw = s90es::params::find(current_->kind() == s90es::PatchKind::NormalVoice ? "407016" : current_->kind() == s90es::PatchKind::DrumKit ? "467016"
                                                      : current_->kind() == s90es::PatchKind::Performance ? "300016" : "360016"))
                 setArpState(s90es::params::get(*current_, *sw, 0) != 0);
+        arpFromMaster();
         timed("currentPatchRead", [&] { emit currentPatchRead(); });
         confirmMaster_ = confirm && current_->kind() != s90es::PatchKind::Master;
         locateCurrent(readAt);
@@ -873,6 +874,7 @@ void MidiController::confirmMaster() {
                        {QStringLiteral("name"), QString::fromStdString(p->name()).trimmed()}});
         unchanged_ = false;
         current_ = std::move(p);
+        arpFromMaster();
         timed("currentPatchRead", [&] { emit currentPatchRead(); });
         locateCurrent(at);
     }, clock_.elapsed());
@@ -903,7 +905,8 @@ void MidiController::pollMaster(qint64 now) {
                            {QStringLiteral("name"), QString::fromStdString(p->name()).trimmed()}});
             unchanged_ = false;
             current_ = std::move(p);
-            timed("currentPatchRead", [&] { emit currentPatchRead(); });
+            arpFromMaster();
+        timed("currentPatchRead", [&] { emit currentPatchRead(); });
             locateCurrent(now);
         }, now);
         return;
@@ -917,6 +920,7 @@ void MidiController::pollMaster(qint64 now) {
                       {{QStringLiteral("patch_kind"), int(p->kind())}});
         unchanged_ = false;
         current_ = std::move(p);
+        arpFromMaster();
         timed("currentPatchRead", [&] { emit currentPatchRead(); });
         locateCurrent(now);
     }, now);
@@ -931,6 +935,51 @@ std::optional<s90es::Address> MidiController::arpAddress() const {
         case s90es::PatchKind::Multi: return s90es::Address{0x36, 0x00, 0x16};
         default: return std::nullopt;  // MASTER: l'arpeggio è quello della voce o performance richiamata
     }
+}
+
+// Il Master richiama una voce, una performance o un multi (Mode, Bank MSB/LSB, Program): se è una memoria
+// USER e la copia della memoria dello strumento la contiene, se ne leggono i dati. I preset non ci sono.
+std::optional<s90es::Patch> MidiController::masterRecalled() const {
+    if (!current_ || current_->kind() != s90es::PatchKind::Master || !mirrorPatch) return std::nullopt;
+    auto val = [&](const char* id) { const auto* p = s90es::params::find(id); return p ? s90es::params::get(*current_, *p, 0) : -1; };
+    const int mode = val("33000D"), msb = val("33000E"), lsb = val("33000F"), num = val("330010");
+    if (num < 0) return std::nullopt;
+    if (mode == 1) return mirrorPatch(0x40, num);
+    if (mode == 2) return mirrorPatch(0x41, num);
+    if (mode == 0 && msb == 63 && (lsb == 8 || lsb == 9 || lsb == 40)) return mirrorPatch(std::uint8_t(lsb), num);
+    return std::nullopt;
+}
+
+void MidiController::arpFromMaster() {
+    if (!current_ || current_->kind() != s90es::PatchKind::Master) return;
+    const auto r = masterRecalled();
+    bool on = false;
+    if (r) {
+        const auto k = r->kind();
+        const char* id = k == s90es::PatchKind::NormalVoice ? "407016" : k == s90es::PatchKind::DrumKit ? "467016"
+                       : k == s90es::PatchKind::Performance ? "300016" : k == s90es::PatchKind::Multi ? "360016" : nullptr;
+        if (const auto* p = id ? s90es::params::find(id) : nullptr) on = s90es::params::get(*r, *p, 0) != 0;
+    }
+    setArpState(on);
+}
+
+int MidiController::arpTempo() const {
+    if (!arpeggio_ || !current_) return 0;
+    if (current_->kind() == s90es::PatchKind::Master) {
+        const auto r = masterRecalled();
+        if (!r) return 0;
+        const auto k = r->kind();
+        const char* id = k == s90es::PatchKind::NormalVoice ? "407028" : k == s90es::PatchKind::DrumKit ? "467028"
+                       : k == s90es::PatchKind::Performance ? "300028" : k == s90es::PatchKind::Multi ? "360028" : nullptr;
+        const auto* p = id ? s90es::params::find(id) : nullptr;
+        return p ? std::clamp(s90es::params::get(*r, *p, 0), 1, 300) : 0;
+    }
+    if (!arpAddress()) return 0;
+    const auto k = current_->kind();
+    const char* id = k == s90es::PatchKind::NormalVoice ? "407028" : k == s90es::PatchKind::DrumKit ? "467028"
+                   : k == s90es::PatchKind::Performance ? "300028" : "360028";
+    const auto* p = s90es::params::find(id);
+    return p ? std::clamp(s90es::params::get(*current_, *p, 0), 1, 300) : 0;
 }
 
 void MidiController::setArpState(bool on) {

@@ -39,7 +39,7 @@ The **data dial** can be used in several ways:
 
 ![The sound grid](img/en/pannello-griglia.png){ .schermata }
 
-The grid is laid out as on the instrument: columns A–H, rows 1–16. You can change bank at the top, search by name, mark **favourites** with the star and see **Favourites only** from every bank. A click (or tap) chooses the sound and sends it to the instrument, and the grid stays open to try others; a **double-click** chooses and closes. From the keyboard: arrows and Space to try, Enter to choose and close. In the drum kit banks the categories are not shown: they are for instrument voices. The same applies when you choose the voice of a part in the editors.
+The grid is laid out as on the instrument: columns A–H, rows 1–16. You can change bank at the top, search by name, mark **favourites** with the star and see **Favourites only** from every bank. A click (or tap) chooses the sound and sends it to the instrument, and the grid stays open to try others; a **double-click** chooses and closes. From the keyboard: arrows and Space to try, Enter to choose and close. At the bottom, **Phrase** makes the app play a short phrase after each sound you try, useful when nothing is playing: Category, Slow, Fast or Chords, or None if you play the instrument yourself. It is the same setting as the catalogue preview; ▶ Play again repeats the phrase. While a song plays the phrase stays silent. In the drum kit banks the categories are not shown: they are for instrument voices. The same applies when you choose the voice of a part in the editors.
 
 Below the banks there is the row of **categories** (Ap, Kb, Or…; hovering shows the full name) and the choice of **where to search**:
 
@@ -112,12 +112,15 @@ When you press [EDIT] the display at once shows the first parameter of the page,
 | --- | --- |
 | [EDIT] | Enters and leaves EDIT mode. If the editor is empty and the instrument is connected, it reads the sound from the instrument. With the sound changed, it works as [COMPARE] as on the instrument. |
 | [EXIT] | Turns COMPARE off, then leaves EDIT. |
-| [F1]–[F6] | Pages (Common, or Element, key or part). |
+| [F1]–[F6] | Pages (Common, or Element, key or part): the titles are in the bottom row of the display. |
 | [SF1]–[SF5] | First parameter of group 1–5 of the page. |
+| [INFORMATION] | The display explains the chosen parameter, in pages: the first with name, value, value before the changes and, for numeric values, range and default; the others with the description. The data dial and DEC/INC turn the page ("1/3" at the top), the cursor buttons move to another parameter with the information still open; any other button goes back to the page. |
 | Cursor | Previous or next parameter. |
 | Data dial, [INC/YES] [DEC/NO] | Change the chosen parameter. |
 | [COMMON] and Number 9–12 | Common or Element level, part, zone 1–4. |
 | [STORE] | Opens the editor's Store. |
+
+Outside EDIT mode [F1]–[F6] and [INFORMATION] do not enter EDIT by themselves: the app's bottom line says what they are for. In VOICE, PERFORM and MULTI [SF1]–[SF5] choose the arpeggio type, as on the instrument: each recalls the type assigned to that button in the Voice, Performance or Multi (ARP1–ARP5). On the display the ♪ marks the buttons with a type assigned and the one in use is highlighted. The type goes into the instrument's edit buffer and does not count as a change: to keep it, store it with STORE. Types are assigned to the buttons in the editor, Arpeggio page.
 
 Outside EDIT mode, choosing a program from the panel makes the editor read the sound again from the instrument, if the one open has no changes.
 

@@ -169,10 +169,41 @@ std::vector<Note> Audition::preview(const QString& style, const QString& c) {
     return v;
 }
 
-void Audition::play(const QString& category, const QString& style) {
+void Audition::play(const QString& category, const QString& style, int arpTempo) {
     stop();
     if (!midi_->online()) return;
-    start(preview(style, category));
+    start(arpTempo > 0 ? arpPhrase(arpTempo, category) : preview(style, category));
+}
+
+std::vector<Note> Audition::arpPhrase(int tempo, const QString& c) {
+    std::vector<Note> v;
+    const int bar = int(4 * 60000.0 / std::clamp(tempo, 1, 300) + 0.5);  // 4/4
+    const int overlap = 15;  // il Note Off dopo il Note On successivo: le dita non si staccano
+    if (c == "Dr") {  // i pattern dei drum kit partono da qualsiasi tasto: uno solo, due battute
+        v.push_back({0, 48, 2 * bar, 100});
+        return v;
+    }
+    // Do, La minore, Fa, Sol: le note in comune restano tenute (rilasciarle e ripremerle farebbe
+    // ripartire l'arpeggio in certi modi), le altre cambiano sul battere
+    const bool bass = c == "Ba";
+    const std::vector<std::vector<int>> ch = bass ? std::vector<std::vector<int>>{{36}, {33}, {29}, {31}}
+                                                  : std::vector<std::vector<int>>{{48, 60, 64, 67}, {45, 60, 64, 69}, {41, 60, 65, 69}, {43, 59, 62, 67}};
+    std::map<int, int> held;  // nota -> inizio
+    for (std::size_t i = 0; i <= ch.size(); ++i) {
+        const int t = int(i) * bar;
+        const std::vector<int> next = i < ch.size() ? ch[i] : std::vector<int>{};
+        for (auto it = held.begin(); it != held.end();) {
+            if (std::find(next.begin(), next.end(), it->first) == next.end()) {
+                v.push_back({it->second, it->first, t - it->second + (i < ch.size() ? overlap : 0), 90});
+                it = held.erase(it);
+            } else {
+                ++it;
+            }
+        }
+        for (int n : next) held.emplace(n, t);
+    }
+    std::sort(v.begin(), v.end(), [](const Note& a, const Note& b) { return a.at < b.at; });
+    return v;
 }
 
 Audition::Audition(MidiController* midi, QObject* parent) : QObject(parent), midi_(midi) {

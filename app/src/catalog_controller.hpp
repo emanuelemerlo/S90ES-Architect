@@ -213,6 +213,11 @@ public:
     Q_INVOKABLE void removePackage(int id);
     // Versioni di una libreria (ARC-81)
     Q_INVOKABLE void previewAgain(int row);
+    // Frase di prova dopo un suono scelto altrove (griglia dei suoni del pannello, 20/12/2026): stesso tipo
+    // d'anteprima del catalogo; niente se è «spenta» o «solo invio», se suona un brano o se non c'è lo strumento.
+    // category: sigla della categoria, "Dr" per i drum kit, "perf" per performance, multi e master.
+    Q_INVOKABLE void phraseFor(const QString& category, int delayMs = 250);
+    Q_INVOKABLE void stopPhrase();
     Q_INVOKABLE void setVersionMode(int index, const QString& mode, const QString& variant = {});
     Q_INVOKABLE QVariantList packageVersions(int id) const;
     Q_INVOKABLE void makeVersionCurrent(int id);
@@ -310,6 +315,8 @@ private:
     QString partTried_;
     std::optional<s90es::Patch> partOriginal_;  // il Multi com'era prima delle prove
     bool quietPhrases_ = false;
+    int sentTempo_ = 0;  // tempo dell'arpeggio del suono mandato, 0 se spento
+    int phraseGen_ = 0;  // una frase in attesa vale solo se nel frattempo non se n'è chiesta un'altra
     struct PendingKeep { QString label; int part = 0; int userBank = 0; int number = 0; QString name; };
     std::optional<PendingKeep> pendingKeep_;
     void whenIdle(std::function<void()> f, int firstDelay);

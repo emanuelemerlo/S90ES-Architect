@@ -67,6 +67,8 @@ I pulsanti dell'**Anteprima**, sopra l'elenco, decidono che cosa succede quando 
 
 Con una frase scelta basta scorrere l'elenco con le frecce e ascoltare, senza toccare lo strumento; **▶ Riascolta**, **Ascolta** o la **barra spaziatrice** la fanno risentire senza rimandare il suono. Toccando un altro pulsante mentre una frase suona, riparte subito quella nuova. I bassi suonano due ottave sotto e negli accordi solo la fondamentale; i drum kit suonano sempre il loro ritmo. La scelta resta per le volte successive.
 
+Se il suono ha l'**arpeggio acceso**, al posto della frase l'app tiene gli accordi Do, La minore, Fa e Sol, una battuta ciascuno al tempo dell'arpeggio del suono, cambiandoli sul battere: così l'arpeggio resta a tempo (per bassi e drum kit una sola nota). Vale anche per la griglia dei suoni del pannello, dove la frase parte appena l'app ha riletto il suono dallo strumento, circa un secondo dopo il clic.  In MASTER vale l'arpeggio del programma che il Master richiama, se è una memoria USER presente nella copia della memoria dello strumento; per i preset l'app non lo sa e suona la frase normale.
+
 ### Provare i suoni sul tuo brano
 
 Nel [MIDI Player](player.md), accanto a ogni canale c'è **Prova**: apre il catalogo con in cima la fascia «Prova suoni sul canale N di «brano»». Da lì ogni suono che scegli suona su quel canale del brano, anche mentre il brano va avanti, senza scrivere nulla nella memoria dello strumento. Lo strumento passa a MULTI se serve: il suono va alla parte del Multi di quel canale. Con **‹ ›** cambi canale. Con il brano in riproduzione le frasi di prova tacciono. Si provano le voci normali; i drum kit no (sullo strumento una parte si può solo assegnare a un kit che c'è già).

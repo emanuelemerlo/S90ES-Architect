@@ -50,6 +50,32 @@ Item {
                                 : mode === "VOICE" ? (presets.isDrum(bank) ? drumEditor : voiceEditor) : null
     readonly property var ef: editor ? editor.editFocus : ({})
     onEditorChanged: editing = false
+    // INFORMATION in EDIT: il display spiega il parametro scelto; qualsiasi altro tasto lo chiude
+    property bool info: false
+    onEditingChanged: info = false
+    // Pagine di INFORMATION (20/12/2026): la prima con parametro e valori, le altre con la descrizione;
+    // data dial e DEC/INC girano pagina, le frecce passano a un altro parametro con le informazioni aperte
+    property int infoPage: 0
+    property int infoPages: 1
+    onInfoChanged: infoPage = 0
+    onParamInfoChanged: infoPage = 0
+    function infoTurn(d) { infoPage = Math.max(0, Math.min(infoPages - 1, infoPage + (d > 0 ? 1 : -1))) }
+    readonly property var paramInfo: { if (!info || !editor) return ({}); editor.revision; editor.selected
+        return editor.selected ? editor.paramInfo(editor.selected, editor.instanceIndex, appSettings.effectiveLanguage) : ({}) }
+    // SF1-SF5 fuori da EDIT: i cinque tipi di arpeggio assegnati alla Voice, Performance o Multi
+    // (ARP SF1-SF5 Assign Type); premere un SF lo rende il tipo in uso (ARP Type), come sullo strumento
+    readonly property string arpBase: !editor ? "" : ({ voice: "4070", drum: "4670", performance: "3000", multi: "3600" })[editor.kind] || ""
+    function arpType(v) { return v >= 8192 && v <= 8447 ? 1787 + v - 8192 : v >= 0 && v <= 1786 ? v : -1 }   // assegnato → tipo in uso
+    readonly property var arpSlots: {
+        if (arpBase === "" || !editor.hasVoice) return []
+        editor.revision
+        var main = editor.paramInfo(arpBase + "14", 0, "").value, r = []
+        for (var i = 0; i < 5; i++) {
+            var t = arpType(editor.paramInfo(arpBase + (0x2A + 2 * i).toString(16).toUpperCase(), 0, "").value)
+            r.push({ type: t, current: t >= 0 && t === main })
+        }
+        return r
+    }
     property var sliders: ({ "PAN/SEND": [64, 0, 0, 64], "TONE": [64, 64, 64, 64], "ASSIGN": [64, 64, 64, 64],
                              "ARP FX": [64, 64, 64, 64], "MEF": [64, 64, 64, 64], "EQ": [64, 64, 64, 64], "VOLUME": [100, 100, 100, 100] })
     property int slidersVersion: 0
@@ -201,6 +227,20 @@ Item {
         function L(z, cx, cy, on, color) { var p = at(z, cx, cy); leds.push({ x: p[0], y: p[1], on: on, c: color || orange }) }
         function BOX(z, cx, cy, cw, ch, c) { var p = at(z, cx, cy), q = zones[z]; boxes.push({ x: p[0], y: p[1], w: cw * q[2] * kx, h: ch * q[3] * ky, c: c }) }
 
+        // Serigrafie dei connettori posteriori lungo il bordo dietro, a sinistra (foto del 20/12/2026): solo
+        // estetica. Posizioni in unità del pannello, dalle proporzioni della foto; riga del gruppo, nome del
+        // gruppo, poi i connettori (sotto SUSTAIN, separato da una riga, FOOT PEDAL)
+        function RT(x, y, s, f) { texts.push({ x: x, y: y, s: s, c: "#d6d7da", f: (f || 0.27) * fs }) }
+        function RL(x0, x1, y) { boxes.push({ x: x0, y: y, w: x1 - x0, h: 0.9, c: line }) }
+        function px(v) { return 70 + (v - 740) * 0.524 }   // dalla foto al pannello
+        ;[["FOOT CONTROLLER", 740, 900, [["1", 762], ["2", 870]]], ["FOOT SWITCH", 908, 1045, [["SUSTAIN", 936], ["ASSIGNABLE", 1020]]],
+          ["", 0, 0, [["BREATH", 1125]]], ["MIDI", 1205, 1560, [["IN", 1265], ["OUT", 1390], ["THRU", 1505]]],
+          ["USB", 1580, 1795, [["TO HOST", 1640], ["TO DEVICE", 1742]]]].forEach(function(g) {
+            if (g[0] !== "") { RL(px(g[1]), px(g[2]), 14); RT((px(g[1]) + px(g[2])) / 2, 21.5, g[0]) }
+            g[3].forEach(function(c) { RT(px(c[1]), 30, c[0]) })
+        })
+        RL(px(936) - 11, px(936) + 11, 34.8); RT(px(936), 39.5, "FOOT PEDAL")
+
         // Zona A: Control function e Control slider
         var groups = { "PAN/SEND": [["PAN", "REVERB", "CHORUS", "TEMPO"], [43]], "ASSIGN": [["ASSIGN A", "ASSIGN B", "ASSIGN 1", "ASSIGN 2"], [43, 113]],
                        "TONE": [["CUTOFF", "RESONANCE", "ATTACK", "RELEASE"], [113]], "ARP FX": [["SWING", "GATETIME", "VELOCITY", "UNIT MULTIPLY"], [185]],
@@ -339,7 +379,8 @@ Item {
 
         var contrast = at("B", 60, 398)
         var lcdA = at("B", 110, 25), lcdB = at("B", 645, 185), dA = at("B", 800, 25), dB = at("B", 962, 25)
-        return { texts: texts, buttons: buttons, leds: leds, boxes: boxes, syms: syms,
+        var sfX = [0, 1, 2, 3, 4].map(function(i) { return at("B", 200 + i * 88, 0)[0] })   // centri dei tasti SF1-SF5
+        return { texts: texts, buttons: buttons, leds: leds, boxes: boxes, syms: syms, sfX: sfX,
                  lcd: { x: lcdA[0], y: lcdA[1], w: lcdB[0] - lcdA[0], h: lcdB[1] - lcdA[1] },
                  dial: { x: dA[0], y: dA[1], w: dB[0] - dA[0] }, contrast: { x: contrast[0], y: contrast[1] },
                  // Corsa dei cursori: la riga del cappuccio va dalla riga spessa in basso (0) a quella in alto (127)
@@ -349,6 +390,7 @@ Item {
     function act(a, title) {
         if (a === "") { say(title); return }
         var p = a.split(/[:#]/)
+        if (a !== "app:INFORMATION" && !(info && (a === "dec" || a === "inc" || p[0] === "cursor"))) info = false
         if (editAct(a, p)) return
         if (p[0] === "group" && a.indexOf("group:") === 0) {
             // Ogni tasto sceglie il suo gruppo; ASSIGN e MEF (i due tasti insieme) dalla scritta tra i tasti
@@ -438,6 +480,24 @@ Item {
             say(qsTr("%1: works in EDIT mode, press EDIT").arg(qsTr("Cursor")))
         } else if (a === "app:CATEGORY SEARCH") {
             categorySearchRequested(presets.name(bank, program).substring(0, 2))
+        } else if (/^app:F[1-6]$/.test(a)) {
+            // Fuori da EDIT i tasti F non fanno niente sullo strumento: si spiega a cosa servono, senza
+            // entrare in EDIT da soli (un clic per sbaglio non deve cambiare modo, 19/12/2026)
+            say(qsTr("%1: in EDIT it chooses the page; the page titles appear at the bottom of the display. Press EDIT to start.").arg(p[1]))
+        } else if (/^app:SF[1-5]$/.test(a) && arpBase !== "") {
+            var sn = Number(p[1].substr(2))
+            if (!midi.online) say(qsTr("ARP%1: the instrument is not connected").arg(sn))
+            else if (!editor.hasVoice) { editor.receive(); say(qsTr("ARP%1: reading the arpeggio types from the instrument, press the button again").arg(sn)) }
+            else if (arpSlots[sn - 1].type < 0) say(qsTr("ARP%1: no arpeggio type is assigned to this button (it is assigned in the editor, Arpeggio page)").arg(sn))
+            else {
+                editor.setPlayValue(arpBase + "14", arpSlots[sn - 1].type)
+                say(qsTr("ARP%1: %2").arg(sn).arg(editor.display(arpBase + "14", arpSlots[sn - 1].type))
+                    + (arpeggio ? "" : "  " + qsTr("(ARPEGGIO is off)")))
+            }
+        } else if (/^app:SF[1-5]$/.test(a)) {
+            say(qsTr("%1: in EDIT it chooses the group of parameters on the page; outside EDIT, in VOICE, PERFORM and MULTI, it chooses arpeggio type ARP%2.").arg(p[1]).arg(p[1].substr(2)))
+        } else if (a === "app:INFORMATION") {
+            say(qsTr("INFORMATION: in EDIT the display explains the chosen parameter (range, default value, description)."))
         } else if (p[0] === "app") {
             say(editor ? qsTr("%1: works in EDIT mode, press EDIT").arg(p[1])
                        : qsTr("%1: works in EDIT mode, with a patch of this mode").arg(p[1]))
@@ -472,11 +532,16 @@ Item {
         if (!editing || !editor) return false
         if (a === "app:EXIT") { if (editor.comparing) editor.compare(false); else editing = false; return true }
         if (a === "app:ENTER") return true
+        if (a === "app:INFORMATION") {
+            info = !info && editor.selected !== ""
+            if (!info && editor.selected === "") say(qsTr("INFORMATION: choose a parameter with the cursor buttons first"))
+            return true
+        }
         if (/^app:F[1-6]$/.test(a)) { editor.selectPageAt(Number(a.substr(5)) - 1); return true }
         if (/^app:SF[1-5]$/.test(a)) { editor.selectGroupAt(Number(a.substr(6)) - 1); return true }
         if (p[0] === "cursor") { editor.moveSelection(Number(p[1])); return true }
-        if (a === "dec") { editor.nudge(-1); return true }
-        if (a === "inc") { editor.nudge(1); return true }
+        if (a === "dec") { if (info) infoTurn(-1); else editor.nudge(-1); return true }
+        if (a === "inc") { if (info) infoTurn(1); else editor.nudge(1); return true }
         if (a === "common" || a === "drum") { editor.selectLevel(-1); return true }   // in EDIT, DRUM KITS fa da COMMON
         if (a.indexOf("number#") === 0 && Number(p[1]) >= 8 && Number(p[1]) < 8 + Math.min(4, editor.instanceLabels.length)) {
             editor.selectLevel(Number(p[1]) - 8)   // fila inferiore: ELEMENT / PERF. PART / ZONE 1-4
@@ -679,8 +744,64 @@ Item {
         Accessible.name: qsTr("Display: %1").arg((presets.revision, presets.name(root.bank, root.program)))
         readonly property real cq: root.width / 100
         // Modo EDIT: pagina, parametro scelto e titoli di F1-F6, come sullo strumento
+        // INFORMATION: spiegazione del parametro scelto al posto della pagina, in pagine che stanno intere
+        Item {
+            id: infoView
+            visible: root.editing && root.info && root.paramInfo.name !== undefined
+            anchors.fill: parent; anchors.leftMargin: 0.35 * lcd.cq; anchors.rightMargin: 0.35 * lcd.cq; anchors.topMargin: 0.1 * lcd.cq; anchors.bottomMargin: 0.15 * lcd.cq
+            readonly property var pi: root.paramInfo
+            // l'intervallo «da… a…» solo per i valori numerici: per elenchi e interruttori non dice nulla
+            readonly property bool numeric: /^[-+]?\d/.test(pi.minText || "") && /^[-+]?\d/.test(pi.maxText || "")
+            readonly property string desc: pi.description || ""
+            readonly property int descPages: desc === "" ? 0 : Math.max(1, Math.ceil(descText.lineCount / descView.lines))
+            Binding { target: root; property: "infoPages"; value: 1 + infoView.descPages; when: infoView.visible }
+            // intestazione: INFORMATION, dove sta il parametro (accorciato dall'inizio) e la pagina
+            Item {
+                id: infoHead
+                width: parent.width; height: 0.8 * lcd.cq
+                Rectangle { id: infoTag; color: Theme.panelLcdText; width: infoTagText.implicitWidth + 0.4 * lcd.cq; height: parent.height
+                    Text { id: infoTagText; anchors.centerIn: parent; text: "INFORMATION"; color: Theme.panelLcd; font.family: "VT323"; font.pixelSize: 0.8 * lcd.cq } }
+                Text { id: infoPageText; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                    visible: root.infoPages > 1
+                    text: (root.infoPage + 1) + "/" + root.infoPages + (root.infoPage < root.infoPages - 1 ? " \u25B6" : "")
+                    color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 0.8 * lcd.cq }
+                Text { x: infoTag.width + 0.5 * lcd.cq; width: (infoPageText.visible ? infoPageText.x - 0.5 * lcd.cq : parent.width) - x
+                    anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideLeft
+                    text: infoView.pi.section || ""; color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 0.8 * lcd.cq }
+            }
+            // pagina 1: nome e valore su righe separate, poi il valore di prima e, per i numeri, l'intervallo
+            Column {
+                visible: root.infoPage === 0
+                y: infoHead.height + 0.15 * lcd.cq; width: parent.width; spacing: 0.05 * lcd.cq
+                Text { width: parent.width; elide: Text.ElideRight
+                    text: infoView.pi.name || ""; color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 1.0 * lcd.cq }
+                Text { width: parent.width; elide: Text.ElideRight; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 0.7 * lcd.cq
+                    text: "= " + (infoView.pi.text || ""); color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 1.0 * lcd.cq }
+                Text { width: parent.width; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight
+                    readonly property var pi: infoView.pi
+                    text: [pi.originalText !== undefined ? qsTr("before %1").arg(pi.originalText) : "",
+                           infoView.numeric ? qsTr("%1 to %2").arg(pi.minText).arg(pi.maxText) : "",
+                           pi.defaultText !== undefined ? qsTr("default %1").arg(pi.defaultText) : ""].filter(function(x) { return x !== "" }).join("  ·  ")
+                    color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 0.75 * lcd.cq }
+                Text { visible: infoView.desc === ""; width: parent.width; elide: Text.ElideRight
+                    text: qsTr("No description for this parameter yet."); color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 0.75 * lcd.cq }
+            }
+            // pagine seguenti: la descrizione, a righe intere (il riquadro è alto un numero esatto di righe)
+            Item {
+                id: descView
+                visible: root.infoPage > 0
+                y: infoHead.height + 0.2 * lcd.cq; width: parent.width
+                readonly property real lineH: descText.lineCount > 0 ? descText.contentHeight / descText.lineCount : 0.8 * lcd.cq
+                readonly property int lines: Math.max(1, Math.floor((parent.height - y) / lineH))
+                height: lines * lineH
+                clip: true
+                Text { id: descText; width: parent.width; wrapMode: Text.Wrap
+                    y: -(Math.max(1, root.infoPage) - 1) * descView.lines * descView.lineH
+                    text: infoView.desc; color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 0.8 * lcd.cq }
+            }
+        }
         Column {
-            visible: root.editing && root.editor !== null
+            visible: root.editing && root.editor !== null && !(root.info && root.paramInfo.name !== undefined)
             anchors.fill: parent; anchors.leftMargin: 0.35 * lcd.cq; anchors.rightMargin: 0.35 * lcd.cq; anchors.topMargin: 0.1 * lcd.cq
             spacing: 0
             Item {
@@ -695,13 +816,20 @@ Item {
                 text: root.editor && root.editor.hasVoice ? root.editor.name + (root.ef.group ? "  ·  " + root.ef.group : "") : qsTr("nothing open: EDIT reads the instrument")
                 color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 0.9 * lcd.cq
             }
+            // Nome a sinistra e valore a destra non si sovrappongono: un valore lungo (tipo di arpeggio,
+            // waveform) prende al massimo metà riga, poi rimpicciolisce e si accorcia; il nome usa il resto
             Item {
                 width: parent.width; height: 1.7 * lcd.cq
-                Text { anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; width: parent.width * 0.66; elide: Text.ElideRight
+                Text { id: efName; anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter
+                    width: Math.max(0, parent.width - efValue.width - 0.6 * lcd.cq); elide: Text.ElideRight
                     fontSizeMode: Text.HorizontalFit; minimumPixelSize: 0.8 * lcd.cq
                     text: root.ef.param || qsTr("◀ ▶ choose a parameter"); color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 1.45 * lcd.cq }
-                Text { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                Text { id: efValue; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                    width: Math.min(efValueFull.implicitWidth, parent.width * (efName.text.length > 0 ? 0.55 : 1))
+                    horizontalAlignment: Text.AlignRight; elide: Text.ElideRight
+                    fontSizeMode: Text.HorizontalFit; minimumPixelSize: 0.8 * lcd.cq
                     text: root.ef.value !== undefined ? root.ef.value : ""; color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 1.55 * lcd.cq }
+                Text { id: efValueFull; visible: false; text: efValue.text; font: efValue.font }
             }
             Row {
                 width: parent.width
@@ -712,6 +840,9 @@ Item {
                         width: parent.width / 6; horizontalAlignment: Text.AlignHCenter
                         readonly property string t: (root.ef.pages || [])[index] || ""
                         text: t; color: t === root.ef.pageTitle ? Theme.panelLcd : Theme.panelLcdText
+                        // un titolo lungo (MASTER EQ) rimpicciolisce nella sua casella invece di invadere le vicine
+                        leftPadding: 0.1 * lcd.cq; rightPadding: 0.1 * lcd.cq
+                        fontSizeMode: Text.HorizontalFit; minimumPixelSize: 0.45 * lcd.cq; elide: Text.ElideRight
                         font.family: "VT323"; font.pixelSize: 0.68 * lcd.cq
                         Rectangle { z: -1; anchors.fill: parent; color: Theme.panelLcdText; visible: parent.t !== "" && parent.t === root.ef.pageTitle }
                     }
@@ -744,9 +875,29 @@ Item {
             Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: root.displayName(); color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 1.55 * lcd.cq
                    fontSizeMode: Text.HorizontalFit; minimumPixelSize: 0.8 * lcd.cq; elide: Text.ElideRight }
             Text {
+                visible: !midi.online
                 width: parent.width; horizontalAlignment: Text.AlignHCenter
-                text: midi.online ? "ARP1  ARP2  ARP3  ARP4  ARP5" : qsTr("offline: not sent")
+                text: qsTr("offline: not sent")
                 color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 0.68 * lcd.cq
+            }
+            // Come sullo strumento: la nota segna i tasti con un tipo assegnato, quello in uso è evidenziato;
+            // ogni scritta sta sopra il suo tasto SF
+            Item {
+                visible: midi.online
+                width: parent.width; height: arpRef.implicitHeight
+                Text { id: arpRef; visible: false; text: "ARP1"; font.family: "VT323"; font.pixelSize: 0.68 * lcd.cq }
+                Repeater {
+                    model: 5
+                    delegate: Text {
+                        required property int index
+                        readonly property var slot: root.arpSlots[index]
+                        x: (root.layout.sfX[index] - root.layout.lcd.x) * root.u - 0.35 * lcd.cq - arpRef.implicitWidth / 2   // centrato sulla scritta, la nota sporge
+                        text: "ARP" + (index + 1) + (slot && slot.type >= 0 ? "\u266A" : " ")
+                        color: slot && slot.current ? Theme.panelLcd : Theme.panelLcdText
+                        font.family: "VT323"; font.pixelSize: 0.68 * lcd.cq
+                        Rectangle { z: -1; anchors.fill: parent; anchors.margins: -0.1 * lcd.cq; color: Theme.panelLcdText; visible: !!(parent.slot && parent.slot.current) }
+                    }
+                }
             }
         }
     }
@@ -765,7 +916,7 @@ Item {
         clickOpens: appSettings.dialOpens
         onBrowse: root.browseRequested()
         onChanged: function(v) { root.select(root.bank, v) }
-        onTurned: function(d) { root.editor.nudge(d) }
+        onTurned: function(d) { if (root.info) root.infoTurn(d); else root.editor.nudge(d) }
     }
 
     // Control slider (il primo è MASTER VOLUME: solo informativo)

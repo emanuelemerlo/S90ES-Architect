@@ -2,6 +2,19 @@
 
 All notable changes to S90ES Architect. Versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+- Panel: the labels of the rear connectors (FOOT CONTROLLER, FOOT SWITCH, BREATH, MIDI, USB) along the back edge, as printed on the instrument.
+- Panel: [INFORMATION] shows its text in pages that fit the display, turned with the data dial or DEC/INC; the cursor buttons move to another parameter with the information open. The range is shown only for numeric values, and the path is shortened from the start.
+- Panel: long page titles in EDIT (MASTER EQ, EFFECT) no longer overlap; they get smaller to fit their place.
+- MASTER mode: the panel's ARPEGGIO lamp and the in-time preview follow the arpeggio of the program the master recalls, when it is a USER voice, performance or multi in the copy of the instrument's memory.
+- Preview (catalogue and sound grid): with a sound whose arpeggio is on, the app holds C, A minor, F and G for one bar each at the arpeggio's tempo, changing on the downbeat, so the arpeggio plays in time.
+- Sound grid (data dial, CATEGORY SEARCH, voices of the parts): a click can also play a short phrase, with the same preview setting as the catalogue (None, Category, Slow, Fast, Chords) and ▶ Play again, so the sound can be heard when nothing is playing. Double-click still chooses and closes; while a song plays the phrase stays silent.
+- Panel: in EDIT, a long value (for example the arpeggio type) no longer overlaps the parameter name on the display; it gets smaller and is shortened if needed.
+- Panel: outside EDIT, in VOICE, PERFORM and MULTI, [SF1]–[SF5] choose the arpeggio type assigned to each button (ARP1–ARP5), as on the instrument. The display marks the assigned buttons with ♪ and highlights the type in use.
+- Panel: in EDIT, [INFORMATION] shows on the display the explanation of the chosen parameter (range, default value, value before the changes, description); any other button goes back to the page. Outside EDIT, [F1]–[F6] and [INFORMATION] say what they are for instead of a generic message, and do not enter EDIT by themselves.
+- Panel: the pitch bend and modulation wheels look like the instrument's: slightly rough, with the smooth half-moon notch that shows their position (in the middle for pitch bend, towards the player for modulation at zero) and turns with the wheel.
+
 ## 1.0.0-rc.1 — 18 December 2026
 
 - Fixed: in VOICE and PERFORM the app's keyboard and the catalogue's preview phrases played on the TRACK SELECT channel, which the instrument does not listen to in those modes, so nothing sounded. The TRACK SELECT channel now applies in MULTI; otherwise the basic receive channel is used.
