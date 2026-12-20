@@ -2,7 +2,7 @@
 
 All notable changes to S90ES Architect. Versions follow [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 1.0.0-rc.2 — 20 December 2026
 
 - Panel: the labels of the rear connectors (FOOT CONTROLLER, FOOT SWITCH, BREATH, MIDI, USB) along the back edge, as printed on the instrument.
 - Panel: [INFORMATION] shows its text in pages that fit the display, turned with the data dial or DEC/INC; the cursor buttons move to another parameter with the information open. The range is shown only for numeric values, and the path is shortened from the start.
