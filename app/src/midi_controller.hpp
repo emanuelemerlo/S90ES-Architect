@@ -149,6 +149,9 @@ public:
     // Tempo dell'arpeggio della patch scelta (1-300) se il suo ARPEGGIO è acceso, altrimenti 0: le frasi di
     // prova vanno a tempo con l'arpeggiatore (20/12/2026). In MASTER 0: l'arpeggio è della patch richiamata.
     int arpTempo() const;
+    // Patch della copia della memoria dello strumento (codice di banco .all, posizione): la imposta il
+    // Librarian. Serve in MASTER per sapere l'arpeggio del programma che il Master richiama (20/12/2026).
+    std::function<std::optional<s90es::Patch>(std::uint8_t, int)> mirrorPatch;
     void requestSync(int ms);  // rilettura fra ms millisecondi (sposta quella già in programma)
     // ARPEGGIO: l'Arp Switch della patch scelta (voce, kit, performance, multi). Il tasto dello
     // strumento non trasmette niente (prove del 4/12/2026): lo stato si legge con la patch e con un
@@ -311,6 +314,8 @@ private:
     static int fromSlider(const s90es::params::Param& p, int v);
     void incomingSlider(int cc, const s90es::Address* addr, int raw);
     void setArpState(bool on);
+    std::optional<s90es::Patch> masterRecalled() const;  // in MASTER: il programma richiamato, se è nella copia
+    void arpFromMaster();  // in MASTER: lampada ARPEGGIO dal programma richiamato
     void pollMaster(qint64 now);  // nuovo allineamento dopo un cambio di programma fatto sullo strumento
     // Posizione di memoria USER scelta sullo strumento: si rilegge appena il servizio è libero, così la
     // copia dello strumento resta aggiornata anche se la memoria è stata cambiata dal pannello

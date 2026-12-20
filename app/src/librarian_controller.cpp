@@ -118,6 +118,12 @@ LibrarianController::LibrarianController(MidiController* midi, CatalogController
     : QObject(parent), midi_(midi), catalog_(catalog) {
     docs_.push_back(std::make_unique<lb::TotalLibrary>());
     audition_ = new Audition(midi_, this);
+    midi_->mirrorPatch = [self = QPointer<LibrarianController>(this)](std::uint8_t code, int index) -> std::optional<s90es::Patch> {
+        if (!self) return std::nullopt;
+        const auto* b = lb::bank_info(code);
+        if (!b || index < 0 || index >= b->size) return std::nullopt;
+        return self->mirror_.slot(lb::SlotRef{code, index}).patch;
+    };
     connect(audition_, &Audition::playingChanged, this, &LibrarianController::listeningChanged);
     QSettings st;
     startup_ = st.value(QStringLiteral("librarian/startup"), QStringLiteral("instrument")).toString();

@@ -67,7 +67,7 @@ I pulsanti dell'**Anteprima**, sopra l'elenco, decidono che cosa succede quando 
 
 Con una frase scelta basta scorrere l'elenco con le frecce e ascoltare, senza toccare lo strumento; **▶ Riascolta**, **Ascolta** o la **barra spaziatrice** la fanno risentire senza rimandare il suono. Toccando un altro pulsante mentre una frase suona, riparte subito quella nuova. I bassi suonano due ottave sotto e negli accordi solo la fondamentale; i drum kit suonano sempre il loro ritmo. La scelta resta per le volte successive.
 
-Se il suono ha l'**arpeggio acceso**, al posto della frase l'app tiene gli accordi Do, La minore, Fa e Sol, una battuta ciascuno al tempo dell'arpeggio del suono, cambiandoli sul battere: così l'arpeggio resta a tempo (per bassi e drum kit una sola nota). Vale anche per la griglia dei suoni del pannello, dove la frase parte appena l'app ha riletto il suono dallo strumento, circa un secondo dopo il clic.
+Se il suono ha l'**arpeggio acceso**, al posto della frase l'app tiene gli accordi Do, La minore, Fa e Sol, una battuta ciascuno al tempo dell'arpeggio del suono, cambiandoli sul battere: così l'arpeggio resta a tempo (per bassi e drum kit una sola nota). Vale anche per la griglia dei suoni del pannello, dove la frase parte appena l'app ha riletto il suono dallo strumento, circa un secondo dopo il clic.  In MASTER vale l'arpeggio del programma che il Master richiama, se è una memoria USER presente nella copia della memoria dello strumento; per i preset l'app non lo sa e suona la frase normale.
 
 ### Provare i suoni sul tuo brano
 

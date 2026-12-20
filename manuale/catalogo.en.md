@@ -67,7 +67,7 @@ The **Preview** buttons, above the list, decide what happens when you choose a s
 
 With a phrase chosen you just move through the list with the arrows and listen, without touching the instrument; **▶ Play again**, **Listen** or the **space bar** play it again without sending the sound again. Tapping another button while a phrase is playing starts the new one at once. Basses play two octaves lower, with only the root in the chords; drum kits always play their rhythm. The choice is kept for next time.
 
-If the sound has its **arpeggio on**, instead of the phrase the app holds the chords C, A minor, F and G, one bar each at the sound's arpeggio tempo, changing them on the downbeat: so the arpeggio stays in time (one note for basses and drum kits). This also applies to the panel's sound grid, where the phrase starts as soon as the app has read the sound back from the instrument, about a second after the click.
+If the sound has its **arpeggio on**, instead of the phrase the app holds the chords C, A minor, F and G, one bar each at the sound's arpeggio tempo, changing them on the downbeat: so the arpeggio stays in time (one note for basses and drum kits). This also applies to the panel's sound grid, where the phrase starts as soon as the app has read the sound back from the instrument, about a second after the click.  In MASTER the arpeggio is the one of the program the master recalls, if it is a USER memory in the copy of the instrument's memory; for presets the app cannot know it and plays the normal phrase.
 
 ### Trying sounds on your song
 
