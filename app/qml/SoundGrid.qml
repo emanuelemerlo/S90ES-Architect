@@ -41,12 +41,17 @@ Popup {
     onDrumBankChanged: if (drumBank) { category = ""; allBanks = false }
     // Suono provato per ultimo: un secondo clic o il doppio clic non lo rimandano
     property string picked: ""
+    property string lastCategory: ""
     function pick(b, n, andClose) {
         if (picked !== key(b, n)) { picked = key(b, n); chosen(b, n) }
         if (!listView && b >= 0) bank = b
         program = n
         if (andClose) close()
+        else { lastCategory = phraseCategory(b, n); catalog.phraseFor(lastCategory) }   // anteprima come nel catalogo (20/12/2026); un secondo clic la riascolta
     }
+    // Categoria per la frase di prova: dal nome della voce, ritmo per i drum kit, "perf" per le memorie dei modi
+    function phraseCategory(b, n) { return b < 0 ? "perf" : presets.isDrum(b) ? "Dr" : categoryOf(nameOf(b, n)) }
+    onClosed: catalog.stopPhrase()
     onOpened: keys.forceActiveFocus()
     function nameOf(b, n) {
         presets.revision; librarian.mirrorRevision; librarian.modified
@@ -290,10 +295,60 @@ Popup {
                 color: Theme.textDim; font.pixelSize: 13
             }
         }
-        Text {
+        // Anteprima (20/12/2026): la stessa impostazione del catalogo. Il clic manda sempre il suono; con una
+        // frase scelta la suona anche, così si sente il suono quando niente è in riproduzione. Mentre suona un
+        // brano la frase tace. «Nessuna» corrisponde a «Spenta» e a «Solo invio» del catalogo.
+        RowLayout {
             Layout.fillWidth: true; Layout.leftMargin: 12; Layout.rightMargin: 12; Layout.bottomMargin: 8
-            text: qsTr("Click or tap: try the sound on the instrument · double-click: choose and close · keyboard: arrows and Space to try, Enter to choose")
-            color: Theme.textDim; font.pixelSize: 11; elide: Text.ElideRight
+            spacing: 4
+            readonly property bool noPhrase: catalog.previewStyle === "off" || catalog.previewStyle === "send"
+            Text { text: qsTr("Phrase"); color: Theme.textDim; font.pixelSize: 12; Layout.rightMargin: 4 }
+            Repeater {
+                model: [
+                    { value: "send", text: qsTr("None"), tip: qsTr("A click only sends the sound: you play it on the instrument") },
+                    { value: "category", text: qsTr("Category"), tip: qsTr("A phrase suited to the sound's category") },
+                    { value: "slow", text: qsTr("Slow"), tip: qsTr("A few legato notes, the last one held") },
+                    { value: "fast", text: qsTr("Fast"), tip: qsTr("One octave up and down in sixteenths") },
+                    { value: "chords", text: qsTr("Chords"), tip: qsTr("C, A minor, F, G and C again") }
+                ]
+                delegate: AbstractButton {
+                    id: pb
+                    required property var modelData
+                    readonly property bool on: modelData.value === "send" ? parent.noPhrase : catalog.previewStyle === modelData.value
+                    implicitHeight: 28; implicitWidth: Math.max(54, ptx.implicitWidth + 18)
+                    text: modelData.text
+                    focusPolicy: Qt.NoFocus   // le frecce restano alla griglia
+                    onClicked: {
+                        if (modelData.value !== "send" || !parent.noPhrase) catalog.previewStyle = modelData.value
+                        if (grid.picked !== "") catalog.phraseFor(grid.lastCategory, 0)
+                        keys.forceActiveFocus()
+                    }
+                    ToolTip.visible: hovered; ToolTip.delay: 500; ToolTip.text: modelData.tip
+                    Accessible.role: Accessible.RadioButton; Accessible.checked: on; Accessible.name: qsTr("Phrase") + ": " + text
+                    contentItem: Text { id: ptx; text: pb.text; color: pb.on ? Theme.accentText : Theme.textSoft; font.pixelSize: 12; font.bold: pb.on; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                    background: Rectangle { radius: 5; color: pb.on ? Theme.accent : (pb.down ? Theme.borderStrong : pb.hovered ? Theme.surface2 : "transparent"); border.color: pb.on ? Theme.accent : Theme.borderStrong }
+                }
+            }
+            AbstractButton {
+                id: replay
+                Layout.leftMargin: 6
+                implicitHeight: 28; implicitWidth: rtx.implicitWidth + 20
+                enabled: grid.picked !== "" && !parent.noPhrase && midi.online
+                focusPolicy: Qt.NoFocus
+                text: "▶ " + qsTr("Play again")
+                onClicked: { catalog.phraseFor(grid.lastCategory, 0); keys.forceActiveFocus() }
+                ToolTip.visible: hovered; ToolTip.delay: 500; ToolTip.text: qsTr("Plays the phrase again with the sound you tried")
+                Accessible.role: Accessible.Button; Accessible.name: text
+                contentItem: Text { id: rtx; text: replay.text; color: Theme.accent; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; opacity: replay.enabled ? 1 : 0.45 }
+                background: Rectangle { radius: 5; color: replay.down ? Theme.borderStrong : replay.hovered ? Theme.surface2 : "transparent"; border.color: Theme.borderStrong }
+            }
+            Text {
+                Layout.fillWidth: true; Layout.leftMargin: 10
+                text: qsTr("Click or tap: try the sound on the instrument · double-click: choose and close · keyboard: arrows and Space to try, Enter to choose")
+                color: Theme.textDim; font.pixelSize: 11; elide: Text.ElideRight
+                ToolTip.visible: helpHover.hovered && truncated; ToolTip.text: text
+                HoverHandler { id: helpHover }
+            }
         }
     }
 

@@ -859,38 +859,38 @@
     </message>
     <message>
       <location filename="../src/catalog_controller.cpp" line="1491" />
-      <location filename="../src/catalog_controller.cpp" line="1623" />
-      <location filename="../src/catalog_controller.cpp" line="1649" />
+      <location filename="../src/catalog_controller.cpp" line="1634" />
+      <location filename="../src/catalog_controller.cpp" line="1660" />
       <source>The sound cannot be read from the archive.</source>
       <translation>Il suono non si legge dall'archivio.</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1547" />
+      <location filename="../src/catalog_controller.cpp" line="1558" />
       <source>Only normal voices can be tried on a part of the Multi: a drum kit can only be chosen among those in the instrument.</source>
       <translation>Sulle parti del Multi si provano solo voci normali: un drum kit si sceglie solo tra quelli dello strumento.</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1561" />
+      <location filename="../src/catalog_controller.cpp" line="1572" />
       <source>%1 → part %2</source>
       <translation>%1 → parte %2</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1604" />
+      <location filename="../src/catalog_controller.cpp" line="1615" />
       <source>Multi as before</source>
       <translation>Multi com'era prima</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1718" />
+      <location filename="../src/catalog_controller.cpp" line="1729" />
       <source>The collections could not be saved: %1</source>
       <translation>Non è stato possibile salvare le raccolte: %1</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1755" />
+      <location filename="../src/catalog_controller.cpp" line="1766" />
       <source>Collection %1</source>
       <translation>Raccolta %1</translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/catalog_controller.cpp" line="1800" />
+      <location filename="../src/catalog_controller.cpp" line="1811" />
       <source>%n sound(s) added to “%1”</source>
       <translation>
         <numerusform>%n suono aggiunto a «%1»</numerusform>
@@ -898,7 +898,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/catalog_controller.cpp" line="1801" />
+      <location filename="../src/catalog_controller.cpp" line="1812" />
       <source>%n already there</source>
       <translation>
         <numerusform>%n c'era già</numerusform>
@@ -906,7 +906,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/catalog_controller.cpp" line="1821" />
+      <location filename="../src/catalog_controller.cpp" line="1832" />
       <source>%n sound(s) taken out of “%1”: the catalogue does not change</source>
       <translation>
         <numerusform>%n suono tolto da «%1»: il catalogo non cambia</numerusform>
@@ -914,7 +914,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/catalog_controller.cpp" line="1927" />
+      <location filename="../src/catalog_controller.cpp" line="1938" />
       <source>%n catalogue entry(ies) taken out, in the bin</source>
       <translation>
         <numerusform>%n voce del catalogo tolta, nel cestino</numerusform>
@@ -929,7 +929,7 @@
       </translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/catalog_controller.cpp" line="1928" />
+      <location filename="../src/catalog_controller.cpp" line="1939" />
       <source>; %n package(s) left empty removed</source>
       <translation>
         <numerusform>; tolto %n pacchetto rimasto vuoto</numerusform>
@@ -937,17 +937,17 @@
       </translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1929" />
+      <location filename="../src/catalog_controller.cpp" line="1940" />
       <source>; empty folders: %1</source>
       <translation>; cartelle rimaste vuote: %1</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1935" />
+      <location filename="../src/catalog_controller.cpp" line="1946" />
       <source>The catalogue could not be consolidated.</source>
       <translation>Non è stato possibile consolidare il catalogo.</translation>
     </message>
     <message numerus="yes">
-      <location filename="../src/catalog_controller.cpp" line="1964" />
+      <location filename="../src/catalog_controller.cpp" line="1975" />
       <source>%n file(s) are back in the catalogue.</source>
       <translation>
         <numerusform>%n file è tornato nel catalogo.</numerusform>
@@ -955,17 +955,17 @@
       </translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1968" />
+      <location filename="../src/catalog_controller.cpp" line="1979" />
       <source>Some files could not go back, because a different file is now in their place: %1. They stay in the bin.</source>
       <translation>Alcuni file non possono tornare perché al loro posto ora c'è un file diverso: %1. Restano nel cestino.</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1973" />
+      <location filename="../src/catalog_controller.cpp" line="1984" />
       <source>The files could not be put back.</source>
       <translation>Non è stato possibile rimettere i file.</translation>
     </message>
     <message>
-      <location filename="../src/catalog_controller.cpp" line="1985" />
+      <location filename="../src/catalog_controller.cpp" line="1996" />
       <source>The catalogue bin is empty.</source>
       <translation>Il cestino del catalogo è vuoto.</translation>
     </message>
@@ -2811,7 +2811,7 @@
       <translation>Ancora nessuna descrizione per questo parametro.</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="779" />
+      <location filename="../qml/FullPanel.qml" line="782" />
       <source>◀ ▶ choose a parameter</source>
       <translation>◀ ▶ scegli un parametro</translation>
     </message>
@@ -2854,42 +2854,42 @@
       <translation>cursore: scegli un parametro</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="826" />
+      <location filename="../qml/FullPanel.qml" line="833" />
       <source>offline: not sent</source>
       <translation>offline: non inviato</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="924" />
+      <location filename="../qml/FullPanel.qml" line="931" />
       <source>MASTER VOLUME: only on the instrument, its position is not known</source>
       <translation>MASTER VOLUME: solo sullo strumento, la sua posizione non si conosce</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="925" />
+      <location filename="../qml/FullPanel.qml" line="932" />
       <source>Value not known yet: the instrument's sliders are not motorised, the application learns the value when the sound is read or the slider is moved</source>
       <translation>Valore non ancora noto: gli slider dello strumento non sono motorizzati, l'applicazione impara il valore quando legge il suono o quando muovi lo slider</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="926" />
+      <location filename="../qml/FullPanel.qml" line="933" />
       <source>Value of the sound: %1. The slider on the instrument may be in another position until you move it.</source>
       <translation>Valore del suono: %1. Lo slider sullo strumento può essere in un'altra posizione finché non lo muovi.</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="928" />
+      <location filename="../qml/FullPanel.qml" line="935" />
       <source>Parameter Change %1 (%2)</source>
       <translation>Parameter Change %1 (%2)</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="929" />
+      <location filename="../qml/FullPanel.qml" line="936" />
       <source>%1: in this mode the slider has no MIDI message</source>
       <translation>%1: in questo modo lo slider non ha un messaggio MIDI</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="930" />
+      <location filename="../qml/FullPanel.qml" line="937" />
       <source>Double-click: back to the middle</source>
       <translation>Doppio clic: torna a metà</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="939" />
+      <location filename="../qml/FullPanel.qml" line="946" />
       <source>%1: in this mode the slider has no MIDI message, only the instrument uses it</source>
       <translation>%1: in questo modo lo slider non ha un messaggio MIDI, lo usa solo lo strumento</translation>
     </message>
@@ -2906,7 +2906,7 @@
       <translation>Parameter Change da verificare: per ora non inviato</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="927" />
+      <location filename="../qml/FullPanel.qml" line="934" />
       <source>Control Change %1</source>
       <translation>Control Change %1</translation>
     </message>
@@ -2915,12 +2915,12 @@
       <translation>%1: Parameter Change da verificare, non inviato</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="948" />
+      <location filename="../qml/FullPanel.qml" line="955" />
       <source>Pitch bend</source>
       <translation>Pitch bend</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="953" />
+      <location filename="../qml/FullPanel.qml" line="960" />
       <source>Modulation</source>
       <translation>Modulation</translation>
     </message>
@@ -5443,7 +5443,7 @@
       <translation>Riapri</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="818" />
+      <location filename="../qml/Main.qml" line="821" />
       <source>Choose a sound in the Catalogue and press Edit: it opens in the editor. Undo there goes back to the previous one.</source>
       <translation>Scegli un suono nel Catalogo e premi Modifica: si apre nell'editor. Lì Annulla torna a quello di prima.</translation>
     </message>
@@ -5472,7 +5472,7 @@
       <translation>Licenza</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="723" />
+      <location filename="../qml/Main.qml" line="726" />
       <source>The manual could not be opened</source>
       <translation>Non è stato possibile aprire il manuale</translation>
     </message>
@@ -10539,93 +10539,155 @@ Poi scrivi il nome che vedi sul display e premi Leggi.</translation>
   <context>
     <name>SoundGrid</name>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="105" />
+      <location filename="../qml/SoundGrid.qml" line="110" />
       <source>The names come from the copy of the instrument's memory, which has not been read yet.</source>
       <translation>I nomi vengono dalla copia della memoria dello strumento, che non è ancora stata letta.</translation>
     </message>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="106" />
+      <location filename="../qml/SoundGrid.qml" line="111" />
       <source>Names from the copy of the instrument's memory (updated %1).</source>
       <translation>Nomi dalla copia della memoria dello strumento (aggiornata %1).</translation>
     </message>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="114" />
+      <location filename="../qml/SoundGrid.qml" line="119" />
       <source>Read the memory from the instrument (about 3 minutes)</source>
       <translation>Leggi la memoria dallo strumento (circa 3 minuti)</translation>
     </message>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="135" />
+      <location filename="../qml/SoundGrid.qml" line="140" />
       <source>Search a name</source>
       <translation>Cerca un nome</translation>
     </message>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="144" />
-      <location filename="../qml/SoundGrid.qml" line="145" />
+      <location filename="../qml/SoundGrid.qml" line="149" />
+      <location filename="../qml/SoundGrid.qml" line="150" />
       <source>Favourites only</source>
       <translation>Solo preferiti</translation>
     </message>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="152" />
+      <location filename="../qml/SoundGrid.qml" line="157" />
       <source>Close</source>
       <translation>Chiudi</translation>
     </message>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="162" />
+      <location filename="../qml/SoundGrid.qml" line="167" />
+      <location filename="../qml/SoundGrid.qml" line="309" />
       <source>Category</source>
       <translation>Categoria</translation>
     </message>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="174" />
+      <location filename="../qml/SoundGrid.qml" line="179" />
       <source>All</source>
       <translation>Tutte</translation>
     </message>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="185" />
+      <location filename="../qml/SoundGrid.qml" line="190" />
       <source>Search in</source>
       <translation>Cerca in</translation>
     </message>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="186" />
+      <location filename="../qml/SoundGrid.qml" line="191" />
       <source>This bank</source>
       <translation>Questo banco</translation>
     </message>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="187" />
+      <location filename="../qml/SoundGrid.qml" line="192" />
       <source>All banks</source>
       <translation>Tutti i banchi</translation>
     </message>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="262" />
+      <location filename="../qml/SoundGrid.qml" line="267" />
       <source>1 sound</source>
       <translation>1 suono</translation>
     </message>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="262" />
+      <location filename="../qml/SoundGrid.qml" line="267" />
       <source>%1 sounds</source>
       <translation>%1 suoni</translation>
     </message>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="287" />
+      <location filename="../qml/SoundGrid.qml" line="292" />
       <source>No favourites yet: click the star of a sound to add it.</source>
       <translation>Ancora nessun preferito: un clic sulla stella di un suono lo aggiunge.</translation>
     </message>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="288" />
+      <location filename="../qml/SoundGrid.qml" line="293" />
       <source>No favourite matches the category or the search.</source>
       <translation>Nessun preferito corrisponde alla categoria o alla ricerca.</translation>
     </message>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="289" />
+      <location filename="../qml/SoundGrid.qml" line="294" />
       <source>No sound matches the category or the search.</source>
       <translation>Nessun suono corrisponde alla categoria o alla ricerca.</translation>
     </message>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="295" />
+      <location filename="../qml/SoundGrid.qml" line="305" />
+      <location filename="../qml/SoundGrid.qml" line="327" />
+      <source>Phrase</source>
+      <translation>Frase</translation>
+    </message>
+    <message>
+      <location filename="../qml/SoundGrid.qml" line="308" />
+      <source>None</source>
+      <translation>Nessuna</translation>
+    </message>
+    <message>
+      <location filename="../qml/SoundGrid.qml" line="308" />
+      <source>A click only sends the sound: you play it on the instrument</source>
+      <translation>Il clic manda solo il suono: lo suoni sullo strumento</translation>
+    </message>
+    <message>
+      <location filename="../qml/SoundGrid.qml" line="309" />
+      <source>A phrase suited to the sound's category</source>
+      <translation>Una frase adatta alla categoria del suono</translation>
+    </message>
+    <message>
+      <location filename="../qml/SoundGrid.qml" line="310" />
+      <source>Slow</source>
+      <translation>Lenta</translation>
+    </message>
+    <message>
+      <location filename="../qml/SoundGrid.qml" line="310" />
+      <source>A few legato notes, the last one held</source>
+      <translation>Poche note legate, l'ultima tenuta</translation>
+    </message>
+    <message>
+      <location filename="../qml/SoundGrid.qml" line="311" />
+      <source>Fast</source>
+      <translation>Veloce</translation>
+    </message>
+    <message>
+      <location filename="../qml/SoundGrid.qml" line="311" />
+      <source>One octave up and down in sixteenths</source>
+      <translation>Un'ottava su e giù in semicrome</translation>
+    </message>
+    <message>
+      <location filename="../qml/SoundGrid.qml" line="312" />
+      <source>Chords</source>
+      <translation>Accordi</translation>
+    </message>
+    <message>
+      <location filename="../qml/SoundGrid.qml" line="312" />
+      <source>C, A minor, F, G and C again</source>
+      <translation>Do, La minore, Fa, Sol e di nuovo Do</translation>
+    </message>
+    <message>
+      <location filename="../qml/SoundGrid.qml" line="338" />
+      <source>Play again</source>
+      <translation>Riascolta</translation>
+    </message>
+    <message>
+      <location filename="../qml/SoundGrid.qml" line="340" />
+      <source>Plays the phrase again with the sound you tried</source>
+      <translation>Suona di nuovo la frase con il suono provato</translation>
+    </message>
+    <message>
+      <location filename="../qml/SoundGrid.qml" line="347" />
       <source>Click or tap: try the sound on the instrument · double-click: choose and close · keyboard: arrows and Space to try, Enter to choose</source>
       <translation>Clic o tocco: prova il suono sullo strumento · doppio clic: sceglie e chiude · tastiera: frecce e Spazio per provare, Invio per scegliere</translation>
     </message>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="318" />
+      <location filename="../qml/SoundGrid.qml" line="373" />
       <source>More below: scroll</source>
       <translation>Altri sotto: scorri</translation>
     </message>
@@ -10634,12 +10696,12 @@ Poi scrivi il nome che vedi sul display e premi Leggi.</translation>
       <translation>Scegli una categoria o scrivi un nome per cercare in tutti i banchi.</translation>
     </message>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="374" />
+      <location filename="../qml/SoundGrid.qml" line="429" />
       <source>Remove from favourites</source>
       <translation>Togli dai preferiti</translation>
     </message>
     <message>
-      <location filename="../qml/SoundGrid.qml" line="374" />
+      <location filename="../qml/SoundGrid.qml" line="429" />
       <source>Add to favourites</source>
       <translation>Aggiungi ai preferiti</translation>
     </message>

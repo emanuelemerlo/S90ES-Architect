@@ -606,6 +606,8 @@ ApplicationWindow {
             if (t[0] === "catsearch") panel.categorySearchRequested(t[1] || "Pd")
             if (t[0] === "lens") { pages.currentIndex = pages.tabPanel; magnifier.testPoint = Qt.point(Number(t[1]), Number(t[2])) }
             if (t[0] === "settings") { if (t[3]) height = Number(t[3]); if (t[1] && t[1] !== "ask") catalog.changeArchive(t[1], t[2] === "move"); settingsDlg.open(); if (t[1] === "ask") settingsDlg.askArchive(t[2] === "shared" ? catalog.sharedArchivePath : t[2]) }
+            // Frase di prova dalla griglia: "gridphrase|<stile>" (prova il quarto suono di PRE1)
+            if (t[0] === "gridphrase") { pages.currentIndex = pages.tabPanel; catalog.previewStyle = t[1] || "slow"; soundGrid.openFor(0, 0); soundGrid.pick(0, 3, false) }
             if (t[0] === "grid") {
                 pages.currentIndex = pages.tabPanel
                 var gb = presets.banks.indexOf(t[1] || "PRE1")

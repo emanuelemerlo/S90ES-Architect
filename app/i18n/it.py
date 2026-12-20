@@ -2063,4 +2063,8 @@ IT = {
     "ARP%1: no arpeggio type is assigned to this button (it is assigned in the editor, Arpeggio page)": "ARP%1: a questo tasto non è assegnato un tipo di arpeggio (si assegna nell'editor, pagina Arpeggio)",
     "ARP%1: %2": "ARP%1: %2",
     "(ARPEGGIO is off)": "(ARPEGGIO è spento)",
+    "Phrase": "Frase",
+    "None": "Nessuna",
+    "A click only sends the sound: you play it on the instrument": "Il clic manda solo il suono: lo suoni sullo strumento",
+    "Plays the phrase again with the sound you tried": "Suona di nuovo la frase con il suono provato",
 }

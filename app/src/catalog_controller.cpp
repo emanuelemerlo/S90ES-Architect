@@ -1538,6 +1538,17 @@ void CatalogController::previewAgain(int row) {
     audition(row, phrase);
 }
 
+void CatalogController::phraseFor(const QString& category, int delayMs) {
+    phrase_->stop();
+    const int gen = ++phraseGen_;
+    const QString style = previewStyle_;
+    if (!midi_->online() || quietPhrases_ || style == QLatin1String("off") || style == QLatin1String("send")) return;
+    // il cambio di programma o la lettura nell'editor vanno prima: si aspetta che lo strumento sia libero
+    whenIdle([this, category, style, gen] { if (gen == phraseGen_ && !quietPhrases_) phrase_->play(category, style); }, delayMs);
+}
+
+void CatalogController::stopPhrase() { ++phraseGen_; phrase_->stop(); }
+
 // ---- Prova nella parte del Multi (18/12/2026) ----
 // Prova F4 sulla S90 ES: dopo EDIT PART SELECT (0A 01 00) il Bulk della voce nell'edit buffer (0F 00)
 // suona sulla parte scelta, anche se prima era un drum kit; il Multi (bank/program delle parti) non
