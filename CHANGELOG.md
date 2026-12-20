@@ -4,6 +4,7 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 ## Unreleased
 
+- Preview (catalogue and sound grid): with a sound whose arpeggio is on, the app holds C, A minor, F and G for one bar each at the arpeggio's tempo, changing on the downbeat, so the arpeggio plays in time.
 - Sound grid (data dial, CATEGORY SEARCH, voices of the parts): a click can also play a short phrase, with the same preview setting as the catalogue (None, Category, Slow, Fast, Chords) and ▶ Play again, so the sound can be heard when nothing is playing. Double-click still chooses and closes; while a song plays the phrase stays silent.
 - Panel: in EDIT, a long value (for example the arpeggio type) no longer overlaps the parameter name on the display; it gets smaller and is shortened if needed.
 - Panel: outside EDIT, in VOICE, PERFORM and MULTI, [SF1]–[SF5] choose the arpeggio type assigned to each button (ARP1–ARP5), as on the instrument. The display marks the assigned buttons with ♪ and highlights the type in use.

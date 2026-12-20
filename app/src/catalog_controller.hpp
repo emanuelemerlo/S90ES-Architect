@@ -315,6 +315,7 @@ private:
     QString partTried_;
     std::optional<s90es::Patch> partOriginal_;  // il Multi com'era prima delle prove
     bool quietPhrases_ = false;
+    int sentTempo_ = 0;  // tempo dell'arpeggio del suono mandato, 0 se spento
     int phraseGen_ = 0;  // una frase in attesa vale solo se nel frattempo non se n'è chiesta un'altra
     struct PendingKeep { QString label; int part = 0; int userBank = 0; int number = 0; QString name; };
     std::optional<PendingKeep> pendingKeep_;

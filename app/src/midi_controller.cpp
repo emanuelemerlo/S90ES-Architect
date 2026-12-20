@@ -933,6 +933,15 @@ std::optional<s90es::Address> MidiController::arpAddress() const {
     }
 }
 
+int MidiController::arpTempo() const {
+    if (!arpeggio_ || !current_ || !arpAddress()) return 0;
+    const auto k = current_->kind();
+    const char* id = k == s90es::PatchKind::NormalVoice ? "407028" : k == s90es::PatchKind::DrumKit ? "467028"
+                   : k == s90es::PatchKind::Performance ? "300028" : "360028";
+    const auto* p = s90es::params::find(id);
+    return p ? std::clamp(s90es::params::get(*current_, *p, 0), 1, 300) : 0;
+}
+
 void MidiController::setArpState(bool on) {
     if (on == arpeggio_) return;
     arpeggio_ = on;

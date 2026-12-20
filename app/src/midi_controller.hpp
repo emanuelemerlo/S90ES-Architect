@@ -146,6 +146,9 @@ public:
     Q_INVOKABLE void syncWithInstrument();
     // Una rilettura di ciò che è scelto è in programma o in corso (il player aspetta che finisca)
     bool syncOutstanding() const { return syncDue_ || syncPending_ || service_.busy(); }
+    // Tempo dell'arpeggio della patch scelta (1-300) se il suo ARPEGGIO è acceso, altrimenti 0: le frasi di
+    // prova vanno a tempo con l'arpeggiatore (20/12/2026). In MASTER 0: l'arpeggio è della patch richiamata.
+    int arpTempo() const;
     void requestSync(int ms);  // rilettura fra ms millisecondi (sposta quella già in programma)
     // ARPEGGIO: l'Arp Switch della patch scelta (voce, kit, performance, multi). Il tasto dello
     // strumento non trasmette niente (prove del 4/12/2026): lo stato si legge con la patch e con un

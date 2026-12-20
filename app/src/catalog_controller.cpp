@@ -344,6 +344,16 @@ void CatalogController::loadAtStart(const QString& dir, const QString& def, bool
     worker_->start();
 }
 
+// Tempo dell'arpeggio di una voce o di un drum kit se il suo ARPEGGIO è acceso, altrimenti 0
+static int arpTempoOf(const s90es::Patch& v) {
+    const bool drum = v.kind() == s90es::PatchKind::DrumKit;
+    if (!drum && v.kind() != s90es::PatchKind::NormalVoice) return 0;
+    const auto* sw = s90es::params::find(drum ? "467016" : "407016");
+    const auto* te = s90es::params::find(drum ? "467028" : "407028");
+    if (!sw || !te || s90es::params::get(v, *sw, 0) == 0) return 0;
+    return std::clamp(s90es::params::get(v, *te, 0), 1, 300);
+}
+
 CatalogController::CatalogController(MidiController* midi, QObject* parent) : QObject(parent), midi_(midi) {
     phrase_ = new Audition(midi_, this);
     QSettings st;
@@ -1505,11 +1515,13 @@ void CatalogController::audition(int row, bool phrase) {
     // (18/12/2026); un attimo di pausa perché il cambio di modo ricarica l'edit buffer della voce.
     const QString style = previewStyle_;
     const QString name = q(s.name);
-    auto send = [this, v = *v, name, cat, phrase, style, key = s.key] {
-        auto e = midi_->sendEditBuffer(v, name, std::function<void()>([this, cat, style, phrase, key] {
+    const int tempo = arpTempoOf(*v);
+    auto send = [this, v = *v, name, cat, phrase, style, tempo, key = s.key] {
+        auto e = midi_->sendEditBuffer(v, name, std::function<void()>([this, cat, style, phrase, tempo, key] {
             sentKey_ = key;  // ora nell'edit buffer: cambiando anteprima basta rifare la frase
             sentCategory_ = cat;
-            if (phrase) phrase_->play(cat, style);
+            sentTempo_ = tempo;
+            if (phrase) phrase_->play(cat, style, tempo);
         }));
         if (!e.isEmpty()) emit message(e);
     };
@@ -1532,7 +1544,7 @@ void CatalogController::previewAgain(int row) {
     const bool phrase = previewStyle_ != QLatin1String("send");
     const int i = model_.soundAt(row);
     if (i >= 0 && !sentKey_.empty() && cat_.sounds()[std::size_t(i)].key == sentKey_) {
-        if (phrase) phrase_->play(sentCategory_, previewStyle_);
+        if (phrase) phrase_->play(sentCategory_, previewStyle_, sentTempo_);
         return;
     }
     audition(row, phrase);
@@ -1543,8 +1555,19 @@ void CatalogController::phraseFor(const QString& category, int delayMs) {
     const int gen = ++phraseGen_;
     const QString style = previewStyle_;
     if (!midi_->online() || quietPhrases_ || style == QLatin1String("off") || style == QLatin1String("send")) return;
-    // il cambio di programma o la lettura nell'editor vanno prima: si aspetta che lo strumento sia libero
-    whenIdle([this, category, style, gen] { if (gen == phraseGen_ && !quietPhrases_) phrase_->play(category, style); }, delayMs);
+    // Il cambio di programma e la rilettura della patch che lo segue vanno prima: da quella si sa se
+    // l'arpeggio è acceso e a che tempo va (al più 4 s di attesa)
+    auto tries = std::make_shared<int>(0);
+    auto attempt = std::make_shared<std::function<void()>>();
+    *attempt = [this, category, style, gen, tries, w = std::weak_ptr<std::function<void()>>(attempt)] {
+        if (gen != phraseGen_) return;
+        if (midi_->syncOutstanding() && ++*tries < 40) {
+            if (auto a = w.lock()) QTimer::singleShot(100, this, [a] { (*a)(); });
+            return;
+        }
+        if (!quietPhrases_) phrase_->play(category, style, midi_->arpTempo());
+    };
+    QTimer::singleShot(delayMs, this, [attempt] { (*attempt)(); });
 }
 
 void CatalogController::stopPhrase() { ++phraseGen_; phrase_->stop(); }
@@ -1572,7 +1595,7 @@ bool CatalogController::auditionPart(const s90es::Patch& v, const QString& name,
         auto e = midi_->sendEditBuffer(v, tr("%1 → part %2").arg(name).arg(part), std::function<void()>([this, name, cat, style, play] {
             partTried_ = name;
             emit partChanged();
-            if (play) phrase_->play(cat, style);
+            if (play) phrase_->play(cat, style, midi_->arpTempo());  // in MULTI l'arpeggio è del Multi
         }));
         if (!e.isEmpty()) emit message(e);
     };
