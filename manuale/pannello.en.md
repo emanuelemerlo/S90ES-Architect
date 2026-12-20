@@ -114,7 +114,7 @@ When you press [EDIT] the display at once shows the first parameter of the page,
 | [EXIT] | Turns COMPARE off, then leaves EDIT. |
 | [F1]–[F6] | Pages (Common, or Element, key or part): the titles are in the bottom row of the display. |
 | [SF1]–[SF5] | First parameter of group 1–5 of the page. |
-| [INFORMATION] | The display explains the chosen parameter: range, default value, value before the changes and description. Any other button goes back to the page. |
+| [INFORMATION] | The display explains the chosen parameter, in pages: the first with name, value, value before the changes and, for numeric values, range and default; the others with the description. The data dial and DEC/INC turn the page ("1/3" at the top), the cursor buttons move to another parameter with the information still open; any other button goes back to the page. |
 | Cursor | Previous or next parameter. |
 | Data dial, [INC/YES] [DEC/NO] | Change the chosen parameter. |
 | [COMMON] and Number 9–12 | Common or Element level, part, zone 1–4. |

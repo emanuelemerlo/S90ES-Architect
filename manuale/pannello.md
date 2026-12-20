@@ -114,7 +114,7 @@ Premendo [EDIT] il display mostra subito il primo parametro della pagina, con il
 | [EXIT] | Spegne COMPARE, poi esce da EDIT. |
 | [F1]–[F6] | Pagine (Common, oppure Element, tasto o parte): i titoli sono nella riga in basso del display. |
 | [SF1]–[SF5] | Primo parametro del gruppo 1–5 della pagina. |
-| [INFORMATION] | Il display spiega il parametro scelto: intervallo, valore predefinito, valore prima delle modifiche e descrizione. Qualsiasi altro tasto torna alla pagina. |
+| [INFORMATION] | Il display spiega il parametro scelto, in pagine: la prima con nome, valore, valore prima delle modifiche e, per i valori numerici, intervallo e predefinito; le altre con la descrizione. Il data dial e DEC/INC girano pagina (in alto «1/3»), le frecce del cursore passano a un altro parametro con le informazioni aperte; qualsiasi altro tasto torna alla pagina. |
 | Cursori | Parametro precedente o successivo. |
 | Data dial, [INC/YES] [DEC/NO] | Cambiano il parametro scelto. |
 | [COMMON] e Number 9–12 | Livello Common o Element, parte, zona 1–4. |

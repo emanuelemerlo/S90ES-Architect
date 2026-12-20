@@ -4,6 +4,8 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 ## Unreleased
 
+- Panel: [INFORMATION] shows its text in pages that fit the display, turned with the data dial or DEC/INC; the cursor buttons move to another parameter with the information open. The range is shown only for numeric values, and the path is shortened from the start.
+- Panel: long page titles in EDIT (MASTER EQ, EFFECT) no longer overlap; they get smaller to fit their place.
 - MASTER mode: the panel's ARPEGGIO lamp and the in-time preview follow the arpeggio of the program the master recalls, when it is a USER voice, performance or multi in the copy of the instrument's memory.
 - Preview (catalogue and sound grid): with a sound whose arpeggio is on, the app holds C, A minor, F and G for one bar each at the arpeggio's tempo, changing on the downbeat, so the arpeggio plays in time.
 - Sound grid (data dial, CATEGORY SEARCH, voices of the parts): a click can also play a short phrase, with the same preview setting as the catalogue (None, Category, Slow, Fast, Chords) and ▶ Play again, so the sound can be heard when nothing is playing. Double-click still chooses and closes; while a song plays the phrase stays silent.

@@ -53,6 +53,13 @@ Item {
     // INFORMATION in EDIT: il display spiega il parametro scelto; qualsiasi altro tasto lo chiude
     property bool info: false
     onEditingChanged: info = false
+    // Pagine di INFORMATION (20/12/2026): la prima con parametro e valori, le altre con la descrizione;
+    // data dial e DEC/INC girano pagina, le frecce passano a un altro parametro con le informazioni aperte
+    property int infoPage: 0
+    property int infoPages: 1
+    onInfoChanged: infoPage = 0
+    onParamInfoChanged: infoPage = 0
+    function infoTurn(d) { infoPage = Math.max(0, Math.min(infoPages - 1, infoPage + (d > 0 ? 1 : -1))) }
     readonly property var paramInfo: { if (!info || !editor) return ({}); editor.revision; editor.selected
         return editor.selected ? editor.paramInfo(editor.selected, editor.instanceIndex, appSettings.effectiveLanguage) : ({}) }
     // SF1-SF5 fuori da EDIT: i cinque tipi di arpeggio assegnati alla Voice, Performance o Multi
@@ -369,7 +376,7 @@ Item {
     function act(a, title) {
         if (a === "") { say(title); return }
         var p = a.split(/[:#]/)
-        if (a !== "app:INFORMATION") info = false
+        if (a !== "app:INFORMATION" && !(info && (a === "dec" || a === "inc" || p[0] === "cursor"))) info = false
         if (editAct(a, p)) return
         if (p[0] === "group" && a.indexOf("group:") === 0) {
             // Ogni tasto sceglie il suo gruppo; ASSIGN e MEF (i due tasti insieme) dalla scritta tra i tasti
@@ -519,8 +526,8 @@ Item {
         if (/^app:F[1-6]$/.test(a)) { editor.selectPageAt(Number(a.substr(5)) - 1); return true }
         if (/^app:SF[1-5]$/.test(a)) { editor.selectGroupAt(Number(a.substr(6)) - 1); return true }
         if (p[0] === "cursor") { editor.moveSelection(Number(p[1])); return true }
-        if (a === "dec") { editor.nudge(-1); return true }
-        if (a === "inc") { editor.nudge(1); return true }
+        if (a === "dec") { if (info) infoTurn(-1); else editor.nudge(-1); return true }
+        if (a === "inc") { if (info) infoTurn(1); else editor.nudge(1); return true }
         if (a === "common" || a === "drum") { editor.selectLevel(-1); return true }   // in EDIT, DRUM KITS fa da COMMON
         if (a.indexOf("number#") === 0 && Number(p[1]) >= 8 && Number(p[1]) < 8 + Math.min(4, editor.instanceLabels.length)) {
             editor.selectLevel(Number(p[1]) - 8)   // fila inferiore: ELEMENT / PERF. PART / ZONE 1-4
@@ -723,37 +730,60 @@ Item {
         Accessible.name: qsTr("Display: %1").arg((presets.revision, presets.name(root.bank, root.program)))
         readonly property real cq: root.width / 100
         // Modo EDIT: pagina, parametro scelto e titoli di F1-F6, come sullo strumento
-        // INFORMATION: spiegazione del parametro scelto al posto della pagina
-        Column {
+        // INFORMATION: spiegazione del parametro scelto al posto della pagina, in pagine che stanno intere
+        Item {
+            id: infoView
             visible: root.editing && root.info && root.paramInfo.name !== undefined
-            anchors.fill: parent; anchors.leftMargin: 0.35 * lcd.cq; anchors.rightMargin: 0.35 * lcd.cq; anchors.topMargin: 0.1 * lcd.cq
-            spacing: 0.1 * lcd.cq
+            anchors.fill: parent; anchors.leftMargin: 0.35 * lcd.cq; anchors.rightMargin: 0.35 * lcd.cq; anchors.topMargin: 0.1 * lcd.cq; anchors.bottomMargin: 0.15 * lcd.cq
             readonly property var pi: root.paramInfo
+            // l'intervallo «da… a…» solo per i valori numerici: per elenchi e interruttori non dice nulla
+            readonly property bool numeric: /^[-+]?\d/.test(pi.minText || "") && /^[-+]?\d/.test(pi.maxText || "")
+            readonly property string desc: pi.description || ""
+            readonly property int descPages: desc === "" ? 0 : Math.max(1, Math.ceil(descText.lineCount / descView.lines))
+            Binding { target: root; property: "infoPages"; value: 1 + infoView.descPages; when: infoView.visible }
+            // intestazione: INFORMATION, dove sta il parametro (accorciato dall'inizio) e la pagina
             Item {
+                id: infoHead
                 width: parent.width; height: 0.8 * lcd.cq
-                Rectangle { color: Theme.panelLcdText; width: it.implicitWidth + 0.4 * lcd.cq; height: parent.height
-                    Text { id: it; anchors.centerIn: parent; text: "INFORMATION"; color: Theme.panelLcd; font.family: "VT323"; font.pixelSize: 0.8 * lcd.cq } }
-                Text { x: it.implicitWidth + 0.9 * lcd.cq; width: parent.width - x; elide: Text.ElideRight
-                    text: parent.parent.pi.section || ""; color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 0.8 * lcd.cq }
+                Rectangle { id: infoTag; color: Theme.panelLcdText; width: infoTagText.implicitWidth + 0.4 * lcd.cq; height: parent.height
+                    Text { id: infoTagText; anchors.centerIn: parent; text: "INFORMATION"; color: Theme.panelLcd; font.family: "VT323"; font.pixelSize: 0.8 * lcd.cq } }
+                Text { id: infoPageText; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                    visible: root.infoPages > 1
+                    text: (root.infoPage + 1) + "/" + root.infoPages + (root.infoPage < root.infoPages - 1 ? " \u25B6" : "")
+                    color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 0.8 * lcd.cq }
+                Text { x: infoTag.width + 0.5 * lcd.cq; width: (infoPageText.visible ? infoPageText.x - 0.5 * lcd.cq : parent.width) - x
+                    anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideLeft
+                    text: infoView.pi.section || ""; color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 0.8 * lcd.cq }
             }
-            Text {
-                width: parent.width; elide: Text.ElideRight
-                readonly property var pi: parent.pi
-                text: (pi.name || "") + "  " + (pi.text || "")
-                color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 1.1 * lcd.cq
+            // pagina 1: nome e valore su righe separate, poi il valore di prima e, per i numeri, l'intervallo
+            Column {
+                visible: root.infoPage === 0
+                y: infoHead.height + 0.15 * lcd.cq; width: parent.width; spacing: 0.05 * lcd.cq
+                Text { width: parent.width; elide: Text.ElideRight
+                    text: infoView.pi.name || ""; color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 1.0 * lcd.cq }
+                Text { width: parent.width; elide: Text.ElideRight; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 0.7 * lcd.cq
+                    text: "= " + (infoView.pi.text || ""); color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 1.0 * lcd.cq }
+                Text { width: parent.width; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight
+                    readonly property var pi: infoView.pi
+                    text: [pi.originalText !== undefined ? qsTr("before %1").arg(pi.originalText) : "",
+                           infoView.numeric ? qsTr("%1 to %2").arg(pi.minText).arg(pi.maxText) : "",
+                           pi.defaultText !== undefined ? qsTr("default %1").arg(pi.defaultText) : ""].filter(function(x) { return x !== "" }).join("  ·  ")
+                    color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 0.75 * lcd.cq }
+                Text { visible: infoView.desc === ""; width: parent.width; elide: Text.ElideRight
+                    text: qsTr("No description for this parameter yet."); color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 0.75 * lcd.cq }
             }
-            Text {
-                width: parent.width; elide: Text.ElideRight
-                readonly property var pi: parent.pi
-                text: qsTr("%1 to %2").arg(pi.minText || "").arg(pi.maxText || "")
-                      + (pi.defaultText !== undefined ? "  ·  " + qsTr("default %1").arg(pi.defaultText) : "")
-                      + (pi.originalText !== undefined ? "  ·  " + qsTr("before %1").arg(pi.originalText) : "")
-                color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 0.75 * lcd.cq
-            }
-            Text {
-                width: parent.width; wrapMode: Text.Wrap; maximumLineCount: 3; elide: Text.ElideRight
-                text: parent.pi.description || qsTr("No description for this parameter yet.")
-                color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 0.72 * lcd.cq; lineHeight: 0.9
+            // pagine seguenti: la descrizione, a righe intere (il riquadro è alto un numero esatto di righe)
+            Item {
+                id: descView
+                visible: root.infoPage > 0
+                y: infoHead.height + 0.2 * lcd.cq; width: parent.width
+                readonly property real lineH: descText.lineCount > 0 ? descText.contentHeight / descText.lineCount : 0.8 * lcd.cq
+                readonly property int lines: Math.max(1, Math.floor((parent.height - y) / lineH))
+                height: lines * lineH
+                clip: true
+                Text { id: descText; width: parent.width; wrapMode: Text.Wrap
+                    y: -(Math.max(1, root.infoPage) - 1) * descView.lines * descView.lineH
+                    text: infoView.desc; color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 0.8 * lcd.cq }
             }
         }
         Column {
@@ -796,6 +826,9 @@ Item {
                         width: parent.width / 6; horizontalAlignment: Text.AlignHCenter
                         readonly property string t: (root.ef.pages || [])[index] || ""
                         text: t; color: t === root.ef.pageTitle ? Theme.panelLcd : Theme.panelLcdText
+                        // un titolo lungo (MASTER EQ) rimpicciolisce nella sua casella invece di invadere le vicine
+                        leftPadding: 0.1 * lcd.cq; rightPadding: 0.1 * lcd.cq
+                        fontSizeMode: Text.HorizontalFit; minimumPixelSize: 0.45 * lcd.cq; elide: Text.ElideRight
                         font.family: "VT323"; font.pixelSize: 0.68 * lcd.cq
                         Rectangle { z: -1; anchors.fill: parent; color: Theme.panelLcdText; visible: parent.t !== "" && parent.t === root.ef.pageTitle }
                     }
@@ -869,7 +902,7 @@ Item {
         clickOpens: appSettings.dialOpens
         onBrowse: root.browseRequested()
         onChanged: function(v) { root.select(root.bank, v) }
-        onTurned: function(d) { root.editor.nudge(d) }
+        onTurned: function(d) { if (root.info) root.infoTurn(d); else root.editor.nudge(d) }
     }
 
     // Control slider (il primo è MASTER VOLUME: solo informativo)

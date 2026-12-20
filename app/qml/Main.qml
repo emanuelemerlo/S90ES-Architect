@@ -694,6 +694,8 @@ ApplicationWindow {
                 panel.act("cursor:1", ""); panel.act("cursor:1", ""); panel.act("inc", ""); panel.act("inc", "")
                 if (t[2] === "editor") pages.currentIndex = pages.tabEditor
                 if (t[2] === "info") panel.act("app:INFORMATION", "INFORMATION")
+                if (t[2] === "arpinfo" || t[2] === "arpinfo2") { panel.act("common", "COMMON"); panel.act("app:F2", "F2"); panel.act("app:SF1", "SF1"); panel.act("app:INFORMATION", "INFORMATION"); if (t[2] === "arpinfo2") panel.act("inc", "INC") }
+                if (t[2] === "pages") { panel.act("common", "COMMON"); panel.act("app:F5", "F5") }
                 if (t[2] === "arptype") { panel.act("common", "COMMON"); panel.act("app:F2", "F2"); panel.act("app:SF1", "SF1") }   // valore lungo: Main Type
                 if (t[2] === "sf") { panel.act("app:EXIT", "EXIT"); voiceEditor.setValue("40702A", 0, 3); voiceEditor.setValue("40702C", 0, 120); voiceEditor.setValue("407030", 0, 8195); panel.act("app:SF2", "SF2") }   // fuori da EDIT, tre tipi assegnati, poi ARP2
             }
