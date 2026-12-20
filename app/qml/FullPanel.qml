@@ -55,6 +55,20 @@ Item {
     onEditingChanged: info = false
     readonly property var paramInfo: { if (!info || !editor) return ({}); editor.revision; editor.selected
         return editor.selected ? editor.paramInfo(editor.selected, editor.instanceIndex, appSettings.effectiveLanguage) : ({}) }
+    // SF1-SF5 fuori da EDIT: i cinque tipi di arpeggio assegnati alla Voice, Performance o Multi
+    // (ARP SF1-SF5 Assign Type); premere un SF lo rende il tipo in uso (ARP Type), come sullo strumento
+    readonly property string arpBase: !editor ? "" : ({ voice: "4070", drum: "4670", performance: "3000", multi: "3600" })[editor.kind] || ""
+    function arpType(v) { return v >= 8192 && v <= 8447 ? 1787 + v - 8192 : v >= 0 && v <= 1786 ? v : -1 }   // assegnato → tipo in uso
+    readonly property var arpSlots: {
+        if (arpBase === "" || !editor.hasVoice) return []
+        editor.revision
+        var main = editor.paramInfo(arpBase + "14", 0, "").value, r = []
+        for (var i = 0; i < 5; i++) {
+            var t = arpType(editor.paramInfo(arpBase + (0x2A + 2 * i).toString(16).toUpperCase(), 0, "").value)
+            r.push({ type: t, current: t >= 0 && t === main })
+        }
+        return r
+    }
     property var sliders: ({ "PAN/SEND": [64, 0, 0, 64], "TONE": [64, 64, 64, 64], "ASSIGN": [64, 64, 64, 64],
                              "ARP FX": [64, 64, 64, 64], "MEF": [64, 64, 64, 64], "EQ": [64, 64, 64, 64], "VOLUME": [100, 100, 100, 100] })
     property int slidersVersion: 0
@@ -344,7 +358,8 @@ Item {
 
         var contrast = at("B", 60, 398)
         var lcdA = at("B", 110, 25), lcdB = at("B", 645, 185), dA = at("B", 800, 25), dB = at("B", 962, 25)
-        return { texts: texts, buttons: buttons, leds: leds, boxes: boxes, syms: syms,
+        var sfX = [0, 1, 2, 3, 4].map(function(i) { return at("B", 200 + i * 88, 0)[0] })   // centri dei tasti SF1-SF5
+        return { texts: texts, buttons: buttons, leds: leds, boxes: boxes, syms: syms, sfX: sfX,
                  lcd: { x: lcdA[0], y: lcdA[1], w: lcdB[0] - lcdA[0], h: lcdB[1] - lcdA[1] },
                  dial: { x: dA[0], y: dA[1], w: dB[0] - dA[0] }, contrast: { x: contrast[0], y: contrast[1] },
                  // Corsa dei cursori: la riga del cappuccio va dalla riga spessa in basso (0) a quella in alto (127)
@@ -448,8 +463,18 @@ Item {
             // Fuori da EDIT i tasti F non fanno niente sullo strumento: si spiega a cosa servono, senza
             // entrare in EDIT da soli (un clic per sbaglio non deve cambiare modo, 19/12/2026)
             say(qsTr("%1: in EDIT it chooses the page; the page titles appear at the bottom of the display. Press EDIT to start.").arg(p[1]))
+        } else if (/^app:SF[1-5]$/.test(a) && arpBase !== "") {
+            var sn = Number(p[1].substr(2))
+            if (!midi.online) say(qsTr("ARP%1: the instrument is not connected").arg(sn))
+            else if (!editor.hasVoice) { editor.receive(); say(qsTr("ARP%1: reading the arpeggio types from the instrument, press the button again").arg(sn)) }
+            else if (arpSlots[sn - 1].type < 0) say(qsTr("ARP%1: no arpeggio type is assigned to this button (it is assigned in the editor, Arpeggio page)").arg(sn))
+            else {
+                editor.setPlayValue(arpBase + "14", arpSlots[sn - 1].type)
+                say(qsTr("ARP%1: %2").arg(sn).arg(editor.display(arpBase + "14", arpSlots[sn - 1].type))
+                    + (arpeggio ? "" : "  " + qsTr("(ARPEGGIO is off)")))
+            }
         } else if (/^app:SF[1-5]$/.test(a)) {
-            say(qsTr("%1: in EDIT it chooses the group of parameters on the page. On the instrument, outside EDIT, it chooses arpeggio type ARP%2: not in the app yet.").arg(p[1]).arg(p[1].substr(2)))
+            say(qsTr("%1: in EDIT it chooses the group of parameters on the page; outside EDIT, in VOICE, PERFORM and MULTI, it chooses arpeggio type ARP%2.").arg(p[1]).arg(p[1].substr(2)))
         } else if (a === "app:INFORMATION") {
             say(qsTr("INFORMATION: in EDIT the display explains the chosen parameter (range, default value, description)."))
         } else if (p[0] === "app") {
@@ -796,9 +821,29 @@ Item {
             Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: root.displayName(); color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 1.55 * lcd.cq
                    fontSizeMode: Text.HorizontalFit; minimumPixelSize: 0.8 * lcd.cq; elide: Text.ElideRight }
             Text {
+                visible: !midi.online
                 width: parent.width; horizontalAlignment: Text.AlignHCenter
-                text: midi.online ? "ARP1  ARP2  ARP3  ARP4  ARP5" : qsTr("offline: not sent")
+                text: qsTr("offline: not sent")
                 color: Theme.panelLcdText; font.family: "VT323"; font.pixelSize: 0.68 * lcd.cq
+            }
+            // Come sullo strumento: la nota segna i tasti con un tipo assegnato, quello in uso è evidenziato;
+            // ogni scritta sta sopra il suo tasto SF
+            Item {
+                visible: midi.online
+                width: parent.width; height: arpRef.implicitHeight
+                Text { id: arpRef; visible: false; text: "ARP1"; font.family: "VT323"; font.pixelSize: 0.68 * lcd.cq }
+                Repeater {
+                    model: 5
+                    delegate: Text {
+                        required property int index
+                        readonly property var slot: root.arpSlots[index]
+                        x: (root.layout.sfX[index] - root.layout.lcd.x) * root.u - 0.35 * lcd.cq - arpRef.implicitWidth / 2   // centrato sulla scritta, la nota sporge
+                        text: "ARP" + (index + 1) + (slot && slot.type >= 0 ? "\u266A" : " ")
+                        color: slot && slot.current ? Theme.panelLcd : Theme.panelLcdText
+                        font.family: "VT323"; font.pixelSize: 0.68 * lcd.cq
+                        Rectangle { z: -1; anchors.fill: parent; anchors.margins: -0.1 * lcd.cq; color: Theme.panelLcdText; visible: !!(parent.slot && parent.slot.current) }
+                    }
+                }
             }
         }
     }

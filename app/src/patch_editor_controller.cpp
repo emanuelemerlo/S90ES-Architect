@@ -819,6 +819,17 @@ void PatchEditorController::sendParam(const pr::Param& p, int instance, int valu
     midi_->service().parameter_change(pr::address(p, instance), pr::stored(*patch_, p, instance));
 }
 
+void PatchEditorController::setPlayValue(const QString& id, int value) {
+    if (!patch_) return;
+    const auto* p = pr::find(id.toStdString());
+    if (!p || p->per_instance) return;
+    if (comparing_) compare(false);
+    pr::set(*patch_, *p, 0, value);
+    if (original_) pr::set(*original_, *p, 0, value);
+    if (midi_->online()) midi_->service().parameter_change(pr::address(*p, 0), pr::stored(*patch_, *p, 0));
+    emit voiceChanged();
+}
+
 void PatchEditorController::setValue(const QString& id, int index, int value) {
     setSelected(id);  // l'ultimo parametro toccato è quello che segue il pannello
     const int instance = instanceAt(index);

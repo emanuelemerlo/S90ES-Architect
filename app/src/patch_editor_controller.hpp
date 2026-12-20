@@ -130,6 +130,10 @@ public:
 
     // "index" è la posizione in instanceLabels (per le Part della Performance: 1-4, PLG1-3).
     Q_INVOKABLE void setValue(const QString& id, int index, int value);
+    // Valore cambiato suonando, come i tasti del pannello fuori da EDIT (SF1-SF5: tipo di arpeggio): va
+    // nell'edit buffer dello strumento se è collegato, anche senza Live, e non conta come modifica (cambia
+    // anche l'originale), così scegliere un altro programma rilegge ancora l'editor. Solo parametri Common.
+    Q_INVOKABLE void setPlayValue(const QString& id, int value);
     // Voce (banco di Presets e numero) di una parte, di una Zone o del programma del Master:
     // id è il parametro del Bank MSB, seguito da LSB e Program
     Q_INVOKABLE void setPartVoice(const QString& id, int index, int bank, int number);

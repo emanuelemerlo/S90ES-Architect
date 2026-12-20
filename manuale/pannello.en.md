@@ -120,7 +120,7 @@ When you press [EDIT] the display at once shows the first parameter of the page,
 | [COMMON] and Number 9–12 | Common or Element level, part, zone 1–4. |
 | [STORE] | Opens the editor's Store. |
 
-Outside EDIT mode [F1]–[F6], [SF1]–[SF5] and [INFORMATION] do not enter EDIT by themselves: the app's bottom line says what they are for. On the instrument, in VOICE, [SF1]–[SF5] choose arpeggio types ARP1–ARP5: not in the app yet.
+Outside EDIT mode [F1]–[F6] and [INFORMATION] do not enter EDIT by themselves: the app's bottom line says what they are for. In VOICE, PERFORM and MULTI [SF1]–[SF5] choose the arpeggio type, as on the instrument: each recalls the type assigned to that button in the Voice, Performance or Multi (ARP1–ARP5). On the display the ♪ marks the buttons with a type assigned and the one in use is highlighted. The type goes into the instrument's edit buffer and does not count as a change: to keep it, store it with STORE. Types are assigned to the buttons in the editor, Arpeggio page.
 
 Outside EDIT mode, choosing a program from the panel makes the editor read the sound again from the instrument, if the one open has no changes.
 

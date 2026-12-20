@@ -685,6 +685,7 @@ ApplicationWindow {
                 panel.act("cursor:1", ""); panel.act("cursor:1", ""); panel.act("inc", ""); panel.act("inc", "")
                 if (t[2] === "editor") pages.currentIndex = pages.tabEditor
                 if (t[2] === "info") panel.act("app:INFORMATION", "INFORMATION")
+                if (t[2] === "sf") { panel.act("app:EXIT", "EXIT"); voiceEditor.setValue("40702A", 0, 3); voiceEditor.setValue("40702C", 0, 120); voiceEditor.setValue("407030", 0, 8195); panel.act("app:SF2", "SF2") }   // fuori da EDIT, tre tipi assegnati, poi ARP2
             }
                         if (t[0] === "drum-new") { drumEditor.newVoice(); pages.currentIndex = pages.tabEditor; editorStack.currentIndex = 1 }
             if (t[0] === "master-new" || t[0] === "multi-new" || t[0] === "voice-new") {
