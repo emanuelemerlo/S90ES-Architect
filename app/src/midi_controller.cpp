@@ -39,6 +39,14 @@ MidiController::MidiController(Presets* presets, QObject* parent) : QObject(pare
         if (m.size() >= 24 && m[0] == 0xF0) noteBulk(out, m.size());   // blocchi di Bulk Dump, non i Parameter Change
         if (probeTap_) probeTap_(out, m, clock_.elapsed());
     };
+    // Note della tastiera esterna allo strumento subito, dal thread di libremidi (vedi LibremidiAux::direct)
+    aux_.direct = [this](s90es::ByteView v) {
+        const int ch = directChannel_.load(std::memory_order_relaxed);
+        if (!ch || v[0] < 0x80 || v[0] >= 0xF0) return;   // allo strumento mai SysEx né messaggi di sistema
+        s90es::Bytes b(v.begin(), v.end());
+        b[0] = std::uint8_t((b[0] & 0xF0) | (ch - 1));
+        transport_.sendDirect(b);
+    };
     if (!auxIn.isEmpty() || !auxOut.isEmpty()) setAux(auxIn, auxOut, auxThru, auxTo);
     else { auxThru_ = auxThru; auxToInstrument_ = auxTo; }
 
@@ -52,6 +60,7 @@ MidiController::MidiController(Presets* presets, QObject* parent) : QObject(pare
 }
 
 MidiController::~MidiController() {
+    aux_.close();
     allNotesOff();
     service_.disconnect();
 }
@@ -664,26 +673,28 @@ void MidiController::setAux(const QString& in, const QString& out, bool thru, bo
 }
 
 void MidiController::pollAux() {
+    // Gli inoltri sono già partiti dal thread di libremidi; qui restano monitor, log e tastiera a video
+    directChannel_.store(auxToInstrument_ && service_.online() ? kbd() : 0, std::memory_order_relaxed);
+    aux_.directThru = auxThru_;
+    for (const auto& m : transport_.takeDirect()) {
+        const s90es::ByteView v(m.data(), m.size());
+        AppLog::midi("OUT", v);
+        if (transport_.tap) transport_.tap(true, v);
+        trackActivity(m.data(), m.size());
+    }
     if (!aux_.inOpen()) return;
     for (auto& m : aux_.receive()) {
         if (m.empty()) continue;
         const s90es::ByteView v(m.data(), m.size());
         monitor_.add(QStringLiteral("aux-in"), v);
-        // Inoltro (MIDI Thru): tutto, SysEx compresi, all'uscita ausiliaria
-        if (auxThru_ && aux_.outOpen() && aux_.send(v).empty()) monitor_.add(QStringLiteral("aux-out"), v);
+        if (auxThru_ && aux_.outOpen()) monitor_.add(QStringLiteral("aux-out"), v);
         const int status = m[0] & 0xF0;
-        if (m[0] >= 0xF0) continue;  // allo strumento mai SysEx né messaggi di sistema dalla tastiera esterna
+        if (m[0] >= 0xF0) continue;
         if (status == 0x90 && m.size() >= 3) {
             emit noteEvent(m[1], m[2] > 0, QStringLiteral("aux"));
             if (m[2] > 0) emit noteIn(m[1], m[2], QStringLiteral("aux"));
         }
         if (status == 0x80 && m.size() >= 3) emit noteEvent(m[1], false, QStringLiteral("aux"));
-        // Allo strumento sul suo canale di ricezione, come se si suonasse la sua tastiera
-        if (auxToInstrument_ && service_.online()) {
-            s90es::Bytes b = m;
-            b[0] = std::uint8_t(status | (kbd() - 1));
-            if (service_.send_short(b).empty()) trackActivity(b.data(), b.size());
-        }
     }
 }
 

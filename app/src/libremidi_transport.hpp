@@ -5,7 +5,9 @@
 
 #include "s90es/midi.hpp"
 
+#include <atomic>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <mutex>
 
@@ -50,10 +52,16 @@ public:
     bool outOpen() const { return bool(out_); }
     s90es::Message send(s90es::ByteView message);
     std::vector<s90es::Bytes> receive();
+    // Inoltro immediato dal thread di libremidi (21/12/2026): chi suona su una tastiera esterna non deve
+    // aspettare il thread dell'interfaccia, che durante una rilettura può restare occupato per centinaia
+    // di ms. Si chiama per ogni messaggio in arrivo, prima di metterlo in coda; true se l'uscita
+    // ausiliaria (MIDI Thru) deve ricevere una copia. Si imposta con la porta chiusa.
+    std::function<void(s90es::ByteView)> direct;
+    std::atomic<bool> directThru{false};
 
 private:
     std::unique_ptr<libremidi::midi_in> in_;
     std::unique_ptr<libremidi::midi_out> out_;
-    std::mutex mutex_;
+    std::mutex mutex_, outMutex_;
     std::vector<s90es::Bytes> queue_;
 };

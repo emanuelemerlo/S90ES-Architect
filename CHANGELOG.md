@@ -2,6 +2,12 @@
 
 All notable changes to S90ES Architect. Versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+- Linux: the AppImage no longer fails to start on Wayland ("Failed to create RHI"). It starts on X11 through XWayland unless `QT_QPA_PLATFORM` says otherwise, and now carries the Wayland graphics plugins for those who choose Wayland.
+- MIDI: notes from an external keyboard on the auxiliary input reach the instrument (and MIDI Thru) straight from the MIDI thread, no longer delayed while the app is busy re-reading the instrument.
+- Developer tests: F5 checks whether a stored voice is kept after switching the instrument off, as today and between the bulk control messages 10 00 00 / 11 00 00.
+
 ## 1.0.0-rc.2 — 20 December 2026
 
 - Panel: the labels of the rear connectors (FOOT CONTROLLER, FOOT SWITCH, BREATH, MIDI, USB) along the back edge, as printed on the instrument.

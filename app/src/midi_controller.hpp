@@ -283,6 +283,7 @@ private:
     std::mutex auxOutMutex_;
     QString auxIn_, auxOut_, auxError_;
     bool auxThru_ = true, auxToInstrument_ = true;
+    std::atomic<int> directChannel_{0};   // canale dello strumento per le note della tastiera esterna, 0 = non inoltrare
     void pollAux();
     bool wasOnline_ = false, everOnline_ = false;
     AppLog::Trace connectionTrace_;

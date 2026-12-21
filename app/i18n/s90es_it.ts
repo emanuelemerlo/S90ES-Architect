@@ -2444,32 +2444,32 @@
   <context>
     <name>FullPanel</name>
     <message>
-      <location filename="../qml/FullPanel.qml" line="290" />
+      <location filename="../qml/FullPanel.qml" line="304" />
       <source>Cursor up</source>
       <translation>Cursore su</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="290" />
+      <location filename="../qml/FullPanel.qml" line="304" />
       <source>Cursor left</source>
       <translation>Cursore sinistra</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="291" />
+      <location filename="../qml/FullPanel.qml" line="305" />
       <source>Cursor right</source>
       <translation>Cursore destra</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="291" />
+      <location filename="../qml/FullPanel.qml" line="305" />
       <source>Cursor down</source>
       <translation>Cursore giù</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="311" />
+      <location filename="../qml/FullPanel.qml" line="325" />
       <source>FILE: not needed, files are the computer's</source>
       <translation>FILE: non serve, i file sono quelli del computer</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="322" />
+      <location filename="../qml/FullPanel.qml" line="336" />
       <source>REMOTE: controls external software, not this application</source>
       <translation>REMOTE: comanda software esterni, non questa applicazione</translation>
     </message>
@@ -2478,7 +2478,7 @@
       <translation>TRACK SELECT: riguarda il sequencer dello strumento</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="384" />
+      <location filename="../qml/FullPanel.qml" line="398" />
       <source>Control sliders: %1</source>
       <translation>Control slider: %1</translation>
     </message>
@@ -2491,7 +2491,7 @@
       <translation>ARPEGGIO: da verificare sullo strumento, non inviato</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="453" />
+      <location filename="../qml/FullPanel.qml" line="467" />
       <source>EFFECT BYPASS: to be verified on the instrument, not sent</source>
       <translation>EFFECT BYPASS: da verificare sullo strumento, non inviato</translation>
     </message>
@@ -2500,7 +2500,7 @@
       <translation>MUTE: da verificare sullo strumento, non inviato</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="464" />
+      <location filename="../qml/FullPanel.qml" line="478" />
       <source>COMMON: works in EDIT mode</source>
       <translation>COMMON: funziona in modo EDIT</translation>
     </message>
@@ -2566,22 +2566,22 @@
       <translation>Modo cambiato sullo strumento: %1</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="249" />
+      <location filename="../qml/FullPanel.qml" line="263" />
       <source>ASSIGN: PAN/SEND and TONE together</source>
       <translation>ASSIGN: PAN/SEND e TONE insieme</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="249" />
+      <location filename="../qml/FullPanel.qml" line="263" />
       <source>MEF: ARP FX and EQ together</source>
       <translation>MEF: ARP FX ed EQ insieme</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="323" />
+      <location filename="../qml/FullPanel.qml" line="337" />
       <source>EFFECT BYPASS: only on the instrument (it sends nothing and has no MIDI message)</source>
       <translation>EFFECT BYPASS: solo sullo strumento (non trasmette niente e non ha un messaggio MIDI)</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="398" />
+      <location filename="../qml/FullPanel.qml" line="412" />
       <source> Part %1 receives on channel %2: the part that receives on %3 plays.</source>
       <translation> La parte %1 riceve sul canale %2: suona la parte che riceve sul %3.</translation>
     </message>
@@ -2602,48 +2602,48 @@
       <translation>Inviato anche allo strumento (da verificare).</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="407" />
-      <location filename="../qml/FullPanel.qml" line="462" />
+      <location filename="../qml/FullPanel.qml" line="421" />
+      <location filename="../qml/FullPanel.qml" line="476" />
       <source>MUTE: in VOICE mode it is not available yet; in PERFORM and MULTI the number buttons mute the parts</source>
       <translation>MUTE: nel modo VOICE non è ancora disponibile; in PERFORM e MULTI i tasti numerici zittiscono le parti</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="408" />
+      <location filename="../qml/FullPanel.qml" line="422" />
       <source>MUTE: this mode has %1 parts</source>
       <translation>MUTE: questo modo ha %1 parti</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="409" />
+      <location filename="../qml/FullPanel.qml" line="423" />
       <source>MUTE: the instrument is not connected</source>
       <translation>MUTE: lo strumento non è collegato</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="410" />
+      <location filename="../qml/FullPanel.qml" line="424" />
       <source>MUTE: turn on Live in the editor, so the changes reach the instrument</source>
       <translation>MUTE: accendi Live nell'editor, così le modifiche arrivano allo strumento</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="411" />
+      <location filename="../qml/FullPanel.qml" line="425" />
       <source>MUTE: reading the %1 from the instrument, press the button again</source>
       <translation>MUTE: leggo la %1 dallo strumento, premi di nuovo il tasto</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="414" />
+      <location filename="../qml/FullPanel.qml" line="428" />
       <source>Part %1 muted</source>
       <translation>Parte %1 zittita</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="414" />
+      <location filename="../qml/FullPanel.qml" line="428" />
       <source>Part %1 audible</source>
       <translation>Parte %1 udibile</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="441" />
+      <location filename="../qml/FullPanel.qml" line="455" />
       <source>Instrument settings</source>
       <translation>Impostazioni dello strumento</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="442" />
+      <location filename="../qml/FullPanel.qml" line="456" />
       <source>UTILITY: the instrument's settings are in the window that opens; choose another mode to go back to playing.</source>
       <translation>UTILITY: le impostazioni dello strumento sono nella finestra che si apre; scegli un altro modo per tornare a suonare.</translation>
     </message>
@@ -2652,7 +2652,7 @@
       <translation>UTILITY: le impostazioni generali dello strumento si cambiano sullo strumento; l'applicazione non invia questo modo. Scegli un altro modo per continuare.</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="402" />
+      <location filename="../qml/FullPanel.qml" line="416" />
       <source>TRACK SELECT: part %1, the app's keyboard plays on channel %1.</source>
       <translation>TRACK SELECT: parte %1, la tastiera dell'app suona sul canale %1.</translation>
     </message>
@@ -2661,98 +2661,98 @@
       <translation>TRACK SELECT: la tastiera dell'app suona sul canale %1.</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="403" />
+      <location filename="../qml/FullPanel.qml" line="417" />
       <source>TRACK SELECT: channel %1 is used in MULTI. In %2 the instrument listens only to its basic channel, so the app's keyboard stays on channel %3.</source>
       <translation>TRACK SELECT: il canale %1 vale in MULTI. In %2 lo strumento ascolta solo il suo canale di base, quindi la tastiera dell'app resta sul canale %3.</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="448" />
+      <location filename="../qml/FullPanel.qml" line="462" />
       <source>Mode: %1</source>
       <translation>Modo: %1</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="448" />
+      <location filename="../qml/FullPanel.qml" line="462" />
       <source>Mode: %1. Reading what is chosen on the instrument…</source>
       <translation>Modo: %1. Leggo che cosa è scelto sullo strumento…</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="451" />
+      <location filename="../qml/FullPanel.qml" line="465" />
       <source>ARPEGGIO: %1</source>
       <translation>ARPEGGIO: %1</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="451" />
+      <location filename="../qml/FullPanel.qml" line="465" />
       <source>ARPEGGIO on</source>
       <translation>ARPEGGIO acceso</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="451" />
+      <location filename="../qml/FullPanel.qml" line="465" />
       <source>ARPEGGIO off</source>
       <translation>ARPEGGIO spento</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="457" />
+      <location filename="../qml/FullPanel.qml" line="471" />
       <source>TRACK SELECT: the number buttons choose the keyboard's channel (in MULTI, the part you play)</source>
       <translation>TRACK SELECT: i tasti numerici scelgono il canale della tastiera (in MULTI, la parte che suoni)</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="457" />
+      <location filename="../qml/FullPanel.qml" line="471" />
       <source>TRACK SELECT off</source>
       <translation>TRACK SELECT spento</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="461" />
+      <location filename="../qml/FullPanel.qml" line="475" />
       <source>MUTE off</source>
       <translation>MUTE spento</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="461" />
+      <location filename="../qml/FullPanel.qml" line="475" />
       <source>MUTE: the number buttons mute and unmute the parts (lit = audible)</source>
       <translation>MUTE: i tasti numerici zittiscono e riattivano le parti (acceso = suona)</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="466" />
-      <location filename="../qml/FullPanel.qml" line="488" />
+      <location filename="../qml/FullPanel.qml" line="480" />
+      <location filename="../qml/FullPanel.qml" line="502" />
       <source>%1: works in EDIT mode, press EDIT</source>
       <translation>%1: funziona in modo EDIT, premi EDIT</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="466" />
+      <location filename="../qml/FullPanel.qml" line="480" />
       <source>Cursor</source>
       <translation>Cursore</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="472" />
+      <location filename="../qml/FullPanel.qml" line="486" />
       <source>%1: in EDIT it chooses the page; the page titles appear at the bottom of the display. Press EDIT to start.</source>
       <translation>%1: in EDIT sceglie la pagina; i titoli delle pagine compaiono in basso nel display. Premi EDIT per cominciare.</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="475" />
+      <location filename="../qml/FullPanel.qml" line="489" />
       <source>ARP%1: the instrument is not connected</source>
       <translation>ARP%1: lo strumento non è collegato</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="476" />
+      <location filename="../qml/FullPanel.qml" line="490" />
       <source>ARP%1: reading the arpeggio types from the instrument, press the button again</source>
       <translation>ARP%1: lettura dei tipi di arpeggio dallo strumento, premi di nuovo il tasto</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="477" />
+      <location filename="../qml/FullPanel.qml" line="491" />
       <source>ARP%1: no arpeggio type is assigned to this button (it is assigned in the editor, Arpeggio page)</source>
       <translation>ARP%1: a questo tasto non è assegnato un tipo di arpeggio (si assegna nell'editor, pagina Arpeggio)</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="480" />
+      <location filename="../qml/FullPanel.qml" line="494" />
       <source>ARP%1: %2</source>
       <translation>ARP%1: %2</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="481" />
+      <location filename="../qml/FullPanel.qml" line="495" />
       <source>(ARPEGGIO is off)</source>
       <translation>(ARPEGGIO è spento)</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="484" />
+      <location filename="../qml/FullPanel.qml" line="498" />
       <source>%1: in EDIT it chooses the group of parameters on the page; outside EDIT, in VOICE, PERFORM and MULTI, it chooses arpeggio type ARP%2.</source>
       <translation>%1: in EDIT sceglie il gruppo di parametri della pagina; fuori da EDIT, in VOICE, PERFORM e MULTI, sceglie il tipo di arpeggio ARP%2.</translation>
     </message>
@@ -2761,57 +2761,57 @@
       <translation type="vanished">%1: in EDIT sceglie il gruppo di parametri della pagina. Sullo strumento, fuori da EDIT, sceglie il tipo di arpeggio ARP%2: nell'app non c'è ancora.</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="486" />
+      <location filename="../qml/FullPanel.qml" line="500" />
       <source>INFORMATION: in EDIT the display explains the chosen parameter (range, default value, description).</source>
       <translation>INFORMATION: in EDIT il display spiega il parametro scelto (intervallo, valore predefinito, descrizione).</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="489" />
+      <location filename="../qml/FullPanel.qml" line="503" />
       <source>%1: works in EDIT mode, with a patch of this mode</source>
       <translation>%1: funziona in modo EDIT, con una patch di questo modo</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="496" />
+      <location filename="../qml/FullPanel.qml" line="510" />
       <source>EDIT: the %1 editor is not ready yet</source>
       <translation>EDIT: l'editor %1 non è ancora pronto</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="499" />
+      <location filename="../qml/FullPanel.qml" line="513" />
       <source>COMPARE: you hear the version before the changes</source>
       <translation>COMPARE: senti la versione prima delle modifiche</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="499" />
+      <location filename="../qml/FullPanel.qml" line="513" />
       <source>COMPARE off</source>
       <translation>COMPARE spento</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="523" />
+      <location filename="../qml/FullPanel.qml" line="537" />
       <source>INFORMATION: choose a parameter with the cursor buttons first</source>
       <translation>INFORMATION: prima scegli un parametro con i tasti cursore</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="769" />
+      <location filename="../qml/FullPanel.qml" line="783" />
       <source>%1 to %2</source>
       <translation>da %1 a %2</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="770" />
+      <location filename="../qml/FullPanel.qml" line="784" />
       <source>default %1</source>
       <translation>predefinito %1</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="768" />
+      <location filename="../qml/FullPanel.qml" line="782" />
       <source>before %1</source>
       <translation>prima %1</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="773" />
+      <location filename="../qml/FullPanel.qml" line="787" />
       <source>No description for this parameter yet.</source>
       <translation>Ancora nessuna descrizione per questo parametro.</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="812" />
+      <location filename="../qml/FullPanel.qml" line="826" />
       <source>◀ ▶ choose a parameter</source>
       <translation>◀ ▶ scegli un parametro</translation>
     </message>
@@ -2820,32 +2820,32 @@
       <translation>EDIT: il pannello lavora sull'editor %1</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="509" />
+      <location filename="../qml/FullPanel.qml" line="523" />
       <source>EDIT off</source>
       <translation>EDIT spento</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="509" />
+      <location filename="../qml/FullPanel.qml" line="523" />
       <source>EDIT %1: cursor buttons choose the parameter, the data dial and DEC/INC change its value, F1–F6 change page, EDIT again compares with the original. The same changes appear in the Editor tab.</source>
       <translation>EDIT %1: le frecce del cursore scelgono il parametro, il data dial e DEC/INC ne cambiano il valore, F1–F6 cambiano pagina, EDIT di nuovo confronta con l'originale. Le stesse modifiche si vedono nella scheda Editor.</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="514" />
+      <location filename="../qml/FullPanel.qml" line="528" />
       <source>STORE: nothing open in the editor</source>
       <translation>STORE: nell'editor non c'è niente di aperto</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="517" />
+      <location filename="../qml/FullPanel.qml" line="531" />
       <source>JOB: New, copy and swap are in the editor</source>
       <translation>JOB: nuovo, copia e scambio sono nell'editor</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="730" />
+      <location filename="../qml/FullPanel.qml" line="744" />
       <source>Display: %1</source>
       <translation>Display: %1</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="802" />
+      <location filename="../qml/FullPanel.qml" line="816" />
       <source>nothing open: EDIT reads the instrument</source>
       <translation>niente di aperto: EDIT legge lo strumento</translation>
     </message>
@@ -2854,42 +2854,42 @@
       <translation>cursore: scegli un parametro</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="866" />
+      <location filename="../qml/FullPanel.qml" line="880" />
       <source>offline: not sent</source>
       <translation>offline: non inviato</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="964" />
+      <location filename="../qml/FullPanel.qml" line="978" />
       <source>MASTER VOLUME: only on the instrument, its position is not known</source>
       <translation>MASTER VOLUME: solo sullo strumento, la sua posizione non si conosce</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="965" />
+      <location filename="../qml/FullPanel.qml" line="979" />
       <source>Value not known yet: the instrument's sliders are not motorised, the application learns the value when the sound is read or the slider is moved</source>
       <translation>Valore non ancora noto: gli slider dello strumento non sono motorizzati, l'applicazione impara il valore quando legge il suono o quando muovi lo slider</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="966" />
+      <location filename="../qml/FullPanel.qml" line="980" />
       <source>Value of the sound: %1. The slider on the instrument may be in another position until you move it.</source>
       <translation>Valore del suono: %1. Lo slider sullo strumento può essere in un'altra posizione finché non lo muovi.</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="968" />
+      <location filename="../qml/FullPanel.qml" line="982" />
       <source>Parameter Change %1 (%2)</source>
       <translation>Parameter Change %1 (%2)</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="969" />
+      <location filename="../qml/FullPanel.qml" line="983" />
       <source>%1: in this mode the slider has no MIDI message</source>
       <translation>%1: in questo modo lo slider non ha un messaggio MIDI</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="970" />
+      <location filename="../qml/FullPanel.qml" line="984" />
       <source>Double-click: back to the middle</source>
       <translation>Doppio clic: torna a metà</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="979" />
+      <location filename="../qml/FullPanel.qml" line="993" />
       <source>%1: in this mode the slider has no MIDI message, only the instrument uses it</source>
       <translation>%1: in questo modo lo slider non ha un messaggio MIDI, lo usa solo lo strumento</translation>
     </message>
@@ -2906,7 +2906,7 @@
       <translation>Parameter Change da verificare: per ora non inviato</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="967" />
+      <location filename="../qml/FullPanel.qml" line="981" />
       <source>Control Change %1</source>
       <translation>Control Change %1</translation>
     </message>
@@ -2915,12 +2915,12 @@
       <translation>%1: Parameter Change da verificare, non inviato</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="988" />
+      <location filename="../qml/FullPanel.qml" line="1002" />
       <source>Pitch bend</source>
       <translation>Pitch bend</translation>
     </message>
     <message>
-      <location filename="../qml/FullPanel.qml" line="993" />
+      <location filename="../qml/FullPanel.qml" line="1007" />
       <source>Modulation</source>
       <translation>Modulation</translation>
     </message>
@@ -5569,127 +5569,127 @@
   <context>
     <name>MidiController</name>
     <message>
-      <location filename="../src/midi_controller.cpp" line="77" />
+      <location filename="../src/midi_controller.cpp" line="86" />
       <source>Connected to the built-in simulator, not to the instrument: what you read and send stays in the application. Choose the instrument's ports to work with the S90 ES.</source>
       <translation>Collegato al simulatore interno, non allo strumento: quello che leggi e invii resta nell'applicazione. Scegli le porte dello strumento per lavorare con l'S90 ES.</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="78" />
+      <location filename="../src/midi_controller.cpp" line="87" />
       <source>You chose to work offline: nothing is sent to the instrument.</source>
       <translation>Hai scelto di lavorare offline: non si invia nulla allo strumento.</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="81" />
+      <location filename="../src/midi_controller.cpp" line="90" />
       <source>Not connected. Choose the instrument's ports or use “Find the S90 ES”.</source>
       <translation>Non collegato. Scegli le porte dello strumento o usa «Trova l'S90 ES».</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="82" />
+      <location filename="../src/midi_controller.cpp" line="91" />
       <source>Asking the instrument who it is…</source>
       <translation>Chiedo allo strumento chi è…</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="83" />
+      <location filename="../src/midi_controller.cpp" line="92" />
       <source>Connected: an S90 ES replies.</source>
       <translation>Collegato: risponde un S90 ES.</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="383" />
+      <location filename="../src/midi_controller.cpp" line="392" />
       <source>In: %1</source>
       <translation>In: %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="423" />
+      <location filename="../src/midi_controller.cpp" line="432" />
       <source>In: Mode Change %1</source>
       <translation>Ricevuto: Mode Change %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="509" />
+      <location filename="../src/midi_controller.cpp" line="518" />
       <source>Note On %1 · velocity %2 · Ch %3</source>
       <translation>Note On %1 · velocity %2 · Ch %3</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="514" />
+      <location filename="../src/midi_controller.cpp" line="523" />
       <source>Note Off %1 · Ch %2</source>
       <translation>Note Off %1 · Ch %2</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="519" />
+      <location filename="../src/midi_controller.cpp" line="528" />
       <source>Pitch Bend %1</source>
       <translation>Pitch Bend %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="523" />
+      <location filename="../src/midi_controller.cpp" line="532" />
       <source>Modulation %1</source>
       <translation>Modulation %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="531" />
+      <location filename="../src/midi_controller.cpp" line="540" />
       <source>Bank Select %1/%2 · Program Change %3 (%4)</source>
       <translation>Bank Select %1/%2 · Program Change %3 (%4)</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="552" />
+      <location filename="../src/midi_controller.cpp" line="561" />
       <source>Master Number Select %1 (%2)</source>
       <translation>Scelta del master %1 (%2)</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="561" />
+      <location filename="../src/midi_controller.cpp" line="570" />
       <source>Bank Select 63/%1 · Program Change %2 (%3)</source>
       <translation>Bank Select 63/%1 · Program Change %2 (%3)</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="566" />
+      <location filename="../src/midi_controller.cpp" line="575" />
       <source>Program Change %1 (%2)</source>
       <translation>Program Change %1 (%2)</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="581" />
+      <location filename="../src/midi_controller.cpp" line="590" />
       <source>Control Change %1 = %2</source>
       <translation>Control Change %1 = %2</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="594" />
+      <location filename="../src/midi_controller.cpp" line="603" />
       <source>Mode Change %1 (0A 00 01 = %2)</source>
       <translation>Mode Change %1 (0A 00 01 = %2)</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="610" />
+      <location filename="../src/midi_controller.cpp" line="619" />
       <source>Sent to the edit buffer: %1</source>
       <translation>Inviato all'edit buffer: %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="629" />
+      <location filename="../src/midi_controller.cpp" line="638" />
       <source>Written and verified: %1</source>
       <translation>Scritto e verificato: %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="727" />
+      <location filename="../src/midi_controller.cpp" line="738" />
       <source>Could not tell what is chosen on the instrument: %1</source>
       <translation>Non è stato possibile capire che cosa è scelto sullo strumento: %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="842" />
+      <location filename="../src/midi_controller.cpp" line="853" />
       <source>On the instrument: %1, %2 (%3)</source>
       <translation>Sullo strumento: %1, %2 (%3)</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="843" />
+      <location filename="../src/midi_controller.cpp" line="854" />
       <source>On the instrument: %1, %2</source>
       <translation>Sullo strumento: %1, %2</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="993" />
+      <location filename="../src/midi_controller.cpp" line="1004" />
       <source>In MASTER mode the arpeggio belongs to the voice or performance the master recalls</source>
       <translation>In modo MASTER l'arpeggio è quello della voce o della performance richiamata dal master</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="993" />
+      <location filename="../src/midi_controller.cpp" line="1004" />
       <source>The instrument has not been read yet</source>
       <translation>Lo strumento non è ancora stato letto</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="998" />
+      <location filename="../src/midi_controller.cpp" line="1009" />
       <source>ARPEGGIO %1</source>
       <translation>ARPEGGIO %1</translation>
     </message>
@@ -5698,12 +5698,12 @@
       <translation>lo strumento non è collegato: cambia solo la tastiera dell'app</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="1013" />
+      <location filename="../src/midi_controller.cpp" line="1024" />
       <source>Keyboard channel %1</source>
       <translation>Canale della tastiera %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="1105" />
+      <location filename="../src/midi_controller.cpp" line="1116" />
       <source>%1 %2 = %3</source>
       <translation>%1 %2 = %3</translation>
     </message>
@@ -8495,7 +8495,7 @@
       <translation>Prima collega lo strumento.</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="318" />
+      <location filename="../src/probe_controller.cpp" line="319" />
       <source>A transfer with the instrument is in progress: try again when it ends.</source>
       <translation>È in corso un trasferimento con lo strumento: riprova quando finisce.</translation>
     </message>
@@ -8504,7 +8504,7 @@
       <translation>Banchi preset non trovati.</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="359" />
+      <location filename="../src/probe_controller.cpp" line="360" />
       <source>Reading what is chosen on the instrument…</source>
       <translation>Lettura di ciò che è scelto sullo strumento…</translation>
     </message>
@@ -8521,7 +8521,7 @@
       <translation>%1: tempo di risposta %2 ms dopo un cambio di programma</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="383" />
+      <location filename="../src/probe_controller.cpp" line="384" />
       <source>Putting back what was chosen…</source>
       <translation>Rimetto ciò che era scelto…</translation>
     </message>
@@ -8570,7 +8570,7 @@
     </message>
     <message>
       <location filename="../src/probe_controller.cpp" line="234" />
-      <location filename="../src/probe_controller.cpp" line="787" />
+      <location filename="../src/probe_controller.cpp" line="788" />
       <source>Preparation</source>
       <translation>Preparazione</translation>
     </message>
@@ -8581,7 +8581,7 @@
     </message>
     <message>
       <location filename="../src/probe_controller.cpp" line="235" />
-      <location filename="../src/probe_controller.cpp" line="796" />
+      <location filename="../src/probe_controller.cpp" line="797" />
       <source>MIDI ports</source>
       <translation>Porte MIDI</translation>
     </message>
@@ -8592,8 +8592,8 @@
     </message>
     <message>
       <location filename="../src/probe_controller.cpp" line="236" />
-      <location filename="../src/probe_controller.cpp" line="813" />
-      <location filename="../src/probe_controller.cpp" line="819" />
+      <location filename="../src/probe_controller.cpp" line="814" />
+      <location filename="../src/probe_controller.cpp" line="820" />
       <source>Identity and times</source>
       <translation>Identità e tempi</translation>
     </message>
@@ -8604,7 +8604,7 @@
     </message>
     <message>
       <location filename="../src/probe_controller.cpp" line="237" />
-      <location filename="../src/probe_controller.cpp" line="844" />
+      <location filename="../src/probe_controller.cpp" line="845" />
       <source>Device Number</source>
       <translation>Device Number</translation>
     </message>
@@ -8615,7 +8615,7 @@
     </message>
     <message>
       <location filename="../src/probe_controller.cpp" line="238" />
-      <location filename="../src/probe_controller.cpp" line="879" />
+      <location filename="../src/probe_controller.cpp" line="880" />
       <source>Edit buffer of each type</source>
       <translation>Edit buffer di ogni tipo</translation>
     </message>
@@ -8626,7 +8626,7 @@
     </message>
     <message>
       <location filename="../src/probe_controller.cpp" line="239" />
-      <location filename="../src/probe_controller.cpp" line="898" />
+      <location filename="../src/probe_controller.cpp" line="899" />
       <source>Model ID 7F 00</source>
       <translation>Model ID 7F 00</translation>
     </message>
@@ -8637,7 +8637,7 @@
     </message>
     <message>
       <location filename="../src/probe_controller.cpp" line="240" />
-      <location filename="../src/probe_controller.cpp" line="923" />
+      <location filename="../src/probe_controller.cpp" line="924" />
       <source>One position per bank</source>
       <translation>Una posizione per banco</translation>
     </message>
@@ -8648,7 +8648,7 @@
     </message>
     <message>
       <location filename="../src/probe_controller.cpp" line="241" />
-      <location filename="../src/probe_controller.cpp" line="968" />
+      <location filename="../src/probe_controller.cpp" line="969" />
       <source>Safety copy of the user memory</source>
       <translation>Copia di sicurezza della memoria utente</translation>
     </message>
@@ -8659,7 +8659,7 @@
     </message>
     <message>
       <location filename="../src/probe_controller.cpp" line="242" />
-      <location filename="../src/probe_controller.cpp" line="989" />
+      <location filename="../src/probe_controller.cpp" line="990" />
       <source>Parameter Request (ARPEGGIO)</source>
       <translation>Parameter Request (ARPEGGIO)</translation>
     </message>
@@ -8702,7 +8702,7 @@
     </message>
     <message>
       <location filename="../src/probe_controller.cpp" line="247" />
-      <location filename="../src/probe_controller.cpp" line="1065" />
+      <location filename="../src/probe_controller.cpp" line="1066" />
       <source>Edit buffers in PERFORM</source>
       <translation>Edit buffer in PERFORM</translation>
     </message>
@@ -8713,7 +8713,7 @@
     </message>
     <message>
       <location filename="../src/probe_controller.cpp" line="248" />
-      <location filename="../src/probe_controller.cpp" line="1095" />
+      <location filename="../src/probe_controller.cpp" line="1096" />
       <source>Program Change in VOICE</source>
       <translation>Program Change in VOICE</translation>
     </message>
@@ -8724,7 +8724,7 @@
     </message>
     <message>
       <location filename="../src/probe_controller.cpp" line="249" />
-      <location filename="../src/probe_controller.cpp" line="1136" />
+      <location filename="../src/probe_controller.cpp" line="1137" />
       <source>Program choice in PERFORM, MULTI, MASTER</source>
       <translation>Scelta del programma in PERFORM, MULTI, MASTER</translation>
     </message>
@@ -8735,7 +8735,7 @@
     </message>
     <message>
       <location filename="../src/probe_controller.cpp" line="250" />
-      <location filename="../src/probe_controller.cpp" line="1197" />
+      <location filename="../src/probe_controller.cpp" line="1198" />
       <source>Factory values</source>
       <translation>Valori di fabbrica</translation>
     </message>
@@ -8746,7 +8746,7 @@
     </message>
     <message>
       <location filename="../src/probe_controller.cpp" line="251" />
-      <location filename="../src/probe_controller.cpp" line="1240" />
+      <location filename="../src/probe_controller.cpp" line="1241" />
       <source>Messages from the panel</source>
       <translation>Messaggi dal pannello</translation>
     </message>
@@ -8757,9 +8757,9 @@
     </message>
     <message>
       <location filename="../src/probe_controller.cpp" line="252" />
-      <location filename="../src/probe_controller.cpp" line="1258" />
-      <location filename="../src/probe_controller.cpp" line="1263" />
-      <location filename="../src/probe_controller.cpp" line="1266" />
+      <location filename="../src/probe_controller.cpp" line="1259" />
+      <location filename="../src/probe_controller.cpp" line="1264" />
+      <location filename="../src/probe_controller.cpp" line="1267" />
       <source>Bulk Dump started on the instrument</source>
       <translation>Bulk Dump avviato dallo strumento</translation>
     </message>
@@ -8770,8 +8770,8 @@
     </message>
     <message>
       <location filename="../src/probe_controller.cpp" line="253" />
-      <location filename="../src/probe_controller.cpp" line="1333" />
       <location filename="../src/probe_controller.cpp" line="1334" />
+      <location filename="../src/probe_controller.cpp" line="1335" />
       <source>Parameter Change on the edit buffer</source>
       <translation>Parameter Change sull'edit buffer</translation>
     </message>
@@ -8782,9 +8782,9 @@
     </message>
     <message>
       <location filename="../src/probe_controller.cpp" line="254" />
-      <location filename="../src/probe_controller.cpp" line="1365" />
       <location filename="../src/probe_controller.cpp" line="1366" />
-      <location filename="../src/probe_controller.cpp" line="1369" />
+      <location filename="../src/probe_controller.cpp" line="1367" />
+      <location filename="../src/probe_controller.cpp" line="1370" />
       <source>Store on a test position</source>
       <translation>Store su una posizione di prova</translation>
     </message>
@@ -8795,7 +8795,7 @@
     </message>
     <message>
       <location filename="../src/probe_controller.cpp" line="255" />
-      <location filename="../src/probe_controller.cpp" line="1401" />
+      <location filename="../src/probe_controller.cpp" line="1498" />
       <source>Send to the edit buffer</source>
       <translation>Invio all'edit buffer</translation>
     </message>
@@ -8806,7 +8806,7 @@
     </message>
     <message>
       <location filename="../src/probe_controller.cpp" line="256" />
-      <location filename="../src/probe_controller.cpp" line="1480" />
+      <location filename="../src/probe_controller.cpp" line="1577" />
       <source>Sound into a Multi part</source>
       <translation>Suono in una parte del Multi</translation>
     </message>
@@ -8817,349 +8817,359 @@
     </message>
     <message>
       <location filename="../src/probe_controller.cpp" line="257" />
-      <location filename="../src/probe_controller.cpp" line="1534" />
+      <location filename="../src/probe_controller.cpp" line="1455" />
+      <source>Store kept after power off</source>
+      <translation>Store conservato dopo lo spegnimento</translation>
+    </message>
+    <message>
+      <source>a voice stored by the app survives switching the instrument off; then the same with the 11 00 00 message after the Store</source>
+      <translation type="vanished">una voce memorizzata dall'app resta dopo lo spegnimento dello strumento; poi lo stesso con il messaggio 11 00 00 dopo lo Store</translation>
+    </message>
+    <message>
+      <location filename="../src/probe_controller.cpp" line="258" />
+      <location filename="../src/probe_controller.cpp" line="1631" />
       <source>Instrument settings (System)</source>
       <translation>Impostazioni dello strumento (System)</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="257" />
+      <location filename="../src/probe_controller.cpp" line="258" />
       <source>reading the UTILITY settings</source>
       <translation>lettura delle impostazioni di UTILITY</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="258" />
-      <location filename="../src/probe_controller.cpp" line="1542" />
-      <location filename="../src/probe_controller.cpp" line="1570" />
-      <location filename="../src/probe_controller.cpp" line="1571" />
+      <location filename="../src/probe_controller.cpp" line="259" />
+      <location filename="../src/probe_controller.cpp" line="1639" />
+      <location filename="../src/probe_controller.cpp" line="1667" />
+      <location filename="../src/probe_controller.cpp" line="1668" />
       <source>Change of a setting</source>
       <translation>Modifica di un'impostazione</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="258" />
+      <location filename="../src/probe_controller.cpp" line="259" />
       <source>System Parameter Change, read back and put back</source>
       <translation>Parameter Change System, riletto e rimesso com'era</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="259" />
-      <location filename="../src/probe_controller.cpp" line="1629" />
+      <location filename="../src/probe_controller.cpp" line="260" />
+      <location filename="../src/probe_controller.cpp" line="1726" />
       <source>Program chosen in the app</source>
       <translation>Programma scelto nell'app</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="259" />
+      <location filename="../src/probe_controller.cpp" line="260" />
       <source>the app aligns with one reading, in the expected time</source>
       <translation>l'app si allinea con una lettura, nel tempo previsto</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="260" />
-      <location filename="../src/probe_controller.cpp" line="1646" />
+      <location filename="../src/probe_controller.cpp" line="261" />
+      <location filename="../src/probe_controller.cpp" line="1743" />
       <source>User voice chosen in the app</source>
       <translation>Voce utente scelta nell'app</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="260" />
+      <location filename="../src/probe_controller.cpp" line="261" />
       <source>one reading also updates the copy of the instrument</source>
       <translation>una lettura aggiorna anche la copia dello strumento</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="261" />
-      <location filename="../src/probe_controller.cpp" line="1659" />
+      <location filename="../src/probe_controller.cpp" line="262" />
+      <location filename="../src/probe_controller.cpp" line="1756" />
       <source>Drum kit chosen in the app</source>
       <translation>Drum kit scelto nell'app</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="261" />
+      <location filename="../src/probe_controller.cpp" line="262" />
       <source>the drum kit is asked first</source>
       <translation>si chiede per primo il drum kit</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="262" />
-      <location filename="../src/probe_controller.cpp" line="1687" />
+      <location filename="../src/probe_controller.cpp" line="263" />
+      <location filename="../src/probe_controller.cpp" line="1784" />
       <source>Modes chosen in the app</source>
       <translation>Modi scelti nell'app</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="262" />
+      <location filename="../src/probe_controller.cpp" line="263" />
       <source>PERFORM, MULTI and MASTER: one reading each</source>
       <translation>PERFORM, MULTI e MASTER: una lettura ciascuno</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="263" />
-      <location filename="../src/probe_controller.cpp" line="1693" />
-      <location filename="../src/probe_controller.cpp" line="1698" />
+      <location filename="../src/probe_controller.cpp" line="264" />
+      <location filename="../src/probe_controller.cpp" line="1790" />
+      <location filename="../src/probe_controller.cpp" line="1795" />
       <source>Choose a voice in the editor</source>
       <translation>Scegli una voce nell'editor</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="263" />
+      <location filename="../src/probe_controller.cpp" line="264" />
       <source>the editor uses the app's reading, no second one</source>
       <translation>l'editor usa la lettura dell'app, senza una seconda</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="264" />
-      <location filename="../src/probe_controller.cpp" line="1742" />
+      <location filename="../src/probe_controller.cpp" line="265" />
+      <location filename="../src/probe_controller.cpp" line="1839" />
       <source>Answers in each mode</source>
       <translation>Risposte in ogni modo</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="264" />
+      <location filename="../src/probe_controller.cpp" line="265" />
       <source>which edit buffers answer: order of the requests</source>
       <translation>quali edit buffer rispondono: ordine delle richieste</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="265" />
-      <location filename="../src/probe_controller.cpp" line="1792" />
+      <location filename="../src/probe_controller.cpp" line="266" />
+      <location filename="../src/probe_controller.cpp" line="1889" />
       <source>Response times</source>
       <translation>Tempi di risposta</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="265" />
+      <location filename="../src/probe_controller.cpp" line="266" />
       <source>idle and right after a program change: wait for unanswered requests</source>
       <translation>a strumento fermo e subito dopo un cambio di programma: attesa delle richieste senza risposta</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="266" />
-      <location filename="../src/probe_controller.cpp" line="1814" />
+      <location filename="../src/probe_controller.cpp" line="267" />
+      <location filename="../src/probe_controller.cpp" line="1911" />
       <source>Reading speed and responsiveness</source>
       <translation>Velocità di lettura e reattività</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="266" />
+      <location filename="../src/probe_controller.cpp" line="267" />
       <source>16 voices in a row: bytes per second, app responsiveness meanwhile</source>
       <translation>16 voci di seguito: byte al secondo, reattività dell'app intanto</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="269" />
+      <location filename="../src/probe_controller.cpp" line="270" />
       <source>Voice editor: Read from the instrument</source>
       <translation>Editor Voice: Leggi dallo strumento</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="269" />
+      <location filename="../src/probe_controller.cpp" line="270" />
       <source>In VOICE mode choose a voice on the instrument. In the app: Editor › Voice › Read from the instrument. Are the name and the values those of the chosen voice?</source>
       <translation>In modo VOICE scegli una voce sullo strumento. Nell'app: Editor › Voice › Leggi dallo strumento. Nome e valori sono quelli della voce scelta?</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="270" />
+      <location filename="../src/probe_controller.cpp" line="271" />
       <source>Voice editor: Choose a voice</source>
       <translation>Editor Voice: Scegli una voce</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="270" />
+      <location filename="../src/probe_controller.cpp" line="271" />
       <source>In the Voice editor press Choose a voice… and take PRE1 005. Does the instrument move to that voice and the editor show its values, within about a second?</source>
       <translation>Nell'editor Voice premi Scegli una voce… e prendi PRE1 005. Lo strumento passa a quella voce e l'editor ne mostra i valori, entro circa un secondo?</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="271" />
+      <location filename="../src/probe_controller.cpp" line="272" />
       <source>Key range</source>
       <translation>Key range</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="271" />
+      <location filename="../src/probe_controller.cpp" line="272" />
       <source>Voice editor, key range keyboard: drag the left and right end of an Element. Playing, does the Element sound only in the range?</source>
       <translation>Editor Voice, tastiera degli intervalli: trascina l'estremo sinistro e il destro di un Element. Suonando, l'Element suona solo nell'intervallo?</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="272" />
+      <location filename="../src/probe_controller.cpp" line="273" />
       <source>Performance mixer: ON/OFF, Mute, Solo</source>
       <translation>Mixer della Performance: ON/OFF, Mute, Solo</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="272" />
+      <location filename="../src/probe_controller.cpp" line="273" />
       <source>Performance editor › MIXER: turn a part off, then try M and S, also S on two parts. Does the instrument follow, without the mixer changing layout?</source>
       <translation>Editor Performance › MIXER: spegni una parte, poi prova M e S, anche S su due parti. Lo strumento segue, senza che il mixer cambi forma?</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="273" />
+      <location filename="../src/probe_controller.cpp" line="274" />
       <source>Voice Copier</source>
       <translation>Voice Copier</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="273" />
+      <location filename="../src/probe_controller.cpp" line="274" />
       <source>Performance editor › MIXER › Voice Copier…: put a user voice into a part with all options. Does the part sound like the voice in VOICE mode (effects, arpeggio)?</source>
       <translation>Editor Performance › MIXER › Voice Copier…: metti una voce utente in una parte con tutte le opzioni. La parte suona come la voce in modo VOICE (effetti, arpeggio)?</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="274" />
+      <location filename="../src/probe_controller.cpp" line="275" />
       <source>Multi: GM Reset</source>
       <translation>Multi: GM Reset</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="274" />
+      <location filename="../src/probe_controller.cpp" line="275" />
       <source>Multi editor › MIXER › GM Reset, then Send. With a GM file in the MIDI Player, do the parts play the right instruments?</source>
       <translation>Editor Multi › MIXER › GM Reset, poi Invia. Con un file GM nel MIDI Player, le parti suonano gli strumenti giusti?</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="275" />
+      <location filename="../src/probe_controller.cpp" line="276" />
       <source>Multi: copy a performance</source>
       <translation>Multi: copia di una performance</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="275" />
+      <location filename="../src/probe_controller.cpp" line="276" />
       <source>Multi editor › MIXER › Copy a performance…: do parts 1–4 sound like the performance?</source>
       <translation>Editor Multi › MIXER › Copia una performance…: le parti 1–4 suonano come la performance?</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="276" />
+      <location filename="../src/probe_controller.cpp" line="277" />
       <source>Master in PERFORM mode</source>
       <translation>Master in modo PERFORM</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="276" />
+      <location filename="../src/probe_controller.cpp" line="277" />
       <source>Master editor: Mode = Performance and a performance number, Store on a test position. Recalling the Master, does the instrument go to that performance?</source>
       <translation>Editor Master: Mode = Performance e un numero di performance, Store su una posizione di prova. Richiamando il Master, lo strumento va su quella performance?</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="277" />
+      <location filename="../src/probe_controller.cpp" line="278" />
       <source>USER names after a reading</source>
       <translation>Nomi USER dopo una lettura</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="277" />
+      <location filename="../src/probe_controller.cpp" line="278" />
       <source>Librarian: read USER1 from the instrument. Do the user voice names appear on the panel and in Category Search?</source>
       <translation>Librarian: leggi USER1 dallo strumento. Sul pannello e nella Category Search compaiono i nomi delle voci utente?</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="278" />
+      <location filename="../src/probe_controller.cpp" line="279" />
       <source>Librarian: Select on the instrument</source>
       <translation>Librarian: Seleziona sullo strumento</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="278" />
+      <location filename="../src/probe_controller.cpp" line="279" />
       <source>Librarian: choose a USER1 position and press Select on the instrument. Does the instrument go to that voice?</source>
       <translation>Librarian: scegli una posizione USER1 e premi Seleziona sullo strumento. Lo strumento va su quella voce?</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="279" />
+      <location filename="../src/probe_controller.cpp" line="280" />
       <source>Choose a performance, multi or master</source>
       <translation>Scegli una performance, un multi o un master</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="279" />
+      <location filename="../src/probe_controller.cpp" line="280" />
       <source>Performance, Multi and Master editors: Choose a performance… / multi… / master…: does the instrument go to that position and the editor show it?</source>
       <translation>Editor Performance, Multi e Master: Scegli una performance… / un multi… / un master…: lo strumento va su quella posizione e l'editor la mostra?</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="280" />
+      <location filename="../src/probe_controller.cpp" line="281" />
       <source>Transfer indicator</source>
       <translation>Indicatore dei trasferimenti</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="280" />
+      <location filename="../src/probe_controller.cpp" line="281" />
       <source>Librarian: read a bank from the instrument. Does the small keyboard appear at the top during the transfer, without moving the controls next to it?</source>
       <translation>Librarian: leggi un banco dallo strumento. Durante il trasferimento compare in alto la tastierina, senza spostare i comandi accanto?</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="281" />
+      <location filename="../src/probe_controller.cpp" line="282" />
       <source>Notes from the keyboard</source>
       <translation>Note dalla tastiera</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="281" />
+      <location filename="../src/probe_controller.cpp" line="282" />
       <source>Voice editor: press the keyboard button next to a note parameter and play a key on the instrument. Does the parameter take that note?</source>
       <translation>Editor Voice: premi il pulsante con la tastiera accanto a un parametro di nota e suona un tasto sullo strumento. Il parametro prende quella nota?</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="282" />
+      <location filename="../src/probe_controller.cpp" line="283" />
       <source>Safety copy before writing</source>
       <translation>Copia di sicurezza prima di scrivere</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="282" />
+      <location filename="../src/probe_controller.cpp" line="283" />
       <source>First Store or transmission: does the safety copy window appear, and does the saved file open in the Librarian?</source>
       <translation>Primo Store o prima trasmissione: compare la finestra della copia di sicurezza, e il file salvato si apre nel Librarian?</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="283" />
+      <location filename="../src/probe_controller.cpp" line="284" />
       <source>Delays on the instrument</source>
       <translation>Ritardi sullo strumento</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="283" />
+      <location filename="../src/probe_controller.cpp" line="284" />
       <source>With the app connected, change sounds quickly on the instrument for a minute. Does the instrument stay responsive (no delays of tens of seconds)?</source>
       <translation>Con l'app collegata, cambia suono velocemente sullo strumento per un minuto. Lo strumento resta pronto (niente ritardi di decine di secondi)?</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="293" />
+      <location filename="../src/probe_controller.cpp" line="294" />
       <source>Connection</source>
       <translation>Collegamento</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="293" />
+      <location filename="../src/probe_controller.cpp" line="294" />
       <source>Reading</source>
       <translation>Lettura</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="293" />
+      <location filename="../src/probe_controller.cpp" line="294" />
       <source>Current program and selection</source>
       <translation>Programma corrente e selezione</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="294" />
+      <location filename="../src/probe_controller.cpp" line="295" />
       <source>Factory data</source>
       <translation>Dati di fabbrica</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="294" />
+      <location filename="../src/probe_controller.cpp" line="295" />
       <source>Panel</source>
       <translation>Pannello</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="294" />
+      <location filename="../src/probe_controller.cpp" line="295" />
       <source>Writes (with restore)</source>
       <translation>Scritture (con ripristino)</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="295" />
+      <location filename="../src/probe_controller.cpp" line="296" />
       <source>Instrument settings</source>
       <translation>Impostazioni dello strumento</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="295" />
+      <location filename="../src/probe_controller.cpp" line="296" />
       <source>Non-regression of the app</source>
       <translation>Non regressione dell'app</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="296" />
+      <location filename="../src/probe_controller.cpp" line="297" />
       <source>Performance</source>
       <translation>Performance</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="296" />
+      <location filename="../src/probe_controller.cpp" line="297" />
       <source>Checks in the app</source>
       <translation>Prove nell'app</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="317" />
+      <location filename="../src/probe_controller.cpp" line="318" />
       <source>Connect the instrument (or the simulator) first.</source>
       <translation>Prima collega lo strumento (o il simulatore).</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="322" />
+      <location filename="../src/probe_controller.cpp" line="323" />
       <source>Choose at least one test.</source>
       <translation>Scegli almeno una prova.</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="465" />
+      <location filename="../src/probe_controller.cpp" line="466" />
       <source>Stopping after this test, then putting back what was chosen…</source>
       <translation>Mi fermo dopo questa prova, poi rimetto ciò che era scelto…</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="497" />
+      <location filename="../src/probe_controller.cpp" line="498" />
       <source>Each mode answers only with its own edit buffer (in MULTI also the voice or kit of a part): the reading can ask first for the expected type.</source>
       <translation>Ogni modo risponde solo con il suo edit buffer (in MULTI anche la voce o il kit di una parte): la rilettura può chiedere per primo il tipo atteso.</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="498" />
+      <location filename="../src/probe_controller.cpp" line="499" />
       <source>Unexpected answers (%1): the order of the requests must be reviewed.</source>
       <translation>Risposte inattese (%1): l'ordine delle richieste va rivisto.</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="505" />
+      <location filename="../src/probe_controller.cpp" line="506" />
       <source>The slowest header arrived after %1 ms: the 400 ms wait for an unanswered request is enough.</source>
       <translation>La risposta più lenta è arrivata dopo %1 ms: l'attesa di 400 ms per una richiesta senza risposta basta.</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="506" />
+      <location filename="../src/probe_controller.cpp" line="507" />
       <source>The slowest header arrived after %1 ms: the 400 ms wait for an unanswered request is too short, it should be %2 ms.</source>
       <translation>La risposta più lenta è arrivata dopo %1 ms: l'attesa di 400 ms per una richiesta senza risposta è troppo breve, servirebbero %2 ms.</translation>
     </message>
@@ -9172,381 +9182,414 @@
       <translation>L'intestazione più lenta è arrivata dopo %1 ms: l'attesa resta a 800 ms.</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="515" />
+      <location filename="../src/probe_controller.cpp" line="516" />
       <source>%1 test(s) failed and %2 partly: see the report.</source>
       <translation>Prove non riuscite: %1; riuscite in parte: %2. Vedi il rapporto.</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="770" />
+      <location filename="../src/probe_controller.cpp" line="771" />
       <source>How is the instrument connected?</source>
       <translation>Come è collegato lo strumento?</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="770" />
+      <location filename="../src/probe_controller.cpp" line="771" />
       <source>USB (USB TO HOST)</source>
       <translation>USB (USB TO HOST)</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="770" />
+      <location filename="../src/probe_controller.cpp" line="771" />
       <source>MIDI interface</source>
       <translation>Interfaccia MIDI</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="770" />
+      <location filename="../src/probe_controller.cpp" line="771" />
       <source>I don't know</source>
       <translation>Non lo so</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="776" />
+      <location filename="../src/probe_controller.cpp" line="777" />
       <source>On the instrument: [UTILITY] → [F5] MIDI → [SF1] CH. Which DeviceNo does it show (1-16 or all)?</source>
       <translation>Sullo strumento: [UTILITY] → [F5] MIDI → [SF1] CH. Quale DeviceNo mostra (1-16 o all)?</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="776" />
-      <location filename="../src/probe_controller.cpp" line="780" />
-      <location filename="../src/probe_controller.cpp" line="985" />
-      <location filename="../src/probe_controller.cpp" line="1124" />
+      <location filename="../src/probe_controller.cpp" line="777" />
+      <location filename="../src/probe_controller.cpp" line="781" />
+      <location filename="../src/probe_controller.cpp" line="986" />
+      <location filename="../src/probe_controller.cpp" line="1125" />
       <source>Next</source>
       <translation>Avanti</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="776" />
-      <location filename="../src/probe_controller.cpp" line="780" />
-      <location filename="../src/probe_controller.cpp" line="985" />
-      <location filename="../src/probe_controller.cpp" line="1019" />
-      <location filename="../src/probe_controller.cpp" line="1055" />
-      <location filename="../src/probe_controller.cpp" line="1124" />
-      <location filename="../src/probe_controller.cpp" line="1285" />
-      <location filename="../src/probe_controller.cpp" line="1351" />
-      <location filename="../src/probe_controller.cpp" line="1429" />
-      <location filename="../src/probe_controller.cpp" line="1560" />
-      <location filename="../src/probe_controller.cpp" line="1826" />
+      <location filename="../src/probe_controller.cpp" line="777" />
+      <location filename="../src/probe_controller.cpp" line="781" />
+      <location filename="../src/probe_controller.cpp" line="986" />
+      <location filename="../src/probe_controller.cpp" line="1020" />
+      <location filename="../src/probe_controller.cpp" line="1056" />
+      <location filename="../src/probe_controller.cpp" line="1125" />
+      <location filename="../src/probe_controller.cpp" line="1286" />
+      <location filename="../src/probe_controller.cpp" line="1352" />
+      <location filename="../src/probe_controller.cpp" line="1418" />
+      <location filename="../src/probe_controller.cpp" line="1526" />
+      <location filename="../src/probe_controller.cpp" line="1657" />
+      <location filename="../src/probe_controller.cpp" line="1923" />
       <source>Skip</source>
       <translation>Salta</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="777" />
+      <location filename="../src/probe_controller.cpp" line="778" />
       <source>e.g. 1 or all</source>
       <translation>per esempio 1 o all</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="780" />
+      <location filename="../src/probe_controller.cpp" line="781" />
       <source>And BasicRcvCh, on the same page?</source>
       <translation>E BasicRcvCh, nella stessa pagina?</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="780" />
+      <location filename="../src/probe_controller.cpp" line="781" />
       <source>1-16</source>
       <translation>1-16</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="985" />
+      <location filename="../src/probe_controller.cpp" line="986" />
       <source>Press ARPEGGIO on the instrument (it changes state), then Next.</source>
       <translation>Premi ARPEGGIO sullo strumento (cambia stato), poi Avanti.</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1018" />
+      <location filename="../src/probe_controller.cpp" line="1019" />
       <source> Choose another one, better from another bank.</source>
       <translation> Scegline un'altra, meglio di un altro banco.</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1018" />
+      <location filename="../src/probe_controller.cpp" line="1019" />
       <source>
 Then write the name shown on the display and press Read.</source>
       <translation>
 Poi scrivi il nome che vedi sul display e premi Leggi.</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1019" />
-      <location filename="../src/probe_controller.cpp" line="1055" />
+      <location filename="../src/probe_controller.cpp" line="1020" />
+      <location filename="../src/probe_controller.cpp" line="1056" />
       <source>Read</source>
       <translation>Leggi</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1019" />
-      <location filename="../src/probe_controller.cpp" line="1056" />
+      <location filename="../src/probe_controller.cpp" line="1020" />
+      <location filename="../src/probe_controller.cpp" line="1057" />
       <source>name on the display</source>
       <translation>nome sul display</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1055" />
+      <location filename="../src/probe_controller.cpp" line="1056" />
       <source>On the instrument switch to PERFORM and choose a performance. Write its name and press Read.</source>
       <translation>Sullo strumento passa a PERFORM e scegli una performance. Scrivi il nome e premi Leggi.</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1124" />
+      <location filename="../src/probe_controller.cpp" line="1125" />
       <source>On the display, in %1: which program is shown (number and name)?</source>
       <translation>Sul display, in %1: che programma c'è (numero e nome)?</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1131" />
+      <location filename="../src/probe_controller.cpp" line="1132" />
       <source>e.g. 003 name</source>
       <translation>per esempio 003 nome</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1209" />
+      <location filename="../src/probe_controller.cpp" line="1210" />
       <source>Keyboard</source>
       <translation>Tastiera</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1209" />
+      <location filename="../src/probe_controller.cpp" line="1210" />
       <source>Play a few notes, soft and loud.</source>
       <translation>Suona qualche nota, piano e forte.</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1210" />
+      <location filename="../src/probe_controller.cpp" line="1211" />
       <source>Pitch bend and modulation</source>
       <translation>Pitch bend e modulation</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1210" />
+      <location filename="../src/probe_controller.cpp" line="1211" />
       <source>Move the pitch bend wheel, then the modulation wheel.</source>
       <translation>Muovi la rotella del pitch bend, poi quella della modulation.</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1211" />
+      <location filename="../src/probe_controller.cpp" line="1212" />
       <source>Program change</source>
       <translation>Cambio di programma</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1211" />
+      <location filename="../src/probe_controller.cpp" line="1212" />
       <source>In VOICE mode change voice with the Bank, Group and Number keys, and with the data dial.</source>
       <translation>In modo VOICE cambia voce con i tasti Bank, Group e Number, e con il data dial.</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1212" />
+      <location filename="../src/probe_controller.cpp" line="1213" />
       <source>Mode change</source>
       <translation>Cambio di modo</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1212" />
+      <location filename="../src/probe_controller.cpp" line="1213" />
       <source>Go from VOICE to PERFORM, then MULTI, MASTER and back to VOICE.</source>
       <translation>Passa da VOICE a PERFORM, poi MULTI, MASTER e torna a VOICE.</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1213" />
+      <location filename="../src/probe_controller.cpp" line="1214" />
       <source>Control sliders PAN/SEND</source>
       <translation>Control slider PAN/SEND</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1213" />
+      <location filename="../src/probe_controller.cpp" line="1214" />
       <source>Turn on the PAN/SEND control function and move the four sliders.</source>
       <translation>Accendi la Control function PAN/SEND e muovi i quattro slider.</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1214" />
+      <location filename="../src/probe_controller.cpp" line="1215" />
       <source>Control sliders TONE</source>
       <translation>Control slider TONE</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1214" />
+      <location filename="../src/probe_controller.cpp" line="1215" />
       <source>Turn on TONE and move the four sliders.</source>
       <translation>Accendi TONE e muovi i quattro slider.</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1215" />
+      <location filename="../src/probe_controller.cpp" line="1216" />
       <source>Control sliders ASSIGN</source>
       <translation>Control slider ASSIGN</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1215" />
+      <location filename="../src/probe_controller.cpp" line="1216" />
       <source>Turn on ASSIGN (press PAN/SEND again) and move the four sliders.</source>
       <translation>Accendi ASSIGN (premi di nuovo PAN/SEND) e muovi i quattro slider.</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1216" />
+      <location filename="../src/probe_controller.cpp" line="1217" />
       <source>Control sliders ARP FX and MEF</source>
       <translation>Control slider ARP FX e MEF</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1216" />
+      <location filename="../src/probe_controller.cpp" line="1217" />
       <source>Turn on ARP FX and move the sliders; then MEF (press ARP FX again) and move the sliders.</source>
       <translation>Accendi ARP FX e muovi gli slider; poi MEF (premi di nuovo ARP FX) e muovi gli slider.</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1217" />
+      <location filename="../src/probe_controller.cpp" line="1218" />
       <source>Control sliders EQ and VOLUME</source>
       <translation>Control slider EQ e VOLUME</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1217" />
+      <location filename="../src/probe_controller.cpp" line="1218" />
       <source>Turn on EQ and move the sliders; then VOLUME and move the sliders.</source>
       <translation>Accendi EQ e muovi gli slider; poi VOLUME e muovi gli slider.</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1218" />
+      <location filename="../src/probe_controller.cpp" line="1219" />
       <source>ARPEGGIO</source>
       <translation>ARPEGGIO</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1218" />
+      <location filename="../src/probe_controller.cpp" line="1219" />
       <source>Press ARPEGGIO to turn it on and play a note; then turn it off.</source>
       <translation>Premi ARPEGGIO per accenderlo e suona una nota; poi spegnilo.</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1219" />
+      <location filename="../src/probe_controller.cpp" line="1220" />
       <source>EFFECT BYPASS</source>
       <translation>EFFECT BYPASS</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1219" />
+      <location filename="../src/probe_controller.cpp" line="1220" />
       <source>Press EFFECT BYPASS twice.</source>
       <translation>Premi EFFECT BYPASS due volte.</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1220" />
+      <location filename="../src/probe_controller.cpp" line="1221" />
       <source>MUTE and SOLO</source>
       <translation>MUTE e SOLO</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1220" />
+      <location filename="../src/probe_controller.cpp" line="1221" />
       <source>In PERFORM, press MUTE and then a Number key; repeat to remove it.</source>
       <translation>In PERFORM premi MUTE e poi un tasto Number; ripeti per toglierlo.</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1221" />
+      <location filename="../src/probe_controller.cpp" line="1222" />
       <source>Edit of a parameter</source>
       <translation>Modifica di un parametro</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1221" />
+      <location filename="../src/probe_controller.cpp" line="1222" />
       <source>In VOICE mode press EDIT and change any parameter (for example the Cutoff) with the data dial.</source>
       <translation>In modo VOICE premi EDIT e cambia un parametro qualsiasi (per esempio il Cutoff) con il data dial.</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1222" />
+      <location filename="../src/probe_controller.cpp" line="1223" />
       <source>Pedals and other controls</source>
       <translation>Pedali e altri controlli</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1222" />
+      <location filename="../src/probe_controller.cpp" line="1223" />
       <source>If there are pedals (sustain, foot controller), use them.</source>
       <translation>Se ci sono pedali (sustain, foot controller), usali.</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1246" />
+      <location filename="../src/probe_controller.cpp" line="1247" />
       <source>In VOICE mode, on the same voice: [JOB] → BULK (Bulk Dump) → run it. Wait for the end of the transfer, then press Done.</source>
       <translation>In modo VOICE, sulla stessa voce: [JOB] → BULK (Bulk Dump) → esegui. Aspetta la fine dell'invio, poi premi Fatto.</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1284" />
+      <location filename="../src/probe_controller.cpp" line="1285" />
       <source>F1 writes into the edit buffer (not the memory): it changes a parameter, reads it back and puts the edit buffer back. Turn the volume down. Go on?</source>
       <translation>F1 scrive nell'edit buffer (non nella memoria): cambia un parametro, lo rilegge e rimette l'edit buffer com'era. Abbassa il volume. Procedo?</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1285" />
-      <location filename="../src/probe_controller.cpp" line="1560" />
+      <location filename="../src/probe_controller.cpp" line="1286" />
+      <location filename="../src/probe_controller.cpp" line="1657" />
       <source>Go on</source>
       <translation>Procedi</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1351" />
+      <location filename="../src/probe_controller.cpp" line="1352" />
       <source>F2 WRITES into the user memory, on one test position of USER2, then puts it back. Which position (1-128)?</source>
       <translation>F2 SCRIVE nella memoria utente, su una posizione di prova di USER2, poi la rimette com'era. Quale posizione (1-128)?</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1351" />
+      <location filename="../src/probe_controller.cpp" line="1352" />
       <source>Write and restore</source>
       <translation>Scrivi e ripristina</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1428" />
+      <location filename="../src/probe_controller.cpp" line="1408" />
+      <source>Switch the instrument OFF, wait 10 seconds, switch it ON again and wait for the usual screen. When the app shows it online again, press Continue.</source>
+      <translation>SPEGNI lo strumento, aspetta 10 secondi, RIACCENDILO e aspetta la schermata di sempre. Quando l'app lo mostra di nuovo online, premi Continua.</translation>
+    </message>
+    <message>
+      <location filename="../src/probe_controller.cpp" line="1417" />
+      <source>F5 WRITES into the user memory, on one test position of USER2, and asks you to switch the instrument off and on (once or twice). At the end the position is put back. Which position (1-128)?</source>
+      <translation>F5 SCRIVE nella memoria utente, su una posizione di prova di USER2, e ti chiede di spegnere e riaccendere lo strumento (una o due volte). Alla fine la posizione torna com'era. Quale posizione (1-128)?</translation>
+    </message>
+    <message>
+      <location filename="../src/probe_controller.cpp" line="1418" />
+      <source>Write and test</source>
+      <translation>Scrivi e prova</translation>
+    </message>
+    <message>
+      <location filename="../src/probe_controller.cpp" line="1440" />
+      <source>What did the instrument's display show in the last seconds (for example “Please keep power on”, “Executing…”, nothing)?</source>
+      <translation>Cosa ha mostrato il display dello strumento negli ultimi secondi (per esempio «Please keep power on», «Executing…», niente)?</translation>
+    </message>
+    <message>
+      <location filename="../src/probe_controller.cpp" line="1441" />
+      <source>message on the display</source>
+      <translation>messaggio sul display</translation>
+    </message>
+    <message>
+      <location filename="../src/probe_controller.cpp" line="1525" />
       <source>On the instrument switch to MULTI and choose a Multi whose part 2 (receive channel 2) has a voice you know. Write the name of part 2's voice; the test plays it, then tries another sound on that part.</source>
       <translation>Sullo strumento passa a MULTI e scegli un Multi la cui parte 2 (canale di ricezione 2) ha una voce che conosci. Scrivi il nome della voce della parte 2: la prova la suona, poi prova un altro suono su quella parte.</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1429" />
+      <location filename="../src/probe_controller.cpp" line="1409" />
+      <location filename="../src/probe_controller.cpp" line="1441" />
+      <location filename="../src/probe_controller.cpp" line="1526" />
       <source>Continue</source>
       <translation>Continua</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1429" />
+      <location filename="../src/probe_controller.cpp" line="257" />
+      <source>a voice stored by the app survives switching the instrument off; then the same between the 10 00 00 and 11 00 00 messages</source>
+      <translation>una voce memorizzata dall'app resta dopo lo spegnimento dello strumento; poi lo stesso tra i messaggi 10 00 00 e 11 00 00</translation>
+    </message>
+    <message>
+      <location filename="../src/probe_controller.cpp" line="1526" />
       <source>voice of part 2</source>
       <translation>voce della parte 2</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1449" />
+      <location filename="../src/probe_controller.cpp" line="1546" />
       <source>Did part 2 change sound (the test sent PRE3 010 “%1”)?</source>
       <translation>La parte 2 ha cambiato suono (la prova ha mandato PRE3 010 «%1»)?</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1450" />
-      <location filename="../src/probe_controller.cpp" line="1456" />
+      <location filename="../src/probe_controller.cpp" line="1547" />
+      <location filename="../src/probe_controller.cpp" line="1553" />
       <source>Yes, part 2 changed</source>
       <translation>Sì, la parte 2 è cambiata</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1450" />
-      <location filename="../src/probe_controller.cpp" line="1456" />
+      <location filename="../src/probe_controller.cpp" line="1547" />
+      <location filename="../src/probe_controller.cpp" line="1553" />
       <source>No, same sound as before</source>
       <translation>No, stesso suono di prima</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1450" />
-      <location filename="../src/probe_controller.cpp" line="1456" />
+      <location filename="../src/probe_controller.cpp" line="1547" />
+      <location filename="../src/probe_controller.cpp" line="1553" />
       <source>Something else changed</source>
       <translation>È cambiato qualcos'altro</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1450" />
+      <location filename="../src/probe_controller.cpp" line="1547" />
       <source>Play again</source>
       <translation>Riascolta</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1451" />
+      <location filename="../src/probe_controller.cpp" line="1548" />
       <source>what you heard (optional)</source>
       <translation>che cosa hai sentito (facoltativo)</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1456" />
+      <location filename="../src/probe_controller.cpp" line="1553" />
       <source>And now?</source>
       <translation>E adesso?</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1529" />
+      <location filename="../src/probe_controller.cpp" line="1626" />
       <source>On the instrument: [UTILITY] → [F1] GENERAL. Do Master Tune, Note Shift and Velocity Curve match those in the report?</source>
       <translation>Sullo strumento: [UTILITY] → [F1] GENERAL. Master Tune, Note Shift e Velocity Curve coincidono con quelli del rapporto?</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1529" />
-      <location filename="../src/probe_controller.cpp" line="1565" />
+      <location filename="../src/probe_controller.cpp" line="1626" />
+      <location filename="../src/probe_controller.cpp" line="1662" />
       <source>Yes</source>
       <translation>Sì</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1529" />
-      <location filename="../src/probe_controller.cpp" line="1565" />
+      <location filename="../src/probe_controller.cpp" line="1626" />
+      <location filename="../src/probe_controller.cpp" line="1662" />
       <source>No</source>
       <translation>No</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1529" />
-      <location filename="../src/probe_controller.cpp" line="1565" />
+      <location filename="../src/probe_controller.cpp" line="1626" />
+      <location filename="../src/probe_controller.cpp" line="1662" />
       <source>Not checked</source>
       <translation>Non controllato</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1559" />
+      <location filename="../src/probe_controller.cpp" line="1656" />
       <source>H2 changes Keyboard Fixed Velocity from %1 to %2 (it is heard only with Velocity Curve = fixed), reads it back and puts it back. Go on?</source>
       <translation>H2 cambia Keyboard Fixed Velocity da %1 a %2 (si sente solo con Velocity Curve = fixed), lo rilegge e lo rimette com'era. Procedo?</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1565" />
+      <location filename="../src/probe_controller.cpp" line="1662" />
       <source>On the instrument: [UTILITY] → [F1] GENERAL → Fixed Velocity: does it show %1?</source>
       <translation>Sullo strumento: [UTILITY] → [F1] GENERAL → Fixed Velocity: mostra %1?</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1826" />
+      <location filename="../src/probe_controller.cpp" line="1923" />
       <source>Works</source>
       <translation>Funziona</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1826" />
+      <location filename="../src/probe_controller.cpp" line="1923" />
       <source>Does not work</source>
       <translation>Non funziona</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="1830" />
+      <location filename="../src/probe_controller.cpp" line="1927" />
       <source>what you saw (optional)</source>
       <translation>che cosa hai visto (facoltativo)</translation>
     </message>
@@ -9558,12 +9601,12 @@ Poi scrivi il nome che vedi sul display e premi Leggi.</translation>
       </translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="536" />
+      <location filename="../src/probe_controller.cpp" line="537" />
       <source>Stopped.</source>
       <translation>Interrotte.</translation>
     </message>
     <message>
-      <location filename="../src/probe_controller.cpp" line="536" />
+      <location filename="../src/probe_controller.cpp" line="537" />
       <source>Done.</source>
       <translation>Finite.</translation>
     </message>

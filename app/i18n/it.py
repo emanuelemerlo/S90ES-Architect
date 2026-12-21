@@ -2067,4 +2067,11 @@ IT = {
     "None": "Nessuna",
     "A click only sends the sound: you play it on the instrument": "Il clic manda solo il suono: lo suoni sullo strumento",
     "Plays the phrase again with the sound you tried": "Suona di nuovo la frase con il suono provato",
+    "Store kept after power off": "Store conservato dopo lo spegnimento",
+    "a voice stored by the app survives switching the instrument off; then the same between the 10 00 00 and 11 00 00 messages": "una voce memorizzata dall'app resta dopo lo spegnimento dello strumento; poi lo stesso tra i messaggi 10 00 00 e 11 00 00",
+    "Switch the instrument OFF, wait 10 seconds, switch it ON again and wait for the usual screen. When the app shows it online again, press Continue.": "SPEGNI lo strumento, aspetta 10 secondi, RIACCENDILO e aspetta la schermata di sempre. Quando l'app lo mostra di nuovo online, premi Continua.",
+    "F5 WRITES into the user memory, on one test position of USER2, and asks you to switch the instrument off and on (once or twice). At the end the position is put back. Which position (1-128)?": "F5 SCRIVE nella memoria utente, su una posizione di prova di USER2, e ti chiede di spegnere e riaccendere lo strumento (una o due volte). Alla fine la posizione torna com'era. Quale posizione (1-128)?",
+    "Write and test": "Scrivi e prova",
+    "What did the instrument's display show in the last seconds (for example “Please keep power on”, “Executing…”, nothing)?": "Cosa ha mostrato il display dello strumento negli ultimi secondi (per esempio «Please keep power on», «Executing…», niente)?",
+    "message on the display": "messaggio sul display",
 }

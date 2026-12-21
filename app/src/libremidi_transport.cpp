@@ -110,6 +110,9 @@ Message LibremidiAux::openIn(const std::string& name) {
     if (!ip) return msg("midi.port_unavailable", name);
     libremidi::input_configuration conf;
     conf.on_message = [this](const libremidi::message& m) {
+        const s90es::ByteView v(m.bytes.data(), m.bytes.size());
+        if (directThru && !v.empty()) send(v);
+        if (direct && !v.empty()) direct(v);
         std::lock_guard lock(mutex_);
         if (queue_.size() < 4096) queue_.emplace_back(m.bytes.begin(), m.bytes.end());
     };
@@ -125,6 +128,7 @@ Message LibremidiAux::openIn(const std::string& name) {
 }
 
 Message LibremidiAux::openOut(const std::string& name) {
+    std::lock_guard lock(outMutex_);
     if (out_) out_->close_port();
     out_.reset();
     if (name.empty()) return {};
@@ -147,6 +151,7 @@ void LibremidiAux::close() {
 }
 
 Message LibremidiAux::send(s90es::ByteView m) {
+    std::lock_guard lock(outMutex_);
     if (!out_) return msg("midi.offline");
     if (auto e = out_->send_message(m.data(), m.size()); e != stdx::error{}) return msg("midi.port_unavailable", "AUX OUT");
     return {};
