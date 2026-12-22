@@ -92,8 +92,35 @@ std::uint64_t LibremidiTransport::takeDroppedMessages() {
 
 // ---- Porte ausiliarie ----
 
-LibremidiAux::LibremidiAux() = default;
-LibremidiAux::~LibremidiAux() { close(); }
+LibremidiAux::LibremidiAux() : forwarder_([this] { forwardLoop(); }) {}
+
+LibremidiAux::~LibremidiAux() {
+    close();
+    {
+        std::lock_guard lock(fwdMutex_);
+        stop_ = true;
+    }
+    fwdCv_.notify_all();
+    forwarder_.join();
+}
+
+void LibremidiAux::forwardLoop() {
+    std::vector<Bytes> batch;
+    for (;;) {
+        {
+            std::unique_lock lock(fwdMutex_);
+            fwdCv_.wait(lock, [this] { return stop_ || !fwd_.empty(); });
+            if (stop_) return;
+            batch.swap(fwd_);
+        }
+        for (const auto& m : batch) {
+            const s90es::ByteView v(m.data(), m.size());
+            if (directThru) send(v);
+            if (direct) direct(v);
+        }
+        batch.clear();
+    }
+}
 
 Message LibremidiAux::openIn(const std::string& name) {
     if (in_) in_->close_port();
@@ -110,9 +137,15 @@ Message LibremidiAux::openIn(const std::string& name) {
     if (!ip) return msg("midi.port_unavailable", name);
     libremidi::input_configuration conf;
     conf.on_message = [this](const libremidi::message& m) {
-        const s90es::ByteView v(m.bytes.data(), m.bytes.size());
-        if (directThru && !v.empty()) send(v);
-        if (direct && !v.empty()) direct(v);
+        if (m.bytes.empty()) return;
+        // Qui solo copie in memoria: gli invii li fa forwardLoop
+        if (directThru || direct) {
+            {
+                std::lock_guard lock(fwdMutex_);
+                if (fwd_.size() < 4096) fwd_.emplace_back(m.bytes.begin(), m.bytes.end());
+            }
+            fwdCv_.notify_one();
+        }
         std::lock_guard lock(mutex_);
         if (queue_.size() < 4096) queue_.emplace_back(m.bytes.begin(), m.bytes.end());
     };
