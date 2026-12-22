@@ -6559,7 +6559,6 @@
       <translation>I parametri che hai scelto: aggiungili o toglili con ⋯ accanto a un parametro o a un gruppo.</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="29" />
       <source>Quick edit</source>
       <translation>Ritocco rapido</translation>
     </message>
@@ -6569,7 +6568,6 @@
       <translation>Gli scostamenti della voce per tutti gli Element insieme, come con le manopole del pannello: brillantezza, risonanza, inviluppi, EQ, volume e mandate.</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="30" />
       <source>Waves and layers</source>
       <translation>Onde e strati</translation>
     </message>
@@ -6579,7 +6577,6 @@
       <translation>Quali onde suonano, su quali tasti e dinamiche, accordatura, livello e pan di ogni Element.</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="31" />
       <source>Tone</source>
       <translation>Timbro</translation>
     </message>
@@ -6589,7 +6586,6 @@
       <translation>Filtro, il suo inviluppo e l'EQ dell'Element.</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="32" />
       <source>Shape in time</source>
       <translation>Forma nel tempo</translation>
     </message>
@@ -6599,7 +6595,6 @@
       <translation>I tre inviluppi affiancati: ampiezza, filtro e intonazione.</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="33" />
       <source>Dynamics</source>
       <translation>Dinamica</translation>
     </message>
@@ -6609,7 +6604,6 @@
       <translation>Come il suono risponde alla dinamica: livello, filtro, intonazione, tempi degli inviluppi e intervalli di velocity.</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="34" />
       <source>Across the keyboard</source>
       <translation>Lungo la tastiera</translation>
     </message>
@@ -6619,7 +6613,6 @@
       <translation>Come il suono cambia dai tasti gravi agli acuti: key follow e scalatura di filtro, ampiezza e intonazione.</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="35" />
       <source>Movement</source>
       <translation>Movimento</translation>
     </message>
@@ -6629,7 +6622,6 @@
       <translation>L'LFO dell'Element e l'LFO comune, con le loro destinazioni.</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="36" />
       <source>Playing and controllers</source>
       <translation>Suonare e controller</translation>
     </message>
@@ -6639,7 +6631,6 @@
       <translation>Control Set, manopole assegnabili, pitch bend, portamento e modi dei tasti.</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="37" />
       <source>Space and effects</source>
       <translation>Spazio ed effetti</translation>
     </message>
@@ -7147,6 +7138,11 @@
       <translation>I gruppi che hai scelto: aggiungili o toglili con ⋯ accanto al titolo di un gruppo.</translation>
     </message>
     <message>
+      <location filename="../qml/PatchEditorPage.qml" line="30" />
+      <source>Oscillators / Layers and split</source>
+      <translation>Oscillatori / Layer e split</translation>
+    </message>
+    <message>
       <location filename="../qml/PatchEditorPage.qml" line="356" />
       <source>The instrument is in %1 mode: what you change here goes to its %2 but is not heard until the instrument is in %3.</source>
       <translation>Lo strumento è in modo %1: quello che cambi qui va nel suo edit buffer (%2), ma non si sente finché lo strumento non è in %3.</translation>
@@ -7320,7 +7316,6 @@
       <translation>Generali</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="38" />
       <location filename="../qml/PatchEditorPage.qml" line="1068" />
       <source>Arpeggio</source>
       <translation>Arpeggio</translation>
@@ -7336,12 +7331,10 @@
       <translation>Per pagina</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="494" />
       <source>By goal</source>
       <translation>Per obiettivo</translation>
     </message>
     <message>
-      <location filename="../qml/PatchEditorPage.qml" line="516" />
       <source>Goals</source>
       <translation>Obiettivi</translation>
     </message>
@@ -7366,6 +7359,7 @@
       <translation>Clic per aprire la sua pagina.</translation>
     </message>
     <message>
+      <location filename="../qml/PatchEditorPage.qml" line="36" />
       <location filename="../qml/PatchEditorPage.qml" line="1068" />
       <source>Controllers</source>
       <translation>Controller</translation>
@@ -7381,10 +7375,60 @@
       <translation>Generale</translation>
     </message>
     <message>
+      <location filename="../qml/PatchEditorPage.qml" line="37" />
       <location filename="../qml/PatchEditorPage.qml" line="1069" />
       <location filename="../qml/PatchEditorPage.qml" line="1071" />
       <source>Effects</source>
       <translation>Effetti</translation>
+    </message>
+    <message>
+      <location filename="../qml/PatchEditorPage.qml" line="29" />
+      <source>Quick Edit</source>
+      <translation>Quick Edit</translation>
+    </message>
+    <message>
+      <source>Oscillators and layers</source>
+      <translation>Oscillatori e layer</translation>
+    </message>
+    <message>
+      <location filename="../qml/PatchEditorPage.qml" line="31" />
+      <source>Filter and EQ</source>
+      <translation>Filtro ed EQ</translation>
+    </message>
+    <message>
+      <location filename="../qml/PatchEditorPage.qml" line="32" />
+      <source>Envelopes</source>
+      <translation>Inviluppi</translation>
+    </message>
+    <message>
+      <location filename="../qml/PatchEditorPage.qml" line="33" />
+      <source>Velocity</source>
+      <translation>Velocity</translation>
+    </message>
+    <message>
+      <location filename="../qml/PatchEditorPage.qml" line="34" />
+      <source>Key tracking</source>
+      <translation>Key tracking</translation>
+    </message>
+    <message>
+      <location filename="../qml/PatchEditorPage.qml" line="35" />
+      <source>Modulation (LFO)</source>
+      <translation>Modulazione (LFO)</translation>
+    </message>
+    <message>
+      <location filename="../qml/PatchEditorPage.qml" line="38" />
+      <source>Arpeggiator</source>
+      <translation>Arpeggiatore</translation>
+    </message>
+    <message>
+      <location filename="../qml/PatchEditorPage.qml" line="494" />
+      <source>By area</source>
+      <translation>Per area</translation>
+    </message>
+    <message>
+      <location filename="../qml/PatchEditorPage.qml" line="516" />
+      <source>Areas</source>
+      <translation>Aree</translation>
     </message>
     <message>
       <location filename="../qml/PatchEditorPage.qml" line="1069" />

@@ -26,16 +26,16 @@ Item {
     function goalInfo(key) {
         return ({
             "goal:custom": { title: qsTr("My tab"), hint: qsTr("The groups you chose: add or remove them with ⋯ next to the title of a group.") },
-            "goal:quick": { title: qsTr("Quick edit"), hint: qsTr("The voice's offsets for all Elements together, as with the knobs on the panel: brightness, resonance, envelopes, EQ, volume and sends.") },
-            "goal:source": { title: qsTr("Waves and layers"), hint: qsTr("Which waves sound, on which keys and velocities, tuning, level and pan of each Element.") },
-            "goal:tone": { title: qsTr("Tone"), hint: qsTr("Filter, its envelope and the Element's EQ.") },
-            "goal:time": { title: qsTr("Shape in time"), hint: qsTr("The three envelopes side by side: amplitude, filter and pitch.") },
-            "goal:dynamics": { title: qsTr("Dynamics"), hint: qsTr("How the sound responds to velocity: level, filter, pitch, envelope times and velocity ranges.") },
-            "goal:keyboard": { title: qsTr("Across the keyboard"), hint: qsTr("How the sound changes from low to high keys: key follow and scaling of filter, amplitude and pitch.") },
-            "goal:movement": { title: qsTr("Movement"), hint: qsTr("The Element LFO and the common LFO, with their destinations.") },
-            "goal:play": { title: qsTr("Playing and controllers"), hint: qsTr("Control sets, assignable knobs, pitch bend, portamento and key modes.") },
-            "goal:space": { title: qsTr("Space and effects"), hint: qsTr("Pan, sends, insertion effects, reverb and chorus.") },
-            "goal:arp": { title: qsTr("Arpeggio"), hint: qsTr("Type, timing and ranges of the arpeggio.") }
+            "goal:quick": { title: qsTr("Quick Edit"), hint: qsTr("The voice's offsets for all Elements together, as with the knobs on the panel: brightness, resonance, envelopes, EQ, volume and sends.") },
+            "goal:source": { title: qsTr("Oscillators / Layers and split"), hint: qsTr("Which waves sound, on which keys and velocities, tuning, level and pan of each Element.") },
+            "goal:tone": { title: qsTr("Filter and EQ"), hint: qsTr("Filter, its envelope and the Element's EQ.") },
+            "goal:time": { title: qsTr("Envelopes"), hint: qsTr("The three envelopes side by side: amplitude, filter and pitch.") },
+            "goal:dynamics": { title: qsTr("Velocity"), hint: qsTr("How the sound responds to velocity: level, filter, pitch, envelope times and velocity ranges.") },
+            "goal:keyboard": { title: qsTr("Key tracking"), hint: qsTr("How the sound changes from low to high keys: key follow and scaling of filter, amplitude and pitch.") },
+            "goal:movement": { title: qsTr("Modulation (LFO)"), hint: qsTr("The Element LFO and the common LFO, with their destinations.") },
+            "goal:play": { title: qsTr("Controllers"), hint: qsTr("Control sets, assignable knobs, pitch bend, portamento and key modes.") },
+            "goal:space": { title: qsTr("Effects"), hint: qsTr("Pan, sends, insertion effects, reverb and chorus.") },
+            "goal:arp": { title: qsTr("Arpeggiator"), hint: qsTr("Type, timing and ranges of the arpeggio.") }
         })[key] || { title: key, hint: "" }
     }
     // Mixer delle parti (Performance, Multi): vista d'insieme al posto delle pagine (bug 5)
@@ -491,7 +491,7 @@ Item {
                         visible: editor.hasVoice && page.goalList.length > 0
                         spacing: 2
                         Repeater {
-                            model: [{ goal: false, label: qsTr("By page") }, { goal: true, label: qsTr("By goal") }]
+                            model: [{ goal: false, label: qsTr("By page") }, { goal: true, label: qsTr("By area") }]
                             delegate: AbstractButton {
                                 id: vsb
                                 required property var modelData
@@ -513,7 +513,7 @@ Item {
                         Column {
                             id: goalCol
                             x: 8; y: 8; width: parent.width - 16; spacing: 2
-                            Text { text: qsTr("Goals").toUpperCase(); color: Theme.textDim; font.pixelSize: 12; font.bold: true; font.letterSpacing: 0.8 }
+                            Text { text: qsTr("Areas").toUpperCase(); color: Theme.textDim; font.pixelSize: 12; font.bold: true; font.letterSpacing: 0.8 }
                             Repeater {
                                 model: page.goalList
                                 delegate: AbstractButton {
