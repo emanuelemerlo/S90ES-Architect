@@ -2119,4 +2119,5 @@ IT = {
     "Space and effects": "Spazio ed effetti",
     "Pan, sends, insertion effects, reverb and chorus.": "Pan, mandate, effetti di insert, riverbero e chorus.",
     "Type, timing and ranges of the arpeggio.": "Tipo, tempo e intervalli dell'arpeggio.",
+    "The groups you chose: add or remove them with ⋯ next to the title of a group.": "I gruppi che hai scelto: aggiungili o toglili con ⋯ accanto al titolo di un gruppo.",
 }

@@ -25,7 +25,7 @@ Item {
     function isElementPage(key) { for (var i = 0; i < editor.pages.length; i++) if (editor.pages[i].key === key) return editor.pages[i].element; return false }
     function goalInfo(key) {
         return ({
-            "goal:custom": { title: qsTr("My tab"), hint: qsTr("The parameters you chose: add or remove them with ⋯ next to a parameter or a group.") },
+            "goal:custom": { title: qsTr("My tab"), hint: qsTr("The groups you chose: add or remove them with ⋯ next to the title of a group.") },
             "goal:quick": { title: qsTr("Quick edit"), hint: qsTr("The voice's offsets for all Elements together, as with the knobs on the panel: brightness, resonance, envelopes, EQ, volume and sends.") },
             "goal:source": { title: qsTr("Waves and layers"), hint: qsTr("Which waves sound, on which keys and velocities, tuning, level and pan of each Element.") },
             "goal:tone": { title: qsTr("Tone"), hint: qsTr("Filter, its envelope and the Element's EQ.") },
@@ -896,11 +896,11 @@ Item {
                                                 }
                                                 AbstractButton {
                                                     id: gmb
-                                                    implicitWidth: 24; implicitHeight: 18
+                                                    implicitWidth: appSettings.touchMode ? 44 : 32; implicitHeight: appSettings.touchMode ? 36 : 24
                                                     onClicked: page.openGroupMenu(card.modelData.title, gmb, card.modelData.page, card.modelData.params)
                                                     Accessible.name: qsTr("Copy and paste %1").arg(card.modelData.title)
-                                                    contentItem: Text { text: "⋯"; color: gmb.hovered ? Theme.text : Theme.textDim; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-                                                    background: Rectangle { radius: 4; color: gmb.hovered ? Theme.surface : "transparent" }
+                                                    contentItem: Text { text: "⋯"; color: gmb.hovered ? Theme.accent : Theme.textSoft; font.pixelSize: 20; font.bold: true; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                                                    background: Rectangle { radius: 5; color: gmb.hovered || gmb.down ? Theme.surface : "transparent"; border.color: gmb.hovered ? Theme.borderStrong : Theme.border }
                                                 }
                                             }
                                             Envelope {
@@ -1195,13 +1195,15 @@ Item {
             // Menu del parametro: inserimento, predefinito, valore iniziale, centro (linee guida §3.2, §8)
             AbstractButton {
                 id: more
-                Layout.preferredWidth: appSettings.touchMode ? 40 : 20; Layout.fillHeight: true
+                // Bersaglio largo e sempre visibile (prima 20 px e quasi trasparente: difficile col mouse,
+                // impossibile col dito; segnalazione del 22/12/2026)
+                Layout.preferredWidth: appSettings.touchMode ? 44 : 28; Layout.fillHeight: true
                 visible: row.param.widget !== "patch"
-                opacity: row.chosen || hovered || appSettings.touchMode ? 1 : 0.25
+                opacity: row.chosen || hovered || appSettings.touchMode ? 1 : 0.6
                 onClicked: { editor.selected = row.param.id; page.openParamMenu(row, more) }
                 Accessible.name: qsTr("Options of %1").arg(page.a11yName(row.param))
-                contentItem: Text { text: "⋯"; color: more.hovered ? Theme.accent : Theme.textDim; font.pixelSize: 16; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-                background: Rectangle { radius: 4; color: more.hovered ? Theme.surface2 : "transparent" }
+                contentItem: Text { text: "⋯"; color: more.hovered ? Theme.accent : Theme.textSoft; font.pixelSize: 20; font.bold: true; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                background: Rectangle { radius: 5; color: more.hovered || more.down ? Theme.surface : "transparent"; border.color: more.hovered ? Theme.borderStrong : "transparent" }
             }
         }
         // Voce di una parte: banco e numero, con il nome del preset
@@ -1744,13 +1746,6 @@ Item {
             text: qsTr("Centre (0)")
             enabled: paramMenu.info.centerRaw !== paramMenu.info.value
             onTriggered: editor.setValue(page.menuRow.param.id, page.menuRow.inst, paramMenu.info.centerRaw)
-        }
-        MenuSeparator {}
-        MenuItem {
-            readonly property string pid: page.menuRow ? (page.menuRow.param.low ? page.menuRow.param.low.id : page.menuRow.param.id) : ""
-            readonly property bool has: { editor.revision; return pid !== "" && editor.inCustom(pid) }
-            text: has ? qsTr("Remove from My tab") : qsTr("Add to My tab")
-            onTriggered: has ? editor.removeCustom([pid]) : editor.addCustom([pid])
         }
         MenuSeparator {}
         // EDC-21: il messaggio che l'editor invia per questo valore
