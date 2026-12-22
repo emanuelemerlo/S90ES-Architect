@@ -304,24 +304,23 @@ ApplicationWindow {
             LazyPage { id: catalogPageL; sourceComponent: Component { CatalogPage { } } }         // tabCatalog
             LazyPage { id: playerPageL; sourceComponent: Component { PlayerPage { } } }           // tabPlayer
         }
-        // Le altre pagine si preparano in sottofondo una alla volta, senza saturare il thread UI.
+        // Le altre pagine si preparano in sottofondo una alla volta, senza saturare il thread dell'interfaccia
+        // (E. Merlo, 22/12/2026: con la build Debug di Windows prepararle tutte insieme lasciava la finestra
+        // senza risposta per secondi). La successiva parte quando la precedente è pronta.
         Timer {
             id: preload
             interval: 500; repeat: true
-            property var pages: [voicePageL, librarianPageL, drumPageL, perfPageL, multiPageL, masterPageL, catalogPageL, playerPageL]
-            property int nextPage: 0
             running: appSettings.uiTest === ""
-
+            // Non «pages»: è già l'id della pila delle schede
+            property var queue: [voicePageL, librarianPageL, drumPageL, perfPageL, multiPageL, masterPageL, catalogPageL, playerPageL]
+            property int next: 0
+            readonly property double t0: Date.now()
             onTriggered: {
-                if (nextPage >= pages.length) {
-                    stop()
-                    return
-                }
-                pages[nextPage].wanted = true
-                nextPage++
+                if (next > 0 && queue[next - 1].status === Loader.Loading) return
+                if (next >= queue.length) { stop(); console.log("startup.preload done", Date.now() - t0, "ms"); return }
+                queue[next].wanted = true
+                next++
             }
-
-            Component.onCompleted: if (appSettings.uiTest === "") start()
         }
 
         RowLayout {
@@ -571,14 +570,6 @@ ApplicationWindow {
                     var before = voiceEditor.name; voiceEditor.newVoice(); var mid = voiceEditor.name; voiceEditor.undo()
                     console.log("NEWUNDO", before, mid, voiceEditor.name, voiceEditor.canUndo)
                 } else if (t[5]) voicePageL.item.testPick(t[5], t[6] || "", Number(t[7] || 0))
-            }
-            if (t[0] === "editor-groups") {
-                // Elenco dei gruppi di ogni pagina (per progettare le viste): editor-groups|file|slot
-                librarian.open("file://" + t[1]); voiceEditor.editLibrarySlot(Number(t[2] || 0))
-                for (var gi = 0; gi < voiceEditor.pages.length; gi++) {
-                    var gp = voiceEditor.pages[gi], gl = voiceEditor.groups(gp.key, 0)
-                    console.log("PAGE", gp.key, gp.title, gl.map(function(g) { return g.title + "(" + g.params.map(function(q) { return q.name }).join(",") + ")" }).join(" | "))
-                }
             }
             if (t[0] === "drum") {
                 librarian.open("file://" + t[1]); librarian.bank = 0x28; drumEditor.editLibrarySlot(Number(t[2] || 0))
