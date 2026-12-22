@@ -9,7 +9,9 @@
 #include <cstdint>
 #include <functional>
 #include <memory>
+#include <condition_variable>
 #include <mutex>
+#include <thread>
 
 namespace libremidi {
 class midi_in;
@@ -52,16 +54,23 @@ public:
     bool outOpen() const { return bool(out_); }
     s90es::Message send(s90es::ByteView message);
     std::vector<s90es::Bytes> receive();
-    // Inoltro immediato dal thread di libremidi (21/12/2026): chi suona su una tastiera esterna non deve
-    // aspettare il thread dell'interfaccia, che durante una rilettura può restare occupato per centinaia
-    // di ms. Si chiama per ogni messaggio in arrivo, prima di metterlo in coda; true se l'uscita
-    // ausiliaria (MIDI Thru) deve ricevere una copia. Si imposta con la porta chiusa.
+    // Inoltro immediato (21/12/2026): chi suona su una tastiera esterna non deve aspettare il thread
+    // dell'interfaccia, che durante una rilettura può restare occupato per centinaia di ms. `direct` si
+    // chiama per ogni messaggio in arrivo, con directThru anche una copia all'uscita ausiliaria (MIDI Thru).
+    // Si imposta con la porta chiusa.
+    // Gli inoltri partono da un thread dell'app, mai dalla funzione di ritorno di libremidi: su Windows
+    // (WinMM) quella funzione non deve chiamare altre funzioni MIDI, e aspettare lì un lucchetto tenuto
+    // da chi invia un SysEx bloccava l'app (22/12/2026).
     std::function<void(s90es::ByteView)> direct;
     std::atomic<bool> directThru{false};
 
 private:
+    void forwardLoop();
     std::unique_ptr<libremidi::midi_in> in_;
     std::unique_ptr<libremidi::midi_out> out_;
-    std::mutex mutex_, outMutex_;
-    std::vector<s90es::Bytes> queue_;
+    std::mutex mutex_, outMutex_, fwdMutex_;
+    std::vector<s90es::Bytes> queue_, fwd_;
+    std::condition_variable fwdCv_;
+    bool stop_ = false;
+    std::thread forwarder_;
 };
