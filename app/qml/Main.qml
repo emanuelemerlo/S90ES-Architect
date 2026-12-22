@@ -304,11 +304,23 @@ ApplicationWindow {
             LazyPage { id: catalogPageL; sourceComponent: Component { CatalogPage { } } }         // tabCatalog
             LazyPage { id: playerPageL; sourceComponent: Component { PlayerPage { } } }           // tabPlayer
         }
-        // Le altre pagine si preparano in sottofondo poco dopo la comparsa della finestra
+        // Le altre pagine si preparano in sottofondo una alla volta, senza saturare il thread dell'interfaccia
+        // (E. Merlo, 22/12/2026: con la build Debug di Windows prepararle tutte insieme lasciava la finestra
+        // senza risposta per secondi). La successiva parte quando la precedente è pronta.
         Timer {
             id: preload
-            interval: 1500; running: true
-            onTriggered: { for (const p of [voicePageL, librarianPageL, drumPageL, perfPageL, multiPageL, masterPageL, catalogPageL, playerPageL]) p.wanted = true }
+            interval: 500; repeat: true
+            running: appSettings.uiTest === ""
+            // Non «pages»: è già l'id della pila delle schede
+            property var queue: [voicePageL, librarianPageL, drumPageL, perfPageL, multiPageL, masterPageL, catalogPageL, playerPageL]
+            property int next: 0
+            readonly property double t0: Date.now()
+            onTriggered: {
+                if (next > 0 && queue[next - 1].status === Loader.Loading) return
+                if (next >= queue.length) { stop(); console.log("startup.preload done", Date.now() - t0, "ms"); return }
+                queue[next].wanted = true
+                next++
+            }
         }
 
         RowLayout {
