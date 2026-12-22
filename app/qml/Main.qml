@@ -541,6 +541,8 @@ ApplicationWindow {
             }
             // Schermate del manuale: "page|<scheda>" apre una scheda; "catalog-import|<cartella>" riempie il Catalogo
             if (t[0] === "page") pages.currentIndex = Number(t[1] || 0)
+            // "page|1|goal:space": l'editor Voice su una pagina o vista (prova del ciclo di polish del 22/12/2026)
+            if (t[0] === "page" && t[2]) Qt.callLater(function() { voiceEditor.page = t[2] })
             // Visualizzatore dei log: "log" (avvisi ed errori) o "log|day" (tutto il giorno)
             // Copia di sicurezza: "backup" apre il dialogo come prima di uno Store
             if (t[0] === "backup") {

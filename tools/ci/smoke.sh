@@ -14,8 +14,8 @@ elif command -v gtimeout > /dev/null; then limit() { gtimeout "$@"; }
 else limit() { local s="$1"; shift; perl -e 'alarm shift; exec { $ARGV[0] } @ARGV or exit 127' "$s" "$@"; }
 fi
 fail=0
-for t in "page|0" "page|1" "page|2" "page|3" "page|4" "about" "bug" "license" "instr|all" "monitor" "conn|820"; do
-    name="$(echo "$t" | tr '|' '_')"
+for t in "page|0" "page|1" "page|1|goal:space" "page|2" "page|3" "page|4" "about" "bug" "license" "instr|all" "monitor" "conn|820"; do
+    name="$(echo "$t" | tr '|:' '__')"
     # in una subshell: limit è una funzione, env non la vede
     ( export HOME="$HOME_DIR" XDG_CONFIG_HOME="$HOME_DIR/c" XDG_DATA_HOME="$HOME_DIR/d" QT_QPA_PLATFORM=offscreen \
              S90ES_UI_TEST="$t" S90ES_SCREENSHOT="$OUT/$name.png"
@@ -24,7 +24,7 @@ for t in "page|0" "page|1" "page|2" "page|3" "page|4" "about" "bug" "license" "i
     if [ $code -ne 0 ] || [ ! -f "$OUT/$name.png" ]; then
         echo "::error::$t: exit $code, screenshot missing"; cat "$OUT/$name.log"; fail=1; continue
     fi
-    if grep -E "TypeError|ReferenceError|is not a type|Cannot assign|Unable to assign|failed to load component" "$OUT/$name.log"; then
+    if grep -E "TypeError|ReferenceError|is not a type|Cannot assign|Unable to assign|failed to load component|polish\(\) loop" "$OUT/$name.log"; then
         echo "::error::$t: QML errors"; fail=1; continue
     fi
     echo "ok  $t"

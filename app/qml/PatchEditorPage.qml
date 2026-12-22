@@ -485,7 +485,7 @@ Item {
                         }
                     }
                     // Due modi di guardare la stessa patch: per pagina (come lo strumento) o per obiettivo
-                    Row {
+                    RowLayout {
                         id: viewSwitch
                         Layout.fillWidth: true
                         visible: editor.hasVoice && page.goalList.length > 0
@@ -496,7 +496,9 @@ Item {
                                 id: vsb
                                 required property var modelData
                                 readonly property bool on: page.byGoal === modelData.goal
-                                width: (viewSwitch.width - 2) / 2; implicitHeight: appSettings.touchMode ? 36 : 28
+                                // Larghezza dal layout, non dalla riga (E. Merlo, 22/12/2026: con Row e width dalla riga
+                                // Qt 6.12 entrava in un ciclo di polish e la finestra si bloccava); metà ciascuno
+                                Layout.fillWidth: true; Layout.preferredWidth: 1; implicitHeight: appSettings.touchMode ? 36 : 28
                                 onClicked: page.setByGoal(modelData.goal)
                                 Accessible.role: Accessible.RadioButton; Accessible.name: modelData.label; Accessible.checked: on
                                 contentItem: Text { text: vsb.modelData.label; color: vsb.on ? Theme.accentText : Theme.textSoft; font.bold: vsb.on; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
@@ -508,7 +510,7 @@ Item {
                         visible: page.byGoal && editor.hasVoice
                         Layout.fillWidth: true; implicitHeight: goalCol.implicitHeight + 16
                         radius: 8; color: Theme.surface; border.color: Theme.border
-                        ColumnLayout {
+                        Column {
                             id: goalCol
                             x: 8; y: 8; width: parent.width - 16; spacing: 2
                             Text { text: qsTr("Goals").toUpperCase(); color: Theme.textDim; font.pixelSize: 12; font.bold: true; font.letterSpacing: 0.8 }
@@ -519,7 +521,7 @@ Item {
                                     required property var modelData
                                     readonly property bool on: page.pageKey === modelData.key && !page.mixer
                                     readonly property var info: page.goalInfo(modelData.key)
-                                    Layout.fillWidth: true
+                                    width: goalCol.width
                                     implicitHeight: gbc.implicitHeight + 8
                                     onClicked: { page.mixer = false; editor.page = modelData.key }
                                     Accessible.name: info.title; Accessible.description: info.hint
