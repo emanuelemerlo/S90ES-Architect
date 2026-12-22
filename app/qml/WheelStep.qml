@@ -8,7 +8,7 @@ Item {
     id: root
     anchors.fill: parent
     signal step(int n)
-    property bool enabled: true
+    property bool active: true   // non «enabled»: quello di Item non va ridefinito
     property bool armed: false
     property real acc: 0
 
@@ -21,7 +21,7 @@ Item {
     Timer { id: arm; interval: 350; onTriggered: root.armed = hover.hovered }
     WheelHandler {
         acceptedDevices: PointerDevice.Mouse
-        enabled: root.enabled
+        enabled: root.active
         onWheel: function(w) {
             if (!root.armed) { w.accepted = false; return }
             const d = w.angleDelta.y !== 0 ? w.angleDelta.y : w.angleDelta.x
