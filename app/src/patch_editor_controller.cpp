@@ -224,9 +224,49 @@ const pr::Param* nameParam(const EditorDef& ed) {
 
 }  // namespace
 
+// ---- Viste per obiettivo ----
+// Solo raggruppamenti dei parametri che ci sono già, nessun controllo nuovo: chi apre il manuale ritrova
+// gli stessi parametri. "*" prende tutti i gruppi della pagina.
+namespace {
+struct GoalDef {
+    const char* key;
+    std::vector<std::pair<const char*, const char*>> groups;  // pagina, gruppo
+};
+const std::vector<GoalDef>& goalDefs(Kind k) {
+    static const std::vector<GoalDef> none;
+    static const std::vector<GoalDef> voice = {
+        {"goal:quick", {{"general", "Filter"}, {"general", "Amp"}, {"general", "Main"}, {"general", "Equalizer"}}},
+        {"goal:source", {{"osc", "*"}, {"pitch", "Pitch"}, {"amp", "Amp"}}},
+        {"goal:tone", {{"filter", "Filter"}, {"filter", "FEG"}, {"eq", "*"}}},
+        {"goal:time", {{"amp", "AEG"}, {"filter", "FEG"}, {"pitch", "PEG"}}},
+        {"goal:dynamics", {{"amp", "Sens · Velocity"}, {"filter", "Sens · Velocity"}, {"pitch", "Sens · Velocity"}, {"osc", "Ranges"}}},
+        {"goal:keyboard", {{"filter", "Sens · Key Follow"}, {"amp", "Sens · Key Follow"}, {"pitch", "Sens · Key Follow"},
+                           {"filter", "Scaling · Point 1"}, {"filter", "Scaling · Point 2"}, {"filter", "Scaling · Point 3"}, {"filter", "Scaling · Point 4"},
+                           {"amp", "Scaling · Point 1"}, {"amp", "Scaling · Point 2"}, {"amp", "Scaling · Point 3"}, {"amp", "Scaling · Point 4"}}},
+        {"goal:movement", {{"elfo", "*"}, {"lfo", "*"}}},
+        {"goal:play", {{"ctlset", "*"}, {"general", "Controls"}, {"general", "Pitch"}, {"general", "Portamento"}, {"general", "Modes"}}},
+        {"goal:space", {{"general", "Main"}, {"amp", "Amp"}, {"osc", "Output"}, {"effect", "*"}}},
+        {"goal:arp", {{"arp", "*"}}},
+    };
+    return k == Kind::Voice ? voice : none;
+}
+const GoalDef* goalDef(Kind k, const QString& key) {
+    for (const auto& g : goalDefs(k))
+        if (key == QLatin1String(g.key)) return &g;
+    return nullptr;
+}
+}  // namespace
+
 PatchEditorController::PatchEditorController(Kind kind, MidiController* midi, LibrarianController* lib,
                                              CatalogController* cat, QObject* parent)
     : QObject(parent), kind_(kind), midi_(midi), lib_(lib), cat_(cat) {
+    // Si riparte dalla pagina o dall'area in cui si lavorava l'ultima volta (22/12/2026), se esiste ancora
+    {
+        const QString last = QSettings().value(QStringLiteral("editor/page/") + kindKey()).toString();
+        bool ok = goalDef(kind_, last) != nullptr || (last == QLatin1String("goal:custom") && !customIds().isEmpty());
+        for (const auto& v : pages()) ok = ok || v.toMap().value("key").toString() == last;
+        if (ok) page_ = last;
+    }
     // Immagine reale (MIDI-16): se lo strumento cambia programma e la voce non è modificata, si rilegge.
     // Ogni editor segue solo i programmi del suo tipo: il Drum Kit Editor i banchi di batteria.
     connect(midi_, &MidiController::programEvent, this, [this](int bank, int, const QString& src) {
@@ -443,38 +483,6 @@ static std::optional<LfoPlace> lfoPlace(const QString& page, const pr::Param& p)
     return std::nullopt;
 }
 
-// ---- Viste per obiettivo ----
-// Solo raggruppamenti dei parametri che ci sono già, nessun controllo nuovo: chi apre il manuale ritrova
-// gli stessi parametri. "*" prende tutti i gruppi della pagina.
-namespace {
-struct GoalDef {
-    const char* key;
-    std::vector<std::pair<const char*, const char*>> groups;  // pagina, gruppo
-};
-const std::vector<GoalDef>& goalDefs(Kind k) {
-    static const std::vector<GoalDef> none;
-    static const std::vector<GoalDef> voice = {
-        {"goal:quick", {{"general", "Filter"}, {"general", "Amp"}, {"general", "Main"}, {"general", "Equalizer"}}},
-        {"goal:source", {{"osc", "*"}, {"pitch", "Pitch"}, {"amp", "Amp"}}},
-        {"goal:tone", {{"filter", "Filter"}, {"filter", "FEG"}, {"eq", "*"}}},
-        {"goal:time", {{"amp", "AEG"}, {"filter", "FEG"}, {"pitch", "PEG"}}},
-        {"goal:dynamics", {{"amp", "Sens · Velocity"}, {"filter", "Sens · Velocity"}, {"pitch", "Sens · Velocity"}, {"osc", "Ranges"}}},
-        {"goal:keyboard", {{"filter", "Sens · Key Follow"}, {"amp", "Sens · Key Follow"}, {"pitch", "Sens · Key Follow"},
-                           {"filter", "Scaling · Point 1"}, {"filter", "Scaling · Point 2"}, {"filter", "Scaling · Point 3"}, {"filter", "Scaling · Point 4"},
-                           {"amp", "Scaling · Point 1"}, {"amp", "Scaling · Point 2"}, {"amp", "Scaling · Point 3"}, {"amp", "Scaling · Point 4"}}},
-        {"goal:movement", {{"elfo", "*"}, {"lfo", "*"}}},
-        {"goal:play", {{"ctlset", "*"}, {"general", "Controls"}, {"general", "Pitch"}, {"general", "Portamento"}, {"general", "Modes"}}},
-        {"goal:space", {{"general", "Main"}, {"amp", "Amp"}, {"osc", "Output"}, {"effect", "*"}}},
-        {"goal:arp", {{"arp", "*"}}},
-    };
-    return k == Kind::Voice ? voice : none;
-}
-const GoalDef* goalDef(Kind k, const QString& key) {
-    for (const auto& g : goalDefs(k))
-        if (key == QLatin1String(g.key)) return &g;
-    return nullptr;
-}
-}  // namespace
 
 QVariantList PatchEditorController::groups(const QString& page, int index) const {
     if (page == QLatin1String("goal:custom")) {
@@ -798,6 +806,7 @@ bool PatchEditorController::instancePage() const {
 void PatchEditorController::setPage(const QString& key) {
     if (key == page_) return;
     page_ = key;
+    QSettings().setValue(QStringLiteral("editor/page/") + kindKey(), key);
     selected_.clear();
     emit focusChanged();
 }
