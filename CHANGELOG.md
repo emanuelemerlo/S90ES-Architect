@@ -6,6 +6,12 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 - Linux: the AppImage no longer fails to start on Wayland ("Failed to create RHI"). It starts on X11 through XWayland unless `QT_QPA_PLATFORM` says otherwise, and now carries the Wayland graphics plugins for those who choose Wayland.
 - MIDI: notes from an external keyboard on the auxiliary input reach the instrument (and MIDI Thru) straight from the MIDI thread, no longer delayed while the app is busy re-reading the instrument.
+- Editor: the mouse wheel moves a slider one step per notch (ten with Shift or Ctrl), once the pointer rests on it for a moment; while the pointer moves the wheel still scrolls the page. Touch and pen are unchanged.
+- Editor: Elements (and performance parts) are switched on and off from their buttons: the light, a right click or a long press. An Element that is off has its number struck through.
+- Editor: the wave list stays open after a click, like the panel's sound grid, to try waves while playing; a double click chooses and closes.
+- Editor: Store proposes the position the sound was read from (instrument or library) or the last one it was stored to.
+- Editor: filter parameters that the chosen type does not use are switched off, with the reason (HPF only with LPF12/LPF6, Distance only with the dual types and LPF12+BPF6, no resonance with LPF6 or thru). With BPFw the resonance is shown as Width, and the graph draws a band that widens with it. The extra HPF is now drawn on the graph with LPF12 and LPF6. "Dist" is now "Distance".
+- Librarian: a double click opens the patch in its editor; renaming is done with the pencil next to the name (touch-friendly) or F2.
 - Developer tests: F5 checks whether a stored voice is kept after switching the instrument off, as today and between the bulk control messages 10 00 00 / 11 00 00.
 
 ## 1.0.0-rc.2 — 20 December 2026

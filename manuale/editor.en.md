@@ -58,10 +58,11 @@ On the left are the pages, in two boxes: **Common** (General, Arpeggio, Controll
 
 | To | Do this |
 | --- | --- |
-| Change a value | Drag the slider, use the mouse wheel, or the keyboard arrows (++shift++ for bigger steps). |
+| Change a value | Drag the slider, or use the keyboard arrows (++shift++ for bigger steps). With the mouse resting a moment on the slider, the **wheel** moves it one step per notch (++shift++ or ++ctrl++: ten steps); while the pointer moves, the wheel scrolls the page. |
 | Type an exact value | **Double-click** the value, type, ++enter++. |
 | Go back to the default, the starting value or the centre | The **⋯** button next to the parameter. |
 | Find out what a parameter does | Select it: the **strip at the bottom** shows description, range and default value. |
+| Switch an Element (or a performance part) on or off | The **light** on its button, a **right click** on the button or a **long press** (touch, pen). A struck-through number means off. |
 | Edit several Elements (keys, parts, zones) together | ++ctrl++ + click or ++shift++ + click on the numbers: numeric values change by the same amount, lists and switches take the same value. |
 
 Envelopes, filters and EQ have a **graph** with points to drag. For key and velocity ranges (Elements, parts, zones) there is a **keyboard with bands**, whose ends you drag; double-click for the whole range.
@@ -82,7 +83,9 @@ Waves, arpeggio types, effects, filters, LFO shapes, tunings and the other lists
 
 In controller destinations (ASSIGN, Control Set) effect parameters show their **real name** for the effect type chosen now ("Reverb P1 · Reverb Time") or *not used*.
 
-With the instrument connected and **Live** on, **▶** plays a choice without closing: a note, the drum key or, for an arpeggio, a chord with the arpeggio on. Closing without choosing goes back to the previous value.
+**Waves** are chosen like the sounds in the panel grid: a click chooses and the screen **stays open**, so you can try more while playing; a double click chooses and closes; ++esc++, **Close** or a click outside close keeping the last choice.
+
+For the other lists, with the instrument connected and **Live** on, **▶** plays a choice without closing: a note, the drum key or, for an arpeggio, a chord with the arpeggio on. Closing without choosing goes back to the previous value.
 
 The **LFO** page has a **picture** at the top of each box: for the element LFO its course from the key press (delay, fade in, shape, speed); for the common LFO its shape, its envelope (delay, fade in, hold, fade out) and the steps of the **user wave**, which you can drag. The picture is indicative: proportions follow the values, not seconds. If the LFO moves nothing (vibrato, wah and tremolo at zero, or no amount in the destinations) the picture says so. Parameter names are plain ("Vibrato", "Restart on each key"); the instrument's name is in the tooltip.
 
@@ -132,7 +135,7 @@ flowchart LR
 
 | Command | Where the sound goes |
 | --- | --- |
-| **Store…** | Into a USER position of the instrument. The window shows what is already in that position: what was there is lost. After writing, the app reads back and checks. |
+| **Store…** | Into a USER position of the instrument. It proposes the position the sound was read from (from the instrument or the library) or that of the last Store, marked *where it comes from*. The window shows what is already in that position: what was there is lost. After writing, the app reads back and checks. |
 | **Back to the library** | Into the same library position it was opened from. |
 | **Save in the library…** | Into a position of your choice of the library open in the Librarian, with free and used positions. It works offline too. |
 | **Close** | Closes the sound; if there are changes, the app asks whether to save them first. |
@@ -148,7 +151,7 @@ If the connection drops while you edit and in the meantime the instrument's edit
 
 ### Voice
 
-Common and four Elements. For each Element: wave (chosen by category or by search), pitch, filter, amplitude, LFO, EQ. The EQ shows only the values the chosen type uses: with P.EQ resonance, frequency and gain; with Boost and thru none.
+Common and four Elements. For each Element: wave (chosen by category or by search), pitch, filter, amplitude, LFO, EQ. The EQ shows only the values the chosen type uses: with P.EQ resonance, frequency and gain; with Boost and thru none. In the filter, the parameters the chosen type does not use stay visible but switched off, with the reason in the tooltip: the high pass (HPF) only with LPF12 and LPF6, **Distance** only with the dual filters and LPF12+BPF6, no resonance with LPF6, none with thru. With **BPFw** the resonance becomes the **Width** of the band, and the graph shows it that way.
 
 ### Drum Kit
 

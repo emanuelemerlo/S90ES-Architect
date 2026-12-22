@@ -40,6 +40,7 @@ Item {
             Component.onCompleted: value = kn.value
             onPressedChanged: if (!pressed) value = kn.value
             onMoved: kn.moved(Math.round(value))
+            WheelStep { onStep: function(n) { kn.moved(Math.max(kn.from, Math.min(kn.to, Math.round(kn.value) + n))) } }
             readonly property real zero: kn.bipolar ? 0.5 : 0
             background: Rectangle { x: sl.leftPadding; y: sl.topPadding + sl.availableHeight / 2 - 2; width: sl.availableWidth; height: 4; radius: 2; color: Theme.track
                 Rectangle { x: Math.min(sl.zero, sl.visualPosition) * parent.width; width: Math.abs(sl.visualPosition - sl.zero) * parent.width; height: 4; radius: 2; color: Theme.accent } }
@@ -230,6 +231,7 @@ Item {
                                     Component.onCompleted: value = target
                                     onPressedChanged: if (!pressed) value = target
                                     onMoved: mixer.editor.setValue(strip.modelData.volId, strip.modelData.index, Math.round(value))
+                                    WheelStep { onStep: function(n) { mixer.editor.setValue(strip.modelData.volId, strip.modelData.index, Math.max(0, Math.min(127, fader.target + n))) } }
                                     Accessible.name: qsTr("Volume of part %1").arg(strip.modelData.label)
                                     background: Rectangle { x: fader.leftPadding + fader.availableWidth / 2 - 2; y: fader.topPadding + 6; width: 4; height: fader.availableHeight - 12; radius: 2; color: Theme.track
                                         Rectangle { y: fader.visualPosition * parent.height; width: 4; height: parent.height - y; radius: 2; color: Theme.accent } }

@@ -238,6 +238,8 @@ PatchEditorController::PatchEditorController(Kind kind, MidiController* midi, Li
         }
         if (patch_ && (modified() || libSlot_ >= 0)) return;
         load(*p, midi_->simulated() ? tr("Simulator edit buffer") : tr("Instrument edit buffer"), true);
+    // Dove l'ha richiamata lo strumento, se nota: lo Store la propone (segnalazione di un utente)
+    if (midi_->currentNumber() >= 0 && midi_->currentMemory() >= 0) { homeMemory_ = midi_->currentMemory(); homeNumber_ = midi_->currentNumber(); }
     });
     connect(midi_, &MidiController::stateChanged, this, [this] {
         if (!midi_->online() && confirmed_) {
@@ -830,6 +832,20 @@ void PatchEditorController::setPlayValue(const QString& id, int value) {
     emit voiceChanged();
 }
 
+void PatchEditorController::toggleInstanceSwitch(int index) {
+    const auto sw = instanceSwitches();
+    if (!patch_ || index < 0 || index >= sw.size()) return;
+    const bool on = sw.value(index).toBool();
+    if (kind_ == Kind::Performance) {
+        const auto* ls = pr::find("31xx1F");
+        if (!ls) return;
+        const int cur = pr::get(*patch_, *ls, instanceAt(index));
+        setValue(QStringLiteral("31xx1F"), index, on ? (cur & ~1) : (cur | 1));
+        return;
+    }
+    if (const char* id = def(kind_).instanceSwitch) setValue(QString::fromLatin1(id), index, on ? 0 : 1);
+}
+
 void PatchEditorController::setValue(const QString& id, int index, int value) {
     setSelected(id);  // l'ultimo parametro toccato è quello che segue il pannello
     const int instance = instanceAt(index);
@@ -1275,6 +1291,7 @@ void PatchEditorController::load(const s90es::Patch& p, const QString& source, b
         previous_ = Previous{*patch_, original_ ? *original_ : *patch_, reference_ ? *reference_ : *patch_, source_,
                              libSlot_, libBank_, isNew_, confirmed_, undo_};
     isNew_ = false;
+    homeMemory_ = homeNumber_ = -1;
     patch_ = p;
     original_ = p;
     reference_ = p;
@@ -1363,6 +1380,19 @@ void PatchEditorController::store(int bank, int number, bool force) {
     auto e = midi_->storePatch(*patch_, b->memory, std::uint8_t(number), force,
                                QStringLiteral("STORE ") + name() + QStringLiteral(" → ") + where);
     if (!e.isEmpty()) emit message(e);
+    else { homeMemory_ = b->memory; homeNumber_ = number; }
+}
+
+QVariantList PatchEditorController::storeHome() const {
+    const auto bs = banks();
+    const auto at = [&](auto match, int number) -> QVariantList {
+        for (int i = 0; i < int(bs.size()); ++i)
+            if (match(*bs[std::size_t(i)]) && number >= 0 && number < bs[std::size_t(i)]->size) return {i, number};
+        return {};
+    };
+    if (homeMemory_ >= 0) return at([&](const lb::BankInfo& b) { return b.memory == homeMemory_; }, homeNumber_);
+    if (libSlot_ >= 0) return at([&](const lb::BankInfo& b) { return b.code == libBank_; }, libSlot_);
+    return {};
 }
 
 bool PatchEditorController::libraryHasMine(int index) const {

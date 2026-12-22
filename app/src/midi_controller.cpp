@@ -781,7 +781,7 @@ void MidiController::locateCurrent(qint64 readAt) {
     if (fresh) lastProgram_.reset();
     if (exact && exact->panelBank >= 0 && !isUserMemory(exact->memory)
         && bare(presets_->name(exact->panelBank, exact->number)).compare(name, Qt::CaseInsensitive) == 0) {
-        announceCurrent(exact->panelBank, exact->number);
+        announceCurrent(exact->panelBank, exact->number, exact->memory);
         return;
     }
     // Memoria utente appena richiamata: l'edit buffer appena letto è il contenuto della memoria, quindi
@@ -796,7 +796,7 @@ void MidiController::locateCurrent(qint64 readAt) {
     } else if (exact && (exact->panelBank < 0 || isUserMemory(exact->memory))) {
         const s90es::Patch mem = p;
         timed("memoryKnown", [&] { emit memoryKnown(exact->memory, exact->number, mem); });
-        announceCurrent(exact->panelBank, exact->number);
+        announceCurrent(exact->panelBank, exact->number, exact->memory);
         return;
     }
     QList<Candidate> cands;
@@ -832,20 +832,21 @@ void MidiController::verifyNext(QList<Candidate> left) {
     const Candidate c = left.takeFirst();
     auto e = service_.request_patch(current_->kind(), c.memory, std::uint8_t(c.number), [this, c, left](std::optional<s90es::Patch> m, const s90es::Message&) {
         if (m) timed("memoryKnown", [&] { emit memoryKnown(c.memory, c.number, *m); });
-        if (m && current_ && m->data() == current_->data()) announceCurrent(c.panelBank, c.number);
+        if (m && current_ && m->data() == current_->data()) announceCurrent(c.panelBank, c.number, c.memory);
         else if (!left.isEmpty()) verifyNext(left);
         // Nessuna memoria uguale: l'edit buffer è modificato (o la copia era vecchia). Con un solo
         // candidato con lo stesso nome si tiene quella posizione, come fa lo strumento dopo un'Edit.
-        else if (m && current_ && m->name() == current_->name()) announceCurrent(c.panelBank, c.number);
+        else if (m && current_ && m->name() == current_->name()) announceCurrent(c.panelBank, c.number, c.memory);
         else announceCurrent(-1, -1);
     }, clock_.elapsed());
     if (!e.empty()) announceCurrent(-1, -1);
 }
 
-void MidiController::announceCurrent(int panelBank, int number) {
+void MidiController::announceCurrent(int panelBank, int number, int memory) {
     if (!current_) return;
     currentBank_ = panelBank;
     currentNumber_ = number;
+    currentMemory_ = number >= 0 ? memory : -1;
     const QString mode = modeOf(current_->kind());
     const QString name = QString::fromStdString(current_->name()).trimmed();
     AppLog::event(AppLog::Level::Info, QStringLiteral("midi"), QStringLiteral("instrument.current"),

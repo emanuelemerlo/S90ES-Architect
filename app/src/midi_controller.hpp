@@ -199,6 +199,7 @@ public:
     bool probing() const { return probing_; }
     int currentBank() const { return currentBank_; }      // posizione di ciò che è scelto (-1 se non nota)
     int currentNumber() const { return currentNumber_; }
+    int currentMemory() const { return currentMemory_; }  // banco del Bulk Header (memoria), -1 se non nota
     QString transferKind() const { return transferKind_; }
     int transferBytes() const { return int(shownBytes_); }
 private:
@@ -210,7 +211,7 @@ private:
     bool probing_ = false;
     std::array<int, 4> assignCc_{18, 19, 16, 17};  // ASSIGN A, B, 1, 2 (System 00 00 2D, 2E, 36, 37)
     std::function<void(bool, s90es::ByteView, qint64)> probeTap_;
-    int currentBank_ = -1, currentNumber_ = -1;
+    int currentBank_ = -1, currentNumber_ = -1, currentMemory_ = -1;
     QString transferKind_ = QStringLiteral("read");
 
 signals:
@@ -292,7 +293,7 @@ private:
     struct Candidate { std::uint8_t memory; int number; int panelBank; };
     void locateCurrent(qint64 readAt);  // readAt: quando è partita la lettura dell'edit buffer
     void verifyNext(QList<Candidate> left);
-    void announceCurrent(int panelBank, int number);
+    void announceCurrent(int panelBank, int number, int memory = -1);
     std::optional<s90es::Patch> current_;
     std::function<QList<int>(int, const QString&)> slotFinder_;
     bool syncPending_ = false;

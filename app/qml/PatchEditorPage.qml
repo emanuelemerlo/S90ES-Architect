@@ -494,16 +494,33 @@ Item {
                             delegate: AbstractButton {
                                 id: eb
                                 required property int index
-                                implicitWidth: editor.instanceLabels[index].length > 2 ? 52 : 38; implicitHeight: 30
+                                readonly property bool hasSwitch: editor.instanceSwitches.length > 0
+                                implicitWidth: (editor.instanceLabels[index].length > 2 ? 52 : 28) + (hasSwitch ? 14 : 0); implicitHeight: appSettings.touchMode ? 40 : 30
                                 readonly property bool on: editor.instanceSwitches.length === 0 || editor.instanceSwitches[index] === true
                                 readonly property bool isLinked: editor.linked.indexOf(index) >= 0
-                                MouseArea { id: ebm; anchors.fill: parent; hoverEnabled: true; onClicked: function(m) { page.pickInstance(eb.index, m.modifiers) } }
+                                // Clic: si modifica questa istanza. Pressione lunga (tocco, penna), clic destro o la spia:
+                                // accende o spegne l'istanza senza cambiare quella in modifica (segnalazione di un utente)
+                                MouseArea {
+                                    id: ebm; anchors.fill: parent; hoverEnabled: true
+                                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                    pressAndHoldInterval: 500
+                                    onClicked: function(m) { if (m.button === Qt.RightButton) { if (eb.hasSwitch) editor.toggleInstanceSwitch(eb.index) } else page.pickInstance(eb.index, m.modifiers) }
+                                    onPressAndHold: function(m) { if (eb.hasSwitch && m.button === Qt.LeftButton) editor.toggleInstanceSwitch(eb.index); else m.accepted = false }
+                                }
+                                // La spia è un interruttore: zona da toccare più grande del pallino
+                                MouseArea {
+                                    visible: eb.hasSwitch
+                                    anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: parent.bottom
+                                    width: appSettings.touchMode ? 24 : 18
+                                    onClicked: editor.toggleInstanceSwitch(eb.index)
+                                }
+                                Keys.onSpacePressed: if (eb.hasSwitch) editor.toggleInstanceSwitch(eb.index)
                                 ToolTip.visible: ebm.containsMouse; ToolTip.delay: 700
-                                ToolTip.text: page.tInstances + " " + editor.instanceLabels[index] + " — " + qsTr("Ctrl+click or Shift+click to edit several together.")
-                                Accessible.name: page.tInstances + " " + editor.instanceLabels[index] + (isLinked ? " · " + qsTr("edited together") : "")
-                                contentItem: Text { text: editor.instanceLabels[eb.index]; color: eb.on ? Theme.text : Theme.textDim; font.bold: page.element === eb.index; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                                ToolTip.text: page.tInstances + " " + editor.instanceLabels[index] + " — " + (eb.hasSwitch ? qsTr("the light (or a right click, or a long press) switches it on and off.") + " " : "") + qsTr("Ctrl+click or Shift+click to edit several together.")
+                                Accessible.name: page.tInstances + " " + editor.instanceLabels[index] + (eb.hasSwitch ? " · " + (eb.on ? qsTr("on") : qsTr("off")) : "") + (isLinked ? " · " + qsTr("edited together") : "")
+                                contentItem: Text { rightPadding: eb.hasSwitch ? 14 : 0; text: editor.instanceLabels[eb.index]; color: eb.on ? Theme.text : Theme.textDim; font.strikeout: !eb.on; font.bold: page.element === eb.index; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                                 background: Rectangle { radius: 6; color: page.element === eb.index ? Theme.selected : eb.isLinked ? Theme.linkedBg : Theme.surface2; border.color: page.element === eb.index ? Theme.accent : eb.isLinked ? Theme.linked : Theme.borderStrong; border.width: eb.isLinked ? 2 : 1
-                                    Rectangle { visible: editor.instanceSwitches.length > 0; width: 6; height: 6; radius: 3; anchors.top: parent.top; anchors.right: parent.right; anchors.margins: 3; color: eb.on ? Theme.ok : "#555" } }
+                                    Rectangle { visible: eb.hasSwitch; width: 9; height: 9; radius: 4.5; anchors.verticalCenter: parent.verticalCenter; anchors.right: parent.right; anchors.rightMargin: 6; color: eb.on ? Theme.ok : "transparent"; border.color: eb.on ? Theme.ok : Theme.textDim; border.width: 1.5 } }
                             }
                         }
                     }
@@ -1000,6 +1017,8 @@ Item {
         readonly property int inst: page.element
         height: param.control === "patch" ? 54 : (appSettings.touchMode ? 44 : 28)
         readonly property bool chosen: editor.selected === param.id
+        readonly property string off: page.unavailable(param, inst)
+        opacity: off !== "" ? 0.4 : 1
         // Parametro scelto: è quello che mostrano il display e la manopola del pannello
         Rectangle {
             anchors.fill: parent; anchors.margins: -3
@@ -1023,7 +1042,7 @@ Item {
                 readonly property string friendly: { editor.revision; return page.labelOf(row.param) }
                 text: friendly; color: Theme.textSoft; font.pixelSize: 12; elide: Text.ElideRight
                 ToolTip.visible: nameMa.containsMouse; ToolTip.delay: 400
-                ToolTip.text: (friendly !== row.param.name ? qsTr("On the instrument: %1").arg(row.param.name) + "\n" : "")
+                ToolTip.text: (row.off !== "" ? row.off + "\n" : "") + (friendly !== row.param.name ? qsTr("On the instrument: %1").arg(row.param.name) + "\n" : "")
                               + (appSettings.showAddresses ? row.param.datalist + " · " + row.param.address + "\n" : "")
                               + qsTr("Click to select; the description is in the strip at the bottom.")
                               + (row.param.status === "verify" ? "\n" + qsTr("Sources disagree: to be checked") : row.param.status === "single" ? "\n" + qsTr("Single source") : "")
@@ -1032,6 +1051,7 @@ Item {
             Text { visible: row.param.status !== ""; text: "?"; color: Theme.warn; font.bold: true }
             Loader {
                 Layout.fillWidth: true
+                enabled: row.off === ""
                 // Forma del controllo decisa dal controller (UX-30)
                 sourceComponent: ({ "switch": sw, "patch": patchPick, "segments": segments, "steps": steps,
                                     "picker": pickerButton, "combo": combo, "bipolar": bipolar, "range": range,
@@ -1249,6 +1269,7 @@ Item {
                 from: 0; to: Math.max(1, count - 1); stepSize: 1; snapMode: Slider.SnapAlways
                 value: editor.tableIndex(row.param.table, row.p.value)
                 onMoved: editor.setValue(row.param.id, row.inst, editor.tableValue(row.param.table, Math.round(value)))
+                WheelStep { onStep: function(n) { editor.setValue(row.param.id, row.inst, editor.tableValue(row.param.table, Math.max(0, Math.min(st.count - 1, Math.round(st.value) + n)))) } }
                 Accessible.name: page.a11yName(row.param); Accessible.description: page.a11yValue(row.p)
                 background: Rectangle { x: st.leftPadding; y: st.topPadding + st.availableHeight / 2 - 2; width: st.availableWidth; height: 4; radius: 2; color: Theme.track
                     Rectangle { width: st.visualPosition * parent.width; height: 4; radius: 2; color: Theme.accent } }
@@ -1287,6 +1308,7 @@ Item {
                 from: row.param.min; to: row.param.max; stepSize: 1
                 value: row.p.value
                 onMoved: editor.setValue(row.param.id, row.inst, Math.round(value))
+                WheelStep { onStep: function(n) { editor.setValue(row.param.id, row.inst, Math.max(row.param.min, Math.min(row.param.max, Math.round(bp.value) + n))) } }
                 Accessible.name: page.a11yName(row.param); Accessible.description: page.a11yValue(row.p)
                 readonly property real zero: row.param.table === "PAN" ? 0.5 : Math.max(0, Math.min(1, (-row.param.offset - row.param.min) / Math.max(1, row.param.max - row.param.min)))
                 background: Rectangle { x: bp.leftPadding; y: bp.topPadding + bp.availableHeight / 2 - 2; width: bp.availableWidth; height: 4; radius: 2; color: Theme.track
@@ -1320,6 +1342,7 @@ Item {
                 value: row.p.value
                 live: true
                 onMoved: editor.setValue(row.param.id, row.inst, Math.round(value))
+                WheelStep { onStep: function(n) { editor.setValue(row.param.id, row.inst, Math.max(row.param.min, Math.min(row.param.max, Math.round(sl.value) + n))) } }
                 Accessible.name: page.a11yName(row.param); Accessible.description: page.a11yValue(row.p)
                 background: Rectangle { x: sl.leftPadding; y: sl.topPadding + sl.availableHeight / 2 - 2; width: sl.availableWidth; height: 4; radius: 2; color: Theme.track
                     Rectangle { width: sl.visualPosition * parent.width; height: 4; radius: 2; color: Theme.accent } }
@@ -1341,11 +1364,31 @@ Item {
     function a11yName(q) { return labelOf(q) }
     function a11yValue(p) { return p && p.text !== undefined ? String(p.text) : "" }
     function labelOf(q) {
+        if (q.id === "43xx05" && filterType(page.element) === "BPFw") return qsTr("Width")
         var l = optionHelp.label(q.id)
         if (!l.text) return q.name
         var s = l.text, refs = l.refs || []
         for (var i = 0; i < refs.length; i++) s = s.replace("%" + (i + 1), editor.paramInfo(refs[i], page.element, "").text || "?")
         return s
+    }
+    // Parametri che il tipo di filtro dell'Element non usa (manuale, Voice Edit → FILTER → TYPE): restano
+    // visibili ma spenti, con il motivo nel suggerimento (segnalazione di un utente, 21/12/2026)
+    function filterType(inst) { return editor.kind === "voice" ? String(editor.paramInfo("43xx00", inst, "").text || "") : "" }
+    function unavailable(q, inst) {
+        if (editor.kind !== "voice" || !q || String(q.id).indexOf("43xx") !== 0) return ""
+        editor.revision
+        var t = filterType(inst)
+        if (t === "") return ""
+        var thru = t === "thru"
+        if (thru && ["43xx01", "43xx03", "43xx05", "43xx06", "43xx07", "43xx0A", "43xx22", "43xx2F"].indexOf(q.id) >= 0)
+            return qsTr("Not used: the filter is bypassed (thru).")
+        if ((q.id === "43xx07" || q.id === "43xx2F") && t !== "LPF12" && t !== "LPF6")
+            return qsTr("Used only with the LPF12 and LPF6 filter types.")
+        if (q.id === "43xx0A" && t.indexOf("Dual") !== 0 && t !== "LPF12+BPF6")
+            return qsTr("Used only with the Dual filter types and LPF12+BPF6.")
+        if ((q.id === "43xx05" || q.id === "43xx06") && t === "LPF6")
+            return qsTr("The LPF6 filter has no resonance.")
+        return ""
     }
     // Valori dalla tastiera MIDI (EDC-31): 🎹 accanto a un campo di nota o di velocity, poi si suona un tasto
     // sullo strumento o sulla tastiera esterna. Per un intervallo il primo tasto è un estremo, il secondo l'altro.
@@ -1501,7 +1544,8 @@ Item {
         property int inst: 0
         editorRef: page.editor
         // ▶ fa sentire la voce: si imposta dal vivo e si suona una nota (un accordo per gli arpeggi)
-        previewable: table !== "CATEGORIES" && table !== "CONTROLLERS" && table !== "FOOT_SWITCH"
+        previewable: !stayOpen && table !== "CATEGORIES" && table !== "CONTROLLERS" && table !== "FOOT_SWITCH"
+        stayOpen: table === "WaveList" || table === "DrumWaveList"
         previewHint: !midi.online ? qsTr("To listen, connect the instrument.") : !editor.live ? qsTr("To listen, turn on Live.") : ""
         onChosen: function(i) { editor.setValue(paramId, inst, editor.tableValue(table, i)) }
         onPreviewRequested: function(i) {
@@ -1772,13 +1816,22 @@ Item {
         property int bank: 0
         property int number: 0
         property bool force: false
+        property bool home: false   // la posizione proposta è quella da cui viene la patch
+        // Propone la posizione da cui la patch è stata letta (strumento, libreria) o l'ultimo Store
+        onAboutToShow: {
+            var h = editor.storeHome()
+            home = h.length === 2
+            if (home) { bank = h[0]; number = h[1] }
+            number = Math.min(number, (editor.storeSizes[bank] || 1) - 1)
+        }
         background: DialogFrame {}
         contentItem: ColumnLayout {
             spacing: 12
             Text { text: qsTr("Store “%1”").arg(editor.name); color: Theme.text; font.pixelSize: 17; font.bold: true }
             RowLayout {
-                ComboBox { model: editor.storeBanks; currentIndex: storeVoice.bank; onActivated: function(i) { storeVoice.bank = i; storeVoice.number = Math.min(storeVoice.number, editor.storeSizes[i] - 1) } }
-                NumSpin { from: 1; to: editor.storeSizes[storeVoice.bank] || 1; value: storeVoice.number + 1; editable: true; onValueModified: storeVoice.number = value - 1 }
+                ComboBox { model: editor.storeBanks; currentIndex: storeVoice.bank; onActivated: function(i) { storeVoice.home = false; storeVoice.bank = i; storeVoice.number = Math.min(storeVoice.number, editor.storeSizes[i] - 1) } }
+                NumSpin { from: 1; to: editor.storeSizes[storeVoice.bank] || 1; value: storeVoice.number + 1; editable: true; onValueModified: { storeVoice.home = false; storeVoice.number = value - 1 } }
+                Text { visible: storeVoice.home; text: qsTr("where it comes from"); color: Theme.textDim; font.pixelSize: 12 }
             }
             Text {
                 Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.text

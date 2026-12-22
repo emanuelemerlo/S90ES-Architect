@@ -58,10 +58,11 @@ A sinistra ci sono le pagine, in due riquadri: **Comune** (Generale, Arpeggio, C
 
 | Per | Fai così |
 | --- | --- |
-| Cambiare un valore | Trascina il cursore, usa la rotella, oppure le frecce della tastiera (++shift++ per passi più grandi). |
+| Cambiare un valore | Trascina il cursore, oppure le frecce della tastiera (++shift++ per passi più grandi). Con il mouse fermo un attimo sul cursore, la **rotella** lo sposta di un passo per tacca (++shift++ o ++ctrl++: dieci passi); finché il puntatore si muove, la rotella scorre la pagina. |
 | Scrivere un valore preciso | **Doppio clic** sul valore, scrivi, ++enter++. |
 | Tornare al predefinito, al valore iniziale o al centro | Il pulsante **⋯** accanto al parametro. |
 | Sapere che cosa fa un parametro | Selezionalo: la **striscia in basso** mostra descrizione, intervallo e valore predefinito. |
+| Accendere o spegnere un Element (o una parte della performance) | La **spia** sul suo pulsante, un **clic destro** sul pulsante o una **pressione lunga** (tocco, penna). Il numero barrato vuol dire spento. |
 | Modificare più Element (tasti, parti, zone) insieme | ++ctrl++ + clic o ++shift++ + clic sui numeri: i valori numerici cambiano della stessa quantità, liste e interruttori prendono lo stesso valore. |
 
 Inviluppi, filtri ed EQ hanno un **grafico** con i punti da trascinare. Per gli intervalli di tasti e velocity (Element, parti, zone) c'è una **tastiera con le fasce**, con le estremità da trascinare; doppio clic per tutta l'estensione.
@@ -82,7 +83,9 @@ Onde, tipi d'arpeggio, effetti, filtri, forme dell'LFO, accordature e le altre l
 
 Nelle destinazioni dei controller (ASSIGN, Control Set) i parametri d'effetto mostrano il **nome vero** per il tipo d'effetto scelto ora («Reverb P1 · Reverb Time») o *non usato*.
 
-Con lo strumento collegato e **Dal vivo** acceso, **▶** fa sentire una scelta senza chiudere: una nota, il tasto della batteria o, per l'arpeggio, un accordo con l'arpeggio acceso. Chiudendo senza scegliere si torna al valore di prima.
+Le **onde** si scelgono come i suoni nella griglia del pannello: un clic sceglie e la schermata **resta aperta**, così se ne provano altre suonando; il doppio clic sceglie e chiude; ++esc++, **Chiudi** o un clic fuori chiudono tenendo l'ultima scelta.
+
+Per le altre liste, con lo strumento collegato e **Dal vivo** acceso, **▶** fa sentire una scelta senza chiudere: una nota, il tasto della batteria o, per l'arpeggio, un accordo con l'arpeggio acceso. Chiudendo senza scegliere si torna al valore di prima.
 
 La pagina **LFO** ha un **disegno** in testa a ogni riquadro: per l'LFO dell'Element l'andamento dal tasto premuto (ritardo, entrata graduale, forma, velocità); per l'LFO comune la forma, l'inviluppo (ritardo, entrata, tenuta, uscita) e i passi dell'**onda utente**, da trascinare. Il disegno è indicativo: le proporzioni seguono i valori, non i secondi. Se l'LFO non muove niente (vibrato, wah e tremolo a zero, o nessuna quantità nelle destinazioni) il disegno lo dice. I nomi dei parametri sono in chiaro («Vibrato», «Riparte a ogni tasto»); il nome dello strumento è nel suggerimento.
 
@@ -132,7 +135,7 @@ flowchart LR
 
 | Comando | Dove va il suono |
 | --- | --- |
-| **Store…** | In una posizione USER dello strumento. La finestra mostra che cosa c'è già in quella posizione: quello che c'era si perde. Dopo la scrittura l'app rilegge e controlla. |
+| **Store…** | In una posizione USER dello strumento. Propone la posizione da cui il suono è stato letto (dallo strumento o dalla libreria) o quella dell'ultimo Store, con la nota *da dove viene*. La finestra mostra che cosa c'è già in quella posizione: quello che c'era si perde. Dopo la scrittura l'app rilegge e controlla. |
 | **Rimetti nella libreria** | Nella stessa posizione della libreria da cui l'hai aperto. |
 | **Salva nella libreria…** | In una posizione a scelta della libreria aperta nel Librarian, con le posizioni libere e occupate. Funziona anche offline. |
 | **Chiudi** | Chiude il suono; se ci sono modifiche, l'app chiede se salvarle prima. |
@@ -148,7 +151,7 @@ Se il collegamento cade mentre modifichi e nel frattempo l'edit buffer dello str
 
 ### Voice
 
-Common e quattro Element. Per ogni Element: onda (con la scelta per categoria e la ricerca), intonazione, filtro, ampiezza, LFO, EQ. L'EQ mostra solo i valori che il tipo scelto usa: con P.EQ risonanza, frequenza e guadagno; con Boost e thru nessuno.
+Common e quattro Element. Per ogni Element: onda (con la scelta per categoria e la ricerca), intonazione, filtro, ampiezza, LFO, EQ. L'EQ mostra solo i valori che il tipo scelto usa: con P.EQ risonanza, frequenza e guadagno; con Boost e thru nessuno. Nel filtro, i parametri che il tipo scelto non usa restano visibili ma spenti, con il motivo nel suggerimento: il passa alto (HPF) solo con LPF12 e LPF6, **Distanza** solo con i filtri doppi e LPF12+BPF6, niente risonanza con LPF6, niente con thru. Con **BPFw** la risonanza diventa **Larghezza** della banda, e il grafico la mostra così.
 
 ### Drum Kit
 

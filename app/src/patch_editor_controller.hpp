@@ -130,6 +130,8 @@ public:
 
     // "index" è la posizione in instanceLabels (per le Part della Performance: 1-4, PLG1-3).
     Q_INVOKABLE void setValue(const QString& id, int index, int value);
+    // Accende o spegne l'istanza (Element, parte della Performance) dal suo pulsante
+    Q_INVOKABLE void toggleInstanceSwitch(int index);
     // Valore cambiato suonando, come i tasti del pannello fuori da EDIT (SF1-SF5: tipo di arpeggio): va
     // nell'edit buffer dello strumento se è collegato, anche senza Live, e non conta come modifica (cambia
     // anche l'originale), così scegliere un altro programma rilegge ancora l'editor. Solo parametri Common.
@@ -155,6 +157,9 @@ public:
     void awaitFromInstrument();                   // la prossima rilettura del controller MIDI entra qui
     Q_INVOKABLE void send();                      // invia tutto all'edit buffer
     Q_INVOKABLE void store(int bank, int number, bool force);  // bank: indice in storeBanks
+    // Posizione proposta dallo Store: dove la patch è stata letta (strumento, libreria) o l'ultimo Store.
+    // [indice in storeBanks, numero] oppure vuota se non nota
+    Q_INVOKABLE QVariantList storeHome() const;
     Q_INVOKABLE bool libraryHasMine(int index) const;  // la posizione del Librarian contiene il tipo di questo editor
     Q_INVOKABLE void editLibrarySlot(int index);
     Q_INVOKABLE bool catalogHasMine(int row) const;
@@ -302,6 +307,7 @@ private:
     bool confirmed_ = false, comparing_ = false, live_ = true;
     int revision_ = 0;
     int libSlot_ = -1, libBank_ = 0;
+    int homeMemory_ = -1, homeNumber_ = -1;  // posizione in memoria da cui viene la patch (o ultimo Store)
     QString lastId_;
     qint64 lastTime_ = 0;
     // Appunti degli editor
