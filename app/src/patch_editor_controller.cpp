@@ -21,6 +21,7 @@
 #include <QRegularExpression>
 #include <algorithm>
 #include <map>
+#include <QSettings>
 #include <set>
 
 namespace pr = s90es::params;
@@ -423,7 +424,77 @@ static std::optional<LfoPlace> lfoPlace(const QString& page, const pr::Param& p)
     return std::nullopt;
 }
 
+// ---- Viste per obiettivo ----
+// Solo raggruppamenti dei parametri che ci sono già, nessun controllo nuovo: chi apre il manuale ritrova
+// gli stessi parametri. "*" prende tutti i gruppi della pagina.
+namespace {
+struct GoalDef {
+    const char* key;
+    std::vector<std::pair<const char*, const char*>> groups;  // pagina, gruppo
+};
+const std::vector<GoalDef>& goalDefs(Kind k) {
+    static const std::vector<GoalDef> none;
+    static const std::vector<GoalDef> voice = {
+        {"goal:quick", {{"general", "Filter"}, {"general", "Amp"}, {"general", "Main"}, {"general", "Equalizer"}}},
+        {"goal:source", {{"osc", "*"}, {"pitch", "Pitch"}, {"amp", "Amp"}}},
+        {"goal:tone", {{"filter", "Filter"}, {"filter", "FEG"}, {"eq", "*"}}},
+        {"goal:time", {{"amp", "AEG"}, {"filter", "FEG"}, {"pitch", "PEG"}}},
+        {"goal:dynamics", {{"amp", "Sens · Velocity"}, {"filter", "Sens · Velocity"}, {"pitch", "Sens · Velocity"}, {"osc", "Ranges"}}},
+        {"goal:keyboard", {{"filter", "Sens · Key Follow"}, {"amp", "Sens · Key Follow"}, {"pitch", "Sens · Key Follow"},
+                           {"filter", "Scaling · Point 1"}, {"filter", "Scaling · Point 2"}, {"filter", "Scaling · Point 3"}, {"filter", "Scaling · Point 4"},
+                           {"amp", "Scaling · Point 1"}, {"amp", "Scaling · Point 2"}, {"amp", "Scaling · Point 3"}, {"amp", "Scaling · Point 4"}}},
+        {"goal:movement", {{"elfo", "*"}, {"lfo", "*"}}},
+        {"goal:play", {{"ctlset", "*"}, {"general", "Controls"}, {"general", "Pitch"}, {"general", "Portamento"}, {"general", "Modes"}}},
+        {"goal:space", {{"general", "Main"}, {"amp", "Amp"}, {"osc", "Output"}, {"effect", "*"}}},
+        {"goal:arp", {{"arp", "*"}}},
+    };
+    return k == Kind::Voice ? voice : none;
+}
+const GoalDef* goalDef(Kind k, const QString& key) {
+    for (const auto& g : goalDefs(k))
+        if (key == QLatin1String(g.key)) return &g;
+    return nullptr;
+}
+}  // namespace
+
 QVariantList PatchEditorController::groups(const QString& page, int index) const {
+    if (page == QLatin1String("goal:custom")) {
+        // La mia scheda: i parametri scelti, nei loro gruppi, nell'ordine delle pagine dello strumento
+        const auto ids = customIds();
+        QVariantList l;
+        if (ids.isEmpty()) return l;
+        for (const auto& d : def(kind_).pages) {
+            for (const auto& v : groups(QString::fromLatin1(d.key), index)) {
+                auto m = v.toMap();
+                QVariantList keep;
+                for (const auto& pv : m.value("params").toList()) {
+                    const auto pm = pv.toMap();
+                    if (ids.contains(pm.value("id").toString()) || ids.contains(pm.value("low").toMap().value("id").toString())) keep << pv;
+                }
+                if (keep.isEmpty()) continue;
+                m["params"] = keep;
+                m["page"] = QString::fromLatin1(d.key);
+                l << m;
+            }
+        }
+        return l;
+    }
+    if (const auto* g = goalDef(kind_, page)) {
+        // Vista per obiettivo: i gruppi delle pagine, nell'ordine scelto, con la pagina d'origine
+        QVariantList l;
+        std::map<std::string, QVariantList> cache;
+        for (const auto& [pg, grp] : g->groups) {
+            auto it = cache.find(pg);
+            if (it == cache.end()) it = cache.emplace(pg, groups(QString::fromLatin1(pg), index)).first;
+            for (const auto& v : it->second) {
+                auto m = v.toMap();
+                if (std::string_view(grp) != "*" && m.value("title").toString() != QLatin1String(grp)) continue;
+                m["page"] = QString::fromLatin1(pg);
+                l << m;
+            }
+        }
+        return l;
+    }
     const int instance = instanceAt(index);
     if (!patch_) return {};
     const auto& v = comparing_ ? *reference_ : *patch_;
@@ -636,7 +707,56 @@ QString PatchEditorController::text(Text t) const {
 
 // ---- Punto di modifica condiviso (editor e pannello) ----
 
+
+QStringList PatchEditorController::customIds() const {
+    return QSettings().value(QStringLiteral("editor/custom/") + kindKey()).toStringList();
+}
+
+void PatchEditorController::setCustomIds(const QStringList& ids) {
+    QSettings().setValue(QStringLiteral("editor/custom/") + kindKey(), ids);
+    touched();
+}
+
+void PatchEditorController::addCustom(const QStringList& ids) {
+    auto l = customIds();
+    for (const auto& id : ids) if (!l.contains(id)) l << id;
+    setCustomIds(l);
+}
+
+void PatchEditorController::removeCustom(const QStringList& ids) {
+    auto l = customIds();
+    for (const auto& id : ids) l.removeAll(id);
+    setCustomIds(l);
+}
+
+QVariantList PatchEditorController::goals() const {
+    QVariantList l;
+    {
+        bool inst = false;
+        for (const auto& id : customIds()) if (const auto* p = pr::find(id.toStdString())) inst = inst || p->per_instance;
+        l << QVariantMap{{"key", QStringLiteral("goal:custom")}, {"element", inst}, {"count", customIds().size()}};
+    }
+    for (const auto& g : goalDefs(kind_)) {
+        bool inst = false;
+        for (const auto& [pg, grp] : g.groups)
+            for (const auto& d : def(kind_).pages)
+                if (std::string_view(d.key) == pg) inst = inst || d.instance;
+        l << QVariantMap{{"key", QString::fromLatin1(g.key)}, {"element", inst}};
+    }
+    return l;
+}
+
 bool PatchEditorController::instancePage() const {
+    if (page_ == QLatin1String("goal:custom")) {
+        for (const auto& id : customIds()) if (const auto* p = pr::find(id.toStdString()); p && p->per_instance) return true;
+        return false;
+    }
+    if (const auto* g = goalDef(kind_, page_)) {
+        for (const auto& [pg, grp] : g->groups)
+            for (const auto& d : def(kind_).pages)
+                if (std::string_view(d.key) == pg && d.instance) return true;
+        return false;
+    }
     for (const auto& d : def(kind_).pages)
         if (page_ == QLatin1String(d.key)) return d.instance;
     return false;

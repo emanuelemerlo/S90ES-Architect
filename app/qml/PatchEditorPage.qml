@@ -10,6 +10,30 @@ Item {
     readonly property bool drum: editor.kind === "drum"
     // Pagina, istanza e parametro scelto stanno nel controller: li condivide con il pannello
     readonly property string pageKey: editor.page
+    // Viste per obiettivo (prova del 22/12/2026)
+    readonly property var goalList: { editor.revision; return editor.goals() }
+    property bool byGoal: String(editor.page).indexOf("goal:") === 0
+    function setByGoal(on) {
+        byGoal = on
+        if (on) { if (String(editor.page).indexOf("goal:") !== 0) editor.page = goalList.length > 1 ? goalList[1].key : goalList[0].key }
+        else if (String(editor.page).indexOf("goal:") === 0) editor.page = editor.pages.length ? editor.pages[0].key : "general"
+    }
+    function isElementPage(key) { for (var i = 0; i < editor.pages.length; i++) if (editor.pages[i].key === key) return editor.pages[i].element; return false }
+    function goalInfo(key) {
+        return ({
+            "goal:custom": { title: qsTr("My tab"), hint: qsTr("The parameters you chose: add or remove them with ⋯ next to a parameter or a group.") },
+            "goal:quick": { title: qsTr("Quick edit"), hint: qsTr("The voice's offsets for all Elements together, as with the knobs on the panel: brightness, resonance, envelopes, EQ, volume and sends.") },
+            "goal:source": { title: qsTr("Waves and layers"), hint: qsTr("Which waves sound, on which keys and velocities, tuning, level and pan of each Element.") },
+            "goal:tone": { title: qsTr("Tone"), hint: qsTr("Filter, its envelope and the Element's EQ.") },
+            "goal:time": { title: qsTr("Shape in time"), hint: qsTr("The three envelopes side by side: amplitude, filter and pitch.") },
+            "goal:dynamics": { title: qsTr("Dynamics"), hint: qsTr("How the sound responds to velocity: level, filter, pitch, envelope times and velocity ranges.") },
+            "goal:keyboard": { title: qsTr("Across the keyboard"), hint: qsTr("How the sound changes from low to high keys: key follow and scaling of filter, amplitude and pitch.") },
+            "goal:movement": { title: qsTr("Movement"), hint: qsTr("The Element LFO and the common LFO, with their destinations.") },
+            "goal:play": { title: qsTr("Playing and controllers"), hint: qsTr("Control sets, assignable knobs, pitch bend, portamento and key modes.") },
+            "goal:space": { title: qsTr("Space and effects"), hint: qsTr("Pan, sends, insertion effects, reverb and chorus.") },
+            "goal:arp": { title: qsTr("Arpeggio"), hint: qsTr("Type, timing and ranges of the arpeggio.") }
+        })[key] || { title: key, hint: "" }
+    }
     // Mixer delle parti (Performance, Multi): vista d'insieme al posto delle pagine (bug 5)
     signal chooseVoiceRequested()
     signal choosePartVoiceRequested(string id, int index, int bank, int number)
@@ -456,7 +480,59 @@ Item {
                             }
                         }
                     }
+                    // Due modi di guardare la stessa patch: per pagina (come lo strumento) o per obiettivo
+                    Row {
+                        id: viewSwitch
+                        Layout.fillWidth: true
+                        visible: editor.hasVoice && page.goalList.length > 0
+                        spacing: 2
+                        Repeater {
+                            model: [{ goal: false, label: qsTr("By page") }, { goal: true, label: qsTr("By goal") }]
+                            delegate: AbstractButton {
+                                id: vsb
+                                required property var modelData
+                                readonly property bool on: page.byGoal === modelData.goal
+                                width: (viewSwitch.width - 2) / 2; implicitHeight: appSettings.touchMode ? 36 : 28
+                                onClicked: page.setByGoal(modelData.goal)
+                                Accessible.role: Accessible.RadioButton; Accessible.name: modelData.label; Accessible.checked: on
+                                contentItem: Text { text: vsb.modelData.label; color: vsb.on ? Theme.accentText : Theme.textSoft; font.bold: vsb.on; font.pixelSize: 12; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                                background: Rectangle { radius: 6; color: vsb.on ? Theme.accent : (vsb.hovered ? Theme.surface2 : Theme.surface); border.color: vsb.on ? Theme.accent : Theme.border }
+                            }
+                        }
+                    }
                     Rectangle {
+                        visible: page.byGoal && editor.hasVoice
+                        Layout.fillWidth: true; implicitHeight: goalCol.implicitHeight + 16
+                        radius: 8; color: Theme.surface; border.color: Theme.border
+                        ColumnLayout {
+                            id: goalCol
+                            x: 8; y: 8; width: parent.width - 16; spacing: 2
+                            Text { text: qsTr("Goals").toUpperCase(); color: Theme.textDim; font.pixelSize: 12; font.bold: true; font.letterSpacing: 0.8 }
+                            Repeater {
+                                model: page.goalList
+                                delegate: AbstractButton {
+                                    id: gb
+                                    required property var modelData
+                                    readonly property bool on: page.pageKey === modelData.key && !page.mixer
+                                    readonly property var info: page.goalInfo(modelData.key)
+                                    Layout.fillWidth: true
+                                    implicitHeight: gbc.implicitHeight + 8
+                                    onClicked: { page.mixer = false; editor.page = modelData.key }
+                                    Accessible.name: info.title; Accessible.description: info.hint
+                                    ToolTip.visible: hovered; ToolTip.delay: 700; ToolTip.text: info.hint
+                                    contentItem: Column {
+                                        id: gbc
+                                        leftPadding: 8; topPadding: 4
+                                        Text { text: gb.info.title + (gb.modelData.key === "goal:custom" ? "  (" + (gb.modelData.count || 0) + ")" : ""); color: gb.on ? Theme.text : Theme.textSoft; font.bold: gb.on }
+                                        Text { visible: gb.on; width: gb.width - 16; text: gb.info.hint; color: Theme.textDim; font.pixelSize: 11; wrapMode: Text.WordWrap }
+                                    }
+                                    background: Rectangle { radius: 6; color: gb.on ? Theme.selected : (gb.hovered ? Theme.surface2 : "transparent") }
+                                }
+                            }
+                        }
+                    }
+                    Rectangle {
+                    visible: !page.byGoal || page.hasMixer || page.drum
                     Layout.fillWidth: true; implicitHeight: commonCol.implicitHeight + 16
                     radius: 8; color: Theme.surface; border.color: Theme.border
                     ColumnLayout {
@@ -472,7 +548,7 @@ Item {
                         background: Rectangle { radius: 6; color: page.mixer ? Theme.selected : (mixBtn.hovered ? Theme.surface2 : "transparent") }
                     }
                     Repeater {
-                        model: editor.pages.filter(function(p) { return !p.element })
+                        model: page.byGoal ? [] : editor.pages.filter(function(p) { return !p.element })
                         delegate: PageButton { required property var modelData; key: modelData.key; title: modelData.title; isElement: false }
                     }
                     }
@@ -584,9 +660,9 @@ Item {
                         Layout.fillWidth: true; wrapMode: Text.WordWrap; font.pixelSize: 12; color: Theme.textDim
                         text: qsTr("Clipboard: %1").arg([editor.instanceClip, editor.groupClip].filter(function(x) { return x !== "" }).join(" · "))
                     }
-                    Rectangle { Layout.fillWidth: true; Layout.topMargin: 4; Layout.bottomMargin: 2; height: 1; color: Theme.border }
+                    Rectangle { visible: !page.byGoal; Layout.fillWidth: true; Layout.topMargin: 4; Layout.bottomMargin: 2; height: 1; color: Theme.border }
                     Repeater {
-                        model: editor.pages.filter(function(p) { return p.element })
+                        model: page.byGoal ? [] : editor.pages.filter(function(p) { return p.element })
                         delegate: PageButton { required property var modelData; key: modelData.key; title: modelData.title; isElement: true }
                     }
                     }
@@ -799,10 +875,23 @@ Item {
                                             RowLayout {
                                                 width: col.width; spacing: 4
                                                 Text { Layout.fillWidth: true; text: card.modelData.title; color: Theme.textDim; font.pixelSize: 12; font.bold: true; font.letterSpacing: 0.6; bottomPadding: 2; elide: Text.ElideRight }
+                                                // Nelle viste per obiettivo: da quale pagina viene il gruppo (un clic la apre)
+                                                AbstractButton {
+                                                    id: srcChip
+                                                    visible: (card.modelData.page || "") !== ""
+                                                    readonly property bool isElem: page.isElementPage(card.modelData.page || "")
+                                                    implicitHeight: 18; implicitWidth: srcT.implicitWidth + 12
+                                                    onClicked: { page.byGoal = false; editor.page = card.modelData.page }
+                                                    Accessible.name: qsTr("Open the page %1").arg(srcT.text)
+                                                    ToolTip.visible: hovered; ToolTip.delay: 500
+                                                    ToolTip.text: (isElem ? qsTr("Parameter of the Element chosen on the left.") : qsTr("Common parameter: it applies to the whole voice.")) + " " + qsTr("Click to open its page.")
+                                                    contentItem: Text { id: srcT; text: (srcChip.isElem ? page.tInstance + " " + (editor.instanceLabels[page.element] || "") + " · " : qsTr("Common") + " · ") + page.pageLabel(card.modelData.page || "", ""); color: srcChip.hovered ? Theme.accent : Theme.textDim; font.pixelSize: 10; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                                                    background: Rectangle { radius: 9; color: srcChip.isElem ? Theme.selectedSoft : "transparent"; border.color: Theme.border }
+                                                }
                                                 AbstractButton {
                                                     id: gmb
                                                     implicitWidth: 24; implicitHeight: 18
-                                                    onClicked: page.openGroupMenu(card.modelData.title, gmb)
+                                                    onClicked: page.openGroupMenu(card.modelData.title, gmb, card.modelData.page, card.modelData.params)
                                                     Accessible.name: qsTr("Copy and paste %1").arg(card.modelData.title)
                                                     contentItem: Text { text: "⋯"; color: gmb.hovered ? Theme.text : Theme.textDim; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                                                     background: Rectangle { radius: 4; color: gmb.hovered ? Theme.surface : "transparent" }
@@ -1506,33 +1595,43 @@ Item {
         onChosen: function(i) { editor.swapInstances(page.element, i) }
     }
     // Menu del gruppo: copia e incolla di inviluppi, effetti, EQ... (VCE-11, VCE-14, DRM-08)
-    function openGroupMenu(title, anchor) {
+    function openGroupMenu(title, anchor, srcPage, params) {
         groupMenu.groupTitle = title
-        groupMenu.canPaste = editor.canPasteGroup(page.pageKey, title)
+        groupMenu.srcPage = srcPage || page.pageKey
+        groupMenu.ids = (params || []).map(function(q) { return q.low ? q.low.id : q.id })
+        groupMenu.canPaste = editor.canPasteGroup(groupMenu.srcPage, title)
         groupMenu.popup(anchor, 0, anchor.height)
     }
     function allInstances() { var l = []; for (var i = 0; i < editor.instanceLabels.length; i++) l.push(i); return l }
     Menu {
         id: groupMenu
         property string groupTitle: ""
+        property string srcPage: ""
+        property var ids: []
         property bool canPaste: false
-        MenuItem { text: qsTr("Copy “%1”").arg(groupMenu.groupTitle); onTriggered: editor.copyGroup(page.pageKey, page.element, groupMenu.groupTitle) }
+        MenuItem { text: qsTr("Copy “%1”").arg(groupMenu.groupTitle); onTriggered: editor.copyGroup(groupMenu.srcPage, page.element, groupMenu.groupTitle) }
         MenuItem {
             text: editor.groupClip ? qsTr("Paste “%1” here").arg(editor.groupClip) : qsTr("Paste")
             enabled: groupMenu.canPaste
-            onTriggered: editor.pasteGroup(page.pageKey, groupMenu.groupTitle, [page.element])
+            onTriggered: editor.pasteGroup(groupMenu.srcPage, groupMenu.groupTitle, [page.element])
         }
         MenuItem {
             visible: page.elementPage && editor.linked.length > 1; height: visible ? implicitHeight : 0
             text: qsTr("Paste into the %n edited together", "", editor.linked.length)
             enabled: groupMenu.canPaste
-            onTriggered: editor.pasteGroup(page.pageKey, groupMenu.groupTitle, editor.linked)
+            onTriggered: editor.pasteGroup(groupMenu.srcPage, groupMenu.groupTitle, editor.linked)
         }
         MenuItem {
             visible: page.elementPage; height: visible ? implicitHeight : 0
             text: page.drum ? qsTr("Paste into all keys") : editor.kind === "voice" ? qsTr("Paste into all Elements") : editor.kind === "master" ? qsTr("Paste into all zones") : qsTr("Paste into all parts")
             enabled: groupMenu.canPaste
-            onTriggered: editor.pasteGroup(page.pageKey, groupMenu.groupTitle, page.allInstances())
+            onTriggered: editor.pasteGroup(groupMenu.srcPage, groupMenu.groupTitle, page.allInstances())
+        }
+        MenuSeparator {}
+        MenuItem {
+            readonly property bool all: { editor.revision; return groupMenu.ids.length > 0 && groupMenu.ids.every(function(id) { return editor.inCustom(id) }) }
+            text: all ? qsTr("Remove “%1” from My tab").arg(groupMenu.groupTitle) : qsTr("Add “%1” to My tab").arg(groupMenu.groupTitle)
+            onTriggered: all ? editor.removeCustom(groupMenu.ids) : editor.addCustom(groupMenu.ids)
         }
     }
 
@@ -1639,6 +1738,13 @@ Item {
             text: qsTr("Centre (0)")
             enabled: paramMenu.info.centerRaw !== paramMenu.info.value
             onTriggered: editor.setValue(page.menuRow.param.id, page.menuRow.inst, paramMenu.info.centerRaw)
+        }
+        MenuSeparator {}
+        MenuItem {
+            readonly property string pid: page.menuRow ? (page.menuRow.param.low ? page.menuRow.param.low.id : page.menuRow.param.id) : ""
+            readonly property bool has: { editor.revision; return pid !== "" && editor.inCustom(pid) }
+            text: has ? qsTr("Remove from My tab") : qsTr("Add to My tab")
+            onTriggered: has ? editor.removeCustom([pid]) : editor.addCustom([pid])
         }
         MenuSeparator {}
         // EDC-21: il messaggio che l'editor invia per questo valore

@@ -559,6 +559,14 @@ ApplicationWindow {
                     console.log("NEWUNDO", before, mid, voiceEditor.name, voiceEditor.canUndo)
                 } else if (t[5]) voicePageL.item.testPick(t[5], t[6] || "", Number(t[7] || 0))
             }
+            if (t[0] === "editor-groups") {
+                // Elenco dei gruppi di ogni pagina (per progettare le viste): editor-groups|file|slot
+                librarian.open("file://" + t[1]); voiceEditor.editLibrarySlot(Number(t[2] || 0))
+                for (var gi = 0; gi < voiceEditor.pages.length; gi++) {
+                    var gp = voiceEditor.pages[gi], gl = voiceEditor.groups(gp.key, 0)
+                    console.log("PAGE", gp.key, gp.title, gl.map(function(g) { return g.title + "(" + g.params.map(function(q) { return q.name }).join(",") + ")" }).join(" | "))
+                }
+            }
             if (t[0] === "drum") {
                 librarian.open("file://" + t[1]); librarian.bank = 0x28; drumEditor.editLibrarySlot(Number(t[2] || 0))
                 if (t[3] === "keys") { drumPageL.item.mixer = true; drumEditor.instanceIndex = Number(t[4] || 0); drumEditor.linkRange(Number(t[4] || 0), Number(t[4] || 0) + 3) }

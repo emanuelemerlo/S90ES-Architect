@@ -110,6 +110,13 @@ public:
     int instanceIndex() const { return instance_; }
     void setInstanceIndex(int index);
     bool instancePage() const;
+    // Viste per obiettivo (prova del 22/12/2026): gruppi già esistenti di più pagine, riuniti per quello che
+    // si vuole ottenere. Chiave "goal:…" usabile come pagina; vuota per i tipi senza viste.
+    Q_INVOKABLE QVariantList goals() const;
+    // «La mia scheda»: parametri scelti dall'utente, per tipo di patch, salvati nelle impostazioni
+    Q_INVOKABLE bool inCustom(const QString& id) const { return customIds().contains(id); }
+    Q_INVOKABLE void addCustom(const QStringList& ids);
+    Q_INVOKABLE void removeCustom(const QStringList& ids);
     QString selected() const { return selected_; }
     void setSelected(const QString& id);
     // Per il display del pannello: modo, pagina, istanza, parametro scelto e valore, titoli F1-F6
@@ -279,6 +286,8 @@ private:
     QString text(Text t) const;
     std::vector<QVariantMap> pageParams(const QString& page) const;  // parametri della pagina, in ordine
     QString page_ = QStringLiteral("general");
+    QStringList customIds() const;
+    void setCustomIds(const QStringList& ids);
     int instance_ = 0;
     QString selected_;
     void edited(const s90es::Bytes& before, const QString& key);
