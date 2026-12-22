@@ -304,11 +304,24 @@ ApplicationWindow {
             LazyPage { id: catalogPageL; sourceComponent: Component { CatalogPage { } } }         // tabCatalog
             LazyPage { id: playerPageL; sourceComponent: Component { PlayerPage { } } }           // tabPlayer
         }
-        // Le altre pagine si preparano in sottofondo poco dopo la comparsa della finestra
+        // Le altre pagine si preparano in sottofondo una alla volta, senza saturare il thread UI.
         Timer {
             id: preload
-            interval: 1500; running: true
-            onTriggered: { for (const p of [voicePageL, librarianPageL, drumPageL, perfPageL, multiPageL, masterPageL, catalogPageL, playerPageL]) p.wanted = true }
+            interval: 500; repeat: true
+            property var pages: [voicePageL, librarianPageL, drumPageL, perfPageL, multiPageL, masterPageL, catalogPageL, playerPageL]
+            property int nextPage: 0
+            running: appSettings.uiTest === ""
+
+            onTriggered: {
+                if (nextPage >= pages.length) {
+                    stop()
+                    return
+                }
+                pages[nextPage].wanted = true
+                nextPage++
+            }
+
+            Component.onCompleted: if (appSettings.uiTest === "") start()
         }
 
         RowLayout {
