@@ -12,6 +12,7 @@
 #include <QStringList>
 #include <QTimer>
 #include <QVariantList>
+#include <map>
 #include <optional>
 #include <set>
 #include <vector>
@@ -97,6 +98,13 @@ public:
     QString mode() const;
     QVariantList pages() const;
     mutable QVariantList pagesCache_;
+    // Gruppi già calcolati per pagina e istanza (22/12/2026): le viste per obiettivo e il pannello
+    // chiedono più volte le stesse pagine a ogni cambio; nella build Debug di Windows ricalcolarle
+    // bloccava l'interfaccia. Valgono finché non cambiano i byte della patch (o il confronto, i nomi
+    // dei preset, la lingua).
+    mutable std::map<QString, QVariantList> groupsCache_;
+    mutable s90es::Bytes groupsCacheData_;
+    mutable QString groupsCacheKey_;
     QStringList instanceLabels() const;
     int firstNote() const { return kind_ == Kind::Drum ? 24 : -1; }
     QVariantList instanceSwitches() const;

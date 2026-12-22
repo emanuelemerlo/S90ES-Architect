@@ -197,6 +197,25 @@ std::pair<const PageDef*, QString> placeOf(const EditorDef& ed, const pr::Param&
     return {best, rest};
 }
 
+// Pagina e gruppo di ogni parametro, calcolati una volta per tipo di editor: placeOf scorre l'area per
+// ogni parametro, e groups() lo chiedeva per tutto il catalogo a ogni pagina (22/12/2026)
+struct Placed { const pr::Param* p; const PageDef* page; QString group; };
+const std::vector<Placed>& placedOn(const EditorDef& ed, const QString& page) {
+    static std::map<const EditorDef*, std::map<QString, std::vector<Placed>>> cache;
+    auto it = cache.find(&ed);
+    if (it == cache.end()) {
+        std::map<QString, std::vector<Placed>> byPage;
+        for (const auto& p : pr::all()) {
+            auto [pd, group] = placeOf(ed, p);
+            if (pd) byPage[QString::fromLatin1(pd->key)].push_back({&p, pd, group});
+        }
+        it = cache.emplace(&ed, std::move(byPage)).first;
+    }
+    static const std::vector<Placed> none;
+    auto pit = it->second.find(page);
+    return pit == it->second.end() ? none : pit->second;
+}
+
 const pr::Param* nameParam(const EditorDef& ed) {
     for (const auto& p : pr::all())
         if (p.area == ed.common && p.control == pr::Control::Text) return &p;
@@ -498,12 +517,22 @@ QVariantList PatchEditorController::groups(const QString& page, int index) const
     const int instance = instanceAt(index);
     if (!patch_) return {};
     const auto& v = comparing_ ? *reference_ : *patch_;
+    // Stessi byte, stesso confronto, stessi nomi dei preset e stessa lingua: gruppi già pronti
+    const QString cacheKey = QStringLiteral("%1|%2|%3").arg(comparing_).arg(midi_->presets()->revision()).arg(tr("Wave and speed"));
+    if (kind_ == Kind::Master || cacheKey != groupsCacheKey_ || v.data() != groupsCacheData_) {
+        groupsCache_.clear();
+        groupsCacheKey_ = cacheKey;
+        groupsCacheData_ = v.data();
+    }
+    const QString memo = page + QLatin1Char('#') + QString::number(index);
+    if (auto hit = groupsCache_.find(memo); hit != groupsCache_.end()) return hit->second;
     std::vector<QString> order;
     std::map<QString, QVariantList> byGroup;
     std::map<QString, QString> graphs;
-    for (const auto& p : pr::all()) {
-        auto [pd, group] = placeOf(def(kind_), p);
-        if (!pd || page != QLatin1String(pd->key)) continue;
+    for (const auto& pl : placedOn(def(kind_), page)) {
+        const auto& p = *pl.p;
+        const PageDef* pd = pl.page;
+        QString group = pl.group;
         const int inst = pd->instance ? instance : 0;
         if (!pr::offset(p, inst) || !pr::relevant(v, p, inst)) continue;
         const int value = pr::get(v, p, inst);
@@ -663,6 +692,7 @@ QVariantList PatchEditorController::groups(const QString& page, int index) const
         }
         l << QVariantMap{{"title", g}, {"params", merged}, {"envelope", envelope}, {"graph", graphs.count(g) ? graphs[g] : QString()}};
     }
+    if (kind_ != Kind::Master) groupsCache_[memo] = l;
     return l;
 }
 
@@ -731,10 +761,13 @@ void PatchEditorController::removeCustom(const QStringList& ids) {
 
 QVariantList PatchEditorController::goals() const {
     QVariantList l;
-    {
+    // «La mia scheda» solo quando contiene qualcosa (E. Merlo, 22/12/2026): vuota portava a una pagina
+    // senza contenuti, anche negli editor che non hanno viste per obiettivo
+    const auto ids = customIds();
+    if (!ids.isEmpty()) {
         bool inst = false;
-        for (const auto& id : customIds()) if (const auto* p = pr::find(id.toStdString())) inst = inst || p->per_instance;
-        l << QVariantMap{{"key", QStringLiteral("goal:custom")}, {"element", inst}, {"count", customIds().size()}};
+        for (const auto& id : ids) if (const auto* p = pr::find(id.toStdString())) inst = inst || p->per_instance;
+        l << QVariantMap{{"key", QStringLiteral("goal:custom")}, {"element", inst}, {"count", ids.size()}};
     }
     for (const auto& g : goalDefs(kind_)) {
         bool inst = false;
@@ -949,6 +982,7 @@ void PatchEditorController::setPlayValue(const QString& id, int value) {
     pr::set(*patch_, *p, 0, value);
     if (original_) pr::set(*original_, *p, 0, value);
     if (midi_->online()) midi_->service().parameter_change(pr::address(*p, 0), pr::stored(*patch_, *p, 0));
+    ++revision_;
     emit voiceChanged();
 }
 

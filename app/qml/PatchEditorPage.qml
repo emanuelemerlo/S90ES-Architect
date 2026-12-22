@@ -15,9 +15,13 @@ Item {
     property bool byGoal: String(editor.page).indexOf("goal:") === 0
     function setByGoal(on) {
         byGoal = on
-        if (on) { if (String(editor.page).indexOf("goal:") !== 0) editor.page = goalList.length > 1 ? goalList[1].key : goalList[0].key }
+        // Si parte dal primo obiettivo vero, non dalla propria scheda
+        if (on) { if (String(editor.page).indexOf("goal:") !== 0) { var g = goalList.filter(function(x) { return x.key !== "goal:custom" }); editor.page = (g.length ? g[0] : goalList[0]).key } }
         else if (String(editor.page).indexOf("goal:") === 0) editor.page = editor.pages.length ? editor.pages[0].key : "general"
     }
+    // Tolto l'ultimo parametro dalla propria scheda, si torna al primo obiettivo
+    onGoalListChanged: if (editor.page === "goal:custom" && !goalList.some(function(x) { return x.key === "goal:custom" })) setByGoalPage()
+    function setByGoalPage() { var g = goalList.filter(function(x) { return x.key !== "goal:custom" }); editor.page = g.length ? g[0].key : (editor.pages.length ? editor.pages[0].key : "general") }
     function isElementPage(key) { for (var i = 0; i < editor.pages.length; i++) if (editor.pages[i].key === key) return editor.pages[i].element; return false }
     function goalInfo(key) {
         return ({
