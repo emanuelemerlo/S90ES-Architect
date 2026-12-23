@@ -326,7 +326,8 @@ Item {
         leftPadding: 10; rightPadding: 10
         ToolTip.visible: hovered && tip !== ""; ToolTip.text: tip; ToolTip.delay: 500
         property string iconName: ""
-        contentItem: IconText { text: b.text; icon: b.iconName; allowStack: false; dark: b.primary; iconOpacity: 1; color: b.primary ? Theme.accentText : Theme.text; bold: b.primary || b.checked; fontSize: 13; opacity: b.enabled ? 1 : 0.4 }
+        property int fontSize: 13
+        contentItem: IconText { text: b.text; icon: b.iconName; allowStack: false; dark: b.primary; iconOpacity: 1; color: b.primary ? Theme.accentText : Theme.text; bold: b.primary || b.checked; fontSize: b.fontSize; opacity: b.enabled ? 1 : 0.4 }
         background: Rectangle { radius: 6; color: b.primary ? Theme.accent : (b.checked ? Theme.selected : (b.down ? Theme.borderStrong : Theme.surface2)); border.color: b.checked ? Theme.accent : (b.primary ? Theme.accent : Theme.borderStrong); opacity: b.enabled ? 1 : 0.6 }
     }
 
@@ -344,7 +345,7 @@ Item {
                 anchors.fill: parent; anchors.margins: 8; spacing: 8
                 TextField {
                     id: nameField
-                    Layout.preferredWidth: 150
+                    Layout.preferredWidth: 140
                     enabled: editor.hasVoice
                     text: editor.name
                     maximumLength: 10
@@ -354,7 +355,7 @@ Item {
                     onEditingFinished: editor.setName(text)
                 }
                 ColumnLayout {
-                    Layout.preferredWidth: 150; Layout.minimumWidth: 60; Layout.alignment: Qt.AlignVCenter
+                    Layout.preferredWidth: 120; Layout.minimumWidth: 60; Layout.alignment: Qt.AlignVCenter
                     spacing: 0
                     Text { Layout.fillWidth: true; elide: Text.ElideRight; text: editor.hasVoice ? editor.source : page.tNone; color: Theme.textSoft; font.pixelSize: 12
                         ToolTip.visible: srcMa.containsMouse && truncated; ToolTip.text: text
@@ -433,8 +434,8 @@ Item {
                 }
                 // Modifiche e confronto: annulla, A/B, reset
                 ToolGroup {
-                    Btn { text: "↶"; leftPadding: 8; rightPadding: 8; tip: qsTr("Undo"); enabled: editor.canUndo; onClicked: editor.undo(); Accessible.name: qsTr("Undo") }
-                    Btn { text: "↷"; leftPadding: 8; rightPadding: 8; tip: qsTr("Redo"); enabled: editor.canRedo; onClicked: editor.redo(); Accessible.name: qsTr("Redo") }
+                    Btn { text: "↶"; fontSize: 20; leftPadding: 8; rightPadding: 8; tip: qsTr("Undo"); enabled: editor.canUndo; onClicked: editor.undo(); Accessible.name: qsTr("Undo") }
+                    Btn { text: "↷"; fontSize: 20; leftPadding: 8; rightPadding: 8; tip: qsTr("Redo"); enabled: editor.canRedo; onClicked: editor.redo(); Accessible.name: qsTr("Redo") }
                     // A/B con due fotografie (bug 13): A e B mostrano cosa contengono e quale è caricata;
                     // «Fotografa» mette i valori attuali nello slot scelto
                     Rectangle {
@@ -476,7 +477,7 @@ Item {
                                 text: ""
                                 iconName: "confronta"
                                 enabled: editor.hasVoice
-                                implicitHeight: 28; leftPadding: 7; rightPadding: 7
+                                implicitHeight: 28; leftPadding: 6; rightPadding: 6; fontSize: 17
                                 tip: qsTr("Snapshot %1").arg(editor.abSelected) + ": " + qsTr("Puts the current values in %1").arg(editor.abSelected)
                                 onClicked: page.abShoot()
                             }
