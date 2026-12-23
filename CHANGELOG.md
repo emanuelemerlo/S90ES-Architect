@@ -2,7 +2,7 @@
 
 All notable changes to S90ES Architect. Versions follow [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 1.0.0-rc.3 — 23 December 2026
 
 - Editor: **new organisation by areas.** On the left the parameters are grouped by what you want to do (Quick Edit, Oscillators / Layers and split, Filter and EQ, Envelopes, Velocity, Key tracking, Modulation, Controllers, Effects, Arpeggiator; Parts and Mixer for performances and multis, Zones for the master, Key for the drum kit) instead of by instrument page. Each box says which instrument page it comes from. The view by page is gone; an instrument page asked for from the panel or the search opens in the area that holds it.
 - Editor: **All Elements / All parts / All zones / Keys in use**: a table with one row per Element, part, zone or key and the area's parameters in columns, with sliders you can drag, envelope and scaling thumbnails that open under the row, lists with their pictures. The first columns stay in place while the table scrolls. The choice is remembered for each editor.
