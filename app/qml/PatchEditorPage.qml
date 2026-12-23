@@ -130,6 +130,26 @@ Item {
     }
     // Box dell'LFO comune (nome della Data List Yamaha): spiegato nel suggerimento della sezione
     readonly property string boxTip: qsTr("The common LFO of the voice can modulate up to three destinations at once; each one is a box. Above: what the box modulates and by how much. Below, for each Element: whether it receives this box and how much of the depth reaches it (127 = all).")
+    readonly property string kindWord: ({ performance: qsTr("performance"), multi: qsTr("multi"), master: qsTr("master"), drum: qsTr("drum kit") })[editor.kind] || qsTr("voice")
+    // Leggere dallo strumento: risponde solo per l'edit buffer del modo in cui si trova. Se è in un altro
+    // modo lo si dice prima, e si offre di cambiarlo e leggere (23/12/2026: prima il pannello restava
+    // vuoto e arrivava solo l'avviso di tempo scaduto)
+    property bool readAfterMode: false
+    function readFromInstrument() {
+        var here = midi.instrumentMode
+        if (here !== "" && here !== editor.mode) { modeAsk.open(); return }
+        editor.receive()
+    }
+    Connections {
+        target: midi
+        enabled: page.readAfterMode
+        function onCurrentPatchRead() {
+            if (midi.instrumentMode === editor.mode) { page.readAfterMode = false; modeReadTimer.restart() }
+        }
+    }
+    // il tempo di cambiare modo e caricare la patch dalla memoria
+    Timer { id: modeReadTimer; interval: 700; onTriggered: editor.receive() }
+    Timer { id: modeGiveUp; interval: 4000; onTriggered: if (page.readAfterMode) { page.readAfterMode = false; editor.receive() } }
     readonly property bool showTable: byGoal && tableColumns.length > 0 && editor.tableView
     function openWave(inst) {
         var inf = editor.paramInfo("41xx03", inst, "")
@@ -400,15 +420,9 @@ Item {
                 }
                 // Strumento: leggere, inviare, dal vivo, Store
                 ToolGroup {
-                    Btn { text: qsTr("Read"); iconName: "ricevi"; enabled: midi.online; onClicked: editor.receive(); tip: page.tRead }
+                    Btn { text: qsTr("Read"); iconName: "ricevi"; enabled: midi.online; onClicked: page.readFromInstrument(); tip: page.tRead }
                     Btn { text: qsTr("Send"); iconName: "invia"; enabled: midi.online && editor.hasVoice; onClicked: editor.send(); tip: page.tSend }
                     Check { text: qsTr("Live"); checked: editor.live; onToggled: editor.live = checked; ToolTip.visible: hovered; ToolTip.text: qsTr("Every change is sent at once to the instrument (Parameter Change)") }
-                    Btn {
-                        visible: editor.mode !== "VOICE"
-                        text: qsTr("%1 mode").arg(editor.mode); enabled: midi.online
-                        onClicked: midi.modeChange(editor.mode)
-                        tip: qsTr("Switches the instrument to %1 mode, where the changes can be heard").arg(editor.mode)
-                    }
                     Btn { text: qsTr("Store…"); iconName: "store"; primary: true; enabled: midi.online && editor.hasVoice; onClicked: storeVoice.open() }
                 }
                 // Libreria aperta nel Librarian: un pulsante con il menu, così la barra sta su una riga a 1080p
@@ -507,8 +521,10 @@ Item {
             Layout.fillWidth: true
             readonly property string here: midi.instrumentMode
             // In MULTI e in MASTER la voce della parte o della zona si sente anche dall'editor Voice
-            visible: midi.online && editor.live && editor.hasVoice && here !== "" && here !== editor.mode
-                     && !((editor.kind === "voice" || editor.kind === "drum") && (here === "MULTI/SEQPLAY" || here === "MASTER"))
+            // Anche senza patch aperta (23/12/2026): si vede appena si apre la scheda che lo strumento è in un
+            // altro modo, e il pulsante per cambiarlo sta qui (prima era in mezzo ai comandi)
+            readonly property bool hearsAnyway: (editor.kind === "voice" || editor.kind === "drum") && (here === "MULTI/SEQPLAY" || here === "MASTER")
+            visible: midi.online && here !== "" && here !== editor.mode && (!editor.hasVoice || (editor.live && !hearsAnyway))
             implicitHeight: modeRow.implicitHeight + 12
             radius: 6; color: Theme.warnBg; border.color: Theme.warnEdge
             RowLayout {
@@ -517,13 +533,17 @@ Item {
                 spacing: 10
                 Text {
                     Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.text; font.pixelSize: 12
-                    text: qsTr("The instrument is in %1 mode: what you change here goes to its %2 but is not heard until the instrument is in %3.")
+                    text: !editor.hasVoice
+                          ? qsTr("The instrument is in %1 mode: to read the %2 from it or to hear it, the instrument has to be in %3.")
+                            .arg(modeBar.here).arg(page.kindWord).arg(editor.mode)
+                          : qsTr("The instrument is in %1 mode: what you change here goes to its %2 but is not heard until the instrument is in %3.")
                           .arg(modeBar.here).arg(editor.kind === "performance" ? qsTr("performance") : editor.kind === "multi" ? qsTr("multi")
                                                    : editor.kind === "master" ? qsTr("master") : qsTr("voice")).arg(editor.mode)
                 }
                 Btn {
                     text: qsTr("Switch the instrument to %1").arg(editor.mode)
-                    onClicked: editor.resumeOnInstrument()
+                    primary: !editor.hasVoice
+                    onClicked: editor.hasVoice ? editor.resumeOnInstrument() : midi.modeChange(editor.mode)
                     tip: qsTr("Changes mode on the instrument and sends what is in the editor again (changing mode reloads from the memory)")
                 }
             }
@@ -2158,6 +2178,44 @@ Item {
                 Item { Layout.fillWidth: true }
                 Btn { text: qsTr("Cancel"); onClicked: storeVoice.close() }
                 Btn { text: qsTr("Store"); primary: true; enabled: midi.canWriteMemory || storeVoice.force; onClicked: { var b = storeVoice.bank, n = storeVoice.number, f = storeVoice.force; storeVoice.close(); backupGate.guard(function() { editor.store(b, n, f) }) } }
+            }
+        }
+    }
+
+    // Lo strumento è in un altro modo: cambiarlo e leggere, o lasciar stare
+    Popup {
+        id: modeAsk
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        width: Math.min(520, parent ? parent.width - 40 : 520)
+        modal: true; padding: 18
+        Overlay.modal: Rectangle { color: Theme.scrim }
+        background: DialogFrame {}
+        contentItem: ColumnLayout {
+            spacing: 12
+            Text { text: qsTr("The instrument is in %1 mode").arg(midi.instrumentMode); color: Theme.text; font.pixelSize: 17; font.bold: true }
+            Text {
+                Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textSoft; font.pixelSize: 13
+                text: editor.kind === "drum"
+                      ? qsTr("The instrument sends the drum kit only in VOICE mode, with a drum kit chosen. Choose the kit: the instrument goes to VOICE mode on it and the editor reads it.")
+                      : qsTr("The instrument sends the %1 only in %2 mode. Switch it to %2 and read what it plays there? Changing mode recalls the %1 from its memory.").arg(page.kindWord).arg(editor.mode)
+            }
+            RowLayout {
+                Layout.alignment: Qt.AlignRight; spacing: 8
+                Btn { text: qsTr("Cancel"); onClicked: modeAsk.close() }
+                Btn {
+                    visible: editor.kind === "drum"
+                    primary: true; text: qsTr("Choose a kit…")
+                    onClicked: { modeAsk.close(); page.guardClose(function() { page.chooseVoiceRequested() }) }
+                }
+                Btn {
+                    visible: editor.kind !== "drum"
+                    primary: true; text: qsTr("Switch to %1 and read").arg(editor.mode)
+                    onClicked: {
+                        modeAsk.close()
+                        page.guardClose(function() { page.readAfterMode = true; modeGiveUp.restart(); midi.modeChange(editor.mode) })
+                    }
+                }
             }
         }
     }

@@ -117,7 +117,9 @@ ApplicationWindow {
                     MenuEntry { text: qsTr("Report a problem…"); onTriggered: bugReport.open() }
                     // EDC-59: con il numero di avvisi ed errori di oggi, se ce ne sono
                     MenuEntry { text: qsTr("Instrument tests…"); visible: appSettings.developerMode; height: visible ? implicitHeight : 0; onTriggered: probeDlg.open() }
-                    MenuEntry { text: win.problemsToday > 0 ? qsTr("Log (%n warning(s) in this session)…", "", win.problemsToday) : qsTr("Log…"); onTriggered: logDlg.openProblems() }
+                    // Il log è uno strumento tecnico (23/12/2026): nel menu solo in modalità sviluppatore e senza il
+                    // conteggio degli avvisi, che allarmava senza motivo. Resta nelle impostazioni e in «Segnala un problema»
+                    MenuEntry { text: qsTr("Log…"); visible: appSettings.developerMode; height: visible ? implicitHeight : 0; onTriggered: logDlg.openProblems() }
                     MenuEntry { text: qsTr("Project on GitHub"); onTriggered: Qt.openUrlExternally(appSettings.repositoryUrl) }
                     MenuEntry { text: qsTr("About S90ES Architect"); onTriggered: about.open() }
                 }
@@ -242,13 +244,15 @@ ApplicationWindow {
                                 color: et.checked ? Theme.text : Theme.textSoft; fontSize: 14
                             }
                             background: Item {
-                                // linguetta: bordo su tre lati, il lato in basso si apre sulla cornice
-                                Rectangle {
+                                // linguetta: bordo su tre lati, il lato in basso si apre sulla cornice. Il
+                                // rettangolo arrotondato è più alto e tagliato all'altezza della riga della
+                                // cornice: i lati la toccano senza oltrepassarla
+                                Item {
                                     visible: et.checked
-                                    anchors.fill: parent; anchors.bottomMargin: -8
-                                    radius: 8; color: Theme.bg; border.color: Theme.borderStrong
+                                    width: parent.width; height: parent.height
+                                    clip: true
+                                    Rectangle { width: parent.width; height: parent.height + 12; radius: 8; color: Theme.bg; border.color: Theme.borderStrong }
                                 }
-                                Rectangle { visible: et.checked; x: 1; width: parent.width - 2; y: parent.height - 1; height: 9; color: Theme.bg }
                                 Rectangle { visible: et.checked; x: 10; width: parent.width - 20; y: 0; height: 3; radius: 1.5; color: Theme.accent }
                                 Rectangle { visible: !et.checked && et.hovered; anchors.fill: parent; anchors.bottomMargin: 4; radius: 8; color: Theme.surface2 }
                             }
@@ -768,6 +772,12 @@ ApplicationWindow {
             if (t[0] === "perf-new") {
                 pages.currentIndex = pages.tabEditor; editorStack.currentIndex = 2; perfEditor.newVoice()
                 if (t[1] === "mixer") { perfPageL.item.mixer = true; return }
+                if (t[1] === "readask") {
+                    // dopo l'allineamento con lo strumento (simulatore), che dice in che modo è
+                    var rt = Qt.createQmlObject('import QtQuick; Timer { interval: 2500; running: true }', win)
+                    rt.triggered.connect(function() { perfPageL.item.readFromInstrument() })
+                    return
+                }
                 if (t[1]) { perfEditor.page = t[1]; perfEditor.instanceIndex = Number(t[2] || 0) }
             }
         }
@@ -901,9 +911,7 @@ ApplicationWindow {
     }
     LogDialog { id: logDlg }
     BackupGate { id: backupGate }
-    property int problemsToday: 0
     // Un contatore, non una lettura del file: costa niente (prima il log del giorno si rileggeva ogni minuto)
-    Timer { interval: 5000; running: true; repeat: true; onTriggered: win.problemsToday = logViewer.problemsToday() }
     Timer {
         interval: 8000; running: appSettings.uiTest === ""
         onTriggered: {

@@ -21,6 +21,13 @@ Item {
     readonly property int shownCount: { var n = 0; for (var i = 0; i < parts.length; i++) if (showPlg || !isPlg(parts[i])) n++; return Math.max(1, n) }
     readonly property real stripW: Math.max(60, Math.min(170, (width - (hasPlg ? 36 : 0) - 6 * shownCount - 4) / shownCount))
     readonly property bool narrow: stripW < 120
+    // «Dr:AnalogT9» → categoria «Drum / percussion» e nome «AnalogT9»
+    readonly property var catCodes: ["Ap", "Kb", "Or", "Gt", "Ba", "St", "Br", "Rp", "Ld", "Pd", "Sc", "Cp", "Dr", "Se", "Me", "Co"]
+    readonly property var catNames: [qsTr("Acoustic piano"), qsTr("Keyboard"), qsTr("Organ"), qsTr("Guitar / plucked"), qsTr("Bass"), qsTr("Strings"),
+                                     qsTr("Brass"), qsTr("Reed / pipe"), qsTr("Synth lead"), qsTr("Synth pad / choir"), qsTr("Synth comp"), qsTr("Chromatic percussion"),
+                                     qsTr("Drum / percussion"), qsTr("Sound effects"), qsTr("Musical effects"), qsTr("Combination")]
+    function categoryOf(v) { var s = String(v || ""), k = s.indexOf(":"); if (k !== 2) return ""; var i = catCodes.indexOf(s.slice(0, 2)); return i >= 0 ? catNames[i] : s.slice(0, 2) }
+    function nameOf(v) { var s = String(v || ""), k = s.indexOf(":"); return k === 2 ? s.slice(3) : s }
     // Poco spazio in altezza (1080p con ridimensionamento, finestre basse): strisce compatte,
     // e se non basta ancora la riga scorre anche in verticale.
     readonly property bool compact: strips.height < 470
@@ -184,7 +191,7 @@ Item {
                         anchors.fill: parent; anchors.margins: 6; spacing: mixer.compact ? 3 : 4
                         // Intestazione: numero della parte e voce; un clic apre la parte
                         AbstractButton {
-                            Layout.fillWidth: true; implicitHeight: mixer.narrow ? 46 : mixer.compact ? 32 : 46
+                            Layout.fillWidth: true; implicitHeight: mixer.compact ? 44 : (mixer.narrow ? 46 : 60)
                             MouseArea {
                                 anchors.fill: parent
                                 onClicked: function(m) {
@@ -198,7 +205,9 @@ Item {
                             contentItem: Column {
                                 Item {
                                     width: parent.width; height: partTitle.implicitHeight
-                                    Text { id: partTitle; text: (mixer.narrow ? strip.modelData.label : qsTr("Part %1").arg(strip.modelData.label)) + (strip.modelData.channel ? (mixer.narrow ? " " : "  · ") + qsTr("ch %1").arg(strip.modelData.channel) : ""); color: strip.current ? Theme.accent : Theme.textSoft; font.pixelSize: mixer.narrow ? 11 : 12; font.bold: true; width: parent.width - (mixer.narrow ? 12 : 16); elide: Text.ElideRight }
+                                    // Il canale solo se diverso dal numero della parte (23/12/2026: «1 ch 1» ripeteva lo stesso numero)
+                                    Text { id: partTitle; readonly property bool otherCh: !!strip.modelData.channel && String(strip.modelData.channel) !== String(strip.modelData.label)
+                                           text: (mixer.narrow ? strip.modelData.label : qsTr("Part %1").arg(strip.modelData.label)) + (otherCh ? (mixer.narrow ? " · " : "  · ") + qsTr("ch %1").arg(strip.modelData.channel) : ""); color: strip.current ? Theme.accent : Theme.textSoft; font.pixelSize: mixer.narrow ? 11 : 12; font.bold: true; width: parent.width - (mixer.narrow ? 12 : 16); elide: Text.ElideRight }
                                     // LED: la parte riceve note sul suo canale (Multi: canale di ricezione della
                                     // parte; Performance: il canale di base). Note in uscita verso lo strumento
                                     // (player, tastiera, controller) o suonate sullo strumento.
@@ -212,8 +221,9 @@ Item {
                                         Accessible.role: Accessible.Indicator; Accessible.name: lit ? qsTr("Playing") : qsTr("Silent")
                                     }
                                 }
-                                Text { width: parent.width; text: strip.modelData.voice; color: Theme.text; font.family: Theme.mono; font.pixelSize: mixer.narrow ? 11 : 12; elide: Text.ElideRight
-                                       wrapMode: mixer.narrow ? Text.WrapAnywhere : Text.NoWrap; maximumLineCount: mixer.narrow ? 2 : 1 }
+                                // Categoria sopra (per esteso, piccola) e nome sotto: il nome non va più a capo
+                                Text { width: parent.width; text: mixer.categoryOf(strip.modelData.voice); visible: text !== ""; color: Theme.textDim; font.pixelSize: 10; elide: Text.ElideRight }
+                                Text { width: parent.width; text: mixer.nameOf(strip.modelData.voice); color: Theme.text; font.pixelSize: mixer.narrow ? 11 : 13; font.bold: true; font.letterSpacing: mixer.narrow ? -0.3 : 0; elide: Text.ElideRight }
                                 Text { visible: !mixer.compact && !mixer.narrow; text: strip.modelData.bank ? strip.modelData.bank + " " + String(strip.modelData.number + 1).padStart(3, "0") : ""; color: Theme.textDim; font.pixelSize: 11 }
                             }
                             background: Rectangle { radius: 5; color: parent.hovered ? Theme.borderStrong : "transparent" }
@@ -231,7 +241,7 @@ Item {
                             Accessible.name: qsTr("Choose the voice of part %1").arg(strip.modelData.label)
                             ToolTip.visible: hovered; ToolTip.delay: 500; ToolTip.text: qsTr("Choose the voice of the part")
                             onClicked: mixer.chooseVoice(strip.modelData.voiceId, strip.modelData.index, strip.modelData.bankIndex, strip.modelData.number)
-                            contentItem: IconText { text: mixer.narrow ? "" : qsTr("Voice…"); icon: "dial"; allowStack: false; iconOpacity: 1; color: Theme.text; bold: false; fontSize: 12 }
+                            contentItem: IconText { text: mixer.narrow ? "" : qsTr("Voice…"); icon: "onda"; allowStack: false; iconOpacity: 1; color: Theme.text; bold: false; fontSize: 12 }
                             background: Rectangle { radius: 4; color: vbtn.hovered ? Theme.borderStrong : Theme.surface; border.color: Theme.borderStrong }
                         }
                         // Accesa (Performance: Layer Switch), Mute e Solo
