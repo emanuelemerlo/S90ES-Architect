@@ -718,10 +718,14 @@ ApplicationWindow {
                 var rp = Qt.createQmlObject('import QtQuick; Timer { interval: 2000; repeat: true; running: true; property int step: 0 }', win)
                 rp.triggered.connect(function() {
                     rp.step++
-                    if (rp.step === 1) { midi.simulateUnplug(true); midi.noteOn(60, 1); midi.noteOff(60); midi.syncWithInstrument() }
-                    if (rp.step === 3) { console.log("REPLUG offline", !midi.online); midi.simulateUnplug(false) }
-                    // appena di nuovo in linea (al più 14 s dopo la riaccensione): sul runner Windows l'avvio è lento
-                    if (rp.step > 3 && (midi.online || rp.step === 10)) { console.log("REPLUG back", midi.online); rp.stop() }
+                    // prima il simulatore, esplicitamente: sul runner Windows c'è una porta MIDI vera (GS Wavetable)
+                    // e l'app non ci si collegava da sola, quindi non era mai stata in linea
+                    if (rp.step === 1) midi.tryPorts("S90 ES Simulator", "S90 ES Simulator", 1)
+                    if (rp.step === 3) { console.log("REPLUG online", midi.online); midi.simulateUnplug(true); midi.noteOn(60, 1); midi.noteOff(60); midi.syncWithInstrument() }
+                    if (rp.step === 5) { console.log("REPLUG offline", !midi.online); midi.simulateUnplug(false) }
+                    // appena di nuovo in linea (al più 14 s dopo la riaccensione)
+                    // Esito anche nel codice di uscita: su Windows console.log di un'app grafica non arriva al log del test
+                    if (rp.step > 5 && (midi.online || rp.step === 12)) { console.log("REPLUG back", midi.online); rp.stop(); if (!midi.online) Qt.exit(3) }
                 })
             } else if (t[0] === "conn") { if (t[1]) height = Number(t[1]); conn.openWithCurrent() }
             if (t[0] === "mirror") {
