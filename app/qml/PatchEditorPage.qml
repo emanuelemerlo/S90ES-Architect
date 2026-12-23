@@ -28,9 +28,20 @@ Item {
                         { kind: "range", low: "41xx0E", high: "41xx0F", label: qsTr("Velocity range") },
                         { kind: "value", id: "42xx00" }, { kind: "value", id: "42xx01" },
                         { kind: "value", id: "41xx20" }, { kind: "value", id: "41xx08" }],
-        "goal:tone": [{ kind: "value", id: "43xx00" }, { kind: "value", id: "43xx01" }, { kind: "value", id: "43xx05" },
-                      { kind: "value", id: "43xx07" }, { kind: "env", page: "filter", group: "FEG", label: "FEG" },
-                      { kind: "value", id: "44xx00" }, { kind: "value", id: "44xx04" }, { kind: "value", id: "44xx07" }],
+        "goal:tone": [{ kind: "value", id: "43xx00", sec: "Filter" }, { kind: "value", id: "43xx01", sec: "Filter" }, { kind: "value", id: "43xx05", sec: "Filter" },
+                      { kind: "value", id: "43xx07", sec: "Filter" }, { kind: "env", page: "filter", group: "FEG", label: "FEG", sec: "Filter" },
+                      { kind: "value", id: "44xx00", sec: "EQ" }, { kind: "value", id: "44xx04", sec: "EQ" }, { kind: "value", id: "44xx07", sec: "EQ" }],
+        // Come la finestra Sensitivity degli editor storici: Pitch, Filter e Amp affiancati
+        "goal:dynamics": [{ kind: "range", low: "41xx0E", high: "41xx0F", label: qsTr("Velocity range"), sec: "Element" },
+                          { kind: "value", id: "42xx02", label: "Pitch", sec: "Pitch" }, { kind: "value", id: "42xx17", label: qsTr("PEG level"), sec: "Pitch" }, { kind: "value", id: "42xx16", label: qsTr("PEG time"), sec: "Pitch" },
+                          { kind: "value", id: "43xx03", label: "Cutoff", sec: "Filter" }, { kind: "value", id: "43xx06", label: "Reso", sec: "Filter" },
+                          { kind: "value", id: "43xx20", label: qsTr("FEG level"), sec: "Filter" }, { kind: "value", id: "43xx1F", label: qsTr("FEG time"), sec: "Filter" },
+                          { kind: "value", id: "41xx21", label: qsTr("Level"), sec: "Amp" }, { kind: "value", id: "41xx22", label: qsTr("Curve"), sec: "Amp" }, { kind: "value", id: "41xx2E", label: qsTr("AEG time"), sec: "Amp" }],
+        "goal:keyboard": [{ kind: "value", id: "42xx19", label: "Pitch", sec: "Pitch" }, { kind: "value", id: "42xx1A", label: qsTr("Center"), sec: "Pitch" },
+                          { kind: "value", id: "43xx22", label: "Cutoff", sec: "Filter" }, { kind: "value", id: "43xx2F", label: "HPF", sec: "Filter" }, { kind: "value", id: "43xx30", label: qsTr("FEG time"), sec: "Filter" },
+                          { kind: "scale", notes: ["43xx23", "43xx24", "43xx25", "43xx26"], offs: ["43xx27", "43xx29", "43xx2B", "43xx2D"], label: qsTr("Scaling"), sec: "Filter" },
+                          { kind: "value", id: "41xx2F", label: qsTr("Level"), sec: "Amp" }, { kind: "value", id: "41xx3C", label: qsTr("AEG time"), sec: "Amp" },
+                          { kind: "scale", notes: ["41xx30", "41xx31", "41xx32", "41xx33"], offs: ["41xx34", "41xx36", "41xx38", "41xx3A"], label: qsTr("Scaling"), sec: "Amp" }],
         "goal:time": [{ kind: "env", page: "amp", group: "AEG", label: "AEG" },
                       { kind: "env", page: "filter", group: "FEG", label: "FEG" },
                       { kind: "env", page: "pitch", group: "PEG", label: "PEG" }]
@@ -1500,6 +1511,7 @@ Item {
     }
 
     function testTablePop(el, col) { elementTable.testPop(el, col) }
+    function testTableOpen(el, col) { elementTable.testOpen(el, col) }
     // Solo per le prove automatiche: apre la schermata di scelta su una tabella
     function testPick(table, title, cur) {
         listPicker.table = table

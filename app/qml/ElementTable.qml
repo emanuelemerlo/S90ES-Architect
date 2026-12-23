@@ -14,6 +14,23 @@ Item {
     required property var host        // PatchEditorPage: etichette, parametri non disponibili, scelta delle onde
     property var columns: []          // {kind: "value"|"range"|"env", id, low, high, page, group, label}
     signal openElement(int index)
+    // Riga aperta: sotto la riga, l'inviluppo o lo scaling grande, da modificare lì
+    property int openEl: -1
+    property int openCol: -1
+    function toggleOpen(el, col) { if (openEl === el && openCol === col) { openEl = -1; openCol = -1 } else { openEl = el; openCol = col } }
+    onColumnsChanged: { openEl = -1; openCol = -1 }
+    readonly property int expandH: touch ? 230 : 200
+    // Fasce sopra le intestazioni (Pitch, Filter, Amp…): colonne vicine con la stessa sezione
+    readonly property var spans: {
+        var out = []
+        for (var i = 0; i < columns.length; i++) {
+            var sc = columns[i].sec || ""
+            if (out.length && out[out.length - 1].sec === sc) out[out.length - 1].n++
+            else out.push({ sec: sc, n: 1 })
+        }
+        return out
+    }
+    readonly property bool hasSections: columns.some(function(c) { return !!c.sec })
     signal waveRequested(int index)
 
     readonly property bool touch: appSettings.touchMode
@@ -21,7 +38,7 @@ Item {
     readonly property int rowH: hasEnv ? (touch ? 76 : 64) : (touch ? 56 : 40)
     readonly property int fixedW: (touch ? 64 : 52) + 170
     readonly property real colW: Math.max(touch ? 96 : 78, (width - fixedW - 8) / Math.max(1, columns.length))
-    implicitHeight: header.height + rows.implicitHeight + 8
+    implicitHeight: (hasSections ? 22 : 0) + header.height + rows.implicitHeight + 8
     implicitWidth: fixedW + columns.length * (touch ? 96 : 78)
 
     // Solo per le prove automatiche: apre il riquadro di una cella
@@ -29,6 +46,18 @@ Item {
         var c = columns[col]
         pop.openFor({ c: c, el: el, range: c.kind === "range", width: colW, height: rowH, mapToItem: function() { return { x: fixedW + col * colW, y: 30 + (el + 1) * (rowH + 4) } } })
     }
+    // Scaling: quattro punti (nota, scostamento) da C-2 a G8; prima del primo e dopo l'ultimo il valore resta
+    function scalePts(c, el) {
+        var out = []
+        for (var i = 0; i < c.notes.length; i++) {
+            var n = info(c.notes[i], el), o = info(c.offs[i], el)
+            out.push({ x: n.value, y: (o.value - o.min) / Math.max(1, o.max - o.min) })
+        }
+        if (!out.length) return { list: [], total: 1, bip: true }
+        out.unshift({ x: 0, y: out[0].y }); out.push({ x: 127, y: out[out.length - 1].y })
+        return { list: out, total: 127, bip: true }
+    }
+    function testOpen(el, col) { toggleOpen(el, col) }
     function info(id, i) { editor.revision; return editor.paramInfo(id, i, "") }
     function isList(inf) { return inf.table !== undefined && inf.table !== "" && inf.table !== "NOTENAME" && inf.table !== "PAN" }
     function labelOf(c) {
@@ -48,6 +77,20 @@ Item {
 
         Column {
             width: parent.width
+            Row {
+                visible: table.hasSections
+                height: visible ? 22 : 0
+                Item { width: table.fixedW; height: 1 }
+                Repeater {
+                    model: table.spans
+                    delegate: Item {
+                        required property var modelData
+                        width: modelData.n * table.colW; height: 22
+                        Rectangle { visible: modelData.sec !== ""; anchors.fill: parent; anchors.leftMargin: 3; anchors.rightMargin: 3; anchors.bottomMargin: 2; radius: 4; color: Theme.surface2
+                            Text { anchors.centerIn: parent; text: modelData.sec; color: Theme.textSoft; font.pixelSize: 11; font.bold: true; font.letterSpacing: 0.6 } }
+                    }
+                }
+            }
             // Intestazione
             Row {
                 id: header
@@ -73,12 +116,12 @@ Item {
                         id: rowItem
                         required property int index
                         readonly property bool on: { table.editor.revision; return table.editor.instanceSwitches[index] === true }
-                        width: table.fixedW + table.columns.length * table.colW; height: table.rowH
+                        width: table.fixedW + table.columns.length * table.colW; height: table.rowH + (table.openEl === index ? table.expandH : 0)
                         radius: 6
                         color: table.host.element === index ? Theme.selectedSoft : Theme.surface2
                         border.color: table.host.element === index ? Theme.accent : Theme.border
                         Row {
-                            anchors.fill: parent; anchors.margins: 2
+                            x: 2; y: 2; width: parent.width - 4; height: table.rowH - 4
                             // Element: numero e interruttore
                             AbstractButton {
                                 id: elBtn
@@ -108,11 +151,19 @@ Item {
                                 delegate: Loader {
                                     required property var modelData
                                     width: table.colW; height: parent.height
-                                    sourceComponent: modelData.kind === "env" ? envCell : valueCell
+                                    sourceComponent: modelData.kind === "env" || modelData.kind === "scale" ? envCell : valueCell
                                     property var col: modelData
                                     property int el: rowItem.index
+                                    property int colIndex: index
+                                    required property int index
                                 }
                             }
+                        }
+                        Loader {
+                            active: table.openEl === rowItem.index && table.openCol >= 0
+                            x: 8; y: table.rowH; width: Math.min(parent.width, table.width) - 16; height: table.expandH - 8
+                            sourceComponent: expansion
+                            property int el: rowItem.index
                         }
                         // Un clic sulla riga (fuori dalle celle) sceglie l'Element per il pannello e la tastiera
                         TapHandler { onTapped: table.editor.instanceIndex = rowItem.index }
@@ -194,21 +245,25 @@ Item {
             id: ec
             readonly property var c: parent ? parent.col : ({})
             readonly property int el: parent ? parent.el : 0
+            readonly property int colIndex: parent ? parent.colIndex : -1
+            readonly property bool opened: table.openEl === el && table.openCol === colIndex
             readonly property var params: {
                 table.editor.revision
+                if (c.kind !== "env") return []
                 var gs = table.editor.groups(c.page, el)
                 for (var i = 0; i < gs.length; i++) if (gs[i].title === c.group) return gs[i].params
                 return []
             }
-            onClicked: table.openElement(el)
-            Accessible.name: qsTr("%1 of Element %2: open it in detail").arg(c.group).arg(table.editor.instanceLabels[el])
-            ToolTip.visible: hovered; ToolTip.delay: 600; ToolTip.text: qsTr("Open Element %1 to edit the %2").arg(table.editor.instanceLabels[el]).arg(c.group)
-            background: Rectangle { anchors.fill: parent; anchors.margins: 3; radius: 5; color: Theme.graphBg; border.color: ec.hovered ? Theme.accent : Theme.border }
+            onClicked: table.toggleOpen(el, colIndex)
+            Accessible.name: qsTr("%1 of Element %2: open it below the row").arg(table.labelOf(c)).arg(table.editor.instanceLabels[el])
+            ToolTip.visible: hovered; ToolTip.delay: 600; ToolTip.text: ec.opened ? qsTr("Close") : qsTr("Edit it below the row")
+            background: Rectangle { anchors.fill: parent; anchors.margins: 3; radius: 5; color: Theme.graphBg; border.color: ec.opened || ec.hovered ? Theme.accent : Theme.border; border.width: ec.opened ? 2 : 1 }
             contentItem: Canvas {
                 id: cv
                 // Linea dell'inviluppo: ogni fase avanza del suo tempo e arriva al suo livello; il sustain
                 // ha una larghezza fissa. PEG e FEG stanno sopra e sotto lo zero.
-                readonly property var pts: {
+                readonly property var pts: ec.c.kind === "scale" ? table.scalePts(ec.c, ec.el) : envPts
+                readonly property var envPts: {
                     var order = ["Init", "Hold", "Attack", "Decay 1", "Decay 2", "Decay", "Release"], m = {}, bip = false
                     for (var i = 0; i < ec.params.length; i++) {
                         var p = ec.params[i]
@@ -247,6 +302,111 @@ Item {
                     c.strokeStyle = Theme.accent; c.lineWidth = 2; c.stroke()
                     c.lineTo(6 + w, 6 + (pts.bip ? h / 2 : h)); c.lineTo(6, 6 + (pts.bip ? h / 2 : h)); c.closePath()
                     c.fillStyle = Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.15); c.fill()
+                }
+            }
+        }
+    }
+
+    // Sotto la riga aperta: inviluppo grande da trascinare e, accanto, i suoi valori come celle
+    Component {
+        id: expansion
+        Rectangle {
+            id: ex
+            readonly property int el: parent ? parent.el : 0
+            readonly property var c: table.columns[table.openCol] || ({})
+            readonly property var params: {
+                table.editor.revision
+                if (c.kind !== "env") return []
+                var gs = table.editor.groups(c.page, el)
+                for (var i = 0; i < gs.length; i++) if (gs[i].title === c.group) return gs[i].params
+                return []
+            }
+            // Celle dei valori: per l'inviluppo ogni fase (tempo, livello), per lo scaling ogni punto (nota, scostamento)
+            readonly property var cells: {
+                var out = []
+                if (c.kind === "env") {
+                    // Una colonna per fase, nell'ordine del tempo: il tempo sopra, il livello sotto
+                    var order = ["Init", "Hold", "Attack", "Decay 1", "Decay 2", "Decay", "Sustain", "Release"], m = {}
+                    for (var i = 0; i < params.length; i++) {
+                        var p = params[i]
+                        if (!p.stage || (p.role !== "Time" && p.role !== "Level")) continue
+                        if (!m[p.stage]) m[p.stage] = {}
+                        m[p.stage][p.role] = { kind: "value", id: p.id, label: p.name }
+                    }
+                    for (var k = 0; k < order.length; k++) {
+                        var st = m[order[k]]
+                        if (!st) continue
+                        out.push(st.Time || { kind: "none", label: "" })
+                        out.push(st.Level || { kind: "none", label: "" })
+                    }
+                } else if (c.kind === "scale") {
+                    for (var j = 0; j < c.notes.length; j++) {
+                        out.push({ kind: "value", id: c.notes[j], label: qsTr("Point %1 · note").arg(j + 1) })
+                        out.push({ kind: "value", id: c.offs[j], label: qsTr("Point %1 · offset").arg(j + 1) })
+                    }
+                }
+                return out
+            }
+            radius: 8; color: Theme.surface; border.color: Theme.accent
+            RowLayout {
+                anchors.fill: parent; anchors.margins: 8; spacing: 10
+                ColumnLayout {
+                    Layout.preferredWidth: parent.width * 0.42; Layout.fillHeight: true; spacing: 4
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text { Layout.fillWidth: true; text: table.labelOf(ex.c) + " · " + qsTr("Element %1").arg(table.editor.instanceLabels[ex.el]); color: Theme.text; font.bold: true; font.pixelSize: 13; elide: Text.ElideRight }
+                        Btn2 { text: qsTr("Open in detail"); onClicked: table.openElement(ex.el) }
+                        Btn2 { text: "✕"; implicitWidth: table.touch ? 44 : 30; onClicked: table.toggleOpen(-1, -1); Accessible.name: qsTr("Close") }
+                    }
+                    Envelope {
+                        visible: ex.c.kind === "env"
+                        Layout.fillWidth: true; Layout.fillHeight: true
+                        editor: table.editor
+                        params: table.host.currentAll(ex.params)
+                        instance: ex.el
+                    }
+                    Canvas {
+                        id: scv
+                        visible: ex.c.kind === "scale"
+                        Layout.fillWidth: true; Layout.fillHeight: true
+                        readonly property var pts: ex.c.kind === "scale" ? table.scalePts(ex.c, ex.el) : ({ list: [] })
+                        onPtsChanged: requestPaint()
+                        onWidthChanged: requestPaint(); onHeightChanged: requestPaint()
+                        onPaint: {
+                            var g = getContext("2d"); g.reset()
+                            g.fillStyle = Theme.graphBg; g.fillRect(0, 0, width, height)
+                            var w = width - 16, h = height - 16, L = pts.list
+                            g.strokeStyle = Theme.grid; g.beginPath(); g.moveTo(8, 8 + h / 2); g.lineTo(8 + w, 8 + h / 2); g.stroke()
+                            if (L.length < 2) return
+                            g.strokeStyle = Theme.accent; g.lineWidth = 2; g.beginPath()
+                            for (var i = 0; i < L.length; i++) { var px = 8 + L[i].x / 127 * w, py = 8 + (1 - L[i].y) * h; if (i === 0) g.moveTo(px, py); else g.lineTo(px, py) }
+                            g.stroke()
+                            g.fillStyle = Theme.handle
+                            for (var k = 1; k < L.length - 1; k++) { g.beginPath(); g.arc(8 + L[k].x / 127 * w, 8 + (1 - L[k].y) * h, 5, 0, Math.PI * 2); g.fill() }
+                        }
+                    }
+                }
+                // Valori: si trascinano, si toccano, si scrivono come nelle altre celle
+                GridLayout {
+                    Layout.fillWidth: true; Layout.fillHeight: true; Layout.alignment: Qt.AlignTop
+                    flow: GridLayout.TopToBottom
+                    rows: ex.c.kind === "scale" ? 2 : 2
+                    columnSpacing: 4; rowSpacing: 2
+                    Repeater {
+                        model: ex.cells
+                        delegate: ColumnLayout {
+                            required property var modelData
+                            Layout.fillWidth: true; spacing: 0
+                            Text { Layout.fillWidth: true; text: modelData.label; color: Theme.textDim; font.pixelSize: 10; elide: Text.ElideRight; leftPadding: 4 }
+                            Loader {
+                                Layout.fillWidth: true; Layout.preferredHeight: table.touch ? 48 : 36
+                                active: modelData.kind !== "none"
+                                sourceComponent: valueCell
+                                property var col: modelData
+                                property int el: ex.el
+                            }
+                        }
+                    }
                 }
             }
         }

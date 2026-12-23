@@ -571,6 +571,8 @@ ApplicationWindow {
                     // EDC-19: Nuovo suono e un Undo riportano la voce di prima
                     var before = voiceEditor.name; voiceEditor.newVoice(); var mid = voiceEditor.name; voiceEditor.undo()
                     console.log("NEWUNDO", before, mid, voiceEditor.name, voiceEditor.canUndo)
+                } else if (t[5] === "tableopen") {
+                    Qt.callLater(function() { voicePageL.item.testTableOpen(Number(t[6] || 0), Number(t[7] || 0)) })
                 } else if (t[5] === "tablepop") {
                     Qt.callLater(function() { voicePageL.item.testTablePop(Number(t[6] || 0), Number(t[7] || 0)) })
                 } else if (t[5]) voicePageL.item.testPick(t[5], t[6] || "", Number(t[7] || 0))
