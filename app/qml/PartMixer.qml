@@ -12,39 +12,97 @@ Item {
     signal openPart(int index)
     signal chooseVoice(string id, int index, int bank, int number)   // apre la griglia dei suoni per la voce della parte
     readonly property var parts: { editor.revision; return editor.partSummary() }
-    readonly property real stripW: Math.max(138, Math.min(170, (width - 6 * parts.length) / Math.max(1, parts.length)))
+    // Una striscia per tutti i mixer (23/12/2026): si adatta alla larghezza, così nel Multi entrano le 16
+    // parti; sotto i 120 px diventa stretta (manopole una sotto l'altra, senza la scala del fader). Con
+    // poche parti (Performance) non supera i 170 px. Le parti PLG stanno in un gruppo che si apre a parte.
+    readonly property bool hasPlg: parts.some(function(p) { return String(p.label).indexOf("PLG") === 0 })
+    property bool showPlg: false
+    function isPlg(p) { return p && String(p.label).indexOf("PLG") === 0 }
+    readonly property int shownCount: { var n = 0; for (var i = 0; i < parts.length; i++) if (showPlg || !isPlg(parts[i])) n++; return Math.max(1, n) }
+    readonly property real stripW: Math.max(60, Math.min(170, (width - (hasPlg ? 36 : 0) - 6 * shownCount - 4) / shownCount))
+    readonly property bool narrow: stripW < 120
     // Poco spazio in altezza (1080p con ridimensionamento, finestre basse): strisce compatte,
     // e se non basta ancora la riga scorre anche in verticale.
     readonly property bool compact: strips.height < 470
     property real stripNeed: 0
 
-    component Knob: GridLayout {
+    // Manopola: si gira trascinando in verticale, la rotella fa un passo, il doppio clic fa scrivere il
+    // valore. Larga: manopola sopra, nome e valore sotto; stretta: manopola a sinistra, testo a destra
+    component Knob: Item {
         id: kn
-        columns: mixer.compact ? 2 : 1; columnSpacing: 4; rowSpacing: 0
         property string label
         property string valueText
         property int value
         property int from: 0
         property int to: 127
         property bool bipolar: false
+        property string pid: ""
+        property int pindex: 0
         signal moved(int v)
-        // Il cursore segue i dati solo fuori dal trascinamento
-        onValueChanged: if (!sl.pressed) sl.value = value
+        readonly property int size: appSettings.touchMode ? 40 : (mixer.narrow ? 26 : 34)
         Layout.fillWidth: true
-        Text { text: kn.label + "  " + kn.valueText; color: Theme.textDim; font.pixelSize: 11; elide: Text.ElideRight
-               Layout.fillWidth: !mixer.compact; Layout.preferredWidth: mixer.compact ? 58 : -1 }
-        Slider {
-            id: sl
-            Layout.fillWidth: true; implicitHeight: appSettings.touchMode ? 36 : (mixer.compact ? 18 : 22)
+        implicitHeight: mixer.narrow ? size + 2 : size + 18
+        implicitWidth: mixer.narrow ? size + 34 : Math.max(size, 44)
+        onValueChanged: if (!dial.pressed) dial.value = value
+        Dial {
+            id: dial
+            width: kn.size; height: kn.size
+            x: mixer.narrow ? 0 : (kn.width - width) / 2; y: 0
             from: kn.from; to: kn.to; stepSize: 1
+            inputMode: Dial.Vertical
             Component.onCompleted: value = kn.value
             onPressedChanged: if (!pressed) value = kn.value
             onMoved: kn.moved(Math.round(value))
+            Accessible.name: kn.label + " " + kn.valueText
             WheelStep { onStep: function(n) { kn.moved(Math.max(kn.from, Math.min(kn.to, Math.round(kn.value) + n))) } }
-            readonly property real zero: kn.bipolar ? 0.5 : 0
-            background: Rectangle { x: sl.leftPadding; y: sl.topPadding + sl.availableHeight / 2 - 2; width: sl.availableWidth; height: 4; radius: 2; color: Theme.track
-                Rectangle { x: Math.min(sl.zero, sl.visualPosition) * parent.width; width: Math.abs(sl.visualPosition - sl.zero) * parent.width; height: 4; radius: 2; color: Theme.accent } }
-            handle: Rectangle { x: sl.leftPadding + sl.visualPosition * (sl.availableWidth - width); y: sl.topPadding + sl.availableHeight / 2 - 6; width: 12; height: 12; radius: 6; color: sl.pressed ? Theme.text : Theme.textSoft }
+            TapHandler { onDoubleTapped: valueEdit.openFor(kn) }
+            background: Canvas {
+                width: dial.width; height: dial.height
+                readonly property real pos: dial.position
+                onPosChanged: requestPaint()
+                onWidthChanged: requestPaint()
+                onPaint: {
+                    var c = getContext("2d"); c.reset()
+                    var r = width / 2 - 3, cx = width / 2, cy = height / 2
+                    var a0 = Math.PI * 0.75, a1 = Math.PI * 2.25, av = a0 + (a1 - a0) * pos, az = kn.bipolar ? Math.PI * 1.5 : a0
+                    c.lineWidth = 3; c.lineCap = "round"
+                    c.strokeStyle = Theme.track; c.beginPath(); c.arc(cx, cy, r, a0, a1); c.stroke()
+                    c.strokeStyle = Theme.accent; c.beginPath(); c.arc(cx, cy, r, Math.min(az, av), Math.max(az, av)); c.stroke()
+                    c.fillStyle = Theme.surface; c.beginPath(); c.arc(cx, cy, r - 4, 0, Math.PI * 2); c.fill()
+                    c.strokeStyle = dial.pressed ? Theme.text : Theme.textSoft; c.lineWidth = 2
+                    c.beginPath(); c.moveTo(cx + Math.cos(av) * (r - 10), cy + Math.sin(av) * (r - 10)); c.lineTo(cx + Math.cos(av) * (r - 4), cy + Math.sin(av) * (r - 4)); c.stroke()
+                }
+            }
+            handle: Item {}
+        }
+        Column {
+            x: mixer.narrow ? kn.size + 4 : 0
+            y: mixer.narrow ? (kn.size - height) / 2 : kn.size + 2
+            width: mixer.narrow ? kn.width - kn.size - 4 : kn.width
+            Text { width: parent.width; text: mixer.narrow ? kn.label : kn.label + "  " + kn.valueText; color: Theme.textDim; font.pixelSize: mixer.narrow ? 10 : 11; elide: Text.ElideRight; horizontalAlignment: mixer.narrow ? Text.AlignLeft : Text.AlignHCenter }
+            Text { visible: mixer.narrow; width: parent.width; text: kn.valueText; color: Theme.text; font.pixelSize: 11; font.family: Theme.mono; elide: Text.ElideRight }
+        }
+        ToolTip.visible: dial.hovered && !dial.pressed; ToolTip.delay: 600
+        ToolTip.text: qsTr("%1: drag up or down, wheel, or double-click to type the value").arg(kn.label)
+    }
+    // Scrivere il valore di una manopola
+    Popup {
+        id: valueEdit
+        property var knob: null
+        function openFor(k) {
+            knob = k; field.text = k.valueText
+            var p = k.mapToItem(mixer, 0, k.height)
+            x = Math.max(0, Math.min(mixer.width - width, p.x)); y = p.y
+            open(); field.forceActiveFocus(); field.selectAll()
+        }
+        width: 120; padding: 6
+        background: Rectangle { radius: 6; color: Theme.dialog; border.color: Theme.accent }
+        contentItem: TextField {
+            id: field
+            color: Theme.text; font.family: Theme.mono
+            background: Rectangle { radius: 4; color: Theme.surface2; border.color: Theme.borderStrong }
+            onAccepted: { if (valueEdit.knob && mixer.editor.setFromText(valueEdit.knob.pid, valueEdit.knob.pindex, text)) valueEdit.close() }
+            Keys.onEscapePressed: valueEdit.close()
         }
     }
 
@@ -113,6 +171,7 @@ Item {
                     // Non si sente: M, oppure altre parti in solo (la striscia si attenua)
                     readonly property bool isSilent: mixer.editor.silenced.indexOf(modelData.index) >= 0
                     readonly property bool isOn: mixer.editor.instanceSwitches.length === 0 || mixer.editor.instanceSwitches[modelData.index] === true
+                    visible: mixer.showPlg || !mixer.isPlg(modelData)
                     width: mixer.stripW; height: flow.height
                     readonly property real need: col.implicitHeight + 12
                     onNeedChanged: if (index === 0) mixer.stripNeed = need
@@ -125,7 +184,7 @@ Item {
                         anchors.fill: parent; anchors.margins: 6; spacing: mixer.compact ? 3 : 4
                         // Intestazione: numero della parte e voce; un clic apre la parte
                         AbstractButton {
-                            Layout.fillWidth: true; implicitHeight: mixer.compact ? 32 : 46
+                            Layout.fillWidth: true; implicitHeight: mixer.narrow ? 46 : mixer.compact ? 32 : 46
                             MouseArea {
                                 anchors.fill: parent
                                 onClicked: function(m) {
@@ -139,7 +198,7 @@ Item {
                             contentItem: Column {
                                 Item {
                                     width: parent.width; height: partTitle.implicitHeight
-                                    Text { id: partTitle; text: qsTr("Part %1").arg(strip.modelData.label) + (strip.modelData.channel ? "  · " + qsTr("ch %1").arg(strip.modelData.channel) : ""); color: strip.current ? Theme.accent : Theme.textSoft; font.pixelSize: 12; font.bold: true; width: parent.width - 16; elide: Text.ElideRight }
+                                    Text { id: partTitle; text: (mixer.narrow ? strip.modelData.label : qsTr("Part %1").arg(strip.modelData.label)) + (strip.modelData.channel ? (mixer.narrow ? " " : "  · ") + qsTr("ch %1").arg(strip.modelData.channel) : ""); color: strip.current ? Theme.accent : Theme.textSoft; font.pixelSize: mixer.narrow ? 11 : 12; font.bold: true; width: parent.width - (mixer.narrow ? 12 : 16); elide: Text.ElideRight }
                                     // LED: la parte riceve note sul suo canale (Multi: canale di ricezione della
                                     // parte; Performance: il canale di base). Note in uscita verso lo strumento
                                     // (player, tastiera, controller) o suonate sullo strumento.
@@ -147,23 +206,24 @@ Item {
                                         readonly property int ch: strip.modelData.channel ? Number(strip.modelData.channel) : midi.channel
                                         readonly property bool lit: ch >= 1 && ch <= 16 && strip.isOn && (midi.activeChannels & (1 << (ch - 1))) !== 0
                                         anchors.right: parent.right; anchors.verticalCenter: partTitle.verticalCenter
-                                        width: 11; height: 11; radius: 5.5
+                                        width: mixer.narrow ? 8 : 11; height: width; radius: width / 2
                                         color: lit ? "#7CFF6B" : Theme.ledOff
                                         border.color: lit ? "#B8FFB0" : Theme.borderStrong
                                         Accessible.role: Accessible.Indicator; Accessible.name: lit ? qsTr("Playing") : qsTr("Silent")
                                     }
                                 }
-                                Text { width: parent.width; text: strip.modelData.voice; color: Theme.text; font.family: Theme.mono; font.pixelSize: 12; elide: Text.ElideRight }
-                                Text { visible: !mixer.compact; text: strip.modelData.bank ? strip.modelData.bank + " " + String(strip.modelData.number + 1).padStart(3, "0") : ""; color: Theme.textDim; font.pixelSize: 11 }
+                                Text { width: parent.width; text: strip.modelData.voice; color: Theme.text; font.family: Theme.mono; font.pixelSize: mixer.narrow ? 11 : 12; elide: Text.ElideRight
+                                       wrapMode: mixer.narrow ? Text.WrapAnywhere : Text.NoWrap; maximumLineCount: mixer.narrow ? 2 : 1 }
+                                Text { visible: !mixer.compact && !mixer.narrow; text: strip.modelData.bank ? strip.modelData.bank + " " + String(strip.modelData.number + 1).padStart(3, "0") : ""; color: Theme.textDim; font.pixelSize: 11 }
                             }
                             background: Rectangle { radius: 5; color: parent.hovered ? Theme.borderStrong : "transparent" }
-                            ToolTip.visible: mixer.compact && hovered && strip.modelData.bank !== undefined; ToolTip.delay: 500
+                            ToolTip.visible: (mixer.compact || mixer.narrow) && hovered && strip.modelData.bank !== undefined; ToolTip.delay: 500
                             ToolTip.text: strip.modelData.bank ? strip.modelData.voice + " · " + strip.modelData.bank + " " + String(strip.modelData.number + 1).padStart(3, "0") : ""
                         }
                         // Voce… sopra Mute/Solo; nelle strisce compatte sulla stessa riga
                         GridLayout {
                         Layout.fillWidth: true
-                        columns: mixer.compact ? 2 : 1; columnSpacing: 4; rowSpacing: 4
+                        columns: mixer.compact && !mixer.narrow ? 2 : 1; columnSpacing: 4; rowSpacing: 4
                         // Cambia la voce della parte: la griglia dei suoni, con categorie e ricerca
                         AbstractButton {
                             id: vbtn
@@ -171,17 +231,17 @@ Item {
                             Accessible.name: qsTr("Choose the voice of part %1").arg(strip.modelData.label)
                             ToolTip.visible: hovered; ToolTip.delay: 500; ToolTip.text: qsTr("Choose the voice of the part")
                             onClicked: mixer.chooseVoice(strip.modelData.voiceId, strip.modelData.index, strip.modelData.bankIndex, strip.modelData.number)
-                            contentItem: IconText { text: qsTr("Voice…"); icon: "dial"; allowStack: false; iconOpacity: 1; color: Theme.text; bold: false; fontSize: 12 }
+                            contentItem: IconText { text: mixer.narrow ? "" : qsTr("Voice…"); icon: "dial"; allowStack: false; iconOpacity: 1; color: Theme.text; bold: false; fontSize: 12 }
                             background: Rectangle { radius: 4; color: vbtn.hovered ? Theme.borderStrong : Theme.surface; border.color: Theme.borderStrong }
                         }
                         // Accesa (Performance: Layer Switch), Mute e Solo
                         RowLayout {
-                            Layout.alignment: mixer.compact ? Qt.AlignRight : Qt.AlignHCenter; spacing: mixer.compact ? 2 : 4
+                            Layout.alignment: mixer.compact && !mixer.narrow ? Qt.AlignRight : Qt.AlignHCenter; spacing: mixer.compact || mixer.narrow ? 2 : 4
                             component MS: AbstractButton {
                                 id: ms
                                 property bool on: false
                                 property color tone: Theme.accent
-                                implicitWidth: 26; implicitHeight: 22; checkable: false
+                                implicitWidth: mixer.narrow ? 24 : 26; implicitHeight: 22; checkable: false
                                 contentItem: Text { text: ms.text; color: ms.on ? "#111" : Theme.textSoft; font.pixelSize: 12; font.bold: true; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
                                 background: Rectangle { radius: 4; color: ms.on ? ms.tone : Theme.surface; border.color: Theme.borderStrong }
                             }
@@ -195,12 +255,20 @@ Item {
                             MS { text: "S"; on: strip.isSolo; tone: Theme.solo; onClicked: mixer.editor.solo(strip.modelData.index); Accessible.name: qsTr("Solo part %1").arg(strip.modelData.label) }
                         }
                         }
-                        Knob { label: qsTr("Pan"); valueText: strip.modelData.panText; value: strip.modelData.pan; from: strip.modelData.panMin; to: strip.modelData.panMax; bipolar: true
-                               onMoved: function(v) { mixer.editor.setValue(strip.modelData.panId, strip.modelData.index, v) } }
-                        Knob { label: qsTr("Rev"); valueText: strip.modelData.reverb; value: strip.modelData.reverb
-                               onMoved: function(v) { mixer.editor.setValue(strip.modelData.revId, strip.modelData.index, v) } }
-                        Knob { label: qsTr("Cho"); valueText: strip.modelData.chorus; value: strip.modelData.chorus
-                               onMoved: function(v) { mixer.editor.setValue(strip.modelData.choId, strip.modelData.index, v) } }
+                        // Pan e mandate: tre manopole affiancate, o una sotto l'altra nelle strisce strette
+                        GridLayout {
+                            Layout.fillWidth: true
+                            columns: mixer.narrow ? 1 : 3; columnSpacing: 2; rowSpacing: 2
+                            Knob { label: qsTr("Pan"); valueText: strip.modelData.panText; value: strip.modelData.pan; from: strip.modelData.panMin; to: strip.modelData.panMax; bipolar: true
+                                   pid: strip.modelData.panId; pindex: strip.modelData.index
+                                   onMoved: function(v) { mixer.editor.setValue(strip.modelData.panId, strip.modelData.index, v) } }
+                            Knob { label: qsTr("Rev"); valueText: strip.modelData.reverb; value: strip.modelData.reverb
+                                   pid: strip.modelData.revId; pindex: strip.modelData.index
+                                   onMoved: function(v) { mixer.editor.setValue(strip.modelData.revId, strip.modelData.index, v) } }
+                            Knob { label: qsTr("Cho"); valueText: strip.modelData.chorus; value: strip.modelData.chorus
+                                   pid: strip.modelData.choId; pindex: strip.modelData.index
+                                   onMoved: function(v) { mixer.editor.setValue(strip.modelData.choId, strip.modelData.index, v) } }
+                        }
                         // Volume: fader verticale centrato, con la scala e il valore modificabile
                         Item {
                             Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: mixer.compact ? 80 : 120
@@ -208,12 +276,14 @@ Item {
                                 id: faderBox
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 anchors.top: parent.top; anchors.bottom: parent.bottom
-                                width: 30 + (appSettings.touchMode ? 44 : 30)
+                                readonly property int scaleW: mixer.narrow ? 0 : 30
+                                width: scaleW + (appSettings.touchMode ? 44 : 30)
                                 // Scala: 0, 32, 64, 96, 127, allineata alla corsa del cursore
                                 Repeater {
                                     model: [127, 96, 64, 32, 0]
                                     delegate: Item {
                                         required property int modelData
+                                        visible: !mixer.narrow
                                         x: 0; width: 30; height: 1
                                         y: fader.y + fader.topPadding + 6 + (1 - modelData / 127) * (fader.availableHeight - 12)
                                         Rectangle { anchors.right: parent.right; anchors.rightMargin: 2; width: 5; height: 1; color: Theme.textDim }
@@ -222,7 +292,7 @@ Item {
                                 }
                                 Slider {
                                     id: fader
-                                    x: 30; width: parent.width - 30
+                                    x: faderBox.scaleW; width: parent.width - faderBox.scaleW
                                     anchors.top: parent.top; anchors.bottom: parent.bottom
                                     orientation: Qt.Vertical
                                     from: 0; to: 127; stepSize: 1
@@ -242,7 +312,7 @@ Item {
                         // Valore del volume: si può scrivere (0–127), Invio conferma
                         TextField {
                             id: volField
-                            Layout.alignment: Qt.AlignHCenter; Layout.preferredWidth: 52
+                            Layout.alignment: Qt.AlignHCenter; Layout.preferredWidth: mixer.narrow ? 42 : 52
                             implicitHeight: appSettings.touchMode ? 36 : (mixer.compact ? 22 : 26)
                             topPadding: mixer.compact ? 0 : 6; bottomPadding: mixer.compact ? 0 : 6
                             horizontalAlignment: Text.AlignHCenter
@@ -260,6 +330,22 @@ Item {
                             Accessible.name: qsTr("Volume of part %1").arg(strip.modelData.label)
                             background: Rectangle { radius: 5; color: Theme.surface; border.color: volField.activeFocus ? Theme.accent : Theme.borderStrong }
                         }
+                    }
+                }
+            }
+            // Parti PLG: un gruppo che si apre con un clic (servono le schede PLG; parametri non verificati)
+            AbstractButton {
+                id: plgBtn
+                visible: mixer.hasPlg
+                width: 30; height: flow.height
+                onClicked: mixer.showPlg = !mixer.showPlg
+                Accessible.name: mixer.showPlg ? qsTr("Hide the PLG parts") : qsTr("Show the PLG parts")
+                ToolTip.visible: hovered; ToolTip.delay: 400; ToolTip.text: qsTr("Parts of the PLG boards: they need the boards installed; the parameters are not verified on the instrument")
+                background: Rectangle { radius: 8; color: plgBtn.hovered ? Theme.surface : Theme.surface2; border.color: Theme.border }
+                contentItem: Item {
+                    Text {
+                        anchors.centerIn: parent; rotation: -90
+                        text: "PLG " + (mixer.showPlg ? "◂" : "▸"); color: Theme.textSoft; font.pixelSize: 12; font.bold: true
                     }
                 }
             }

@@ -212,32 +212,57 @@ ApplicationWindow {
                 }
                 Item { Layout.fillHeight: true }
             }
-            // Editor: un selettore per tipo (Voice, Drum Kit, Performance; poi Master e Multi)
+            // Editor: le schede dei tipi (Voice, Drum Kit, Performance, Master, Multi). Linguette vere
+            // (23/12/2026): la scheda scelta si salda alla cornice che racchiude tutto l'editor, le altre
+            // restano più tenui, così non hanno lo stesso peso dei comandi
             ColumnLayout {
-                spacing: 8
+                spacing: 0
                 Row {
-                    spacing: 4
+                    id: kindTabs
+                    z: 2
+                    spacing: 2
+                    leftPadding: 10
                     Repeater {
                         model: ["Voice", "Drum Kit", "Performance", "Master", "Multi"]
                         delegate: AbstractButton {
                             id: et
                             required property string modelData
                             required property int index
-                            implicitHeight: Math.max(32, etl.implicitHeight + 10); implicitWidth: etl.implicitWidth + 28
+                            implicitHeight: Math.max(36, etl.implicitHeight + 14); implicitWidth: etl.implicitWidth + 32
                             checked: editorStack.currentIndex === index
                             onClicked: editorStack.currentIndex = index
                             Accessible.role: Accessible.PageTab
                             Accessible.name: modelData + " Editor"
+                            opacity: checked ? 1 : (hovered ? 0.9 : 0.6)
+                            Behavior on opacity { NumberAnimation { duration: 120 } }
                             contentItem: IconText {
                                 id: etl
                                 text: et.modelData; checked: et.checked
                                 icon: ["voice", "drum", "performance", "master", "multi"][et.index]
-                                color: et.checked ? Theme.text : Theme.textSoft; fontSize: 13
+                                color: et.checked ? Theme.text : Theme.textSoft; fontSize: 14
                             }
-                            background: Rectangle { radius: 6; color: et.checked ? Theme.selected : Theme.surface2; border.color: et.checked ? Theme.accent : Theme.borderStrong }
+                            background: Item {
+                                // linguetta: bordo su tre lati, il lato in basso si apre sulla cornice
+                                Rectangle {
+                                    visible: et.checked
+                                    anchors.fill: parent; anchors.bottomMargin: -8
+                                    radius: 8; color: Theme.bg; border.color: Theme.borderStrong
+                                }
+                                Rectangle { visible: et.checked; x: 1; width: parent.width - 2; y: parent.height - 1; height: 9; color: Theme.bg }
+                                Rectangle { visible: et.checked; x: 10; width: parent.width - 20; y: 0; height: 3; radius: 1.5; color: Theme.accent }
+                                Rectangle { visible: !et.checked && et.hovered; anchors.fill: parent; anchors.bottomMargin: 4; radius: 8; color: Theme.surface2 }
+                            }
                         }
                     }
                 }
+                Rectangle {
+                    id: editorFrame
+                    Layout.fillWidth: true; Layout.fillHeight: true
+                    Layout.topMargin: -1
+                    radius: 10; color: Theme.bg; border.color: Theme.borderStrong
+                    ColumnLayout {
+                        anchors.fill: parent; anchors.margins: 8
+                        spacing: 8
                 // Barra di ritorno (PRF-12, MIX-14, MST-02): si sta modificando la patch di una parte o zona
                 Rectangle {
                     Layout.fillWidth: true
@@ -298,6 +323,8 @@ ApplicationWindow {
                     LazyPage { id: perfPageL; sourceComponent: Component { PatchEditorPage { editor: perfEditor; onCatalogRequested: win.chooseFromCatalog(); onChoosePartVoiceRequested: function(id, i, b, n) { soundGrid.openForPart(perfEditor, id, i, b, n) }; onOpenPatchRequested: function(k, b, n, l) { win.openPatchFrom(perfEditor, k, b, n, l) } } } }
                     LazyPage { id: masterPageL; sourceComponent: Component { PatchEditorPage { editor: masterEditor; onCatalogRequested: win.chooseFromCatalog(); onChoosePartVoiceRequested: function(id, i, b, n) { soundGrid.openForPart(masterEditor, id, i, b, n) }; onOpenPatchRequested: function(k, b, n, l) { win.openPatchFrom(masterEditor, k, b, n, l) } } } }
                     LazyPage { id: multiPageL; sourceComponent: Component { PatchEditorPage { editor: multiEditor; onCatalogRequested: win.chooseFromCatalog(); onChoosePartVoiceRequested: function(id, i, b, n) { soundGrid.openForPart(multiEditor, id, i, b, n) }; onOpenPatchRequested: function(k, b, n, l) { win.openPatchFrom(multiEditor, k, b, n, l) } } } }
+                }
+                    }
                 }
             }
             LazyPage { id: librarianPageL; sourceComponent: Component { LibrarianPage { } } }   // tabLibrarian
@@ -740,6 +767,7 @@ ApplicationWindow {
             }
             if (t[0] === "perf-new") {
                 pages.currentIndex = pages.tabEditor; editorStack.currentIndex = 2; perfEditor.newVoice()
+                if (t[1] === "mixer") { perfPageL.item.mixer = true; return }
                 if (t[1]) { perfEditor.page = t[1]; perfEditor.instanceIndex = Number(t[2] || 0) }
             }
         }
