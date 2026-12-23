@@ -1074,7 +1074,7 @@ Item {
             Text {
                 Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textSoft; font.pixelSize: 12
                 text: (dupDlg.scope.length ? qsTr("In the %1 selected positions.").arg(dupDlg.scope.length) : qsTr("In the whole library."))
-                      + " " + qsTr("Same type and same data; the comment never counts. Ticked positions are emptied; the first unticked one of each group is kept, and the parts that used the others point to it.")
+                      + " " + qsTr("Same type and same data; the comment never counts, and the empty positions of the instrument (named «Init…») are left out. Ticked positions are emptied; the first unticked one of each group is kept, and the parts that used the others point to it.")
             }
             Check { text: qsTr("The name does not count"); checked: dupDlg.ignoreName; onToggled: { dupDlg.ignoreName = checked; dupDlg.reload() } }
             ListView {

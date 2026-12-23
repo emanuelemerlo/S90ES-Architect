@@ -4,6 +4,12 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 ## Unreleased
 
+- Editor: **new organisation by areas.** On the left the parameters are grouped by what you want to do (Quick Edit, Oscillators / Layers and split, Filter and EQ, Envelopes, Velocity, Key tracking, Modulation, Controllers, Effects, Arpeggiator; Parts and Mixer for performances and multis, Zones for the master, Key for the drum kit) instead of by instrument page. Each box says which instrument page it comes from. The view by page is gone; an instrument page asked for from the panel or the search opens in the area that holds it.
+- Editor: **All Elements / All parts / All zones / Keys in use**: a table with one row per Element, part, zone or key and the area's parameters in columns, with sliders you can drag, envelope and scaling thumbnails that open under the row, lists with their pictures. The first columns stay in place while the table scrolls. The choice is remembered for each editor.
+- Editor: the five editors are real tabs; the command bar fits on one line at 1080p (Library menu, shorter labels, larger undo, redo and snapshot icons); the mode notice and its button stay under the commands even without a sound; Read with the instrument in another mode offers to switch mode (or to choose a kit).
+- Mixer: the strips adapt to the width, so the 16 parts of a multi fit; pan and sends are knobs (drag vertically, double-click to type); PLG parts are in a separate group; the channel is shown only when it differs from the part; the category is above the voice name; the voice button uses the waveform icon everywhere.
+- Log: messages in plain words with readable date and time; technical details and the Log menu entry only in developer mode.
+- Librarian: Duplicates leaves out the instrument's empty positions ("Init Voice", "Init Multi"…).
 - MIDI: before a Store, effect parameters are written as the instrument keeps them: values the chosen type does not use go to 0, values out of range to the nearest limit. A sound from the Catalogue with such values was stored correctly but reported as "written, but the data read back differ".
 - MIDI: after a Store, the instrument is set to the position just written (when it is in that mode), as after a Store on the panel; the display had gone to PRE1 001.
 - Librarian and Catalogue: the rename button is a drawn pencil instead of the ✎ character, which was hard to recognise.

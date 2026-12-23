@@ -48,7 +48,9 @@ shot librarian "librarian|$LIB"
 shot librarian-apri "librarian|$LIB|openlist"
 # Editor
 shot editor-voice "editor|$LIB|0"
-shot editor-voice-amp "editor|$LIB|0|amp|0"
+# Area Velocity con Tutti gli Element (la tabella si ricorda per tipo: qui accesa)
+h="$(home)"; printf '[editor]\ntable\\voice=true\n' >> "$h/c/S90ES Architect/S90ES Architect.conf"
+run "$h" editor-voice-amp "editor|$LIB|0|goal:dynamics|0"
 shot editor-drum "drum|$LIB|0"
 shot editor-drum-tasti "drum|$LIB|0|keys|0"
 shot editor-performance "perf-new"

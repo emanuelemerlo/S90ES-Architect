@@ -117,7 +117,9 @@ ApplicationWindow {
                     MenuEntry { text: qsTr("Report a problem…"); onTriggered: bugReport.open() }
                     // EDC-59: con il numero di avvisi ed errori di oggi, se ce ne sono
                     MenuEntry { text: qsTr("Instrument tests…"); visible: appSettings.developerMode; height: visible ? implicitHeight : 0; onTriggered: probeDlg.open() }
-                    MenuEntry { text: win.problemsToday > 0 ? qsTr("Log (%n warning(s) in this session)…", "", win.problemsToday) : qsTr("Log…"); onTriggered: logDlg.openProblems() }
+                    // Il log è uno strumento tecnico (23/12/2026): nel menu solo in modalità sviluppatore e senza il
+                    // conteggio degli avvisi, che allarmava senza motivo. Resta nelle impostazioni e in «Segnala un problema»
+                    MenuEntry { text: qsTr("Log…"); visible: appSettings.developerMode; height: visible ? implicitHeight : 0; onTriggered: logDlg.openProblems() }
                     MenuEntry { text: qsTr("Project on GitHub"); onTriggered: Qt.openUrlExternally(appSettings.repositoryUrl) }
                     MenuEntry { text: qsTr("About S90ES Architect"); onTriggered: about.open() }
                 }
@@ -212,32 +214,59 @@ ApplicationWindow {
                 }
                 Item { Layout.fillHeight: true }
             }
-            // Editor: un selettore per tipo (Voice, Drum Kit, Performance; poi Master e Multi)
+            // Editor: le schede dei tipi (Voice, Drum Kit, Performance, Master, Multi). Linguette vere
+            // (23/12/2026): la scheda scelta si salda alla cornice che racchiude tutto l'editor, le altre
+            // restano più tenui, così non hanno lo stesso peso dei comandi
             ColumnLayout {
-                spacing: 8
+                spacing: 0
                 Row {
-                    spacing: 4
+                    id: kindTabs
+                    z: 2
+                    spacing: 2
+                    leftPadding: 10
                     Repeater {
                         model: ["Voice", "Drum Kit", "Performance", "Master", "Multi"]
                         delegate: AbstractButton {
                             id: et
                             required property string modelData
                             required property int index
-                            implicitHeight: Math.max(32, etl.implicitHeight + 10); implicitWidth: etl.implicitWidth + 28
+                            implicitHeight: Math.max(36, etl.implicitHeight + 14); implicitWidth: etl.implicitWidth + 32
                             checked: editorStack.currentIndex === index
                             onClicked: editorStack.currentIndex = index
                             Accessible.role: Accessible.PageTab
                             Accessible.name: modelData + " Editor"
+                            opacity: checked ? 1 : (hovered ? 0.9 : 0.6)
+                            Behavior on opacity { NumberAnimation { duration: 120 } }
                             contentItem: IconText {
                                 id: etl
                                 text: et.modelData; checked: et.checked
                                 icon: ["voice", "drum", "performance", "master", "multi"][et.index]
-                                color: et.checked ? Theme.text : Theme.textSoft; fontSize: 13
+                                color: et.checked ? Theme.text : Theme.textSoft; fontSize: 14
                             }
-                            background: Rectangle { radius: 6; color: et.checked ? Theme.selected : Theme.surface2; border.color: et.checked ? Theme.accent : Theme.borderStrong }
+                            background: Item {
+                                // linguetta: bordo su tre lati, il lato in basso si apre sulla cornice. Il
+                                // rettangolo arrotondato è più alto e tagliato all'altezza della riga della
+                                // cornice: i lati la toccano senza oltrepassarla
+                                Item {
+                                    visible: et.checked
+                                    width: parent.width; height: parent.height
+                                    clip: true
+                                    Rectangle { width: parent.width; height: parent.height + 12; radius: 8; color: Theme.bg; border.color: Theme.borderStrong }
+                                }
+                                Rectangle { visible: et.checked; x: 10; width: parent.width - 20; y: 0; height: 3; radius: 1.5; color: Theme.accent }
+                                Rectangle { visible: !et.checked && et.hovered; anchors.fill: parent; anchors.bottomMargin: 4; radius: 8; color: Theme.surface2 }
+                            }
                         }
                     }
                 }
+                Rectangle {
+                    id: editorFrame
+                    Layout.fillWidth: true; Layout.fillHeight: true
+                    Layout.topMargin: -1
+                    radius: 10; color: Theme.bg; border.color: Theme.borderStrong
+                    ColumnLayout {
+                        anchors.fill: parent; anchors.margins: 8
+                        spacing: 8
                 // Barra di ritorno (PRF-12, MIX-14, MST-02): si sta modificando la patch di una parte o zona
                 Rectangle {
                     Layout.fillWidth: true
@@ -298,6 +327,8 @@ ApplicationWindow {
                     LazyPage { id: perfPageL; sourceComponent: Component { PatchEditorPage { editor: perfEditor; onCatalogRequested: win.chooseFromCatalog(); onChoosePartVoiceRequested: function(id, i, b, n) { soundGrid.openForPart(perfEditor, id, i, b, n) }; onOpenPatchRequested: function(k, b, n, l) { win.openPatchFrom(perfEditor, k, b, n, l) } } } }
                     LazyPage { id: masterPageL; sourceComponent: Component { PatchEditorPage { editor: masterEditor; onCatalogRequested: win.chooseFromCatalog(); onChoosePartVoiceRequested: function(id, i, b, n) { soundGrid.openForPart(masterEditor, id, i, b, n) }; onOpenPatchRequested: function(k, b, n, l) { win.openPatchFrom(masterEditor, k, b, n, l) } } } }
                     LazyPage { id: multiPageL; sourceComponent: Component { PatchEditorPage { editor: multiEditor; onCatalogRequested: win.chooseFromCatalog(); onChoosePartVoiceRequested: function(id, i, b, n) { soundGrid.openForPart(multiEditor, id, i, b, n) }; onOpenPatchRequested: function(k, b, n, l) { win.openPatchFrom(multiEditor, k, b, n, l) } } } }
+                }
+                    }
                 }
             }
             LazyPage { id: librarianPageL; sourceComponent: Component { LibrarianPage { } } }   // tabLibrarian
@@ -514,7 +545,7 @@ ApplicationWindow {
     }
     // Immagini della documentazione: S90ES_UI_TEST="librarian|<file .all>"
     Timer {
-        interval: 200; running: appSettings.uiTest.indexOf("librarian") === 0 || appSettings.uiTest.indexOf("consolidate") === 0 || appSettings.uiTest.indexOf("trash") === 0 || appSettings.uiTest.indexOf("integrity") === 0 || appSettings.uiTest.indexOf("editor") === 0 || appSettings.uiTest.indexOf("drum") === 0 || appSettings.uiTest.indexOf("perf") === 0 || appSettings.uiTest.indexOf("panel-edit") === 0 || appSettings.uiTest.indexOf("panel-mute") === 0 || appSettings.uiTest.indexOf("panel-act") === 0 || appSettings.uiTest.indexOf("instr") === 0 || appSettings.uiTest.indexOf("mirror") === 0 || appSettings.uiTest.indexOf("conn") === 0 || appSettings.uiTest.indexOf("lens") === 0 || appSettings.uiTest.indexOf("ab") === 0 || appSettings.uiTest.indexOf("settings") === 0 || appSettings.uiTest.indexOf("grid") === 0 || appSettings.uiTest.indexOf("gridcat") === 0 || appSettings.uiTest.indexOf("partvoice") === 0 || appSettings.uiTest.indexOf("master-new") === 0 || appSettings.uiTest.indexOf("multi-new") === 0 || appSettings.uiTest.indexOf("voice-new") === 0 || appSettings.uiTest.indexOf("catsearch") === 0 || appSettings.uiTest.indexOf("about") === 0 || appSettings.uiTest.indexOf("menu") === 0 || appSettings.uiTest.indexOf("editops") === 0 || appSettings.uiTest.indexOf("monitor") === 0 || appSettings.uiTest.indexOf("player") === 0 || appSettings.uiTest.indexOf("page") === 0 || appSettings.uiTest.indexOf("catalog-import") === 0 || appSettings.uiTest.indexOf("log") === 0 || appSettings.uiTest.indexOf("backup") === 0 || appSettings.uiTest.indexOf("probe") === 0
+        interval: 200; running: appSettings.uiTest.indexOf("librarian") === 0 || appSettings.uiTest.indexOf("consolidate") === 0 || appSettings.uiTest.indexOf("trash") === 0 || appSettings.uiTest.indexOf("integrity") === 0 || appSettings.uiTest.indexOf("editor") === 0 || appSettings.uiTest.indexOf("drum") === 0 || appSettings.uiTest.indexOf("perf") === 0 || appSettings.uiTest.indexOf("panel-edit") === 0 || appSettings.uiTest.indexOf("panel-mute") === 0 || appSettings.uiTest.indexOf("panel-act") === 0 || appSettings.uiTest.indexOf("instr") === 0 || appSettings.uiTest.indexOf("mirror") === 0 || appSettings.uiTest.indexOf("conn") === 0 || appSettings.uiTest.indexOf("lens") === 0 || appSettings.uiTest.indexOf("ab") === 0 || appSettings.uiTest.indexOf("settings") === 0 || appSettings.uiTest.indexOf("grid") === 0 || appSettings.uiTest.indexOf("gridcat") === 0 || appSettings.uiTest.indexOf("partvoice") === 0 || appSettings.uiTest.indexOf("master-new") === 0 || appSettings.uiTest.indexOf("multi-new") === 0 || appSettings.uiTest.indexOf("voice-new") === 0 || appSettings.uiTest.indexOf("catsearch") === 0 || appSettings.uiTest.indexOf("about") === 0 || appSettings.uiTest.indexOf("menu") === 0 || appSettings.uiTest.indexOf("editops") === 0 || appSettings.uiTest.indexOf("monitor") === 0 || appSettings.uiTest.indexOf("player") === 0 || appSettings.uiTest.indexOf("page") === 0 || appSettings.uiTest.indexOf("catalog-import") === 0 || appSettings.uiTest.indexOf("log") === 0 || appSettings.uiTest.indexOf("backup") === 0 || appSettings.uiTest.indexOf("probe") === 0 || appSettings.uiTest.indexOf("coverage") === 0
         onTriggered: {
             var t = appSettings.uiTest.split("|")
             // MIDI Player: "player|<file .mid>|play|<ms>" apre il brano, suona per <ms> e si ferma
@@ -541,6 +572,19 @@ ApplicationWindow {
             }
             // Schermate del manuale: "page|<scheda>" apre una scheda; "catalog-import|<cartella>" riempie il Catalogo
             if (t[0] === "page") pages.currentIndex = Number(t[1] || 0)
+            // "page|1|goal:space": l'editor Voice su una pagina o vista (prova del ciclo di polish del 22/12/2026)
+            if (t[0] === "page" && t[2]) Qt.callLater(function() { voiceEditor.page = t[2] })
+            // «coverage»: ogni gruppo di ogni pagina deve stare in almeno un'area (senza «Per pagina» non ci sarebbe
+            // altro modo di arrivarci). Stampa UNCOVERED per quelli che mancano, poi COVERAGE done.
+            if (t[0] === "coverage") {
+                [voiceEditor, drumEditor, perfEditor, multiEditor, masterEditor].forEach(function(ed) {
+                    ed.newVoice()
+                    var seen = {}
+                    ed.goals().forEach(function(g) { if (g.key === "goal:custom") return; ed.groups(g.key, 0).forEach(function(gr) { (gr.pages || [gr.page]).forEach(function(pg) { seen[pg + "|" + gr.title] = true }) }) })
+                    ed.pages.forEach(function(p) { ed.groups(p.key, 0).forEach(function(gr) { if (!seen[p.key + "|" + gr.title]) console.log("UNCOVERED", ed.kind, p.key, gr.title) }) })
+                })
+                console.log("COVERAGE done")
+            }
             // Visualizzatore dei log: "log" (avvisi ed errori) o "log|day" (tutto il giorno)
             // Copia di sicurezza: "backup" apre il dialogo come prima di uno Store
             if (t[0] === "backup") {
@@ -571,7 +615,20 @@ ApplicationWindow {
                     // EDC-19: Nuovo suono e un Undo riportano la voce di prima
                     var before = voiceEditor.name; voiceEditor.newVoice(); var mid = voiceEditor.name; voiceEditor.undo()
                     console.log("NEWUNDO", before, mid, voiceEditor.name, voiceEditor.canUndo)
+                } else if (t[5] === "tableopen") {
+                    Qt.callLater(function() { voicePageL.item.testTableOpen(Number(t[6] || 0), Number(t[7] || 0)) })
+                } else if (t[5] === "tablepop") {
+                    Qt.callLater(function() { voicePageL.item.testTablePop(Number(t[6] || 0), Number(t[7] || 0)) })
                 } else if (t[5]) voicePageL.item.testPick(t[5], t[6] || "", Number(t[7] || 0))
+            }
+            if (t[0] === "editor-groups") {
+                // Elenco dei gruppi di ogni pagina (per progettare le viste): editor-groups|file|slot[|drum|perf|multi|master]
+                var ge = ({ drum: drumEditor, perf: perfEditor, multi: multiEditor, master: masterEditor })[t[3] || ""] || voiceEditor
+                if (ge === voiceEditor) { librarian.open("file://" + t[1]); voiceEditor.editLibrarySlot(Number(t[2] || 0)) } else ge.newVoice()
+                for (var gi = 0; gi < ge.pages.length; gi++) {
+                    var gp = ge.pages[gi], gl = ge.groups(gp.key, 0)
+                    console.log("PAGE", gp.key, gp.title, gp.element ? "EL" : "", gl.map(function(g) { return g.title + "(" + g.params.map(function(q) { return q.id + ":" + q.name }).join(",") + ")" }).join(" | "))
+                }
             }
             if (t[0] === "drum") {
                 librarian.open("file://" + t[1]); librarian.bank = 0x28; drumEditor.editLibrarySlot(Number(t[2] || 0))
@@ -740,9 +797,21 @@ ApplicationWindow {
                 if (t[1]) { ed.page = t[1]; ed.instanceIndex = Number(t[2] || 0) }
                 // "multi-new|<pagina>|0|set|<id>=<testo>,…": valori di prova, scritti come dall'utente
                 if (t[3] === "set") t[4].split(",").forEach(function(a) { var kv = a.split("="); ed.setFromText(kv[0], Number(t[2] || 0), kv[1]) })
+                // "multi-new|goal:time|0|tableopen|<parte>|<colonna>": apre sotto la riga la cella della tabella
+                if (t[3] === "tableopen" && t[0] !== "voice-new") {
+                    var pl = t[0] === "multi-new" ? multiPageL : masterPageL
+                    Qt.callLater(function() { pl.item.testTableOpen(Number(t[4] || 0), Number(t[5] || 0)) })
+                }
             }
             if (t[0] === "perf-new") {
                 pages.currentIndex = pages.tabEditor; editorStack.currentIndex = 2; perfEditor.newVoice()
+                if (t[1] === "mixer") { perfPageL.item.mixer = true; return }
+                if (t[1] === "readask") {
+                    // dopo l'allineamento con lo strumento (simulatore), che dice in che modo è
+                    var rt = Qt.createQmlObject('import QtQuick; Timer { interval: 2500; running: true }', win)
+                    rt.triggered.connect(function() { perfPageL.item.readFromInstrument() })
+                    return
+                }
                 if (t[1]) { perfEditor.page = t[1]; perfEditor.instanceIndex = Number(t[2] || 0) }
             }
         }
@@ -876,9 +945,7 @@ ApplicationWindow {
     }
     LogDialog { id: logDlg }
     BackupGate { id: backupGate }
-    property int problemsToday: 0
     // Un contatore, non una lettura del file: costa niente (prima il log del giorno si rileggeva ogni minuto)
-    Timer { interval: 5000; running: true; repeat: true; onTriggered: win.problemsToday = logViewer.problemsToday() }
     Timer {
         interval: 8000; running: appSettings.uiTest === ""
         onTriggered: {

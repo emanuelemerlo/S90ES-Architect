@@ -34,9 +34,12 @@ Item {
     }
     readonly property bool amplitude: !bipolar
 
-    readonly property real padX: 14
-    readonly property real padY: 12
-    readonly property real sustainW: 36
+    // Anteprima (tabella di tutti gli Element): solo il disegno, senza punti da trascinare. Le proporzioni
+    // sono quelle del grafico grande: margini e sustain in proporzione alla larghezza
+    property bool preview: false
+    readonly property real padX: preview ? 6 : 14
+    readonly property real padY: preview ? 5 : 12
+    readonly property real sustainW: preview ? width * 0.075 : 36
     // Scala fissa dei tempi: il grafico non si allunga né si accorcia mentre si trascina
     readonly property int timedStages: { var n = 0; for (var i = 0; i < stages.length; i++) if (stages[i].time) n++; return Math.max(1, n) }
     readonly property real unitX: (width - 2 * padX - sustainW) / (timedStages * 127)
@@ -78,7 +81,7 @@ Item {
         return s && ((s.time && editor.selected === s.time.id) || (s.level && editor.selected === s.level.id))
     }
 
-    Rectangle { anchors.fill: parent; radius: 6; color: Theme.graphBg; border.color: Theme.border }
+    Rectangle { visible: !env.preview; anchors.fill: parent; radius: 6; color: Theme.graphBg; border.color: Theme.border }
 
     Canvas {
         id: cv
@@ -139,7 +142,7 @@ Item {
             readonly property var modelData: env.points[index] || ({})
             readonly property var st: modelData.stage
             readonly property bool movable: !!st && (!!st.time || !!st.level) && !modelData.sustain
-            visible: movable
+            visible: movable && !env.preview
             width: 44; height: 44
             x: modelData.x - width / 2; y: env.yOf(modelData.y) - height / 2
             Rectangle {

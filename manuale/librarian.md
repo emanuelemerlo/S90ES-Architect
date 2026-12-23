@@ -68,7 +68,7 @@ Una performance usa fino a 4 voci, un multi fino a 16, e un master richiama una 
 
 ### Duplicati
 
-**Duplicati…** trova le posizioni con lo stesso tipo e gli stessi dati. Il commento non conta; il nome conta, salvo l'opzione **Il nome non conta**. Per ogni gruppo spunti le copie da svuotare; la prima non spuntata resta, e le parti che usavano le altre puntano a lei. Si può annullare.
+**Duplicati…** trova le posizioni con lo stesso tipo e gli stessi dati. Il commento non conta; il nome conta, salvo l'opzione **Il nome non conta**. Le posizioni vuote dello strumento (con il nome «Init…», come «Init Voice» o «Init Multi») restano fuori. Per ogni gruppo spunti le copie da svuotare; la prima non spuntata resta, e le parti che usavano le altre puntano a lei. Si può annullare.
 
 ### Controllare prima di trasmettere
 

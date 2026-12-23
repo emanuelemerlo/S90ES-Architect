@@ -68,7 +68,7 @@ A performance uses up to 4 voices, a multi up to 16, and a master recalls a voic
 
 ### Duplicates
 
-**Duplicates…** finds positions with the same type and the same data. The comment does not count; the name does, unless you tick **The name does not count**. For each group you tick the copies to empty; the first unticked one stays, and the parts that used the others point to it. It can be undone.
+**Duplicates…** finds positions with the same type and the same data. The comment does not count; the name does, unless you tick **The name does not count**. The instrument's empty positions (named «Init…», such as «Init Voice» or «Init Multi») are left out. For each group you tick the copies to empty; the first unticked one stays, and the parts that used the others point to it. It can be undone.
 
 ### Checking before transmitting
 

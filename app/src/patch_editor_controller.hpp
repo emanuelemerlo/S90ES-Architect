@@ -12,6 +12,7 @@
 #include <QStringList>
 #include <QTimer>
 #include <QVariantList>
+#include <map>
 #include <optional>
 #include <set>
 #include <vector>
@@ -51,6 +52,8 @@ class PatchEditorController : public QObject {
     Q_PROPERTY(QStringList storeBanks READ storeBanks CONSTANT)
     Q_PROPERTY(QVariantList storeSizes READ storeSizes CONSTANT)
     Q_PROPERTY(int revision READ revision NOTIFY voiceChanged)
+    // Vista «tutti gli Element» nelle aree (prova): ricordata per tipo di editor
+    Q_PROPERTY(bool tableView READ tableView WRITE setTableView NOTIFY tableViewChanged)
     // Punto di modifica condiviso da editor e pannello (EDIT sullo strumento)
     Q_PROPERTY(QString page READ page WRITE setPage NOTIFY focusChanged)
     Q_PROPERTY(int instanceIndex READ instanceIndex WRITE setInstanceIndex NOTIFY focusChanged)
@@ -97,6 +100,13 @@ public:
     QString mode() const;
     QVariantList pages() const;
     mutable QVariantList pagesCache_;
+    // Gruppi già calcolati per pagina e istanza (22/12/2026): le viste per obiettivo e il pannello
+    // chiedono più volte le stesse pagine a ogni cambio; nella build Debug di Windows ricalcolarle
+    // bloccava l'interfaccia. Valgono finché non cambiano i byte della patch (o il confronto, i nomi
+    // dei preset, la lingua).
+    mutable std::map<QString, QVariantList> groupsCache_;
+    mutable s90es::Bytes groupsCacheData_;
+    mutable QString groupsCacheKey_;
     QStringList instanceLabels() const;
     int firstNote() const { return kind_ == Kind::Drum ? 24 : -1; }
     QVariantList instanceSwitches() const;
@@ -106,10 +116,19 @@ public:
     s90es::PatchKind patchKind() const;
 
     QString page() const { return page_; }
+    bool tableView() const;
+    void setTableView(bool on);
     void setPage(const QString& key);
     int instanceIndex() const { return instance_; }
     void setInstanceIndex(int index);
     bool instancePage() const;
+    // Viste per obiettivo (prova del 22/12/2026): gruppi già esistenti di più pagine, riuniti per quello che
+    // si vuole ottenere. Chiave "goal:…" usabile come pagina; vuota per i tipi senza viste.
+    Q_INVOKABLE QVariantList goals() const;
+    // «La mia scheda»: parametri scelti dall'utente, per tipo di patch, salvati nelle impostazioni
+    Q_INVOKABLE bool inCustom(const QString& id) const { return customIds().contains(id); }
+    Q_INVOKABLE void addCustom(const QStringList& ids);
+    Q_INVOKABLE void removeCustom(const QStringList& ids);
     QString selected() const { return selected_; }
     void setSelected(const QString& id);
     // Per il display del pannello: modo, pagina, istanza, parametro scelto e valore, titoli F1-F6
@@ -260,6 +279,7 @@ public:
     Q_INVOKABLE void allAudible();            // toglie tutti gli M e gli S
 
 signals:
+    void tableViewChanged();
     void voiceChanged();
     void liveChanged();
     void message(const QString& text);
@@ -279,6 +299,8 @@ private:
     QString text(Text t) const;
     std::vector<QVariantMap> pageParams(const QString& page) const;  // parametri della pagina, in ordine
     QString page_ = QStringLiteral("general");
+    QStringList customIds() const;
+    void setCustomIds(const QStringList& ids);
     int instance_ = 0;
     QString selected_;
     void edited(const s90es::Bytes& before, const QString& key);

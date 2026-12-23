@@ -5,7 +5,7 @@
 set -uo pipefail
 APP="$1"; OUT="${2:-$(mktemp -d)}"; mkdir -p "$OUT"
 HOME_DIR="$(mktemp -d)"; mkdir -p "$HOME_DIR/c/S90ES Architect"
-printf '[midi]\nin=S90 ES Simulator\nout=S90 ES Simulator\n[ui]\nlanguage=en\nsplash=false\n[app]\nlicenseNotice=true\n' \
+printf '[midi]\nin=S90 ES Simulator\nout=S90 ES Simulator\n[ui]\nlanguage=en\nsplash=false\n[app]\nlicenseNotice=true\n[editor]\ntable\\voice=true\ntable\\multi=true\ntable\\master=true\n' \
     > "$HOME_DIR/c/S90ES Architect/S90ES Architect.conf"
 # Limite di tempo per ogni avvio: `timeout` (Linux, Git Bash su Windows), `gtimeout` (coreutils su
 # macOS) o, se mancano tutti e due come sulle macchine macOS di GitHub, perl con alarm
@@ -14,12 +14,12 @@ elif command -v gtimeout > /dev/null; then limit() { gtimeout "$@"; }
 else limit() { local s="$1"; shift; perl -e 'alarm shift; exec { $ARGV[0] } @ARGV or exit 127' "$s" "$@"; }
 fi
 fail=0
-tests=("page|0" "page|1" "page|2" "page|3" "page|4" "about" "bug" "license" "instr|all" "monitor" "conn|820")
+tests=("coverage" "page|0" "page|1" "page|1|goal:space" "page|2" "page|3" "page|4" "about" "bug" "license" "instr|all" "monitor" "conn|820" "voice-new|goal:time|0" "multi-new|goal:time|0|tableopen|1|0" "master-new|goal:zones|0")
 # Ricollegamento col simulatore: solo fuori da Windows. Sul runner Windows il simulatore non torna in linea
 # e lì i log dell'app non si vedono; con lo strumento vero su Windows il ricollegamento è verificato (F5, 23/12/2026).
 case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) ;; *) tests+=("conn|replug") ;; esac
 for t in "${tests[@]}"; do
-    name="$(echo "$t" | tr '|' '_')"
+    name="$(echo "$t" | tr '|:' '__')"
     # in una subshell: limit è una funzione, env non la vede
     ( export HOME="$HOME_DIR" XDG_CONFIG_HOME="$HOME_DIR/c" XDG_DATA_HOME="$HOME_DIR/d" QT_QPA_PLATFORM=offscreen \
              S90ES_UI_TEST="$t" S90ES_SCREENSHOT="$OUT/$name.png"
@@ -31,8 +31,11 @@ for t in "${tests[@]}"; do
     if [ $code -ne 0 ] || [ ! -f "$OUT/$name.png" ]; then
         echo "::error::$t: exit $code, screenshot missing"; cat "$OUT/$name.log"; fail=1; continue
     fi
-    if grep -E "TypeError|ReferenceError|is not a type|Cannot assign|Unable to assign|failed to load component" "$OUT/$name.log"; then
+    if grep -E "TypeError|ReferenceError|is not a type|Cannot assign|Unable to assign|failed to load component|polish\(\) loop" "$OUT/$name.log"; then
         echo "::error::$t: QML errors"; fail=1; continue
+    fi
+    if [ "$t" = "coverage" ] && grep -q "UNCOVERED" "$OUT/$name.log"; then
+        echo "::error::$t: parameter groups that no area shows"; grep "UNCOVERED" "$OUT/$name.log"; fail=1; continue
     fi
     # su Windows i console.log non arrivano qui: lì conta il codice di uscita (3 se non si ricollega)
     if [ "$t" = "conn|replug" ] && grep -q "REPLUG" "$OUT/$name.log" && ! grep -q "REPLUG back true" "$OUT/$name.log"; then

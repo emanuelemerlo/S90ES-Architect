@@ -398,6 +398,9 @@ std::vector<std::vector<SlotRef>> TotalLibrary::duplicates(const std::vector<Slo
     for (const auto& s : refs) {
         auto v = slot(s);
         if (!v.patch) continue;
+        // Posizioni vuote come le lascia lo strumento («Init Voice», «Init Multi»…): non sono doppioni da
+        // eliminare, sono posti liberi (23/12/2026: 31 «Init Multi» proposti come duplicati)
+        if (v.patch->name().rfind("Init", 0) == 0) continue;
         Bytes d = v.patch->data();
         if (ignore_name)
             for (std::size_t k = 0; k < 10 && k < d.size(); ++k) d[k] = ' ';

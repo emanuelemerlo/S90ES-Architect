@@ -22,10 +22,56 @@ Popup {
     property var picked: []        // indici scelti
     readonly property int rowH: appSettings.touchMode ? 44 : 26
 
+    // Messaggi tecnici (tempi interni dell'applicazione): si vedono solo in modalità sviluppatore
+    // (23/12/2026: tra gli avvisi allarmavano senza dire niente di utile)
+    readonly property var technical: ["loop.latency", "ui.slow_handler"]
+    function isTechnical(r) { return technical.indexOf(r.event) >= 0 }
     function reload() {
         picked = []
-        if (problemsView) rows = logViewer.problems(1000)
-        else rows = day === "" ? [] : logViewer.entries(day, levelBox.currentIndex === 1 ? "warning" : "", midiCheck.checked, search.text, 3000)
+        var all = problemsView ? logViewer.problems(1000)
+                : day === "" ? [] : logViewer.entries(day, levelBox.currentIndex === 1 ? "warning" : "", midiCheck.checked, search.text, 3000)
+        rows = appSettings.developerMode ? all : all.filter(function(r) { return !dlg.isTechnical(r) })
+    }
+    // «chiave=valore chiave=valore» → oggetto
+    function fields(t) {
+        var m = {}, parts = String(t || "").split(/\s+/)
+        for (var i = 0; i < parts.length; i++) { var k = parts[i].indexOf("="); if (k > 0) m[parts[i].slice(0, k)] = parts[i].slice(k + 1) }
+        return m
+    }
+    function opName(o) {
+        return ({ send_edit_buffer: qsTr("Sending to the edit buffer"), store_patch: qsTr("Storing on the instrument"),
+                  connect: qsTr("Connecting to the instrument"), sync_with_instrument: qsTr("Aligning with the instrument"),
+                  bank_transfer: qsTr("Transferring a bank"), import: qsTr("Importing into the Sound catalogue"),
+                  scan: qsTr("Scanning the Sound catalogue"), consolidate: qsTr("Consolidating the Sound catalogue"),
+                  rekey: qsTr("Updating the Sound catalogue"), relink: qsTr("Relinking the Sound catalogue"),
+                  remove_package: qsTr("Removing a package from the Sound catalogue") })[o] || String(o || qsTr("An operation")).replace(/_/g, " ")
+    }
+    function errName(e) {
+        return ({ "midi.busy": qsTr("another transfer was still running"), "midi.timeout": qsTr("the instrument did not reply in time"),
+                  "midi.no_reply": qsTr("the instrument did not reply"), "midi.unstable_no_write": qsTr("the MIDI output could not be written (cable or interface disconnected?)"),
+                  "midi.offline": qsTr("the instrument is not connected"), "midi.working_offline": qsTr("the application is working offline"),
+                  "midi.port_busy": qsTr("the MIDI port is used by another program"), "midi.port_unavailable": qsTr("the MIDI port is not available"),
+                  "midi.not_found": qsTr("the instrument was not found"), "midi.other_instrument": qsTr("another instrument answered"),
+                  "midi.bad_checksum": qsTr("the data arrived damaged (checksum)"), "midi.incomplete": qsTr("the data arrived incomplete"),
+                  "midi.verify_failed": qsTr("reading back did not match what was sent"), "midi.cancelled": qsTr("it was cancelled"),
+                  "midi.transfer_failed": qsTr("the transfer failed"), "midi.playback": qsTr("a song was playing") })[e] || String(e || "")
+    }
+    // Che cosa è successo, in parole: i messaggi noti si traducono, gli altri restano come sono
+    function describe(r) {
+        var f = fields(r.text)
+        switch (r.event) {
+        case "operation.failed":
+            return qsTr("%1 failed: %2.").arg(opName(f.operation)).arg(errName(f.error_code) || qsTr("unknown cause"))
+        case "operation.completed":
+            return qsTr("%1 completed.").arg(opName(f.operation))
+        case "connection.state_changed":
+            return f.has_error === "true" ? qsTr("MIDI connection problem: %1.").arg(errName(f.error_code) || qsTr("unknown cause")) : qsTr("The MIDI connection changed state.")
+        case "loop.latency":
+            return qsTr("MIDI handling was late for a moment (up to %1 ms).").arg(f.worst_gap_ms || "?")
+        case "ui.slow_handler":
+            return qsTr("The interface was busy for %1 ms.").arg(f.duration_ms || "?")
+        }
+        return r.text
     }
     function openProblems() { problemsView = true; open() }
     onOpened: {
@@ -146,21 +192,32 @@ Popup {
                     RowLayout {
                         anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
                         spacing: 8
-                        Text { visible: dlg.problemsView; text: r.modelData.day || ""; color: Theme.textDim; font.family: Theme.mono; font.pixelSize: 11; Layout.preferredWidth: 76; Layout.alignment: Qt.AlignTop; topPadding: 4 }
-                        Text { text: r.modelData.time; color: Theme.textDim; font.family: Theme.mono; font.pixelSize: 11; Layout.preferredWidth: 84; Layout.alignment: Qt.AlignTop; topPadding: 4 }
+                        // data e ora in una colonna sola (prima la sessione e l'ora si sovrapponevano)
+                        Text { text: (dlg.problemsView && r.modelData.day ? String(r.modelData.day).substring(0, 10) + "  " : "") + String(r.modelData.time || "").substring(0, 8)
+                               color: Theme.textDim; font.family: Theme.mono; font.pixelSize: 11; Layout.preferredWidth: dlg.problemsView ? 150 : 70; Layout.alignment: Qt.AlignTop; topPadding: 4 }
                         // livello: parola e colore, non il solo colore
                         Rectangle {
                             Layout.preferredWidth: 72; Layout.preferredHeight: 18; Layout.alignment: Qt.AlignTop; Layout.topMargin: 3
                             radius: 3; color: "transparent"; border.color: dlg.levelColor(r.modelData.level)
                             Text { anchors.centerIn: parent; text: dlg.levelName(r.modelData.level); color: dlg.levelColor(r.modelData.level); font.pixelSize: 11; font.bold: r.modelData.level === "error" }
                         }
-                        Text { text: r.modelData.category + " · " + r.modelData.event; color: Theme.text; font.pixelSize: 12; Layout.preferredWidth: 220; elide: Text.ElideRight; Layout.alignment: Qt.AlignTop; topPadding: 4 }
-                        Text {
+                        // Che cosa è successo in parole; sotto, in piccolo, il dato tecnico (sempre in modalità
+                        // sviluppatore, altrimenti solo sulla riga scelta)
+                        Column {
                             id: txt
                             Layout.fillWidth: true; Layout.alignment: Qt.AlignTop; topPadding: 4
-                            text: r.modelData.text + (r.modelData.truncated ? "\n" + qsTr("(%n older message(s) not shown)", "", r.modelData.truncated) : "")
-                            color: Theme.textSoft; font.pixelSize: 12; font.family: Theme.mono
-                            wrapMode: Text.WrapAnywhere; maximumLineCount: r.chosen ? 40 : 2; elide: Text.ElideRight
+                            Text {
+                                width: parent.width
+                                text: dlg.describe(r.modelData) + (r.modelData.truncated ? "  " + qsTr("(%n older message(s) not shown)", "", r.modelData.truncated) : "")
+                                color: Theme.text; font.pixelSize: 12; wrapMode: Text.WordWrap; maximumLineCount: r.chosen ? 40 : 2; elide: Text.ElideRight
+                            }
+                            Text {
+                                visible: appSettings.developerMode || r.chosen
+                                width: parent.width
+                                text: r.modelData.category + " · " + r.modelData.event + "   " + r.modelData.text
+                                color: Theme.textDim; font.pixelSize: 11; font.family: Theme.mono
+                                wrapMode: Text.WrapAnywhere; maximumLineCount: r.chosen ? 40 : 1; elide: Text.ElideRight
+                            }
                         }
                     }
                 }

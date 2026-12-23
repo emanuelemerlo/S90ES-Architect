@@ -21,6 +21,7 @@
 #include <QRegularExpression>
 #include <algorithm>
 #include <map>
+#include <QSettings>
 #include <set>
 
 namespace pr = s90es::params;
@@ -196,6 +197,25 @@ std::pair<const PageDef*, QString> placeOf(const EditorDef& ed, const pr::Param&
     return {best, rest};
 }
 
+// Pagina e gruppo di ogni parametro, calcolati una volta per tipo di editor: placeOf scorre l'area per
+// ogni parametro, e groups() lo chiedeva per tutto il catalogo a ogni pagina (22/12/2026)
+struct Placed { const pr::Param* p; const PageDef* page; QString group; };
+const std::vector<Placed>& placedOn(const EditorDef& ed, const QString& page) {
+    static std::map<const EditorDef*, std::map<QString, std::vector<Placed>>> cache;
+    auto it = cache.find(&ed);
+    if (it == cache.end()) {
+        std::map<QString, std::vector<Placed>> byPage;
+        for (const auto& p : pr::all()) {
+            auto [pd, group] = placeOf(ed, p);
+            if (pd) byPage[QString::fromLatin1(pd->key)].push_back({&p, pd, group});
+        }
+        it = cache.emplace(&ed, std::move(byPage)).first;
+    }
+    static const std::vector<Placed> none;
+    auto pit = it->second.find(page);
+    return pit == it->second.end() ? none : pit->second;
+}
+
 const pr::Param* nameParam(const EditorDef& ed) {
     for (const auto& p : pr::all())
         if (p.area == ed.common && p.control == pr::Control::Text) return &p;
@@ -204,9 +224,102 @@ const pr::Param* nameParam(const EditorDef& ed) {
 
 }  // namespace
 
+// ---- Viste per obiettivo ----
+// Solo raggruppamenti dei parametri che ci sono già, nessun controllo nuovo: chi apre il manuale ritrova
+// gli stessi parametri. "*" prende tutti i gruppi della pagina.
+namespace {
+struct GoalDef {
+    const char* key;
+    std::vector<std::pair<const char*, const char*>> groups;  // pagina, gruppo
+};
+const std::vector<GoalDef>& goalDefs(Kind k) {
+    static const std::vector<GoalDef> none;
+    static const std::vector<GoalDef> voice = {
+        {"goal:quick", {{"general", "Filter"}, {"general", "Amp"}, {"general", "Main"}, {"general", "Equalizer"}, {"general", "Selection"}}},
+        {"goal:source", {{"osc", "*"}, {"pitch", "Pitch"}, {"amp", "Amp"}}},
+        {"goal:tone", {{"filter", "Filter"}, {"filter", "FEG"}, {"eq", "*"}}},
+        {"goal:time", {{"amp", "AEG"}, {"filter", "FEG"}, {"pitch", "PEG"}}},
+        {"goal:dynamics", {{"amp", "Sens · Velocity"}, {"filter", "Sens · Velocity"}, {"pitch", "Sens · Velocity"}, {"osc", "Ranges"}}},
+        {"goal:keyboard", {{"filter", "Sens · Key Follow"}, {"amp", "Sens · Key Follow"}, {"pitch", "Sens · Key Follow"},
+                           {"filter", "Scaling · Point 1"}, {"filter", "Scaling · Point 2"}, {"filter", "Scaling · Point 3"}, {"filter", "Scaling · Point 4"},
+                           {"amp", "Scaling · Point 1"}, {"amp", "Scaling · Point 2"}, {"amp", "Scaling · Point 3"}, {"amp", "Scaling · Point 4"}}},
+        {"goal:movement", {{"elfo", "*"}, {"lfo", "*"}}},
+        {"goal:play", {{"ctlset", "*"}, {"general", "Controls"}, {"general", "Pitch"}, {"general", "Portamento"}, {"general", "Modes"}}},
+        {"goal:space", {{"general", "Main"}, {"amp", "Amp"}, {"osc", "Output"}, {"eother", "*"}, {"effect", "*"}}},
+        {"goal:arp", {{"arp", "*"}}},
+    };
+    // Performance e Multi: le parti al posto degli Element (23/12/2026)
+    static const std::vector<GoalDef> performance = {
+        {"goal:quick", {{"general", "General"}, {"general", "Amp Offsets"}, {"general", "Filter Offsets"}, {"general", "EQ Offsets"}, {"general", "Selection"}}},
+        {"goal:parts", {{"voice", "Part"}, {"output", "General"}}},
+        {"goal:source", {{"voice", "Ranges"}, {"voice", "Modes"}, {"tone", "Pitch"}}},
+        {"goal:tone", {{"tone", "Filter"}, {"peq", "*"}}},
+        {"goal:time", {{"output", "Amp"}, {"tone", "Filter"}}},
+        {"goal:play", {{"ctlset", "*"}, {"general", "Controls"}, {"general", "Portamento"}, {"rcvsw", "*"}}},
+        {"goal:space", {{"output", "General"}, {"effect", "*"}, {"adin", "*"}, {"meq", "*"}, {"other", "*"}}},
+        {"goal:arp", {{"arp", "*"}}},
+    };
+    static const std::vector<GoalDef> multi = {
+        {"goal:quick", {{"general", "*"}}},
+        {"goal:parts", {{"voice", "Part"}, {"output", "General"}}},
+        {"goal:source", {{"voice", "Ranges"}, {"voice", "Modes"}, {"tone", "Pitch"}}},
+        {"goal:tone", {{"tone", "Filter"}, {"peq", "*"}}},
+        {"goal:time", {{"output", "Amp"}, {"tone", "Filter"}}},
+        {"goal:play", {{"ctlset", "*"}, {"rcvsw", "*"}}},
+        {"goal:space", {{"output", "General"}, {"effect", "*"}, {"adin", "*"}, {"meq", "*"}, {"other", "*"}}},
+        {"goal:arp", {{"arp", "*"}}},
+    };
+    static const std::vector<GoalDef> master = {
+        {"goal:program", {{"general", "*"}}},
+        {"goal:zones", {{"zone", "*"}}},
+        {"goal:zonectl", {{"transmit", "*"}}},
+    };
+    static const std::vector<GoalDef> drum = {
+        {"goal:quick", {{"general", "*"}}},
+        {"goal:key", {{"osc", "*"}, {"pitch", "*"}, {"filter", "*"}, {"amp", "*"}, {"eq", "*"}, {"keffect", "*"}, {"kother", "*"}}},
+        {"goal:play", {{"ctlset", "*"}}},
+        {"goal:space", {{"effect", "*"}}},
+        {"goal:arp", {{"arp", "*"}}},
+    };
+    switch (k) {
+    case Kind::Voice: return voice;
+    case Kind::Performance: return performance;
+    case Kind::Multi: return multi;
+    case Kind::Master: return master;
+    case Kind::Drum: return drum;
+    }
+    return none;
+}
+const GoalDef* goalDef(Kind k, const QString& key) {
+    for (const auto& g : goalDefs(k))
+        if (key == QLatin1String(g.key)) return &g;
+    return nullptr;
+}
+// Senza «Per pagina» (23/12/2026) una pagina dello strumento si apre nell'area che la contiene:
+// prima quella che la prende tutta, poi la prima che ne prende un gruppo
+const GoalDef* goalWithPage(Kind k, const QString& page) {
+    for (const auto& g : goalDefs(k))
+        for (const auto& [pg, grp] : g.groups)
+            if (page == QLatin1String(pg) && std::string_view(grp) == "*") return &g;
+    for (const auto& g : goalDefs(k))
+        for (const auto& [pg, grp] : g.groups)
+            if (page == QLatin1String(pg)) return &g;
+    return nullptr;
+}
+}  // namespace
+
 PatchEditorController::PatchEditorController(Kind kind, MidiController* midi, LibrarianController* lib,
                                              CatalogController* cat, QObject* parent)
     : QObject(parent), kind_(kind), midi_(midi), lib_(lib), cat_(cat) {
+    // Si riparte dalla pagina o dall'area in cui si lavorava l'ultima volta (22/12/2026), se esiste ancora
+    {
+        const QString last = QSettings().value(QStringLiteral("editor/page/") + kindKey()).toString();
+        bool ok = goalDef(kind_, last) != nullptr || (last == QLatin1String("goal:custom") && !customIds().isEmpty());
+        if (ok) page_ = last;
+        else if (const auto* g = goalWithPage(kind_, last)) page_ = QLatin1String(g->key);  // pagina salvata prima
+        // Prima volta: dove ci sono le aree si parte da lì (23/12/2026, vista principale per le voci)
+        else if (!goalDefs(kind_).empty()) page_ = QLatin1String(goalDefs(kind_).front().key);
+    }
     // Immagine reale (MIDI-16): se lo strumento cambia programma e la voce non è modificata, si rilegge.
     // Ogni editor segue solo i programmi del suo tipo: il Drum Kit Editor i banchi di batteria.
     connect(midi_, &MidiController::programEvent, this, [this](int bank, int, const QString& src) {
@@ -423,16 +536,64 @@ static std::optional<LfoPlace> lfoPlace(const QString& page, const pr::Param& p)
     return std::nullopt;
 }
 
+
 QVariantList PatchEditorController::groups(const QString& page, int index) const {
+    if (page == QLatin1String("goal:custom")) {
+        // La mia scheda: i parametri scelti, nei loro gruppi, nell'ordine delle pagine dello strumento
+        const auto ids = customIds();
+        QVariantList l;
+        if (ids.isEmpty()) return l;
+        for (const auto& d : def(kind_).pages) {
+            for (const auto& v : groups(QString::fromLatin1(d.key), index)) {
+                auto m = v.toMap();
+                QVariantList keep;
+                for (const auto& pv : m.value("params").toList()) {
+                    const auto pm = pv.toMap();
+                    if (ids.contains(pm.value("id").toString()) || ids.contains(pm.value("low").toMap().value("id").toString())) keep << pv;
+                }
+                if (keep.isEmpty()) continue;
+                m["params"] = keep;
+                m["page"] = QString::fromLatin1(d.key);
+                l << m;
+            }
+        }
+        return l;
+    }
+    if (const auto* g = goalDef(kind_, page)) {
+        // Vista per obiettivo: i gruppi delle pagine, nell'ordine scelto, con la pagina d'origine
+        QVariantList l;
+        std::map<std::string, QVariantList> cache;
+        for (const auto& [pg, grp] : g->groups) {
+            auto it = cache.find(pg);
+            if (it == cache.end()) it = cache.emplace(pg, groups(QString::fromLatin1(pg), index)).first;
+            for (const auto& v : it->second) {
+                auto m = v.toMap();
+                if (std::string_view(grp) != "*" && m.value("title").toString() != QString::fromUtf8(grp)) continue;
+                m["page"] = QString::fromLatin1(pg);
+                l << m;
+            }
+        }
+        return l;
+    }
     const int instance = instanceAt(index);
     if (!patch_) return {};
     const auto& v = comparing_ ? *reference_ : *patch_;
+    // Stessi byte, stesso confronto, stessi nomi dei preset e stessa lingua: gruppi già pronti
+    const QString cacheKey = QStringLiteral("%1|%2|%3").arg(comparing_).arg(midi_->presets()->revision()).arg(tr("Wave and speed"));
+    if (kind_ == Kind::Master || cacheKey != groupsCacheKey_ || v.data() != groupsCacheData_) {
+        groupsCache_.clear();
+        groupsCacheKey_ = cacheKey;
+        groupsCacheData_ = v.data();
+    }
+    const QString memo = page + QLatin1Char('#') + QString::number(index);
+    if (auto hit = groupsCache_.find(memo); hit != groupsCache_.end()) return hit->second;
     std::vector<QString> order;
     std::map<QString, QVariantList> byGroup;
     std::map<QString, QString> graphs;
-    for (const auto& p : pr::all()) {
-        auto [pd, group] = placeOf(def(kind_), p);
-        if (!pd || page != QLatin1String(pd->key)) continue;
+    for (const auto& pl : placedOn(def(kind_), page)) {
+        const auto& p = *pl.p;
+        const PageDef* pd = pl.page;
+        QString group = pl.group;
         const int inst = pd->instance ? instance : 0;
         if (!pr::offset(p, inst) || !pr::relevant(v, p, inst)) continue;
         const int value = pr::get(v, p, inst);
@@ -610,6 +771,7 @@ QVariantList PatchEditorController::groups(const QString& page, int index) const
         }
         l << QVariantMap{{"title", g}, {"params", merged}, {"envelope", envelope}, {"graph", graphs.count(g) ? graphs[g] : QString()}};
     }
+    if (kind_ != Kind::Master) groupsCache_[memo] = l;
     return l;
 }
 
@@ -654,15 +816,83 @@ QString PatchEditorController::text(Text t) const {
 
 // ---- Punto di modifica condiviso (editor e pannello) ----
 
+
+QStringList PatchEditorController::customIds() const {
+    return QSettings().value(QStringLiteral("editor/custom/") + kindKey()).toStringList();
+}
+
+void PatchEditorController::setCustomIds(const QStringList& ids) {
+    QSettings().setValue(QStringLiteral("editor/custom/") + kindKey(), ids);
+    touched();
+}
+
+void PatchEditorController::addCustom(const QStringList& ids) {
+    auto l = customIds();
+    for (const auto& id : ids) if (!l.contains(id)) l << id;
+    setCustomIds(l);
+}
+
+void PatchEditorController::removeCustom(const QStringList& ids) {
+    auto l = customIds();
+    for (const auto& id : ids) l.removeAll(id);
+    setCustomIds(l);
+}
+
+QVariantList PatchEditorController::goals() const {
+    QVariantList l;
+    // «La mia scheda» solo quando contiene qualcosa (E. Merlo, 22/12/2026): vuota portava a una pagina
+    // senza contenuti, anche negli editor che non hanno viste per obiettivo
+    const auto ids = customIds();
+    if (!ids.isEmpty()) {
+        bool inst = false;
+        for (const auto& id : ids) if (const auto* p = pr::find(id.toStdString())) inst = inst || p->per_instance;
+        l << QVariantMap{{"key", QStringLiteral("goal:custom")}, {"element", inst}, {"count", ids.size()}};
+    }
+    for (const auto& g : goalDefs(kind_)) {
+        bool inst = false;
+        for (const auto& [pg, grp] : g.groups)
+            for (const auto& d : def(kind_).pages)
+                if (std::string_view(d.key) == pg) inst = inst || d.instance;
+        l << QVariantMap{{"key", QString::fromLatin1(g.key)}, {"element", inst}};
+    }
+    return l;
+}
+
 bool PatchEditorController::instancePage() const {
+    if (page_ == QLatin1String("goal:custom")) {
+        for (const auto& id : customIds()) if (const auto* p = pr::find(id.toStdString()); p && p->per_instance) return true;
+        return false;
+    }
+    if (const auto* g = goalDef(kind_, page_)) {
+        for (const auto& [pg, grp] : g->groups)
+            for (const auto& d : def(kind_).pages)
+                if (std::string_view(d.key) == pg && d.instance) return true;
+        return false;
+    }
     for (const auto& d : def(kind_).pages)
         if (page_ == QLatin1String(d.key)) return d.instance;
     return false;
 }
 
-void PatchEditorController::setPage(const QString& key) {
+bool PatchEditorController::tableView() const
+{
+    return QSettings().value(QStringLiteral("editor/table/") + kindKey(), false).toBool();
+}
+
+void PatchEditorController::setTableView(bool on)
+{
+    if (on == tableView()) return;
+    QSettings().setValue(QStringLiteral("editor/table/") + kindKey(), on);
+    emit tableViewChanged();
+}
+
+void PatchEditorController::setPage(const QString& requested) {
+    QString key = requested;
+    if (!key.startsWith(QLatin1String("goal:")))
+        if (const auto* g = goalWithPage(kind_, key)) key = QLatin1String(g->key);
     if (key == page_) return;
     page_ = key;
+    QSettings().setValue(QStringLiteral("editor/page/") + kindKey(), key);
     selected_.clear();
     emit focusChanged();
 }
@@ -847,6 +1077,7 @@ void PatchEditorController::setPlayValue(const QString& id, int value) {
     pr::set(*patch_, *p, 0, value);
     if (original_) pr::set(*original_, *p, 0, value);
     if (midi_->online()) midi_->service().parameter_change(pr::address(*p, 0), pr::stored(*patch_, *p, 0));
+    ++revision_;
     emit voiceChanged();
 }
 
@@ -1086,9 +1317,10 @@ QVariantMap PatchEditorController::paramInfo(const QString& id, int index, const
     QVariantMap m{{"id", id}, {"sysex", sysex}, {"name", view.name}, {"datalist", QString::fromLatin1(p->datalist)},
                   {"section", QString::fromLatin1(p->section).replace(QLatin1Char(':'), QStringLiteral(" › "))},
                   {"address", q([&] { auto a = pr::address(*p, inst); char b[12]; std::snprintf(b, sizeof b, "%02X %02X %02X", a.hi, a.mid, a.lo); return std::string(b); }())},
-                  {"value", value}, {"text", view.text(value)},
+                  {"value", value}, {"text", view.text(value)}, {"offset", view.offset},
                   {"minText", view.text(view.min)}, {"maxText", view.text(view.max)}, {"min", view.min}, {"max", view.max},
                   {"status", p->status == pr::Status::Agreed ? QString() : p->status == pr::Status::ToVerify ? QStringLiteral("verify") : QStringLiteral("single")},
+                  {"table", view.table},
                   {"description", helpFor(view.fx ? QString() : QString::fromLatin1(p->id), view.name, QString::fromLatin1(view.fx ? "Effects" : p->section), lang)}};
     if (!view.fx)
         if (auto d = neutralDefault(*p); d && *d >= view.min && *d <= view.max) {
