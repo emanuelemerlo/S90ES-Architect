@@ -32,6 +32,7 @@ Item {
         Component.onCompleted: value = target
         onPressedChanged: if (!pressed) value = target
         onMoved: list.editor.setValue(pid, key, Math.round(value))
+        WheelStep { onStep: function(n) { list.editor.setValue(ms.pid, ms.key, Math.max(ms.from, Math.min(ms.to, ms.target + n))) } }
         readonly property real zero: bipolar ? 0.5 : 0
         background: Rectangle { x: ms.leftPadding; y: ms.topPadding + ms.availableHeight / 2 - 2; width: ms.availableWidth; height: 4; radius: 2; color: Theme.track
             Rectangle { x: Math.min(ms.zero, ms.visualPosition) * parent.width; width: Math.abs(ms.visualPosition - ms.zero) * parent.width; height: 4; radius: 2; color: Theme.accent } }

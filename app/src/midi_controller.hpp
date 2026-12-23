@@ -97,6 +97,10 @@ public:
     // Pannello Collegamento MIDI (MIDI-15)
     bool simulated() const;
     Q_INVOKABLE void refreshPorts();
+    Q_INVOKABLE void simulateUnplug(bool on);
+    // Prove sullo strumento in corso: gli editor non chiedono niente al ricollegamento (lo strumento viene spento apposta)
+    void setTestsRunning(bool on) { testsRunning_ = on; }
+    bool testsRunning() const { return testsRunning_; }   // solo prove: il simulatore sparisce e torna (strumento spento e riacceso)
     Q_INVOKABLE void tryPorts(const QString& in, const QString& out, int device);
     Q_INVOKABLE void findInstrument(int device);
     Q_INVOKABLE void apply(const QString& in, const QString& out, int device, int channel, int gap, bool autoReconnect,
@@ -199,6 +203,7 @@ public:
     bool probing() const { return probing_; }
     int currentBank() const { return currentBank_; }      // posizione di ciò che è scelto (-1 se non nota)
     int currentNumber() const { return currentNumber_; }
+    int currentMemory() const { return currentMemory_; }  // banco del Bulk Header (memoria), -1 se non nota
     QString transferKind() const { return transferKind_; }
     int transferBytes() const { return int(shownBytes_); }
 private:
@@ -208,9 +213,11 @@ private:
     qint64 transferBytes_ = 0, shownBytes_ = 0;
     bool transferring_ = false;
     bool probing_ = false;
+    bool configuring_ = false;
+    void reselectAfterStore(s90es::PatchKind kind, std::uint8_t bank, std::uint8_t number);
     std::array<int, 4> assignCc_{18, 19, 16, 17};  // ASSIGN A, B, 1, 2 (System 00 00 2D, 2E, 36, 37)
     std::function<void(bool, s90es::ByteView, qint64)> probeTap_;
-    int currentBank_ = -1, currentNumber_ = -1;
+    int currentBank_ = -1, currentNumber_ = -1, currentMemory_ = -1;
     QString transferKind_ = QStringLiteral("read");
 
 signals:
@@ -261,6 +268,10 @@ private:
 
     void tick();
     void configure(const QString& in, const QString& out, int device);
+    struct PendingSend { s90es::Patch patch; QString what; std::function<void()> then; };
+    std::optional<PendingSend> pendingSend_;   // invio all'edit buffer che aspetta la fine del trasferimento in corso
+    qint64 nextReconnect_ = 0;
+    bool testsRunning_ = false;   // prossimo tentativo di riaprire le porte tornate (USB)
     void sendShort(std::initializer_list<int> bytes, const QString& text);
     void setLast(const QString& t);
     void stepSearch();
@@ -283,6 +294,7 @@ private:
     std::mutex auxOutMutex_;
     QString auxIn_, auxOut_, auxError_;
     bool auxThru_ = true, auxToInstrument_ = true;
+    std::atomic<int> directChannel_{0};   // canale dello strumento per le note della tastiera esterna, 0 = non inoltrare
     void pollAux();
     bool wasOnline_ = false, everOnline_ = false;
     AppLog::Trace connectionTrace_;
@@ -291,7 +303,7 @@ private:
     struct Candidate { std::uint8_t memory; int number; int panelBank; };
     void locateCurrent(qint64 readAt);  // readAt: quando è partita la lettura dell'edit buffer
     void verifyNext(QList<Candidate> left);
-    void announceCurrent(int panelBank, int number);
+    void announceCurrent(int panelBank, int number, int memory = -1);
     std::optional<s90es::Patch> current_;
     std::function<QList<int>(int, const QString&)> slotFinder_;
     bool syncPending_ = false;

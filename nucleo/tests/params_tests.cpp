@@ -40,6 +40,22 @@ int main(int argc, char** argv) {
     CHECK(instances(Area::MultiPart).size() == 19);
     CHECK(instances(Area::DrumKey).size() == 73);
 
+    // Effetti come li memorizza lo strumento (prova del 23/12/2026): Warm Room usa i parametri 1-9,
+    // High Ratio (7) e Low Ratio (8) partono da 1; il 10 non serve e va a 0
+    {
+        auto v = default_patch(PatchKind::NormalVoice, "Fx");
+        set(v, *find("400100"), 0, 152);
+        set(v, *find("40010E"), 0, 0);      // Parameter 7
+        set(v, *find("400114"), 0, 3);      // Parameter 10
+        set(v, *find("400102"), 0, 20);     // Parameter 1, nell'intervallo
+        const int n = conform_effects(v);
+        CHECK(n >= 2);
+        CHECK(get(v, *find("40010E"), 0) == 1);
+        CHECK(get(v, *find("400114"), 0) == 0);
+        CHECK(get(v, *find("400102"), 0) == 20);
+        CHECK(conform_effects(v) == 0);     // già a posto
+    }
+
     // Ogni parametro delle patch trova il suo posto nei dati per ogni istanza (a parte i blocchi
     // non presenti nei dump, che si contano)
     std::map<Area, int> missing, total;
@@ -71,7 +87,7 @@ int main(int argc, char** argv) {
     const auto& pan = *find("41xx08");
     CHECK(display(pan, 64) == "C" && display(pan, 1) == "L63" && display(pan, 127) == "R63");
     CHECK(display(*find("41xx0C"), 60) == "C3" && display(*find("41xx0C"), 0) == "C-2");
-    CHECK(display(*find("400005"), 66) == "2");  // PB Upper: offset -64
+    CHECK(display(*find("400005"), 66) == "+2" && display(*find("400005"), 64) == "0" && display(*find("400005"), 60) == "-4");  // PB Upper: offset -64, «+» come sullo strumento
     const auto& wave = *find("41xx03");
     CHECK(minimum(wave) >= 0 && maximum(wave) > 1900);
     CHECK(std::string(display(wave, 128)).find("Or") != std::string::npos);

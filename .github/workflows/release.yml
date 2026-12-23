@@ -197,9 +197,16 @@ jobs:
           chmod +x linuxdeploy*.AppImage
           export QMAKE="$QT_ROOT_DIR/bin/qmake" QML_SOURCES_PATHS="$PWD/app/qml" EXTRA_PLATFORM_PLUGINS="libqwayland-generic.so;libqoffscreen.so"
           export LDAI_OUTPUT="S90ES-Architect-$VERSION-x86_64.AppImage"
-          ./linuxdeploy-x86_64.AppImage --appdir "$a" --plugin qt --output appimage \
+          ./linuxdeploy-x86_64.AppImage --appdir "$a" --plugin qt \
             --desktop-file "$a/usr/share/applications/s90es-architect.desktop" \
             --icon-file "$a/usr/share/icons/hicolor/256x256/apps/s90es-architect.png"
+          # Il plugin Qt di linuxdeploy non copia i plugin di integrazione grafica di Wayland: senza, OpenGL su
+          # Wayland non parte ("Failed to create RHI"). Si aggiungono con le loro librerie, poi si fa l'AppImage.
+          for d in wayland-graphics-integration-client wayland-shell-integration wayland-decoration-client; do
+            [ -d "$QT_ROOT_DIR/plugins/$d" ] && mkdir -p "$a/usr/plugins/$d" && cp -n "$QT_ROOT_DIR/plugins/$d"/*.so "$a/usr/plugins/$d/"
+          done
+          ./linuxdeploy-x86_64.AppImage --appdir "$a" --output appimage \
+            $(for f in "$a"/usr/plugins/wayland-*/*.so; do echo --deploy-deps-only "$f"; done)
       - name: The AppImage starts
         env:
           APPIMAGE_EXTRACT_AND_RUN: "1"

@@ -2,6 +2,35 @@
 
 All notable changes to S90ES Architect. Versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+- Editor: **new organisation by areas.** On the left the parameters are grouped by what you want to do (Quick Edit, Oscillators / Layers and split, Filter and EQ, Envelopes, Velocity, Key tracking, Modulation, Controllers, Effects, Arpeggiator; Parts and Mixer for performances and multis, Zones for the master, Key for the drum kit) instead of by instrument page. Each box says which instrument page it comes from. The view by page is gone; an instrument page asked for from the panel or the search opens in the area that holds it.
+- Editor: **All Elements / All parts / All zones / Keys in use**: a table with one row per Element, part, zone or key and the area's parameters in columns, with sliders you can drag, envelope and scaling thumbnails that open under the row, lists with their pictures. The first columns stay in place while the table scrolls. The choice is remembered for each editor.
+- Editor: the five editors are real tabs; the command bar fits on one line at 1080p (Library menu, shorter labels, larger undo, redo and snapshot icons); the mode notice and its button stay under the commands even without a sound; Read with the instrument in another mode offers to switch mode (or to choose a kit).
+- Mixer: the strips adapt to the width, so the 16 parts of a multi fit; pan and sends are knobs (drag vertically, double-click to type); PLG parts are in a separate group; the channel is shown only when it differs from the part; the category is above the voice name; the voice button uses the waveform icon everywhere.
+- Log: messages in plain words with readable date and time; technical details and the Log menu entry only in developer mode.
+- Librarian: Duplicates leaves out the instrument's empty positions ("Init Voice", "Init Multi"…).
+- MIDI: before a Store, effect parameters are written as the instrument keeps them: values the chosen type does not use go to 0, values out of range to the nearest limit. A sound from the Catalogue with such values was stored correctly but reported as "written, but the data read back differ".
+- MIDI: after a Store, the instrument is set to the position just written (when it is in that mode), as after a Store on the panel; the display had gone to PRE1 001.
+- Librarian and Catalogue: the rename button is a drawn pencil instead of the ✎ character, which was hard to recognise.
+- Editor: the wave list has narrower tiles, so more waves fit on screen.
+- Editor: in Performance and Multi, the Amp and Filter envelope offsets of each part (Attack, Decay, Sustain, Release) have a graph you can drag. It is relative to the voice: the dashed shape is "no offset", the solid one shows what gets longer, shorter, higher or lower.
+- MIDI Player: with MIDI Clock on, a song whose last notes end exactly on a clock beat no longer freezes the app at the end with those notes left on.
+- MIDI: **writes to the user memory now survive switching the instrument off.** Until now a Store (from the editors, the librarian banks or the full memory) reached only the instrument's working memory and was lost at power off. Writes now go between the Yamaha bulk control messages 10 00 00 and 11 00 00, then wait about 2.4 s while the instrument saves; a bank or full-memory transfer saves once at the end. Verified with test F5 on a real S90 ES.
+- Linux: the AppImage no longer fails to start on Wayland ("Failed to create RHI"). It starts on X11 through XWayland unless `QT_QPA_PLATFORM` says otherwise, and now carries the Wayland graphics plugins for those who choose Wayland.
+- MIDI: notes from an external keyboard on the auxiliary input reach the instrument (and MIDI Thru) straight from the MIDI thread, no longer delayed while the app is busy re-reading the instrument.
+- Editor: the mouse wheel moves a slider one step per notch (ten with Shift or Ctrl), once the pointer rests on it for a moment; while the pointer moves the wheel still scrolls the page. Touch and pen are unchanged.
+- Editor: Elements (and performance parts) are switched on and off from their buttons: the light, a right click or a long press. An Element that is off has its number struck through.
+- Editor: the wave list stays open after a click, like the panel's sound grid, to try waves while playing; a double click chooses and closes.
+- Editor: Store proposes the position the sound was read from (instrument or library) or the last one it was stored to.
+- Editor: filter parameters that the chosen type does not use are switched off, with the reason (HPF only with LPF12/LPF6, Distance only with the dual types and LPF12+BPF6, no resonance with LPF6 or thru). With BPFw the resonance is shown as Width, and the graph draws a band that widens with it. The extra HPF is now drawn on the graph with LPF12 and LPF6. "Dist" is now "Distance".
+- MIDI: after the instrument is switched off and on again (USB ports disappear and come back) the app reconnects by itself, when automatic reconnection is on.
+- MIDI: a send to the edit buffer that arrives while another transfer is running waits for its turn instead of failing; if several arrive, only the last one is sent.
+- Instrument tests: F5 no longer stops when the instrument is switched off as it asks; it waits up to a minute for the instrument to come back online; its second phase writes even if the connection is briefly unstable after power on, says so if the write was refused, and the editors do not ask about the edit buffer while tests run.
+- Editor and panel: values centred on zero (PEG/FEG levels, sensitivities, offsets, tuning, pitch bend) show a "+" when above zero, as on the instrument's display.
+- Librarian: a double click opens the patch in its editor; renaming is done with the pencil next to the name (touch-friendly) or F2.
+- Developer tests: F5 checks whether a stored voice is kept after switching the instrument off, as today and between the bulk control messages 10 00 00 / 11 00 00.
+
 ## 1.0.0-rc.2 — 20 December 2026
 
 - Panel: the labels of the rear connectors (FOOT CONTROLLER, FOOT SWITCH, BREATH, MIDI, USB) along the back edge, as printed on the instrument.

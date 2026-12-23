@@ -9,6 +9,7 @@ import QtQuick.Layouts
 // Con le spiegazioni (OptionHelp) ogni casella ha una seconda riga e un disegnino, le categorie il nome
 // esteso, e la striscia in basso spiega la voce sotto il puntatore. Con `previewable` il pulsante ▶
 // fa sentire la voce senza sceglierla; chiudendo senza scegliere si torna a quella di prima.
+// Con `stayOpen` (onde) un clic sceglie senza chiudere.
 Popup {
     id: picker
     modal: true
@@ -33,6 +34,10 @@ Popup {
     property int hovered: -1
     property int previewed: -1
     property bool chose: false
+    // Scelta che resta aperta (onde, segnalazione di un utente 21/12/2026), come la griglia dei suoni:
+    // un clic sceglie e la schermata resta aperta per provarne altre suonando; il doppio clic o Invio
+    // scelgono e chiudono; Esc, Chiudi o un clic fuori chiudono e tengono l'ultima scelta.
+    property bool stayOpen: false
     signal chosen(int index)
     signal previewRequested(int index)
     signal reverted(int index)
@@ -48,6 +53,10 @@ Popup {
     }
     onClosed: if (!chose && previewed >= 0 && previewed !== current) reverted(current)
     function choose(i) { chose = true; chosen(i); close() }
+    function pick(i) {
+        if (!stayOpen) { choose(i); return }
+        chose = true; current = i; previewed = -1; chosen(i)
+    }
 
     function split(l) {
         // "Gruppo|Categoria|Nome" (wave dei Drum Kit): conta la categoria, non il gruppo
@@ -175,8 +184,11 @@ Popup {
             Layout.fillWidth: true; Layout.fillHeight: true; Layout.margins: 12
             clip: true
             boundsBehavior: Flickable.StopAtBounds
-            cellWidth: width / Math.max(1, Math.floor(width / (picker.described ? 260 : 190)))
-            cellHeight: picker.described ? (appSettings.touchMode ? 64 : 56) : 44
+            // Onde: nome corto e una riga breve (stereo, canale…), riquadri più stretti per vederne di più
+            // (prova del 23/12/2026: con 260 px a 1080p restava molto spazio vuoto)
+            readonly property bool waves: picker.helpKey === "WaveList"
+            cellWidth: width / Math.max(1, Math.floor(width / (picker.described ? (waves ? 175 : 260) : 190)))
+            cellHeight: picker.described ? (appSettings.touchMode ? 64 : (waves ? 48 : 56)) : 44
             model: picker.shown
             ScrollBar.vertical: ScrollBar { }
             delegate: Item {
@@ -190,7 +202,7 @@ Popup {
                 Accessible.role: Accessible.Button
                 Accessible.name: picker.labels[cell.modelData].split("|").slice(-1)[0] + (cell.cur ? " " + qsTr("(current)") : "")
                 Accessible.description: cell.second
-                Accessible.onPressAction: picker.choose(cell.modelData)
+                Accessible.onPressAction: picker.pick(cell.modelData)
                 Rectangle {
                     anchors.fill: parent; anchors.margins: 2
                     radius: 5
@@ -198,7 +210,8 @@ Popup {
                     border.color: cell.modelData === picker.previewed ? Theme.warn : cell.cur ? Theme.accent : Theme.border
                     MouseArea {
                         id: ma; anchors.fill: parent; hoverEnabled: true
-                        onClicked: picker.choose(cell.modelData)
+                        onClicked: picker.pick(cell.modelData)
+                        onDoubleClicked: picker.choose(cell.modelData)
                         onContainsMouseChanged: if (containsMouse) picker.hovered = cell.modelData
                     }
                     RowLayout {
@@ -243,7 +256,7 @@ Popup {
         // Striscia della spiegazione: la voce sotto il puntatore, altrimenti quella scelta
         Rectangle {
             id: stripBox
-            visible: picker.described || picker.previewable
+            visible: picker.described || picker.previewable || picker.stayOpen
             Layout.fillWidth: true; Layout.preferredHeight: strip.implicitHeight + 16
             color: Theme.surface; border.color: Theme.border
             readonly property int idx: picker.hovered >= 0 ? picker.hovered : picker.current
@@ -274,7 +287,8 @@ Popup {
                         var g = picker.groupInfo(picker.catOf(picker.labels[s.idx] || "")).text || ""
                         if (t === "" && g !== "") t = g
                         if (s.inf.uncertain) t += (t !== "" ? " " : "") + qsTr("(Read from the name: to check.)")
-                        if (picker.previewable) t += (t !== "" ? "  " : "") + (picker.previewHint !== "" ? picker.previewHint : qsTr("▶ plays the choice without closing; closing without choosing goes back to the previous one."))
+                        if (picker.stayOpen) t += (t !== "" ? "  " : "") + qsTr("A click chooses and keeps the list open, to try more while playing; a double click chooses and closes.")
+                        else if (picker.previewable) t += (t !== "" ? "  " : "") + (picker.previewHint !== "" ? picker.previewHint : qsTr("▶ plays the choice without closing; closing without choosing goes back to the previous one."))
                         return t
                     }
                     color: Theme.textSoft; font.pixelSize: 12

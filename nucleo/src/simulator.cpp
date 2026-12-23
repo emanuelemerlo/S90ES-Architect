@@ -34,8 +34,9 @@ Simulator::Simulator() {
     }
 }
 
-std::vector<std::string> Simulator::input_ports() { return {kPortName}; }
-std::vector<std::string> Simulator::output_ports() { return {kPortName}; }
+// Scollegato (cavo USB tolto, strumento spento): le porte spariscono dall'elenco, come su Windows
+std::vector<std::string> Simulator::input_ports() { return unplugged ? std::vector<std::string>{} : std::vector<std::string>{kPortName}; }
+std::vector<std::string> Simulator::output_ports() { return unplugged ? std::vector<std::string>{} : std::vector<std::string>{kPortName}; }
 
 Message Simulator::open(const std::string& in, const std::string& out) {
     if (unplugged || in != kPortName || out != kPortName) return msg("midi.port_unavailable", in.empty() ? out : in);

@@ -60,6 +60,13 @@ int main(int argc, char* argv[]) {
     QCoreApplication::setApplicationName(QStringLiteral("S90ES Architect"));
     // Dimensione dell'interfaccia (Impostazioni › Dimensione): va decisa prima di creare l'applicazione
     const auto& scale = ui_scale::prepare();
+#if defined(Q_OS_LINUX)
+    // AppImage su Wayland (21/12/2026, Plasma 6): senza scelta dell'utente si parte su X11 (XWayland), che
+    // funziona ovunque; con QT_QPA_PLATFORM=wayland si usa Wayland, con i plugin che l'AppImage ora contiene
+    if (qEnvironmentVariableIsSet("APPIMAGE") && !qEnvironmentVariableIsSet("QT_QPA_PLATFORM")
+        && qEnvironmentVariableIsSet("WAYLAND_DISPLAY") && qEnvironmentVariableIsSet("DISPLAY"))
+        qputenv("QT_QPA_PLATFORM", "xcb");
+#endif
     QGuiApplication app(argc, argv);
     {   // Collegamenti nei testi Markdown (note di rilascio, licenza): il colore d'accento, leggibile sullo scuro
         QPalette pal = QGuiApplication::palette();

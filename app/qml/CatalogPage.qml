@@ -220,7 +220,7 @@ Item {
                         Row {
                             anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                             visible: cma.containsMouse || renB.hovered || delB.hovered
-                            ToolButton { id: renB; text: "✎"; Accessible.name: qsTr("Rename"); onClicked: collName.openFor(cd.index); ToolTip.visible: hovered; ToolTip.text: qsTr("Rename") }
+                            ToolButton { id: renB; icon.source: "qrc:/qt/qml/S90ES/resources/icons/" + (Theme.darkIcons ? "scuro/" : "") + "matita.svg"; icon.color: "transparent"; Accessible.name: qsTr("Rename"); onClicked: collName.openFor(cd.index); ToolTip.visible: hovered; ToolTip.text: qsTr("Rename") }
                             ToolButton { id: delB; text: "✕"; Accessible.name: qsTr("Delete"); onClicked: { collDelete.index = cd.index; collDelete.name = cd.modelData.name; collDelete.open() }
                                          ToolTip.visible: hovered; ToolTip.text: qsTr("Delete the collection (the sounds stay in the catalogue)") }
                         }

@@ -44,7 +44,8 @@ Per lo strumento il nome del file sta in **8 caratteri** (lettere, cifre, `-` o 
 
 | Per | Fai così |
 | --- | --- |
-| Rinominare | **Doppio clic** sulla riga. |
+| Rinominare | La **matita ✎** accanto al nome (compare sulla riga scelta o sotto il puntatore; in modalità tocco sempre), oppure ++f2++. |
+| Aprire nell'editor | **Doppio clic** sulla riga, o **Apri nell'editor**. |
 | Ascoltare | ++enter++ sulla riga scelta, o **Ascolta**: il suono va nell'edit buffer (niente in memoria) e l'app suona una breve frase adatta alla categoria; **Interrompi** la ferma. Se lo strumento è in un altro modo, prima viene scelto il primo programma del tipo giusto (per esempio PRE1 001 per una voce). |
 | Cercare | Il campo in alto (++ctrl+f++): nome, categoria o commento, in **tutti i banchi di tutte le librerie aperte**. ++enter++ o doppio clic porta alla posizione. |
 | Scegliere più posizioni | ++ctrl++ + clic, ++shift++ + clic, **Seleziona tutto** (++ctrl+a++), **Inverti**; **Deseleziona tutto** (++esc++) lascia solo la posizione corrente. |
@@ -67,7 +68,7 @@ Una performance usa fino a 4 voci, un multi fino a 16, e un master richiama una 
 
 ### Duplicati
 
-**Duplicati…** trova le posizioni con lo stesso tipo e gli stessi dati. Il commento non conta; il nome conta, salvo l'opzione **Il nome non conta**. Per ogni gruppo spunti le copie da svuotare; la prima non spuntata resta, e le parti che usavano le altre puntano a lei. Si può annullare.
+**Duplicati…** trova le posizioni con lo stesso tipo e gli stessi dati. Il commento non conta; il nome conta, salvo l'opzione **Il nome non conta**. Le posizioni vuote dello strumento (con il nome «Init…», come «Init Voice» o «Init Multi») restano fuori. Per ogni gruppo spunti le copie da svuotare; la prima non spuntata resta, e le parti che usavano le altre puntano a lei. Si può annullare.
 
 ### Controllare prima di trasmettere
 

@@ -174,7 +174,9 @@ std::string display(const Param& p, int value) {
     for (const auto& v : table(p.table))
         if (v.code == value) return v.label;
     if (p.control == Control::Switch) return value ? "on" : "off";
-    return std::to_string(value + p.display_offset);
+    // Con lo zero al centro il «+» dice anche lo scostamento dallo zero, come sul display dello strumento
+    const int shown = value + p.display_offset;
+    return (p.display_offset < 0 && shown > 0 ? "+" : "") + std::to_string(shown);
 }
 
 // ---- Effetti ----
@@ -205,6 +207,30 @@ const EffectParam* effect_param(int type_code, int index, bool insertion) {
         if (e.index == index && (insertion || !e.insertion_only)) return &e;
     }
     return nullptr;
+}
+
+int conform_effects(Patch& patch) {
+    int changed = 0;
+    for (const auto& prm : all()) {
+        if (patch_kind(prm.area) != patch.kind()) continue;
+        const auto slot = effect_slot(prm);
+        if (!slot) continue;
+        auto insts = prm.per_instance ? instances(prm.area) : std::vector<int>{0};
+        for (int i : insts) {
+            const auto o = offset(prm, i);
+            if (!o || *o + prm.size > patch.data().size()) continue;
+            const int code = get(patch, *slot->type, i);
+            if (!effect_type(code)) continue;
+            const int v = get(patch, prm, i);
+            const auto* e = effect_param(code, slot->index, slot->insertion);
+            const int want = e ? std::clamp(v, e->min, e->max) : 0;
+            if (want != v) {
+                set(patch, prm, i, want);
+                ++changed;
+            }
+        }
+    }
+    return changed;
 }
 
 std::string effect_display(const EffectParam& e, int value) {

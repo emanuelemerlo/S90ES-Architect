@@ -12,6 +12,7 @@
 #include <QStringList>
 #include <QTimer>
 #include <QVariantList>
+#include <map>
 #include <optional>
 #include <set>
 #include <vector>
@@ -51,6 +52,8 @@ class PatchEditorController : public QObject {
     Q_PROPERTY(QStringList storeBanks READ storeBanks CONSTANT)
     Q_PROPERTY(QVariantList storeSizes READ storeSizes CONSTANT)
     Q_PROPERTY(int revision READ revision NOTIFY voiceChanged)
+    // Vista «tutti gli Element» nelle aree (prova): ricordata per tipo di editor
+    Q_PROPERTY(bool tableView READ tableView WRITE setTableView NOTIFY tableViewChanged)
     // Punto di modifica condiviso da editor e pannello (EDIT sullo strumento)
     Q_PROPERTY(QString page READ page WRITE setPage NOTIFY focusChanged)
     Q_PROPERTY(int instanceIndex READ instanceIndex WRITE setInstanceIndex NOTIFY focusChanged)
@@ -97,6 +100,13 @@ public:
     QString mode() const;
     QVariantList pages() const;
     mutable QVariantList pagesCache_;
+    // Gruppi già calcolati per pagina e istanza (22/12/2026): le viste per obiettivo e il pannello
+    // chiedono più volte le stesse pagine a ogni cambio; nella build Debug di Windows ricalcolarle
+    // bloccava l'interfaccia. Valgono finché non cambiano i byte della patch (o il confronto, i nomi
+    // dei preset, la lingua).
+    mutable std::map<QString, QVariantList> groupsCache_;
+    mutable s90es::Bytes groupsCacheData_;
+    mutable QString groupsCacheKey_;
     QStringList instanceLabels() const;
     int firstNote() const { return kind_ == Kind::Drum ? 24 : -1; }
     QVariantList instanceSwitches() const;
@@ -106,10 +116,19 @@ public:
     s90es::PatchKind patchKind() const;
 
     QString page() const { return page_; }
+    bool tableView() const;
+    void setTableView(bool on);
     void setPage(const QString& key);
     int instanceIndex() const { return instance_; }
     void setInstanceIndex(int index);
     bool instancePage() const;
+    // Viste per obiettivo (prova del 22/12/2026): gruppi già esistenti di più pagine, riuniti per quello che
+    // si vuole ottenere. Chiave "goal:…" usabile come pagina; vuota per i tipi senza viste.
+    Q_INVOKABLE QVariantList goals() const;
+    // «La mia scheda»: parametri scelti dall'utente, per tipo di patch, salvati nelle impostazioni
+    Q_INVOKABLE bool inCustom(const QString& id) const { return customIds().contains(id); }
+    Q_INVOKABLE void addCustom(const QStringList& ids);
+    Q_INVOKABLE void removeCustom(const QStringList& ids);
     QString selected() const { return selected_; }
     void setSelected(const QString& id);
     // Per il display del pannello: modo, pagina, istanza, parametro scelto e valore, titoli F1-F6
@@ -130,6 +149,8 @@ public:
 
     // "index" è la posizione in instanceLabels (per le Part della Performance: 1-4, PLG1-3).
     Q_INVOKABLE void setValue(const QString& id, int index, int value);
+    // Accende o spegne l'istanza (Element, parte della Performance) dal suo pulsante
+    Q_INVOKABLE void toggleInstanceSwitch(int index);
     // Valore cambiato suonando, come i tasti del pannello fuori da EDIT (SF1-SF5: tipo di arpeggio): va
     // nell'edit buffer dello strumento se è collegato, anche senza Live, e non conta come modifica (cambia
     // anche l'originale), così scegliere un altro programma rilegge ancora l'editor. Solo parametri Common.
@@ -155,6 +176,9 @@ public:
     void awaitFromInstrument();                   // la prossima rilettura del controller MIDI entra qui
     Q_INVOKABLE void send();                      // invia tutto all'edit buffer
     Q_INVOKABLE void store(int bank, int number, bool force);  // bank: indice in storeBanks
+    // Posizione proposta dallo Store: dove la patch è stata letta (strumento, libreria) o l'ultimo Store.
+    // [indice in storeBanks, numero] oppure vuota se non nota
+    Q_INVOKABLE QVariantList storeHome() const;
     Q_INVOKABLE bool libraryHasMine(int index) const;  // la posizione del Librarian contiene il tipo di questo editor
     Q_INVOKABLE void editLibrarySlot(int index);
     Q_INVOKABLE bool catalogHasMine(int row) const;
@@ -255,6 +279,7 @@ public:
     Q_INVOKABLE void allAudible();            // toglie tutti gli M e gli S
 
 signals:
+    void tableViewChanged();
     void voiceChanged();
     void liveChanged();
     void message(const QString& text);
@@ -274,6 +299,8 @@ private:
     QString text(Text t) const;
     std::vector<QVariantMap> pageParams(const QString& page) const;  // parametri della pagina, in ordine
     QString page_ = QStringLiteral("general");
+    QStringList customIds() const;
+    void setCustomIds(const QStringList& ids);
     int instance_ = 0;
     QString selected_;
     void edited(const s90es::Bytes& before, const QString& key);
@@ -302,6 +329,7 @@ private:
     bool confirmed_ = false, comparing_ = false, live_ = true;
     int revision_ = 0;
     int libSlot_ = -1, libBank_ = 0;
+    int homeMemory_ = -1, homeNumber_ = -1;  // posizione in memoria da cui viene la patch (o ultimo Store)
     QString lastId_;
     qint64 lastTime_ = 0;
     // Appunti degli editor

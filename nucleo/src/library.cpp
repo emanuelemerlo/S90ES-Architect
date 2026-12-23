@@ -398,6 +398,9 @@ std::vector<std::vector<SlotRef>> TotalLibrary::duplicates(const std::vector<Slo
     for (const auto& s : refs) {
         auto v = slot(s);
         if (!v.patch) continue;
+        // Posizioni vuote come le lascia lo strumento («Init Voice», «Init Multi»…): non sono doppioni da
+        // eliminare, sono posti liberi (23/12/2026: 31 «Init Multi» proposti come duplicati)
+        if (v.patch->name().rfind("Init", 0) == 0) continue;
         Bytes d = v.patch->data();
         if (ignore_name)
             for (std::size_t k = 0; k < 10 && k < d.size(); ++k) d[k] = ' ';
@@ -539,7 +542,16 @@ int Transfer::errors() const {
 
 bool Transfer::step(midi::Clock now) {
     if (waiting_) return false;
-    if (cancelled_ || results_.size() >= items_.size()) return true;
+    if (cancelled_ || results_.size() >= items_.size()) {
+        // Fine delle scritture: Bulk 11 00 00 e l'attesa, una volta sola per tutto il trasferimento
+        if (writing_) {
+            writing_ = false;
+            waiting_ = true;
+            svc_.end_write([this](const Message&) { waiting_ = false; }, now);
+            return false;
+        }
+        return true;
+    }
     const auto& it = items_[results_.size()];
     const auto* b = bank_info(it.where.bank);
     if (!b) {
@@ -549,6 +561,7 @@ bool Transfer::step(midi::Clock now) {
     Message e;
     waiting_ = true;
     if (it.write) {
+        if (!writing_) { svc_.begin_write(); writing_ = true; }
         e = svc_.store(*it.write, b->memory, std::uint8_t(it.where.index), force_, [this, w = it.where](const Message& err) {
             results_.push_back({w, std::nullopt, err});
             waiting_ = false;

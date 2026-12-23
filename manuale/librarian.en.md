@@ -44,7 +44,8 @@ For the instrument the file name must fit in **8 characters** (letters, digits, 
 
 | To | Do this |
 | --- | --- |
-| Rename | **Double-click** the row. |
+| Rename | The **pencil ✎** next to the name (it shows on the selected row or under the pointer; always in touch mode), or ++f2++. |
+| Open in the editor | **Double-click** the row, or **Open in the editor**. |
 | Listen | ++enter++ on the chosen row, or **Listen**: the sound goes to the edit buffer (nothing into memory) and the app plays a short phrase suited to the category; **Stop** ends it. If the instrument is in another mode, the first program of the right type is chosen first (for example PRE1 001 for a voice). |
 | Search | The field at the top (++ctrl+f++): name, category or comment, in **every bank of every open library**. ++enter++ or a double click takes you to the position. |
 | Choose several positions | ++ctrl++ + click, ++shift++ + click, **Select all** (++ctrl+a++), **Invert**; **Deselect all** (++esc++) keeps only the current position. |
@@ -67,7 +68,7 @@ A performance uses up to 4 voices, a multi up to 16, and a master recalls a voic
 
 ### Duplicates
 
-**Duplicates…** finds positions with the same type and the same data. The comment does not count; the name does, unless you tick **The name does not count**. For each group you tick the copies to empty; the first unticked one stays, and the parts that used the others point to it. It can be undone.
+**Duplicates…** finds positions with the same type and the same data. The comment does not count; the name does, unless you tick **The name does not count**. The instrument's empty positions (named «Init…», such as «Init Voice» or «Init Multi») are left out. For each group you tick the copies to empty; the first unticked one stays, and the parts that used the others point to it. It can be undone.
 
 ### Checking before transmitting
 

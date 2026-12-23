@@ -190,6 +190,7 @@ private:
     std::vector<Item> items_;
     std::vector<Result> results_;
     bool force_, waiting_ = false, cancelled_ = false;
+    bool writing_ = false;   // cornice di scrittura aperta (Bulk 10 00 00 … 11 00 00)
 };
 
 // ---- File dello strumento (.S7A, .S7V, .S7E) come libreria ----------------------------------

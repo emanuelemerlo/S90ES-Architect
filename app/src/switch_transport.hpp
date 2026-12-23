@@ -50,6 +50,23 @@ public:
         if (played_.size() < 4096) played_.emplace_back(m.begin(), m.end());
         return true;
     }
+    // Dal thread della tastiera esterna (porta ausiliaria): come sendFromPlayer, ma in una coda a parte,
+    // perché queste note non sono del brano.
+    bool sendDirect(s90es::ByteView m) {
+        {
+            std::lock_guard lock(io_);
+            if (!active_ || !active_->send(m).empty()) return false;
+        }
+        std::lock_guard lock(playedMutex_);
+        if (direct_.size() < 4096) direct_.emplace_back(m.begin(), m.end());
+        return true;
+    }
+    std::vector<s90es::Bytes> takeDirect() {
+        std::lock_guard lock(playedMutex_);
+        std::vector<s90es::Bytes> out;
+        out.swap(direct_);
+        return out;
+    }
     std::vector<s90es::Bytes> takePlayed() {
         std::lock_guard lock(playedMutex_);
         std::vector<s90es::Bytes> out;
@@ -67,5 +84,5 @@ private:
     s90es::midi::Simulator sim_;
     s90es::midi::Transport* active_ = nullptr;
     std::mutex io_, playedMutex_;
-    std::vector<s90es::Bytes> played_;
+    std::vector<s90es::Bytes> played_, direct_;
 };

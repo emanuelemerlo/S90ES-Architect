@@ -1436,6 +1436,10 @@
     }
   },
   "_labels": {
+    "43xx0A": {
+      "it": "Distanza",
+      "en": "Distance"
+    },
     "44xx40": {
       "it": "Forma",
       "en": "Wave shape"

@@ -386,7 +386,9 @@ std::vector<Player::Out> Player::advance(double song_ms) {
     const std::uint32_t clock_step = std::max(1, song_.division / 24);
     while (true) {
         const double ev_ms = next_ < song_.events.size() ? song_.event_ms[next_] : 1e300;
-        const double ck_ms = clock_ ? song_.tick_to_ms(next_clock_) : 1e300;
+        // Nessun clock alla fine del brano o dopo: alla stessa posizione degli ultimi eventi li bloccava
+        // (le ultime note restavano accese e il player non finiva mai, "Cleansing" 23/12/2026)
+        const double ck_ms = clock_ && next_clock_ < song_.length_ticks ? song_.tick_to_ms(next_clock_) : 1e300;
         const bool take_clock = ck_ms <= ev_ms;
         const double at = take_clock ? ck_ms : ev_ms;
         const bool final_event = !take_clock && at == limit && limit == song_.length_ms();

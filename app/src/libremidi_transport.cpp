@@ -92,8 +92,35 @@ std::uint64_t LibremidiTransport::takeDroppedMessages() {
 
 // ---- Porte ausiliarie ----
 
-LibremidiAux::LibremidiAux() = default;
-LibremidiAux::~LibremidiAux() { close(); }
+LibremidiAux::LibremidiAux() : forwarder_([this] { forwardLoop(); }) {}
+
+LibremidiAux::~LibremidiAux() {
+    close();
+    {
+        std::lock_guard lock(fwdMutex_);
+        stop_ = true;
+    }
+    fwdCv_.notify_all();
+    forwarder_.join();
+}
+
+void LibremidiAux::forwardLoop() {
+    std::vector<Bytes> batch;
+    for (;;) {
+        {
+            std::unique_lock lock(fwdMutex_);
+            fwdCv_.wait(lock, [this] { return stop_ || !fwd_.empty(); });
+            if (stop_) return;
+            batch.swap(fwd_);
+        }
+        for (const auto& m : batch) {
+            const s90es::ByteView v(m.data(), m.size());
+            if (directThru) send(v);
+            if (direct) direct(v);
+        }
+        batch.clear();
+    }
+}
 
 Message LibremidiAux::openIn(const std::string& name) {
     if (in_) in_->close_port();
@@ -110,6 +137,15 @@ Message LibremidiAux::openIn(const std::string& name) {
     if (!ip) return msg("midi.port_unavailable", name);
     libremidi::input_configuration conf;
     conf.on_message = [this](const libremidi::message& m) {
+        if (m.bytes.empty()) return;
+        // Qui solo copie in memoria: gli invii li fa forwardLoop
+        if (directThru || direct) {
+            {
+                std::lock_guard lock(fwdMutex_);
+                if (fwd_.size() < 4096) fwd_.emplace_back(m.bytes.begin(), m.bytes.end());
+            }
+            fwdCv_.notify_one();
+        }
         std::lock_guard lock(mutex_);
         if (queue_.size() < 4096) queue_.emplace_back(m.bytes.begin(), m.bytes.end());
     };
@@ -125,6 +161,7 @@ Message LibremidiAux::openIn(const std::string& name) {
 }
 
 Message LibremidiAux::openOut(const std::string& name) {
+    std::lock_guard lock(outMutex_);
     if (out_) out_->close_port();
     out_.reset();
     if (name.empty()) return {};
@@ -147,6 +184,7 @@ void LibremidiAux::close() {
 }
 
 Message LibremidiAux::send(s90es::ByteView m) {
+    std::lock_guard lock(outMutex_);
     if (!out_) return msg("midi.offline");
     if (auto e = out_->send_message(m.data(), m.size()); e != stdx::error{}) return msg("midi.port_unavailable", "AUX OUT");
     return {};

@@ -192,6 +192,12 @@ ProbeController::ProbeController(MidiController* midi, QObject* parent) : QObjec
         }
     });
     connect(midi_, &MidiController::stateChanged, this, [this] {
+        // Durante lo spegnimento chiesto da F5 la disconnessione è attesa (con l'USB la porta sparisce):
+        // si aspetta che torni (23/12/2026: il test si fermava appena lo strumento si spegneva)
+        if (running_ && !midi_->online() && powerOff_) {
+            mark(QStringLiteral("instrument disconnected (expected: power cycle)"));
+            return;
+        }
         if (running_ && !midi_->online()) {
             out(QStringLiteral("\n**The instrument was disconnected.**"));
             finish(true, tr("The instrument was disconnected."));
@@ -254,6 +260,7 @@ void ProbeController::buildPlan() {
     add("F2", 'F', tr("Store on a test position"), tr("write, verification and restore of one USER2 position"), 2, true, true, &ProbeController::f2);
     add("F3", 'F', tr("Send to the edit buffer"), tr("the edit buffer sent by the app is read back the same (Send, audition, A/B)"), 1, true, false, &ProbeController::f3);
     add("F4", 'F', tr("Sound into a Multi part"), tr("EDIT PART SELECT and the voice edit buffer: a catalogue sound tried on a part while a song plays, without storing"), 2, true, true, &ProbeController::f4);
+    add("F5", 'F', tr("Store kept after power off"), tr("a voice stored by the app survives switching the instrument off; then the same between the 10 00 00 and 11 00 00 messages"), 6, true, true, &ProbeController::f5);
     add("H1", 'H', tr("Instrument settings (System)"), tr("reading the UTILITY settings"), 1, false, true, &ProbeController::h1);
     add("H2", 'H', tr("Change of a setting"), tr("System Parameter Change, read back and put back"), 1, true, true, &ProbeController::h2);
     add("N1", 'N', tr("Program chosen in the app"), tr("the app aligns with one reading, in the expected time"), 1, false, false, &ProbeController::n1);
@@ -330,6 +337,7 @@ QString ProbeController::start(const QStringList& ids, bool writes) {
     originalMode_.clear();
     cancelled_ = false;
     running_ = true;
+    midi_->setTestsRunning(true);
     total_ = int(queue_.size()) + 2;
     done_ = 0;
     started_ = QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd HH:mm:ss"));
@@ -474,6 +482,8 @@ void ProbeController::finish(bool cancelled, const QString& why) {
     timeout_.stop();
     pending_.reset();
     running_ = false;
+    powerOff_ = false;
+    midi_->setTestsRunning(false);
     prompt_.clear();
     askDone_ = nullptr;
     listenDone_ = nullptr;
@@ -1371,6 +1381,125 @@ void ProbeController::f2(Next done) {
                        err2->isEmpty() ? QStringLiteral("ok") : *err2, back ? QStringLiteral(", position same as the original") : QStringLiteral(", **position different from the original**: see data/")));
             done();
         });
+    });
+}
+
+// F5 (21/12/2026): una voce memorizzata dall'app resta dopo lo spegnimento? Segnalazione di un utente:
+// la voce memorizzata spariva riaccendendo lo strumento, anche trasmettendo il banco intero. Il Data List
+// non dice quando lo strumento scrive nella memoria permanente (Flash ROM). Ipotesi da osservare: dopo i
+// dati serve un Bulk vuoto all'indirizzo 11 00 00, non documentato, seguito da un'attesa di qualche
+// secondo. Prima fase: Store come oggi, spegnere e riaccendere, rileggere. Seconda fase (solo se la voce
+// è sparita): Store, poi 11 00 00, spegnere e riaccendere, rileggere. Alla fine la posizione torna com'era.
+void ProbeController::f5(Next done) {
+    auto pos = std::make_shared<int>(127);
+    auto orig = std::make_shared<Dump>(), after1 = std::make_shared<Dump>(), after2 = std::make_shared<Dump>();
+    auto err = std::make_shared<QString>();
+    auto skipped = std::make_shared<bool>(false);
+    auto shown = std::make_shared<QString>();
+    auto kept1 = std::make_shared<int>(-1), kept2 = std::make_shared<int>(-1);  // -1 non provato, 0 no, 1 sì
+    auto test = std::make_shared<std::optional<s90es::Patch>>();
+    auto store = [this, pos, err](const s90es::Patch& p, Next next) {
+        // forzato: dopo una riaccensione la connessione può risultare instabile per poco e lo Store veniva
+        // rifiutato senza che il test se ne accorgesse (23/12/2026: fase 2 con 10 00 00 e 11 00 00 di fila)
+        auto e = midi_->service().store(p, 0x09, std::uint8_t(*pos), true, [err, next](const s90es::Message& m) { if (!m.empty()) *err = q(m.key); next(); }, midi_->now());
+        if (!e.empty()) { *err = q(e.key); next(); }
+    };
+    // Come la «Multiple Bulk Control» dei file di definizione dei Voice/Multi Part Editor Yamaha:
+    // 10 00 00 prima dei dati, 11 00 00 dopo, poi WaitTime=2350 ms
+    auto open = [this] {
+        mark(QStringLiteral("Bulk 10 00 00 (empty)"));
+        send(s90es::make_bulk_dump(device(), {0x10, 0x00, 0x00}, {}));
+    };
+    auto commit = [this](Next n) {
+        mark(QStringLiteral("Bulk 11 00 00 (empty)"));
+        send(s90es::make_bulk_dump(device(), {0x11, 0x00, 0x00}, {}));
+        wait(3000, n);
+    };
+    auto powerCycle = [this](Next n) {
+        powerOff_ = true;
+        ask(tr("Switch the instrument OFF, wait 10 seconds, switch it ON again and wait for the usual screen. When the app shows it online again, press Continue."),
+            {tr("Continue")}, [this, n](int, QString) {
+                // Se non è ancora in linea si aspetta fino a 60 s che la connessione torni da sola
+                auto tries = std::make_shared<int>(0);
+                auto check = std::make_shared<std::function<void()>>();
+                *check = [this, n, tries, check] {
+                    if (!running_) return;
+                    if (midi_->online() || ++*tries > 120) {
+                        powerOff_ = false;
+                        if (!midi_->online()) { out(QStringLiteral("\n**The instrument did not come back online.**")); finish(true, tr("The instrument did not come back online.")); return; }
+                        mark(QStringLiteral("instrument back online"));
+                        wait(1500, n);   // il tempo di finire l'avvio
+                        return;
+                    }
+                    wait(500, *check);
+                };
+                (*check)();
+            });
+    };
+    auto readBack = [this, pos](std::shared_ptr<Dump> into, Next n) {
+        dump(PatchKind::NormalVoice, 0x09, std::uint8_t(*pos), 6000, [into, n](const Dump& d) { *into = d; n(); });
+    };
+    auto isTest = [](const Dump& d) { return d.patch && QString::fromStdString(d.patch->name()).trimmed() == QStringLiteral("F5 KEPT"); };
+    seq({
+        [this, pos, skipped](Next n) {
+            ask(tr("F5 WRITES into the user memory, on one test position of USER2, and asks you to switch the instrument off and on (once or twice). At the end the position is put back. Which position (1-128)?"),
+                {tr("Write and test"), tr("Skip")},
+                [pos, skipped, n](int c, QString t) { *skipped = c != 0; if (!t.isEmpty()) *pos = std::clamp(t.toInt(), 1, 128) - 1; n(); }, QStringLiteral("128"), true);
+        },
+        [this, pos, orig, skipped](Next n) { if (*skipped) { n(); return; } dump(PatchKind::NormalVoice, 0x09, std::uint8_t(*pos), 4000, [orig, n](const Dump& d) { *orig = d; n(); }); },
+        [this, pos, orig, test, skipped, store](Next n) {
+            if (*skipped || !orig->patch) { n(); return; }
+            saveSyx(QStringLiteral("F5_original_USER2_%1").arg(*pos + 1), orig->patch->to_messages(device()));
+            *test = *orig->patch;
+            (*test)->set_name("F5 KEPT");
+            mark(QStringLiteral("Store as today (no 11 00 00)"));
+            store(**test, [this, n] { wait(3000, n); });
+        },
+        [this, orig, skipped, powerCycle](Next n) { if (*skipped || !orig->patch) { n(); return; } powerCycle(n); },
+        [this, orig, after1, skipped, readBack](Next n) { if (*skipped || !orig->patch) { n(); return; } readBack(after1, n); },
+        [this, orig, after1, kept1, kept2, err, test, skipped, store, open, commit, shown, isTest](Next n) {
+            if (*skipped || !orig->patch) { n(); return; }
+            *kept1 = isTest(*after1) ? 1 : 0;
+            if (*kept1 == 1 || !after1->patch) { n(); return; }   // già conservata, o strumento non raggiungibile
+            mark(QStringLiteral("10 00 00, Store again, then 11 00 00"));
+            err->clear();
+            open();
+            store(**test, [this, err, kept2, commit, shown, n] {
+                // Store non riuscito: la fase 2 non è stata fatta, niente 11 00 00 e niente secondo spegnimento
+                if (!err->isEmpty()) { *kept2 = -2; send(s90es::make_bulk_dump(device(), {0x11, 0x00, 0x00}, {})); n(); return; }
+                commit([this, shown, n] {
+                    ask(tr("What did the instrument's display show in the last seconds (for example “Please keep power on”, “Executing…”, nothing)?"),
+                        {tr("Continue")}, [shown, n](int, QString t) { *shown = t; n(); }, tr("message on the display"), true);
+                });
+            });
+        },
+        [this, orig, kept1, kept2, after1, skipped, powerCycle](Next n) { if (*skipped || !orig->patch || *kept1 != 0 || !after1->patch || *kept2 == -2) { n(); return; } powerCycle(n); },
+        [this, orig, kept1, kept2, after1, after2, skipped, readBack](Next n) { if (*skipped || !orig->patch || *kept1 != 0 || !after1->patch || *kept2 == -2) { n(); return; } readBack(after2, n); },
+        [this, orig, kept2, after2, kept1, skipped, isTest, store, open, commit](Next n) {
+            if (*skipped || !orig->patch) { n(); return; }
+            if (*kept1 == 0 && after2->patch && *kept2 != -2) *kept2 = isTest(*after2) ? 1 : 0;
+            mark(QStringLiteral("Restore"));
+            if (*kept2 == 1) open();
+            store(*orig->patch, [commit, kept2, n] { if (*kept2 == 1) commit(n); else n(); });
+        },
+    }, [this, pos, orig, after1, after2, kept1, kept2, err, shown, skipped, done] {
+        const QString title = tr("Store kept after power off");
+        if (*skipped) { record(QStringLiteral("F5"), title, QStringLiteral("skipped"), QStringLiteral("not allowed")); done(); return; }
+        if (!orig->patch) { record(QStringLiteral("F5"), title, QStringLiteral("ko"), QStringLiteral("reading the position failed: ") + orig->error); done(); return; }
+        auto said = [](const Dump& d) { return d.patch ? QStringLiteral("«") + q(d.patch->name()) + QStringLiteral("»") : d.error; };
+        out(QStringLiteral("- USER2 %1, originally %2").arg(*pos + 1).arg(said(*orig)));
+        out(QStringLiteral("- Store as today, after power cycle: %1").arg(said(*after1)));
+        if (*kept1 == 0) out(QStringLiteral("- 10 00 00 + Store + 11 00 00, after power cycle: %1; display: %2").arg(said(*after2), shown->isEmpty() ? QStringLiteral("—") : *shown));
+        if (!err->isEmpty()) out(QStringLiteral("- Store errors: %1").arg(*err));
+        const QString res = *kept1 == 1 ? QStringLiteral("ok") : *kept2 == 1 ? QStringLiteral("info") : QStringLiteral("ko");
+        const QString summary = *kept1 == 1 ? QStringLiteral("kept after power off with the Store as today")
+                              : *kept1 < 0 || !after1->patch ? QStringLiteral("instrument not readable after the power cycle")
+                              : *kept2 == -2 ? QStringLiteral("lost with the Store as today; second phase not done (the Store was refused: %1)").arg(*err)
+                              : *kept2 == 1 ? QStringLiteral("lost with the Store as today, **kept with 10 00 00 … 11 00 00**")
+                              : *kept2 == 0 ? QStringLiteral("**lost** with the Store as today and with 10 00 00 … 11 00 00")
+                              : QStringLiteral("lost with the Store as today; second phase not read");
+        record(QStringLiteral("F5"), title, res, summary);
+        done();
     });
 }
 

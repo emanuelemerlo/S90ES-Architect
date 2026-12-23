@@ -39,6 +39,14 @@ MidiController::MidiController(Presets* presets, QObject* parent) : QObject(pare
         if (m.size() >= 24 && m[0] == 0xF0) noteBulk(out, m.size());   // blocchi di Bulk Dump, non i Parameter Change
         if (probeTap_) probeTap_(out, m, clock_.elapsed());
     };
+    // Note della tastiera esterna allo strumento subito, dal thread di libremidi (vedi LibremidiAux::direct)
+    aux_.direct = [this](s90es::ByteView v) {
+        const int ch = directChannel_.load(std::memory_order_relaxed);
+        if (!ch || v[0] < 0x80 || v[0] >= 0xF0) return;   // allo strumento mai SysEx né messaggi di sistema
+        s90es::Bytes b(v.begin(), v.end());
+        b[0] = std::uint8_t((b[0] & 0xF0) | (ch - 1));
+        transport_.sendDirect(b);
+    };
     if (!auxIn.isEmpty() || !auxOut.isEmpty()) setAux(auxIn, auxOut, auxThru, auxTo);
     else { auxThru_ = auxThru; auxToInstrument_ = auxTo; }
 
@@ -52,6 +60,7 @@ MidiController::MidiController(Presets* presets, QObject* parent) : QObject(pare
 }
 
 MidiController::~MidiController() {
+    aux_.close();
     allNotesOff();
     service_.disconnect();
 }
@@ -104,6 +113,8 @@ void MidiController::setChannel(int ch) {
     emit settingsChanged();
 }
 
+void MidiController::simulateUnplug(bool on) { transport_.simulator().unplugged = on; }
+
 void MidiController::refreshPorts() {
     inputs_.clear();
     outputs_.clear();
@@ -122,7 +133,9 @@ void MidiController::configure(const QString& in, const QString& out, int device
     s.out = out.toStdString();
     s.device = std::uint8_t(std::clamp(device, 1, 16) - 1);
     s.sysex_gap_ms = gap_;
+    configuring_ = true;   // la chiusura della connessione di prima non è l'esito di questa
     service_.configure(s, clock_.elapsed());
+    configuring_ = false;
     emit stateChanged();
 }
 
@@ -247,6 +260,28 @@ void MidiController::tick() {
     lastTick_ = start;
     service_.poll(start);
     updateTransfer(start);
+    // Invio all'edit buffer in attesa: parte appena il trasferimento in corso finisce
+    if (pendingSend_ && !service_.busy()) {
+        auto ps = std::move(*pendingSend_);
+        pendingSend_.reset();
+        if (const auto err = sendEditBuffer(ps.patch, ps.what, std::move(ps.then)); !err.isEmpty())
+            emit transferFinished(ps.what, err);
+    }
+    // Ricollegamento automatico (23/12/2026): con l'USB, spegnendo lo strumento la porta sparisce e la
+    // connessione passa a Offline; riaccendendolo la porta torna ma nessuno la riapriva. Ogni 2 s, se le
+    // porte scelte ci sono di nuovo, si riaprono.
+    if (autoReconnect_ && everOnline_ && service_.state() == State::Offline && !service_.working_offline()
+        && findIndex_ < 0 && !in_.isEmpty() && !out_.isEmpty() && start >= nextReconnect_) {
+        nextReconnect_ = start + 2000;
+        QStringList ins, outs;
+        for (const auto& p : transport_.input_ports()) ins << QString::fromStdString(p);
+        for (const auto& p : transport_.output_ports()) outs << QString::fromStdString(p);
+        if (ins != inputs_ || outs != outputs_) { inputs_ = ins; outputs_ = outs; emit portsChanged(); }
+        if (ins.contains(in_) && outs.contains(out_)) {
+            AppLog::event(AppLog::Level::Info, QStringLiteral("midi"), QStringLiteral("connection.retry"), {});
+            configure(in_, out_, device_);
+        }
+    }
     if (const auto dropped = transport_.takeInputDrops(); dropped)
         AppLog::event(AppLog::Level::Warning, QStringLiteral("midi"), QStringLiteral("input_queue_overflow"),
                       {{QStringLiteral("dropped_messages"), qint64(dropped)}});
@@ -317,7 +352,7 @@ void MidiController::state_changed(State state, const s90es::Message& error) {
                   {{QStringLiteral("state_code"), int(state)},
                    {QStringLiteral("has_error"), problem},
                    {QStringLiteral("error_code"), QString::fromStdString(error.key)}});
-    if (!connectionTrace_.id.isEmpty() && state != State::Checking) {
+    if (!connectionTrace_.id.isEmpty() && state != State::Checking && !(configuring_ && state == State::Offline && error.empty())) {
         AppLog::end(connectionTrace_, QStringLiteral("midi"), QStringLiteral("connect"), state == State::Online,
                     error.empty() ? (state == State::Online ? QString() : QStringLiteral("not_connected"))
                                   : QString::fromStdString(error.key),
@@ -602,6 +637,17 @@ void MidiController::modeChange(const QString& mode) {
 }
 
 QString MidiController::sendEditBuffer(const s90es::Patch& p, const QString& what, std::function<void()> then) {
+    // Con un altro trasferimento in corso l'invio aspetta il suo turno invece di fallire (23/12/2026: nel
+    // log tanti «invio all'edit buffer non riuscito, altro trasferimento in corso», per esempio scorrendo
+    // i suoni del catalogo o tornando al multi dopo un brano). Ne aspetta uno solo, l'ultimo: quello che
+    // conta è ciò che l'utente ha chiesto per ultimo; quello sostituito non si manda più.
+    if (service_.busy()) {
+        if (pendingSend_)
+            AppLog::event(AppLog::Level::Debug, QStringLiteral("midi"), QStringLiteral("send_edit_buffer.superseded"),
+                          {{QStringLiteral("what"), pendingSend_->what}});
+        pendingSend_ = PendingSend{p, what, std::move(then)};
+        return {};
+    }
     const auto trace = AppLog::begin(QStringLiteral("midi"), QStringLiteral("send_edit_buffer"),
                                      {{QStringLiteral("patch_kind"), int(p.kind())}});
     auto e = service_.send_edit_buffer(p, [this, what, trace, then](const s90es::Message& err) {
@@ -616,22 +662,34 @@ QString MidiController::sendEditBuffer(const s90es::Patch& p, const QString& wha
     return coreText(e);
 }
 
-QString MidiController::storePatch(const s90es::Patch& p, std::uint8_t bank, std::uint8_t number, bool force,
+QString MidiController::storePatch(const s90es::Patch& original, std::uint8_t bank, std::uint8_t number, bool force,
                                    const QString& what) {
+    // Quello che lo strumento terrà davvero (effetti normalizzati): così la copia della memoria resta uguale
+    s90es::Patch p = original;
+    s90es::params::conform_effects(p);
     const auto trace = AppLog::begin(QStringLiteral("midi"), QStringLiteral("store_patch"),
                                      {{QStringLiteral("patch_kind"), int(p.kind())},
                                       {QStringLiteral("bank_code"), int(bank)},
                                       {QStringLiteral("position"), int(number)},
                                       {QStringLiteral("forced"), force}});
+    // Tra Bulk 10 00 00 e 11 00 00, poi l'attesa: così la voce resta anche spegnendo lo strumento
+    // (prova F5 del 23/12/2026; senza, restava solo nella RAM)
+    service_.begin_write();
     auto e = service_.store(p, bank, number, force, [this, what, trace, p, bank, number](const s90es::Message& err) {
-        AppLog::end(trace, QStringLiteral("midi"), QStringLiteral("store_patch"), err.empty(),
-                    QString::fromStdString(err.key));
-        if (err.empty()) setLast(tr("Written and verified: %1").arg(what));
-        if (err.empty()) timed("memoryKnown", [&] { emit memoryKnown(bank, number, p); });
-        emit transferFinished(what, coreText(err));
+        service_.end_write([this, what, trace, p, bank, number, err](const s90es::Message& closeErr) {
+            const auto& fail = err.empty() ? closeErr : err;
+            AppLog::end(trace, QStringLiteral("midi"), QStringLiteral("store_patch"), fail.empty(),
+                        QString::fromStdString(fail.key));
+            if (fail.empty()) setLast(tr("Written and verified: %1").arg(what));
+            if (err.empty()) reselectAfterStore(p.kind(), bank, number);
+            if (err.empty()) timed("memoryKnown", [&] { emit memoryKnown(bank, number, p); });
+            emit transferFinished(what, coreText(fail));
+        }, clock_.elapsed());
     }, clock_.elapsed());
-    if (!e.empty()) AppLog::end(trace, QStringLiteral("midi"), QStringLiteral("store_patch"), false,
-                                QString::fromStdString(e.key));
+    if (!e.empty()) {
+        service_.end_write(nullptr, clock_.elapsed());
+        AppLog::end(trace, QStringLiteral("midi"), QStringLiteral("store_patch"), false, QString::fromStdString(e.key));
+    }
     return coreText(e);
 }
 
@@ -664,26 +722,28 @@ void MidiController::setAux(const QString& in, const QString& out, bool thru, bo
 }
 
 void MidiController::pollAux() {
+    // Gli inoltri sono già partiti dal thread di libremidi; qui restano monitor, log e tastiera a video
+    directChannel_.store(auxToInstrument_ && service_.online() ? kbd() : 0, std::memory_order_relaxed);
+    aux_.directThru = auxThru_;
+    for (const auto& m : transport_.takeDirect()) {
+        const s90es::ByteView v(m.data(), m.size());
+        AppLog::midi("OUT", v);
+        if (transport_.tap) transport_.tap(true, v);
+        trackActivity(m.data(), m.size());
+    }
     if (!aux_.inOpen()) return;
     for (auto& m : aux_.receive()) {
         if (m.empty()) continue;
         const s90es::ByteView v(m.data(), m.size());
         monitor_.add(QStringLiteral("aux-in"), v);
-        // Inoltro (MIDI Thru): tutto, SysEx compresi, all'uscita ausiliaria
-        if (auxThru_ && aux_.outOpen() && aux_.send(v).empty()) monitor_.add(QStringLiteral("aux-out"), v);
+        if (auxThru_ && aux_.outOpen()) monitor_.add(QStringLiteral("aux-out"), v);
         const int status = m[0] & 0xF0;
-        if (m[0] >= 0xF0) continue;  // allo strumento mai SysEx né messaggi di sistema dalla tastiera esterna
+        if (m[0] >= 0xF0) continue;
         if (status == 0x90 && m.size() >= 3) {
             emit noteEvent(m[1], m[2] > 0, QStringLiteral("aux"));
             if (m[2] > 0) emit noteIn(m[1], m[2], QStringLiteral("aux"));
         }
         if (status == 0x80 && m.size() >= 3) emit noteEvent(m[1], false, QStringLiteral("aux"));
-        // Allo strumento sul suo canale di ricezione, come se si suonasse la sua tastiera
-        if (auxToInstrument_ && service_.online()) {
-            s90es::Bytes b = m;
-            b[0] = std::uint8_t(status | (kbd() - 1));
-            if (service_.send_short(b).empty()) trackActivity(b.data(), b.size());
-        }
     }
 }
 
@@ -701,6 +761,22 @@ QString modeOf(s90es::PatchKind k) {
 }  // namespace
 
 QString MidiController::instrumentMode() const { return current_ ? modeOf(current_->kind()) : QString(); }
+
+// Dopo la chiusura della scrittura (Bulk 11 00 00) il display dello strumento è andato su PRE1 001
+// (prova del 23/12/2026, Store di una voce in VOICE): si sceglie la posizione appena scritta, come dopo
+// uno Store fatto sul pannello. Solo se lo strumento è nel modo di quella patch.
+void MidiController::reselectAfterStore(s90es::PatchKind kind, std::uint8_t bank, std::uint8_t number) {
+    if (!current_ || !service_.online() || playback_ || probing_) return;
+    const bool voiceLike = kind == s90es::PatchKind::NormalVoice || kind == s90es::PatchKind::DrumKit;
+    if (modeOf(current_->kind()) != modeOf(kind)) return;
+    if (voiceLike) {
+        const int b = presets_->bankFor(63, bank == 0x28 ? 40 : bank);
+        if (b >= 0) selectProgram(b, number, QStringLiteral("store"));
+        return;
+    }
+    const QString name = QString::fromStdString(current_->name()).trimmed();
+    selectModeProgram(modeOf(kind), number, name);
+}
 
 namespace {
 bool isUserMemory(int mem) { return mem == 8 || mem == 9 || mem == 0x28; }  // USER1-2, DR USER: si possono cambiare
@@ -770,7 +846,7 @@ void MidiController::locateCurrent(qint64 readAt) {
     if (fresh) lastProgram_.reset();
     if (exact && exact->panelBank >= 0 && !isUserMemory(exact->memory)
         && bare(presets_->name(exact->panelBank, exact->number)).compare(name, Qt::CaseInsensitive) == 0) {
-        announceCurrent(exact->panelBank, exact->number);
+        announceCurrent(exact->panelBank, exact->number, exact->memory);
         return;
     }
     // Memoria utente appena richiamata: l'edit buffer appena letto è il contenuto della memoria, quindi
@@ -785,7 +861,7 @@ void MidiController::locateCurrent(qint64 readAt) {
     } else if (exact && (exact->panelBank < 0 || isUserMemory(exact->memory))) {
         const s90es::Patch mem = p;
         timed("memoryKnown", [&] { emit memoryKnown(exact->memory, exact->number, mem); });
-        announceCurrent(exact->panelBank, exact->number);
+        announceCurrent(exact->panelBank, exact->number, exact->memory);
         return;
     }
     QList<Candidate> cands;
@@ -821,20 +897,21 @@ void MidiController::verifyNext(QList<Candidate> left) {
     const Candidate c = left.takeFirst();
     auto e = service_.request_patch(current_->kind(), c.memory, std::uint8_t(c.number), [this, c, left](std::optional<s90es::Patch> m, const s90es::Message&) {
         if (m) timed("memoryKnown", [&] { emit memoryKnown(c.memory, c.number, *m); });
-        if (m && current_ && m->data() == current_->data()) announceCurrent(c.panelBank, c.number);
+        if (m && current_ && m->data() == current_->data()) announceCurrent(c.panelBank, c.number, c.memory);
         else if (!left.isEmpty()) verifyNext(left);
         // Nessuna memoria uguale: l'edit buffer è modificato (o la copia era vecchia). Con un solo
         // candidato con lo stesso nome si tiene quella posizione, come fa lo strumento dopo un'Edit.
-        else if (m && current_ && m->name() == current_->name()) announceCurrent(c.panelBank, c.number);
+        else if (m && current_ && m->name() == current_->name()) announceCurrent(c.panelBank, c.number, c.memory);
         else announceCurrent(-1, -1);
     }, clock_.elapsed());
     if (!e.empty()) announceCurrent(-1, -1);
 }
 
-void MidiController::announceCurrent(int panelBank, int number) {
+void MidiController::announceCurrent(int panelBank, int number, int memory) {
     if (!current_) return;
     currentBank_ = panelBank;
     currentNumber_ = number;
+    currentMemory_ = number >= 0 ? memory : -1;
     const QString mode = modeOf(current_->kind());
     const QString name = QString::fromStdString(current_->name()).trimmed();
     AppLog::event(AppLog::Level::Info, QStringLiteral("midi"), QStringLiteral("instrument.current"),

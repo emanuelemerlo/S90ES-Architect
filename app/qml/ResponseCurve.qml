@@ -62,9 +62,13 @@ Item {
             m.type = t
             m.fc = freqOf(cut)
             m.q = reso ? norm(reso) : 0
-            m.hpf = hpf && (!type || t.indexOf("HPF") < 0) && (t.indexOf("+") >= 0 || !type) ? freqOf(hpf) : 0
+            // Il passa alto aggiuntivo c'è solo con LPF12 e LPF6 (manuale, Filter: HPFCutoff); i tasti dei
+            // drum kit (nessun tipo) hanno sempre LPF e HPF
+            m.hpf = hpf && (!type || t === "LPF12" || t === "LPF6") ? freqOf(hpf) : 0
             m.gain = gain ? gainOf(gain) : 0
-            if (cut) m.handles.push({ x: cut, y: reso, f: m.fc, db: (reso ? m.q * 18 : 0), label: t })
+            // BPFw: il parametro è la larghezza della banda, non la risonanza (manuale, Resonance/Width)
+            m.width = t === "BPFw"
+            if (cut) m.handles.push({ x: cut, y: reso, f: m.fc, db: (reso && !m.width && t !== "LPF6" ? m.q * 18 : 0), label: t })
             if (hpf && m.hpf) m.handles.push({ x: hpf, y: null, f: m.hpf, db: 0, label: "HPF" })
         } else if (mode === "eq") {
             var et = byName(params, ["EQ Type"])
@@ -107,8 +111,10 @@ Item {
             if (t === "thru") return 0
             var order = t.indexOf("24") >= 0 ? 4 : t.indexOf("18") >= 0 ? 3 : t.indexOf("6") >= 0 && t.indexOf("12") < 0 ? 1 : 2
             var r = Math.log(f / fc) / Math.LN2   // ottave dal cutoff
-            var peak = m.q * 18 * Math.exp(-r * r * (2 + m.q * 10))
-            if (t.indexOf("LPF") >= 0 || t === "Dual LPF") db = -10 * Math.log(1 + Math.pow(f / fc, 2 * order)) / Math.LN10 + peak
+            var peak = t === "LPF6" ? 0 : m.q * 18 * Math.exp(-r * r * (2 + m.q * 10))
+            // BPFw: banda piatta larga da mezza ottava a circa 4 ottave, fianchi a 12 dB/ottava, nessun picco
+            if (m.width) db = -12 * Math.max(0, Math.abs(r) - (0.25 + m.q * 2))
+            else if (t.indexOf("LPF") >= 0 || t === "Dual LPF") db = -10 * Math.log(1 + Math.pow(f / fc, 2 * order)) / Math.LN10 + peak
             else if (t.indexOf("HPF") >= 0) db = -10 * Math.log(1 + Math.pow(fc / f, 2 * order)) / Math.LN10 + peak
             else if (t.indexOf("BPF") >= 0) {
                 var w = 1 + (1 - m.q) * 2

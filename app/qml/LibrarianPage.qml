@@ -12,6 +12,12 @@ Item {
     property var info: ({})
 
     // "row" è la posizione nel banco (slot); con la vista ordinata l'intervallo Shift segue le righe mostrate
+    // Editor che apre la patch della posizione (null se vuota o di un tipo senza editor)
+    function editorFor(slot) {
+        return voiceEditor.libraryHasMine(slot) ? voiceEditor : drumEditor.libraryHasMine(slot) ? drumEditor : perfEditor.libraryHasMine(slot) ? perfEditor
+             : masterEditor.libraryHasMine(slot) ? masterEditor : multiEditor.libraryHasMine(slot) ? multiEditor : null
+    }
+    function rename(slot, name) { nameEdit.row = slot; nameEdit.text = name; nameEdit.open() }
     function select(row, mods) {
         if (mods & Qt.ShiftModifier && anchor >= 0) {
             var s = []
@@ -61,6 +67,7 @@ Item {
     // Solo per le prove (S90ES_UI_TEST=librarian|file|azione|argomento)
     function testAction(a, arg) {
         if (a === "sort") librarian.sortBy(arg || "name")
+        if (a === "select") select(Number(arg || 0), 0)
         if (a === "find") { findField.text = arg; findField.forceActiveFocus() }
         if (a === "dup") dupDlg.openFor([])
         if (a === "swap") { select(Number(arg || 0), 0); swapPicker.openSwap(qsTr("Swap %1 with…").arg(info.label || ""), librarian.bankKind, librarian.bank, current) }
@@ -532,7 +539,7 @@ Item {
                         Text { Layout.fillWidth: true; Layout.maximumWidth: implicitWidth; text: librarian.fileName; color: Theme.text; font.bold: true; font.pixelSize: 15; elide: Text.ElideMiddle }
                         UnsavedDot { visible: librarian.modified }
                         Item { Layout.fillWidth: true }
-                        Text { visible: titleBtn.enabled; text: "✎"; color: titleBtn.hovered ? Theme.text : Theme.textDim; font.pixelSize: 14 }
+                        PencilIcon { visible: titleBtn.enabled; Layout.alignment: Qt.AlignVCenter; size: 14; active: titleBtn.hovered }
                     }
                     background: Rectangle { radius: 5; color: titleBtn.hovered ? Theme.surface2 : "transparent" }
                 }
@@ -693,7 +700,7 @@ Item {
                         title: qsTr("Edit")
                         Btn {
                             text: qsTr("Open in the editor")
-                            readonly property var target: page.current < 0 || page.info.empty ? null : voiceEditor.libraryHasMine(page.current) ? voiceEditor : drumEditor.libraryHasMine(page.current) ? drumEditor : perfEditor.libraryHasMine(page.current) ? perfEditor : masterEditor.libraryHasMine(page.current) ? masterEditor : multiEditor.libraryHasMine(page.current) ? multiEditor : null
+                            readonly property var target: page.current < 0 || page.info.empty ? null : page.editorFor(page.current)
                             enabled: target !== null
                             onClicked: target.editLibrarySlot(page.current)
                             tip: target === drumEditor ? qsTr("Opens the drum kit in the Drum Kit Editor") : target === perfEditor ? qsTr("Opens the performance in the Performance Editor") : target === masterEditor ? qsTr("Opens the master in the Master Editor") : target === multiEditor ? qsTr("Opens the multi in the Multi Editor") : qsTr("Opens the voice in the Voice Editor")
@@ -774,6 +781,7 @@ Item {
                         else if (e.matches(StandardKey.Copy)) { librarian.copy(page.rows()); e.accepted = true }
                         else if (e.matches(StandardKey.Paste)) { librarian.paste(page.current); e.accepted = true }
                         else if (e.matches(StandardKey.Find)) { findField.forceActiveFocus(); e.accepted = true }
+                        else if (e.key === Qt.Key_F2 && page.current >= 0 && !page.info.empty) { page.rename(page.current, page.info.name); e.accepted = true }
                         else if (e.matches(StandardKey.Undo)) { librarian.undo(); e.accepted = true }
                         else if (e.matches(StandardKey.Redo)) { librarian.redo(); e.accepted = true }
                     }
@@ -787,7 +795,8 @@ Item {
                         required property bool empty
                         required property bool isParent
                         required property bool isChild
-                        width: slotList.width; height: 28
+                        width: slotList.width; height: appSettings.touchMode ? 36 : 28
+                        HoverHandler { id: rowHover }
                         color: page.selected.indexOf(slot) >= 0 ? Theme.selected : (rowIdx % 2 ? Theme.stripe : "transparent")
                         required property int index
                         readonly property int rowIdx: index
@@ -819,12 +828,27 @@ Item {
                             onReleased: { armed = false; page.dragEnd() }
                             onCanceled: { armed = false; page.dragging = false }
                             onClicked: function(m) { if (page.dragging) return; slotList.forceActiveFocus(); page.select(sl.slot, m.modifiers) }
-                            onDoubleClicked: if (!sl.empty) { nameEdit.row = sl.slot; nameEdit.text = sl.name; nameEdit.open() }
+                            // Doppio clic: apre l'editor (segnalazione di un utente, 21/12/2026); si rinomina con la matita o F2
+                            onDoubleClicked: if (!sl.empty) { var ed = page.editorFor(sl.slot); if (ed) ed.editLibrarySlot(sl.slot); else page.rename(sl.slot, sl.name) }
                         }
                         RowLayout {
                             anchors.fill: parent; spacing: 0
                             Text { Layout.preferredWidth: 140; leftPadding: 6; text: sl.label; color: Theme.textDim; font.family: Theme.mono; font.pixelSize: 12 }
-                            Text { Layout.preferredWidth: 160; leftPadding: 6; text: sl.empty ? "—" : sl.name; color: sl.empty ? Theme.textDim : Theme.text; font.family: Theme.mono }
+                            Text { Layout.preferredWidth: 132; leftPadding: 6; text: sl.empty ? "—" : sl.name; color: sl.empty ? Theme.textDim : Theme.text; font.family: Theme.mono; elide: Text.ElideRight }
+                            // Matita: rinomina, comoda anche col dito o la penna (al posto del doppio clic di prima)
+                            AbstractButton {
+                                id: pen
+                                Layout.preferredWidth: 28; Layout.fillHeight: true
+                                visible: !sl.empty
+                                opacity: appSettings.touchMode || pen.hovered || pen.activeFocus || page.selected.indexOf(sl.slot) >= 0 ? 1 : (rowHover.hovered ? 0.5 : 0)
+                                hoverEnabled: true
+                                focusPolicy: Qt.NoFocus
+                                onClicked: page.rename(sl.slot, sl.name)
+                                Accessible.name: qsTr("Rename %1").arg(sl.name)
+                                ToolTip.visible: pen.hovered; ToolTip.delay: 500; ToolTip.text: qsTr("Rename (F2)")
+                                contentItem: Item { PencilIcon { anchors.centerIn: parent; size: appSettings.touchMode ? 20 : 16; active: pen.hovered } }
+                                background: Rectangle { radius: 4; color: pen.hovered ? Theme.surface2 : "transparent" }
+                            }
                             Text { Layout.preferredWidth: 120; leftPadding: 6; text: sl.category; color: Theme.textSoft; elide: Text.ElideRight }
                             Text { Layout.fillWidth: true; leftPadding: 6; text: sl.comment; color: Theme.textSoft; elide: Text.ElideRight }
                             Row {
@@ -838,7 +862,7 @@ Item {
                 }
                 Text {
                     Layout.fillWidth: true; color: Theme.textDim; font.pixelSize: 12; wrapMode: Text.WordWrap
-                    text: qsTr("Click to select, Ctrl or Shift for several. Double click to rename. Enter listens. Moving a voice updates the performances and multis that use it.")
+                    text: qsTr("Click to select, Ctrl or Shift for several. Double click opens the editor; the pencil (or F2) renames. Enter listens. Moving a voice updates the performances and multis that use it.")
                 }
             }
         }
@@ -1050,7 +1074,7 @@ Item {
             Text {
                 Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textSoft; font.pixelSize: 12
                 text: (dupDlg.scope.length ? qsTr("In the %1 selected positions.").arg(dupDlg.scope.length) : qsTr("In the whole library."))
-                      + " " + qsTr("Same type and same data; the comment never counts. Ticked positions are emptied; the first unticked one of each group is kept, and the parts that used the others point to it.")
+                      + " " + qsTr("Same type and same data; the comment never counts, and the empty positions of the instrument (named «Init…») are left out. Ticked positions are emptied; the first unticked one of each group is kept, and the parts that used the others point to it.")
             }
             Check { text: qsTr("The name does not count"); checked: dupDlg.ignoreName; onToggled: { dupDlg.ignoreName = checked; dupDlg.reload() } }
             ListView {

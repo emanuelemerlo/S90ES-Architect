@@ -196,6 +196,12 @@ int main(int argc, char** argv) {
         CHECK(d1.size() == 1 && d1[0].size() == 2 && d1[0][1] == (SlotRef{0x09, 4}));
         auto d2 = a.duplicates(all, true);
         CHECK(d2.size() == 1 && d2[0].size() == 3);
+        // Le posizioni vuote dello strumento («Init …») non sono duplicati
+        a.set_patch({0x09, 10}, voice("Init Voice", 5));
+        a.set_patch({0x09, 11}, voice("Init Voice", 5));
+        CHECK(a.duplicates(all, false).size() == 1);
+        a.clear({0x09, 10});
+        a.clear({0x09, 11});
         // Tengo USER2:005, tolgo USER1:001: la performance ora usa USER2:005
         a.remove_duplicates({{{0x08, 0}, {0x09, 4}}});
         CHECK(!a.slot({0x08, 0}).patch);

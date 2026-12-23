@@ -1,4 +1,5 @@
 #include "s90es/midi.hpp"
+#include "s90es/params.hpp"
 
 #include <algorithm>
 
@@ -108,6 +109,10 @@ Message Service::configure(const Settings& s, Clock now) {
 
 void Service::disconnect() {
     if (job_) fail_job(msg("midi.cancelled"));
+    write_depth_ = 0;
+    write_opened_ = false;
+    close_wanted_ = false;
+    close_pending_ = nullptr;
     t_.close();
     identity_pending_ = false;
     set_state(State::Offline);
@@ -180,6 +185,12 @@ void Service::poll(Clock now) {
     for (const auto& m : t_.receive()) handle(m, now);
     if (!t_.is_open()) return;
     run_deferred(now);
+    // Chiusura di una cornice di scrittura rimasta in attesa
+    if (close_wanted_ && !job_) {
+        close_wanted_ = false;
+        start_close(std::move(close_pending_), now);
+        close_pending_ = nullptr;
+    }
 
     if (identity_pending_ && now >= identity_deadline_) {
         identity_pending_ = false;
@@ -272,6 +283,10 @@ void Service::step_job(Clock now) {
             j.total = int(layout(*j.expect).size());
             j.next_send = now + s_.sysex_gap_ms;
             return;
+        }
+        if (j.settle_ms > 0) {
+            if (j.settle_until == 0) j.settle_until = now + j.settle_ms;
+            if (now < j.settle_until) return;
         }
         auto done = std::move(j.on_done);
         job_.reset();
@@ -476,6 +491,39 @@ Message Service::send_edit_buffer(const Patch& p, DoneCallback cb, Clock now) {
     return {};
 }
 
+Message Service::end_write(DoneCallback cb, Clock now) {
+    if (write_depth_ > 0) --write_depth_;
+    if (write_depth_ > 0 || !write_opened_) {   // cornice ancora aperta, o nessuna scrittura fatta
+        if (write_depth_ == 0) write_opened_ = false;
+        if (cb) cb({});
+        return {};
+    }
+    write_opened_ = false;
+    if (job_) {   // si chiude appena finisce l'operazione in corso
+        close_pending_ = std::move(cb);
+        close_wanted_ = true;
+        return {};
+    }
+    start_close(std::move(cb), now);
+    return {};
+}
+
+void Service::start_close(DoneCallback cb, Clock now) {
+    // Senza collegamento non si può chiudere: lo strumento non ha ricevuto niente da scrivere
+    if (!t_.is_open() || state_ == State::Offline) {
+        if (cb) cb(msg("midi.offline"));
+        return;
+    }
+    Job j;
+    j.out.push_back(make_bulk_dump(s_.device, {0x11, 0x00, 0x00}, {}));
+    j.total = 1;
+    j.next_send = now;
+    j.settle_ms = s_.write_settle_ms;
+    j.on_done = std::move(cb);
+    job_ = std::move(j);
+    step_job(now);
+}
+
 Message Service::store(const Patch& p, std::uint8_t bank, std::uint8_t number, bool force, DoneCallback cb,
                         Clock now) {
     if (auto e = precheck(true, force); !e.empty()) return e;
@@ -484,14 +532,22 @@ Message Service::store(const Patch& p, std::uint8_t bank, std::uint8_t number, b
         return {};
     if (job_) return msg("midi.busy");
     Job j;
+    // Prima scrittura di una cornice: Bulk 10 00 00
+    if (write_depth_ > 0 && !write_opened_) {
+        j.out.push_back(make_bulk_dump(s_.device, {0x10, 0x00, 0x00}, {}));
+        write_opened_ = true;
+    }
+    // Effetti come li terrà lo strumento: altrimenti la rilettura differisce e la scrittura sembra fallita
+    Patch stored = p;
+    params::conform_effects(stored);
     j.out.push_back(make_bulk_header(s_.device, bank, number));
-    Bytes all = p.to_messages(s_.device);
+    Bytes all = stored.to_messages(s_.device);
     for (auto m : split_messages(all)) j.out.emplace_back(m.begin(), m.end());
     j.out.push_back(make_bulk_footer(s_.device, bank, number));
     j.total = int(j.out.size());
     j.next_send = now;
     j.on_done = std::move(cb);
-    j.verify = p;
+    j.verify = std::move(stored);
     j.bank = bank;
     j.number = number;
     job_ = std::move(j);

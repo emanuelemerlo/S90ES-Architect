@@ -28,7 +28,7 @@ I pacchetti sono nella pagina **Releases** del [repository GitHub](https://githu
 
 === "Linux"
 
-    Scarica `S90ES-Architect-<versione>-x86_64.AppImage`, rendilo eseguibile (`chmod +x`, oppure **Proprietà › Consenti l'esecuzione**) e avvialo. Per usare le porte MIDI il tuo utente deve poter usare ALSA (nella maggior parte delle distribuzioni è già così).
+    Scarica `S90ES-Architect-<versione>-x86_64.AppImage`, rendilo eseguibile (`chmod +x`, oppure **Proprietà › Consenti l'esecuzione**) e avvialo. Per usare le porte MIDI il tuo utente deve poter usare ALSA (nella maggior parte delle distribuzioni è già così). Su un desktop Wayland (Plasma, GNOME) l'app parte su X11 tramite XWayland, che funziona ovunque; per usare Wayland direttamente avviala con `QT_QPA_PLATFORM=wayland`.
 
 === "Con pip (tutti i sistemi)"
 

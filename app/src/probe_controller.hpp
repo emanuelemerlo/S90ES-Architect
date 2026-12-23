@@ -139,7 +139,7 @@ private:
     void c3(Next); void c4(Next); void c5(Next);
     void d1(Next);
     void e1(Next); void e2(Next);
-    void f1(Next); void f2(Next); void f3(Next); void f4(Next);
+    void f1(Next); void f2(Next); void f3(Next); void f4(Next); void f5(Next);
     void h1(Next); void h2(Next);
     void n1(Next); void n2(Next); void n3(Next); void n4(Next); void n5(Next);
     void p1(Next); void p2(Next); void p3(Next);
@@ -152,6 +152,7 @@ private:
     std::vector<Test> all_;
     std::deque<const Test*> queue_;
     bool running_ = false, cancelled_ = false, writes_ = false;
+    bool powerOff_ = false;   // F5: spegnimento chiesto, la disconnessione è attesa
     int total_ = 0, done_ = 0;
     QString status_, current_, folder_, zip_;
     QVariantList results_, conclusions_;
