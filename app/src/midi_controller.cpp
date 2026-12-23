@@ -133,7 +133,9 @@ void MidiController::configure(const QString& in, const QString& out, int device
     s.out = out.toStdString();
     s.device = std::uint8_t(std::clamp(device, 1, 16) - 1);
     s.sysex_gap_ms = gap_;
+    configuring_ = true;   // la chiusura della connessione di prima non è l'esito di questa
     service_.configure(s, clock_.elapsed());
+    configuring_ = false;
     emit stateChanged();
 }
 
@@ -350,7 +352,7 @@ void MidiController::state_changed(State state, const s90es::Message& error) {
                   {{QStringLiteral("state_code"), int(state)},
                    {QStringLiteral("has_error"), problem},
                    {QStringLiteral("error_code"), QString::fromStdString(error.key)}});
-    if (!connectionTrace_.id.isEmpty() && state != State::Checking) {
+    if (!connectionTrace_.id.isEmpty() && state != State::Checking && !(configuring_ && state == State::Offline && error.empty())) {
         AppLog::end(connectionTrace_, QStringLiteral("midi"), QStringLiteral("connect"), state == State::Online,
                     error.empty() ? (state == State::Online ? QString() : QStringLiteral("not_connected"))
                                   : QString::fromStdString(error.key),
