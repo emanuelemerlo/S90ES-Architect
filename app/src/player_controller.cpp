@@ -108,17 +108,24 @@ void PlayerController::run() {
             continue;
         }
         const double next = player_->next_ms();
-        if (next < 0 && ms >= song_->length_ms()) {
+        // Fine del brano: anche se resta un evento oltre la lunghezza (o alla lunghezza per un arrotondamento),
+        // che advance() non prende più. Prima il ciclo girava a vuoto tenendo il mutex: interfaccia ferma e
+        // note rimaste accese a fine brano ("Cleansing", 23/12/2026).
+        const bool looping = player_->loop() && player_->loop()->second > player_->loop()->first;
+        if (!looping && ms >= song_->length_ms() && (next < 0 || next >= song_->length_ms())) {
             const bool silenced = send(player_->silence());
             run_ = Run::Stopped;
             parked_ = 0;
             ended_ = silenced;
             continue;
         }
-        const double target = next < 0 ? song_->length_ms() : std::min(next, song_->length_ms() + 1);
+        // Col loop si va fino a B anche se cade dopo la fine (B alla battuta dopo l'ultima)
+        const double target = next < 0 ? song_->length_ms() : looping ? next : std::min(next, song_->length_ms() + 1);
         const auto wake = baseWall_ + std::chrono::duration_cast<Clock::duration>(
                                           std::chrono::duration<double, std::milli>((target - baseSong_) / rate_));
         if (wake > now) cv_.wait_until(l, wake);
+        // Nessun passo avanti (un evento che advance() non prende ancora): non girare a vuoto col mutex
+        else if (events.empty()) cv_.wait_for(l, std::chrono::milliseconds(1));
     }
 #ifdef _WIN32
     if (fineTimer) timeEndPeriod(1);

@@ -4,6 +4,9 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 ## Unreleased
 
+- Editor: in Performance and Multi, the Amp and Filter envelope offsets of each part (Attack, Decay, Sustain, Release) have the envelope graph, like the voices; at 0 the shape is the neutral one, in the middle.
+- MIDI Player: with MIDI Clock on, a song whose last notes end exactly on a clock beat no longer freezes the app at the end with those notes left on.
+- MIDI: **writes to the user memory now survive switching the instrument off.** Until now a Store (from the editors, the librarian banks or the full memory) reached only the instrument's working memory and was lost at power off. Writes now go between the Yamaha bulk control messages 10 00 00 and 11 00 00, then wait about 2.4 s while the instrument saves; a bank or full-memory transfer saves once at the end. Verified with test F5 on a real S90 ES.
 - Linux: the AppImage no longer fails to start on Wayland ("Failed to create RHI"). It starts on X11 through XWayland unless `QT_QPA_PLATFORM` says otherwise, and now carries the Wayland graphics plugins for those who choose Wayland.
 - MIDI: notes from an external keyboard on the auxiliary input reach the instrument (and MIDI Thru) straight from the MIDI thread, no longer delayed while the app is busy re-reading the instrument.
 - Editor: the mouse wheel moves a slider one step per notch (ten with Shift or Ctrl), once the pointer rests on it for a moment; while the pointer moves the wheel still scrolls the page. Touch and pen are unchanged.

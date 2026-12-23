@@ -661,6 +661,21 @@ QVariantList PatchEditorController::groups(const QString& page, int index) const
                     break;
                 }
         }
+        // Parti di Performance e Multi: Attack, Decay, Sustain e Release sono scostamenti dall'inviluppo della
+        // voce (ADSR). Con fase e ruolo il riquadro ha il grafico come gli inviluppi delle voci; a 0 la forma
+        // è quella di riferimento, a metà scala.
+        bool adsr = false;  // livello con segno che però va dal basso (Sustain), non sopra e sotto lo zero
+        if (stage.isEmpty() && (kind_ == Kind::Performance || kind_ == Kind::Multi) &&
+            (group == QLatin1String("Amp") || group == QLatin1String("Filter"))) {
+            if (name == QLatin1String("Attack") || name == QLatin1String("Decay") || name == QLatin1String("Release")) {
+                stage = name;
+                role = QStringLiteral("Time");
+            } else if (name == QLatin1String("Sustain")) {
+                stage = QStringLiteral("Decay");
+                role = QStringLiteral("Level");
+                adsr = true;
+            }
+        }
         // Insertion A e B nello stesso blocco di ES Tools («Insert FX»): due riquadri distinti
         {
             const auto slot2 = pr::effect_slot(p);
@@ -687,7 +702,7 @@ QVariantList PatchEditorController::groups(const QString& page, int index) const
             widget = QStringLiteral("segments");
             text = labels.value(value);
         }
-        byGroup[group] << QVariantMap{{"id", QString::fromLatin1(p.id)}, {"name", name}, {"stage", stage}, {"role", role}, {"labels", labels},
+        byGroup[group] << QVariantMap{{"id", QString::fromLatin1(p.id)}, {"name", name}, {"stage", stage}, {"role", role}, {"unipolar", adsr}, {"labels", labels},
                                       {"datalist", QString::fromLatin1(p.datalist)}, {"control", control},
                                       {"table", vtable}, {"min", vmin}, {"max", vmax}, {"offset", voffset},
                                       {"value", value}, {"text", text}, {"bank", bank}, {"number", number},

@@ -1776,6 +1776,7 @@ Item {
         target: page.editor
         function onReconnectDiffers(unsaved) { reconDlg.unsaved = unsaved; reconDlg.open() }
     }
+    function testRecon() { reconDlg.unsaved = true; reconDlg.open() }
     Dialog {
         id: reconDlg
         property bool unsaved: false
@@ -1785,6 +1786,7 @@ Item {
         // Mai negativa: alla creazione della pagina page.width è ancora 0 e il testo a capo con
         // larghezza negativa creava un ciclo su implicitHeight (log 4/12/2026)
         width: Math.max(280, Math.min(520, page.width - 40))
+        leftPadding: 16; rightPadding: 16
         title: qsTr("Reconnected: the instrument has something different")
         background: DialogFrame {}
         header: Item {
@@ -1804,12 +1806,19 @@ Item {
                       + " " + qsTr("Restore the application's version on the instrument, or keep the instrument's?")
             }
         }
-        footer: RowLayout {
-            spacing: 8
-            Item { Layout.fillWidth: true }
-            Btn { text: qsTr("Keep the instrument's"); onClicked: { reconDlg.close(); page.editor.keepInstrument() } }
-            Btn { text: qsTr("Restore on the instrument"); primary: true; onClicked: { reconDlg.close(); page.editor.restoreToInstrument() } }
-            Item { implicitWidth: 8 }
+        // Pulsanti allineati a destra che vanno a capo se non stanno (testi lunghi, scala 125%):
+        // prima andavano oltre il bordo destro (prova F5, 23/12/2026)
+        footer: Item {
+            implicitWidth: 200; implicitHeight: reconBtns.implicitHeight + 28
+            Flow {
+                id: reconBtns
+                x: 16; y: 12
+                width: Math.max(100, reconDlg.width - 32)
+                spacing: 8
+                layoutDirection: Qt.RightToLeft
+                Btn { text: qsTr("Restore on the instrument"); primary: true; onClicked: { reconDlg.close(); page.editor.restoreToInstrument() } }
+                Btn { text: qsTr("Keep the instrument's"); onClicked: { reconDlg.close(); page.editor.keepInstrument() } }
+            }
         }
     }
 
