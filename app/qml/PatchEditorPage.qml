@@ -342,7 +342,7 @@ Item {
                 anchors.fill: parent; anchors.margins: 8; spacing: 8
                 TextField {
                     id: nameField
-                    Layout.preferredWidth: 170
+                    Layout.preferredWidth: 150
                     enabled: editor.hasVoice
                     text: editor.name
                     maximumLength: 10
@@ -352,7 +352,7 @@ Item {
                     onEditingFinished: editor.setName(text)
                 }
                 ColumnLayout {
-                    Layout.preferredWidth: 190; Layout.minimumWidth: 60; Layout.alignment: Qt.AlignTop
+                    Layout.preferredWidth: 150; Layout.minimumWidth: 60; Layout.alignment: Qt.AlignVCenter
                     spacing: 0
                     Text { Layout.fillWidth: true; elide: Text.ElideRight; text: editor.hasVoice ? editor.source : page.tNone; color: Theme.textSoft; font.pixelSize: 12
                         ToolTip.visible: srcMa.containsMouse && truncated; ToolTip.text: text
@@ -372,19 +372,19 @@ Item {
                 ToolGroup {
                     Btn {
                         visible: editor.kind === "voice" || editor.kind === "drum"
-                        text: editor.kind === "drum" ? qsTr("Choose a kit…") : qsTr("Choose a voice…")
+                        text: qsTr("Choose…")
                         iconName: "dial"
                         enabled: midi.online
-                        tip: qsTr("Puts the instrument in VOICE mode on the chosen program and reads it into the editor")
+                        tip: (editor.kind === "drum" ? qsTr("Choose a kit…") : qsTr("Choose a voice…")) + " " + qsTr("Puts the instrument in VOICE mode on the chosen program and reads it into the editor")
                         onClicked: page.guardClose(function() { page.chooseVoiceRequested() })
                     }
                     // Performance, Multi e Master: la posizione su cui lavorare, senza passare dal pannello
                     Btn {
                         visible: editor.kind === "performance" || editor.kind === "multi" || editor.kind === "master"
-                        text: page.tChooseMemory
+                        text: qsTr("Choose…")
                         iconName: "dial"
-                        tip: midi.online ? qsTr("Puts the instrument in %1 mode on the chosen position and reads it into the editor").arg(editor.mode)
-                                         : qsTr("Offline: opens the position from the library open in the Librarian")
+                        tip: page.tChooseMemory + " " + (midi.online ? qsTr("Puts the instrument in %1 mode on the chosen position and reads it into the editor").arg(editor.mode)
+                                         : qsTr("Offline: opens the position from the library open in the Librarian"))
                         onClicked: memoryPicker.openWith(page.tChooseMemory.replace("…", ""), editor.memoryLabels(), -1)
                     }
                     Btn { id: newBtn; text: page.tNew + " ▾"; onClicked: newMenu.popup(newBtn, 0, newBtn.height); tip: qsTr("From scratch, from a preset, from the library or from the Sound catalogue; Undo goes back to the previous one") }
@@ -397,7 +397,7 @@ Item {
                 }
                 // Strumento: leggere, inviare, dal vivo, Store
                 ToolGroup {
-                    Btn { text: qsTr("Read from the instrument"); iconName: "ricevi"; enabled: midi.online; onClicked: editor.receive(); tip: page.tRead }
+                    Btn { text: qsTr("Read"); iconName: "ricevi"; enabled: midi.online; onClicked: editor.receive(); tip: page.tRead }
                     Btn { text: qsTr("Send"); iconName: "invia"; enabled: midi.online && editor.hasVoice; onClicked: editor.send(); tip: page.tSend }
                     Check { text: qsTr("Live"); checked: editor.live; onToggled: editor.live = checked; ToolTip.visible: hovered; ToolTip.text: qsTr("Every change is sent at once to the instrument (Parameter Change)") }
                     Btn {
@@ -408,20 +408,31 @@ Item {
                     }
                     Btn { text: qsTr("Store…"); iconName: "store"; primary: true; enabled: midi.online && editor.hasVoice; onClicked: storeVoice.open() }
                 }
-                // Libreria aperta nel Librarian
+                // Libreria aperta nel Librarian: un pulsante con il menu, così la barra sta su una riga a 1080p
+                // (23/12/2026; prima erano tre pulsanti)
                 ToolGroup {
-                    Btn { text: qsTr("From the library"); enabled: { librarian.bank; return librarian.current >= 0 && editor.libraryHasMine(librarian.current) } onClicked: editor.editLibrarySlot(librarian.current); tip: page.tFromLib }
-                    Btn { text: qsTr("Back to the library"); enabled: { editor.revision; return editor.fromLibrary() } onClicked: editor.backToLibrary() }
                     Btn {
-                        text: qsTr("Save in the library…"); iconName: "librarian"; enabled: editor.hasVoice
-                        tip: qsTr("Puts the patch in a position of your choice in the library open in the Librarian (works offline too)")
-                        onClicked: page.saveToLibrary(null)
+                        id: libBtn
+                        text: qsTr("Library") + " ▾"; iconName: "librarian"
+                        tip: qsTr("Open the selected patch of the library, put this one back, or save it in a position of your choice")
+                        onClicked: libMenu.popup(libBtn, 0, libBtn.height)
+                    }
+                    Menu {
+                        id: libMenu
+                        MenuItem { text: qsTr("From the library"); enabled: { librarian.bank; return librarian.current >= 0 && editor.libraryHasMine(librarian.current) } onTriggered: editor.editLibrarySlot(librarian.current); ToolTip.visible: hovered; ToolTip.text: page.tFromLib; ToolTip.delay: 500 }
+                        MenuItem { text: qsTr("Back to the library"); enabled: { editor.revision; return editor.fromLibrary() } onTriggered: editor.backToLibrary() }
+                        MenuItem {
+                            text: qsTr("Save in the library…"); enabled: editor.hasVoice
+                            ToolTip.visible: hovered; ToolTip.delay: 500
+                            ToolTip.text: qsTr("Puts the patch in a position of your choice in the library open in the Librarian (works offline too)")
+                            onTriggered: page.saveToLibrary(null)
+                        }
                     }
                 }
                 // Modifiche e confronto: annulla, A/B, reset
                 ToolGroup {
-                    Btn { text: "↶"; tip: qsTr("Undo"); enabled: editor.canUndo; onClicked: editor.undo(); Accessible.name: qsTr("Undo") }
-                    Btn { text: "↷"; tip: qsTr("Redo"); enabled: editor.canRedo; onClicked: editor.redo(); Accessible.name: qsTr("Redo") }
+                    Btn { text: "↶"; leftPadding: 8; rightPadding: 8; tip: qsTr("Undo"); enabled: editor.canUndo; onClicked: editor.undo(); Accessible.name: qsTr("Undo") }
+                    Btn { text: "↷"; leftPadding: 8; rightPadding: 8; tip: qsTr("Redo"); enabled: editor.canRedo; onClicked: editor.redo(); Accessible.name: qsTr("Redo") }
                     // A/B con due fotografie (bug 13): A e B mostrano cosa contengono e quale è caricata;
                     // «Fotografa» mette i valori attuali nello slot scelto
                     Rectangle {
@@ -459,11 +470,12 @@ Item {
                                 }
                             }
                             Btn {
-                                text: qsTr("Snapshot %1").arg(editor.abSelected)
+                                // Solo l'icona, per tenere la barra su una riga (23/12/2026): il testo è nel suggerimento
+                                text: ""
                                 iconName: "confronta"
                                 enabled: editor.hasVoice
-                                implicitHeight: 28
-                                tip: qsTr("Puts the current values in %1").arg(editor.abSelected)
+                                implicitHeight: 28; leftPadding: 7; rightPadding: 7
+                                tip: qsTr("Snapshot %1").arg(editor.abSelected) + ": " + qsTr("Puts the current values in %1").arg(editor.abSelected)
                                 onClicked: page.abShoot()
                             }
                             Text {

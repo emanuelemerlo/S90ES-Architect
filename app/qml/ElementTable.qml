@@ -42,7 +42,7 @@ Item {
     readonly property bool hasSections: columns.some(function(c) { return !!c.sec })
     // Parametri comuni di una sezione (sorgente, destinazione, profondità…): una fascia sopra le righe
     readonly property int commonCount: { var n = 0; for (var i = 0; i < columns.length; i++) n = Math.max(n, (columns[i].common || []).length); return n }
-    readonly property int commonCellH: touch ? 60 : 50
+    readonly property int commonCellH: touch ? 60 : 36
     readonly property int commonH: commonCount > 0 ? commonCount * (commonCellH + 14) + 6 : 0
     signal waveRequested(int index)
 
@@ -57,7 +57,7 @@ Item {
     // che serve al disegno, non si allarga
     readonly property real envAspect: 3
     readonly property bool hasGraph: columns.some(function(c) { return c.kind === "env" })
-    readonly property int rowH: hasGraph ? (touch ? 84 : 72) : (touch ? 64 : 54)
+    readonly property int rowH: hasGraph ? (touch ? 84 : 52) : (touch ? 64 : 40)
     readonly property real graphW: (rowH - 4 - 14) * envAspect + 14
     function fixedCol(c) { return c && c.kind === "env" }
     readonly property real fixedCols: { var n = 0; for (var i = 0; i < columns.length; i++) if (fixedCol(columns[i])) n += graphW; return n }
@@ -323,11 +323,16 @@ Item {
                         }
                     }
                 }
-                // Numero o intervallo
+                // Numero o intervallo. Col mouse su una riga sola (cursore a sinistra, numero a destra), così le
+                // righe sono basse e a 1080p si vedono tutti gli Element con gli intervalli dei tasti; col
+                // touch sopra il cursore, che resta largo
                 Text {
+                    id: valText
                     visible: !cell.list
-                    anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
-                    anchors.leftMargin: 8; anchors.rightMargin: 8; anchors.topMargin: 4
+                    readonly property bool inline: !table.touch
+                    x: inline ? parent.width - width - 8 : 8
+                    y: inline ? (parent.height - height) / 2 : 4
+                    width: inline ? Math.min(implicitWidth, parent.width * (cell.range ? 0.6 : 0.42)) : parent.width - 16
                     text: cell.range ? String(cell.inf.text) + " – " + String(cell.inf2.text) : String(cell.inf.text || "")
                     color: Theme.text; font.family: Theme.mono; font.pixelSize: 13; elide: Text.ElideRight
                     horizontalAlignment: Text.AlignRight
@@ -335,8 +340,9 @@ Item {
                 Item {
                     id: track
                     visible: !cell.list
-                    anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
-                    anchors.leftMargin: 10; anchors.rightMargin: 10; anchors.bottomMargin: table.touch ? 10 : 8
+                    anchors.left: parent.left; anchors.leftMargin: 10
+                    anchors.right: valText.inline ? valText.left : parent.right; anchors.rightMargin: valText.inline ? 10 : 10
+                    y: valText.inline ? (parent.height - height) / 2 : parent.height - height - 10
                     height: 4
                     readonly property real lo: cell.range ? cell.frac : Math.min(cell.zero, cell.frac)
                     readonly property real hi: cell.range ? cell.frac2 : Math.max(cell.zero, cell.frac)

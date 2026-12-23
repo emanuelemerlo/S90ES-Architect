@@ -2216,4 +2216,5 @@ IT = {
     'One part': 'Una parte',
     'All parts': 'Tutte le parti',
     'Volume': 'Volume',
+    'Open the selected patch of the library, put this one back, or save it in a position of your choice': 'Apri la patch scelta nella libreria, rimetti questa al suo posto o salvala in una posizione a tua scelta',
 }
