@@ -30,7 +30,8 @@ for t in "page|0" "page|1" "page|2" "page|3" "page|4" "about" "bug" "license" "i
     if grep -E "TypeError|ReferenceError|is not a type|Cannot assign|Unable to assign|failed to load component" "$OUT/$name.log"; then
         echo "::error::$t: QML errors"; fail=1; continue
     fi
-    if [ "$t" = "conn|replug" ] && ! grep -q "REPLUG back true" "$OUT/$name.log"; then
+    # su Windows i console.log non arrivano qui: lì conta il codice di uscita (3 se non si ricollega)
+    if [ "$t" = "conn|replug" ] && grep -q "REPLUG" "$OUT/$name.log" && ! grep -q "REPLUG back true" "$OUT/$name.log"; then
         echo "::error::$t: the app did not reconnect after the instrument came back"; fail=1; continue
     fi
     echo "ok  $t"

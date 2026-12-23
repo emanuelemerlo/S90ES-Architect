@@ -678,7 +678,8 @@ ApplicationWindow {
                     if (rp.step === 3) { console.log("REPLUG online", midi.online); midi.simulateUnplug(true); midi.noteOn(60, 1); midi.noteOff(60); midi.syncWithInstrument() }
                     if (rp.step === 5) { console.log("REPLUG offline", !midi.online); midi.simulateUnplug(false) }
                     // appena di nuovo in linea (al più 14 s dopo la riaccensione)
-                    if (rp.step > 5 && (midi.online || rp.step === 12)) { console.log("REPLUG back", midi.online); rp.stop() }
+                    // Esito anche nel codice di uscita: su Windows console.log di un'app grafica non arriva al log del test
+                    if (rp.step > 5 && (midi.online || rp.step === 12)) { console.log("REPLUG back", midi.online); rp.stop(); if (!midi.online) Qt.exit(3) }
                 })
             } else if (t[0] === "conn") { if (t[1]) height = Number(t[1]); conn.openWithCurrent() }
             if (t[0] === "mirror") {
