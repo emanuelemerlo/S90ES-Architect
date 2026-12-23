@@ -733,6 +733,8 @@ ApplicationWindow {
                     return
                 }
                 if (t[1]) { ed.page = t[1]; ed.instanceIndex = Number(t[2] || 0) }
+                // "multi-new|<pagina>|0|set|<id>=<testo>,…": valori di prova, scritti come dall'utente
+                if (t[3] === "set") t[4].split(",").forEach(function(a) { var kv = a.split("="); ed.setFromText(kv[0], Number(t[2] || 0), kv[1]) })
             }
             if (t[0] === "perf-new") {
                 pages.currentIndex = pages.tabEditor; editorStack.currentIndex = 2; perfEditor.newVoice()
