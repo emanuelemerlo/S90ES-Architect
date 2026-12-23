@@ -2217,4 +2217,6 @@ IT = {
     'All parts': 'Tutte le parti',
     'Volume': 'Volume',
     'Open the selected patch of the library, put this one back, or save it in a position of your choice': 'Apri la patch scelta nella libreria, rimetti questa al suo posto o salvala in una posizione a tua scelta',
+    'Common LFO · Box %1': 'LFO comune · Box %1',
+    'The common LFO of the voice can modulate up to three destinations at once; each one is a box. Above: what the box modulates and by how much. Below, for each Element: whether it receives this box and how much of the depth reaches it (127 = all).': "L'LFO comune della voce può modulare fino a tre destinazioni insieme; ognuna è un box. Sopra: che cosa modula il box e quanto. Sotto, per ogni Element: se riceve questo box e quanta della profondità gli arriva (127 = tutta).",
 }

@@ -35,7 +35,7 @@ Item {
         for (var i = 0; i < columns.length; i++) {
             var sc = columns[i].sec || ""
             if (out.length && out[out.length - 1].sec === sc) out[out.length - 1].w += colWidth(columns[i])
-            else out.push({ sec: sc, w: colWidth(columns[i]), common: columns[i].common || [] })
+            else out.push({ sec: sc, w: colWidth(columns[i]), common: columns[i].common || [], tip: columns[i].tip || "" })
         }
         return out
     }
@@ -117,6 +117,9 @@ Item {
                     delegate: Item {
                         required property var modelData
                         width: modelData.w; height: 22
+                        HoverHandler { id: secHover }
+                        ToolTip.visible: secHover.hovered && modelData.tip !== ""; ToolTip.text: modelData.tip; ToolTip.delay: 400
+                        Accessible.description: modelData.tip
                         Rectangle { visible: modelData.sec !== ""; anchors.fill: parent; anchors.leftMargin: 3; anchors.rightMargin: 3; anchors.bottomMargin: 2; radius: 4; color: Theme.surface2
                             Text { anchors.centerIn: parent; text: modelData.sec; color: Theme.textSoft; font.pixelSize: 11; font.bold: true; font.letterSpacing: 0.6 } }
                     }

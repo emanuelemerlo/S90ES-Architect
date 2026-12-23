@@ -47,12 +47,12 @@ Item {
         "goal:movement": [{ kind: "value", id: "44xx40", label: qsTr("Wave"), sec: qsTr("Element LFO"), w: 1.4 }, { kind: "value", id: "44xx43", label: qsTr("Speed"), sec: qsTr("Element LFO") },
                           { kind: "value", id: "44xx42", label: qsTr("Delay"), sec: qsTr("Element LFO") }, { kind: "value", id: "44xx47", label: qsTr("Fade in"), sec: qsTr("Element LFO") },
                           { kind: "value", id: "44xx45", label: "PMod", sec: qsTr("Element LFO") }, { kind: "value", id: "44xx46", label: "FMod", sec: qsTr("Element LFO") }, { kind: "value", id: "44xx44", label: "AMod", sec: qsTr("Element LFO") },
-                          { kind: "switch", id: "41xx1A.0", label: qsTr("On"), sec: "Box 1", w: 0.6, common: [{ kind: "value", id: "40060A", label: qsTr("Destination") }, { kind: "value", id: "40060B", label: qsTr("Depth") }] },
-                          { kind: "value", id: "44xx51", label: qsTr("Ratio"), sec: "Box 1" },
-                          { kind: "switch", id: "41xx1A.1", label: qsTr("On"), sec: "Box 2", w: 0.6, common: [{ kind: "value", id: "40060D", label: qsTr("Destination") }, { kind: "value", id: "40060E", label: qsTr("Depth") }] },
-                          { kind: "value", id: "44xx52", label: qsTr("Ratio"), sec: "Box 2" },
-                          { kind: "switch", id: "41xx1A.2", label: qsTr("On"), sec: "Box 3", w: 0.6, common: [{ kind: "value", id: "400610", label: qsTr("Destination") }, { kind: "value", id: "400611", label: qsTr("Depth") }] },
-                          { kind: "value", id: "44xx53", label: qsTr("Ratio"), sec: "Box 3" },
+                          { kind: "switch", id: "41xx1A.0", label: qsTr("On"), sec: qsTr("Common LFO · Box %1").arg(1), tip: page.boxTip, w: 0.6, common: [{ kind: "value", id: "40060A", label: qsTr("Destination") }, { kind: "value", id: "40060B", label: qsTr("Depth") }] },
+                          { kind: "value", id: "44xx51", label: qsTr("Ratio"), sec: qsTr("Common LFO · Box %1").arg(1), tip: page.boxTip },
+                          { kind: "switch", id: "41xx1A.1", label: qsTr("On"), sec: qsTr("Common LFO · Box %1").arg(2), tip: page.boxTip, w: 0.6, common: [{ kind: "value", id: "40060D", label: qsTr("Destination") }, { kind: "value", id: "40060E", label: qsTr("Depth") }] },
+                          { kind: "value", id: "44xx52", label: qsTr("Ratio"), sec: qsTr("Common LFO · Box %1").arg(2), tip: page.boxTip },
+                          { kind: "switch", id: "41xx1A.2", label: qsTr("On"), sec: qsTr("Common LFO · Box %1").arg(3), tip: page.boxTip, w: 0.6, common: [{ kind: "value", id: "400610", label: qsTr("Destination") }, { kind: "value", id: "400611", label: qsTr("Depth") }] },
+                          { kind: "value", id: "44xx53", label: qsTr("Ratio"), sec: qsTr("Common LFO · Box %1").arg(3), tip: page.boxTip },
                           { kind: "value", id: "44xx50", label: qsTr("Phase"), sec: qsTr("Common LFO"), common: [{ kind: "value", id: "400601", label: qsTr("Wave") }, { kind: "value", id: "400602", label: qsTr("Speed") }] }],
         // I sei Control Set come matrice: sorgente, destinazione e profondità sopra, gli Element sotto
         "goal:play": [1, 2, 3, 4, 5, 6].map(function(n) {
@@ -128,6 +128,8 @@ Item {
         }
         page.choosePartVoiceRequested(tableName.id, inst, q.bank, q.number)
     }
+    // Box dell'LFO comune (nome della Data List Yamaha): spiegato nel suggerimento della sezione
+    readonly property string boxTip: qsTr("The common LFO of the voice can modulate up to three destinations at once; each one is a box. Above: what the box modulates and by how much. Below, for each Element: whether it receives this box and how much of the depth reaches it (127 = all).")
     readonly property bool showTable: byGoal && tableColumns.length > 0 && editor.tableView
     function openWave(inst) {
         var inf = editor.paramInfo("41xx03", inst, "")
