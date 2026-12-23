@@ -348,6 +348,23 @@ void test_player() {
         CHECK(p.finished());
         CHECK(p.next_ms() < 0);
     }
+    {  // Clock acceso e ultima Note Off su un impulso di clock: la nota si spegne e il brano finisce
+        Bytes hdr = {0, 0, 0, 1, 0x01, 0xE0}, track;
+        var(track, 0); track.insert(track.end(), {0x90, 60, 100});
+        var(track, 480); track.insert(track.end(), {0x80, 60, 0});
+        var(track, 0); track.insert(track.end(), {0xFF, 0x2F, 0});
+        Bytes file = chunk("MThd", hdr);
+        const auto tr = chunk("MTrk", track);
+        file.insert(file.end(), tr.begin(), tr.end());
+        const auto song = Song::parse(ByteView(file.data(), file.size()));
+        Player p(song);
+        p.set_clock(true);
+        p.advance(100);
+        const auto end = p.advance(song.length_ms() + 5);
+        CHECK(count(end, 0x80) == 1);
+        CHECK(p.finished());
+        CHECK(p.next_ms() < 0);
+    }
     {
         auto pn = Player::panic();
         CHECK(pn.size() == 48 && pn[0].data == (Bytes{0xB0, 120, 0}) && pn[1].data == (Bytes{0xB0, 123, 0}));

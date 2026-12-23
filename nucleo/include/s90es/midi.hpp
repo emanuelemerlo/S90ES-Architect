@@ -46,6 +46,7 @@ struct Settings {
     std::string in, out;       // porte dello strumento
     std::uint8_t device = 0;   // Device Number 0-15 (1-16 per l'utente)
     int sysex_gap_ms = 20;     // intervallo tra messaggi SysEx (MIDI-01)
+    int write_settle_ms = 2350; // dopo Bulk 11 00 00: la scrittura nella memoria permanente (WaitTime degli editor Yamaha)
     int timeout_ms = 3000;     // attesa di una risposta (MIDI-04)
     int retries = 1;           // nuovi tentativi dopo un timeout
     int identity_timeout_ms = 1000;
@@ -133,6 +134,13 @@ public:
     // Scrive nella memoria utente e poi rilegge per verificare. force: scrive anche con la
     // comunicazione instabile (OFF-08), solo per questa operazione.
     Message store(const Patch& p, std::uint8_t bank, std::uint8_t number, bool force, DoneCallback cb, Clock now);
+    // Cornice delle scritture in memoria (prova F5 sull'S90 ES del 23/12/2026): lo Store da solo resta
+    // nella RAM dello strumento e si perde allo spegnimento; tra Bulk 10 00 00 e 11 00 00, con l'attesa
+    // che usano anche gli editor Yamaha (WaitTime 2350 ms), finisce nella memoria permanente.
+    // begin_write() apre la cornice, che parte con il primo store(); end_write() la chiude: manda
+    // 11 00 00, aspetta, poi chiama il callback. Si possono annidare: conta l'ultima chiusura.
+    void begin_write() { ++write_depth_; }
+    Message end_write(DoneCallback cb, Clock now);
     bool busy() const { return job_.has_value() || bool(deferred_); }
     void set_playback(bool on) { playback_ = on; }
     void cancel();
@@ -158,7 +166,15 @@ private:
         // Store con verifica
         std::optional<Patch> verify;
         std::uint8_t bank = 0, number = 0;
+        // Attesa dopo l'ultimo messaggio (scrittura nella memoria permanente)
+        int settle_ms = 0;
+        Clock settle_until = 0;
     };
+    int write_depth_ = 0;          // cornici di scrittura aperte
+    bool write_opened_ = false;    // 10 00 00 già inviato
+    DoneCallback close_pending_;   // chiusura arrivata mentre un'altra operazione era in corso
+    bool close_wanted_ = false;
+    void start_close(DoneCallback cb, Clock now);
 
     std::function<void(Clock)> deferred_;  // richiesta arrivata durante una prova in secondo piano
     bool defer_patch(PatchCallback& cb, std::function<Message(PatchCallback, Clock)> start);

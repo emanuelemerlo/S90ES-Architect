@@ -561,6 +561,8 @@ ApplicationWindow {
                 if (t[5] && t[5].indexOf("sel:") === 0) {
                     voiceEditor.selected = t[5].substring(4)
                     if (t[6]) console.log("TYPE", t[6], voiceEditor.setFromText(voiceEditor.selected, Number(t[4] || 0), t[6]), JSON.stringify(voiceEditor.paramInfo(voiceEditor.selected, Number(t[4] || 0), "it").text))
+                } else if (t[5] === "recon") {
+                    voicePageL.item.testRecon()
                 } else if (t[5] === "learn") {
                     voicePageL.item.testLearn()
                 } else if (t[5] && t[5].indexOf("find:") === 0) {

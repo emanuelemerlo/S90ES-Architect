@@ -667,15 +667,23 @@ QString MidiController::storePatch(const s90es::Patch& p, std::uint8_t bank, std
                                       {QStringLiteral("bank_code"), int(bank)},
                                       {QStringLiteral("position"), int(number)},
                                       {QStringLiteral("forced"), force}});
+    // Tra Bulk 10 00 00 e 11 00 00, poi l'attesa: così la voce resta anche spegnendo lo strumento
+    // (prova F5 del 23/12/2026; senza, restava solo nella RAM)
+    service_.begin_write();
     auto e = service_.store(p, bank, number, force, [this, what, trace, p, bank, number](const s90es::Message& err) {
-        AppLog::end(trace, QStringLiteral("midi"), QStringLiteral("store_patch"), err.empty(),
-                    QString::fromStdString(err.key));
-        if (err.empty()) setLast(tr("Written and verified: %1").arg(what));
-        if (err.empty()) timed("memoryKnown", [&] { emit memoryKnown(bank, number, p); });
-        emit transferFinished(what, coreText(err));
+        service_.end_write([this, what, trace, p, bank, number, err](const s90es::Message& closeErr) {
+            const auto& fail = err.empty() ? closeErr : err;
+            AppLog::end(trace, QStringLiteral("midi"), QStringLiteral("store_patch"), fail.empty(),
+                        QString::fromStdString(fail.key));
+            if (fail.empty()) setLast(tr("Written and verified: %1").arg(what));
+            if (err.empty()) timed("memoryKnown", [&] { emit memoryKnown(bank, number, p); });
+            emit transferFinished(what, coreText(fail));
+        }, clock_.elapsed());
     }, clock_.elapsed());
-    if (!e.empty()) AppLog::end(trace, QStringLiteral("midi"), QStringLiteral("store_patch"), false,
-                                QString::fromStdString(e.key));
+    if (!e.empty()) {
+        service_.end_write(nullptr, clock_.elapsed());
+        AppLog::end(trace, QStringLiteral("midi"), QStringLiteral("store_patch"), false, QString::fromStdString(e.key));
+    }
     return coreText(e);
 }
 

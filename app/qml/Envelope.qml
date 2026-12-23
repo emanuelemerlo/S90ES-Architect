@@ -29,7 +29,7 @@ Item {
     // PEG e FEG vanno sopra e sotto lo zero; l'AEG parte dal basso
     readonly property bool bipolar: {
         // livelli mostrati con segno (-128 – +127): lo zero sta a metà
-        for (var i = 0; i < params.length; i++) if (params[i].role === "Level" && params[i].offset < 0) return true
+        for (var i = 0; i < params.length; i++) if (params[i].role === "Level" && params[i].offset < 0 && !params[i].unipolar) return true
         return false
     }
     readonly property bool amplitude: !bipolar

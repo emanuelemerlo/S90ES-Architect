@@ -337,6 +337,25 @@ void test_send_and_store() {
     CHECK(r.sim.memory(0x08, 5) && r.sim.memory(0x08, 5)->data() == v.data());
     CHECK(r.sim.writes() == 1);
 
+    // Cornice di scrittura (Bulk 10 00 00 … 11 00 00): la chiusura aspetta la scrittura permanente
+    Message framed = msg("x"), closed = msg("x");
+    r.svc.begin_write();
+    CHECK(r.svc.store(v, 0x08, 6, false, [&](auto& e) {
+        framed = e;
+        r.svc.end_write([&](auto& c) { closed = c; }, r.now);
+    }, r.now).empty());
+    r.run(1000);
+    CHECK(framed.empty());
+    CHECK(closed.key == "x");  // attende ancora (2350 ms)
+    r.run(2000);
+    CHECK(closed.empty());
+    CHECK(r.sim.memory(0x08, 6) && r.sim.memory(0x08, 6)->data() == v.data());
+    // Cornice mai aperta: la chiusura risponde subito, senza inviare nulla
+    Message empty = msg("x");
+    r.svc.begin_write();
+    r.svc.end_write([&](auto& c) { empty = c; }, r.now);
+    CHECK(empty.empty());
+
     // Parameter Change: Element 1, Oscillator, Element Switch (41 00 00)
     CHECK(r.svc.parameter_change({0x41, 0x00, 0x00}, Bytes{0x00}).empty());
     CHECK(r.sim.edit_buffer(PatchKind::NormalVoice).data()[312] == 0x00);
