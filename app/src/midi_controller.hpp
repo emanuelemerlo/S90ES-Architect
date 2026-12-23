@@ -97,7 +97,10 @@ public:
     // Pannello Collegamento MIDI (MIDI-15)
     bool simulated() const;
     Q_INVOKABLE void refreshPorts();
-    Q_INVOKABLE void simulateUnplug(bool on);   // solo prove: il simulatore sparisce e torna (strumento spento e riacceso)
+    Q_INVOKABLE void simulateUnplug(bool on);
+    // Prove sullo strumento in corso: gli editor non chiedono niente al ricollegamento (lo strumento viene spento apposta)
+    void setTestsRunning(bool on) { testsRunning_ = on; }
+    bool testsRunning() const { return testsRunning_; }   // solo prove: il simulatore sparisce e torna (strumento spento e riacceso)
     Q_INVOKABLE void tryPorts(const QString& in, const QString& out, int device);
     Q_INVOKABLE void findInstrument(int device);
     Q_INVOKABLE void apply(const QString& in, const QString& out, int device, int channel, int gap, bool autoReconnect,
@@ -265,7 +268,8 @@ private:
     void configure(const QString& in, const QString& out, int device);
     struct PendingSend { s90es::Patch patch; QString what; std::function<void()> then; };
     std::optional<PendingSend> pendingSend_;   // invio all'edit buffer che aspetta la fine del trasferimento in corso
-    qint64 nextReconnect_ = 0;   // prossimo tentativo di riaprire le porte tornate (USB)
+    qint64 nextReconnect_ = 0;
+    bool testsRunning_ = false;   // prossimo tentativo di riaprire le porte tornate (USB)
     void sendShort(std::initializer_list<int> bytes, const QString& text);
     void setLast(const QString& t);
     void stepSearch();

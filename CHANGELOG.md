@@ -13,7 +13,7 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 - Editor: filter parameters that the chosen type does not use are switched off, with the reason (HPF only with LPF12/LPF6, Distance only with the dual types and LPF12+BPF6, no resonance with LPF6 or thru). With BPFw the resonance is shown as Width, and the graph draws a band that widens with it. The extra HPF is now drawn on the graph with LPF12 and LPF6. "Dist" is now "Distance".
 - MIDI: after the instrument is switched off and on again (USB ports disappear and come back) the app reconnects by itself, when automatic reconnection is on.
 - MIDI: a send to the edit buffer that arrives while another transfer is running waits for its turn instead of failing; if several arrive, only the last one is sent.
-- Instrument tests: F5 no longer stops when the instrument is switched off as it asks; it waits up to a minute for the instrument to come back online.
+- Instrument tests: F5 no longer stops when the instrument is switched off as it asks; it waits up to a minute for the instrument to come back online; its second phase writes even if the connection is briefly unstable after power on, says so if the write was refused, and the editors do not ask about the edit buffer while tests run.
 - Editor and panel: values centred on zero (PEG/FEG levels, sensitivities, offsets, tuning, pitch bend) show a "+" when above zero, as on the instrument's display.
 - Librarian: a double click opens the patch in its editor; renaming is done with the pencil next to the name (touch-friendly) or F2.
 - Developer tests: F5 checks whether a stored voice is kept after switching the instrument off, as today and between the bulk control messages 10 00 00 / 11 00 00.
