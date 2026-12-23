@@ -2250,7 +2250,7 @@ void PatchEditorController::resumeOnInstrument() {
 
 void PatchEditorController::checkAfterReconnect() {
     // Solo se l'editor lavora sull'edit buffer dello strumento (non su un file o sulla libreria)
-    if (!patch_ || !midi_->online() || libSlot_ >= 0 || !live_) return;
+    if (!patch_ || !midi_->online() || libSlot_ >= 0 || !live_ || midi_->testsRunning()) return;
     const auto mine = *patch_;
     auto e = midi_->service().request_edit_buffer(def(kind_).patch, [this, mine](std::optional<s90es::Patch> p, const s90es::Message& err) {
         if (!p) {

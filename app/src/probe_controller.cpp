@@ -337,6 +337,7 @@ QString ProbeController::start(const QStringList& ids, bool writes) {
     originalMode_.clear();
     cancelled_ = false;
     running_ = true;
+    midi_->setTestsRunning(true);
     total_ = int(queue_.size()) + 2;
     done_ = 0;
     started_ = QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd HH:mm:ss"));
@@ -482,6 +483,7 @@ void ProbeController::finish(bool cancelled, const QString& why) {
     pending_.reset();
     running_ = false;
     powerOff_ = false;
+    midi_->setTestsRunning(false);
     prompt_.clear();
     askDone_ = nullptr;
     listenDone_ = nullptr;
@@ -1397,7 +1399,9 @@ void ProbeController::f5(Next done) {
     auto kept1 = std::make_shared<int>(-1), kept2 = std::make_shared<int>(-1);  // -1 non provato, 0 no, 1 sì
     auto test = std::make_shared<std::optional<s90es::Patch>>();
     auto store = [this, pos, err](const s90es::Patch& p, Next next) {
-        auto e = midi_->service().store(p, 0x09, std::uint8_t(*pos), false, [err, next](const s90es::Message& m) { if (!m.empty()) *err = q(m.key); next(); }, midi_->now());
+        // forzato: dopo una riaccensione la connessione può risultare instabile per poco e lo Store veniva
+        // rifiutato senza che il test se ne accorgesse (23/12/2026: fase 2 con 10 00 00 e 11 00 00 di fila)
+        auto e = midi_->service().store(p, 0x09, std::uint8_t(*pos), true, [err, next](const s90es::Message& m) { if (!m.empty()) *err = q(m.key); next(); }, midi_->now());
         if (!e.empty()) { *err = q(e.key); next(); }
     };
     // Come la «Multiple Bulk Control» dei file di definizione dei Voice/Multi Part Editor Yamaha:
@@ -1453,24 +1457,27 @@ void ProbeController::f5(Next done) {
         },
         [this, orig, skipped, powerCycle](Next n) { if (*skipped || !orig->patch) { n(); return; } powerCycle(n); },
         [this, orig, after1, skipped, readBack](Next n) { if (*skipped || !orig->patch) { n(); return; } readBack(after1, n); },
-        [this, orig, after1, kept1, test, skipped, store, open, commit, shown, isTest](Next n) {
+        [this, orig, after1, kept1, kept2, err, test, skipped, store, open, commit, shown, isTest](Next n) {
             if (*skipped || !orig->patch) { n(); return; }
             *kept1 = isTest(*after1) ? 1 : 0;
             if (*kept1 == 1 || !after1->patch) { n(); return; }   // già conservata, o strumento non raggiungibile
             mark(QStringLiteral("10 00 00, Store again, then 11 00 00"));
+            err->clear();
             open();
-            store(**test, [this, commit, shown, n] {
+            store(**test, [this, err, kept2, commit, shown, n] {
+                // Store non riuscito: la fase 2 non è stata fatta, niente 11 00 00 e niente secondo spegnimento
+                if (!err->isEmpty()) { *kept2 = -2; send(s90es::make_bulk_dump(device(), {0x11, 0x00, 0x00}, {})); n(); return; }
                 commit([this, shown, n] {
                     ask(tr("What did the instrument's display show in the last seconds (for example “Please keep power on”, “Executing…”, nothing)?"),
                         {tr("Continue")}, [shown, n](int, QString t) { *shown = t; n(); }, tr("message on the display"), true);
                 });
             });
         },
-        [this, orig, kept1, after1, skipped, powerCycle](Next n) { if (*skipped || !orig->patch || *kept1 != 0 || !after1->patch) { n(); return; } powerCycle(n); },
-        [this, orig, kept1, after1, after2, skipped, readBack](Next n) { if (*skipped || !orig->patch || *kept1 != 0 || !after1->patch) { n(); return; } readBack(after2, n); },
+        [this, orig, kept1, kept2, after1, skipped, powerCycle](Next n) { if (*skipped || !orig->patch || *kept1 != 0 || !after1->patch || *kept2 == -2) { n(); return; } powerCycle(n); },
+        [this, orig, kept1, kept2, after1, after2, skipped, readBack](Next n) { if (*skipped || !orig->patch || *kept1 != 0 || !after1->patch || *kept2 == -2) { n(); return; } readBack(after2, n); },
         [this, orig, kept2, after2, kept1, skipped, isTest, store, open, commit](Next n) {
             if (*skipped || !orig->patch) { n(); return; }
-            if (*kept1 == 0 && after2->patch) *kept2 = isTest(*after2) ? 1 : 0;
+            if (*kept1 == 0 && after2->patch && *kept2 != -2) *kept2 = isTest(*after2) ? 1 : 0;
             mark(QStringLiteral("Restore"));
             if (*kept2 == 1) open();
             store(*orig->patch, [commit, kept2, n] { if (*kept2 == 1) commit(n); else n(); });
@@ -1487,6 +1494,7 @@ void ProbeController::f5(Next done) {
         const QString res = *kept1 == 1 ? QStringLiteral("ok") : *kept2 == 1 ? QStringLiteral("info") : QStringLiteral("ko");
         const QString summary = *kept1 == 1 ? QStringLiteral("kept after power off with the Store as today")
                               : *kept1 < 0 || !after1->patch ? QStringLiteral("instrument not readable after the power cycle")
+                              : *kept2 == -2 ? QStringLiteral("lost with the Store as today; second phase not done (the Store was refused: %1)").arg(*err)
                               : *kept2 == 1 ? QStringLiteral("lost with the Store as today, **kept with 10 00 00 … 11 00 00**")
                               : *kept2 == 0 ? QStringLiteral("**lost** with the Store as today and with 10 00 00 … 11 00 00")
                               : QStringLiteral("lost with the Store as today; second phase not read");
