@@ -67,7 +67,7 @@ qt_add_executable(s90es-architect
 set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 # I file QML stanno in qml/ ma nel modulo sono alla radice, accanto al qmldir.
-set(S90ES_QML Main Theme ModeIndicator ConnectionDialog FullPanel Keyboard Wheel DataDial Check CatalogPage ImportDialog StoreDialog LibrarianPage TransferDialog PatchEditorPage Magnifier Envelope SettingsDialog SoundGrid ListPicker EffectChain CategoryFilter SlotPicker CategorySearch PartMixer RangeKeyboard DrumKeyList ResponseCurve MidiMonitor AddToLibraryDialog Splash PlayerPage IconText BrandWord LazyPage NumSpin InstrumentSettingsDialog BugReportDialog LicenseDialog DialogFrame AboutDialog UpdateDialog OptionIcon LfoGraph LogDialog BackupGate TransferBadge ProbeDialog RollbackPrompt ConsolidateDialog TrashDialog ImportDuplicatesDialog SongSetupDialog IntegrityDialog VersionsDialog WheelStep)
+set(S90ES_QML Main Theme ModeIndicator ConnectionDialog FullPanel Keyboard Wheel DataDial Check CatalogPage ImportDialog StoreDialog LibrarianPage TransferDialog PatchEditorPage Magnifier Envelope SettingsDialog SoundGrid ListPicker EffectChain CategoryFilter SlotPicker CategorySearch PartMixer RangeKeyboard DrumKeyList ResponseCurve MidiMonitor AddToLibraryDialog Splash PlayerPage IconText PencilIcon BrandWord LazyPage NumSpin InstrumentSettingsDialog BugReportDialog LicenseDialog DialogFrame AboutDialog UpdateDialog OptionIcon LfoGraph LogDialog BackupGate TransferBadge ProbeDialog RollbackPrompt ConsolidateDialog TrashDialog ImportDuplicatesDialog SongSetupDialog IntegrityDialog VersionsDialog WheelStep)
 foreach(f IN LISTS S90ES_QML)
   set_source_files_properties(qml/${f}.qml PROPERTIES QT_RESOURCE_ALIAS ${f}.qml)
 endforeach()
@@ -110,6 +110,7 @@ qt_add_qml_module(s90es-architect
     qml/Splash.qml
     qml/PlayerPage.qml
     qml/IconText.qml
+    qml/PencilIcon.qml
     qml/BrandWord.qml
     qml/LazyPage.qml
     qml/NumSpin.qml
@@ -167,6 +168,7 @@ qt_add_qml_module(s90es-architect
     resources/icons/simulatore.svg
     resources/icons/usb.svg
     resources/icons/onda.svg
+    resources/icons/matita.svg
     resources/icons/scuro/store.svg
     resources/icons/scuro/strumento.svg
     resources/icons/scuro/slider.svg
@@ -188,6 +190,7 @@ qt_add_qml_module(s90es-architect
     resources/icons/scuro/simulatore.svg
     resources/icons/scuro/usb.svg
     resources/icons/scuro/onda.svg
+    resources/icons/scuro/matita.svg
     resources/icons/store.svg
     resources/panel/grain.png
     resources/panel/wood.png

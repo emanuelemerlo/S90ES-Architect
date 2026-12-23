@@ -209,6 +209,30 @@ const EffectParam* effect_param(int type_code, int index, bool insertion) {
     return nullptr;
 }
 
+int conform_effects(Patch& patch) {
+    int changed = 0;
+    for (const auto& prm : all()) {
+        if (patch_kind(prm.area) != patch.kind()) continue;
+        const auto slot = effect_slot(prm);
+        if (!slot) continue;
+        auto insts = prm.per_instance ? instances(prm.area) : std::vector<int>{0};
+        for (int i : insts) {
+            const auto o = offset(prm, i);
+            if (!o || *o + prm.size > patch.data().size()) continue;
+            const int code = get(patch, *slot->type, i);
+            if (!effect_type(code)) continue;
+            const int v = get(patch, prm, i);
+            const auto* e = effect_param(code, slot->index, slot->insertion);
+            const int want = e ? std::clamp(v, e->min, e->max) : 0;
+            if (want != v) {
+                set(patch, prm, i, want);
+                ++changed;
+            }
+        }
+    }
+    return changed;
+}
+
 std::string effect_display(const EffectParam& e, int value) {
     std::string out;
     if (*e.table) {

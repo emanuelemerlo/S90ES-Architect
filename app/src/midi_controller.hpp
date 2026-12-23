@@ -214,6 +214,7 @@ private:
     bool transferring_ = false;
     bool probing_ = false;
     bool configuring_ = false;
+    void reselectAfterStore(s90es::PatchKind kind, std::uint8_t bank, std::uint8_t number);
     std::array<int, 4> assignCc_{18, 19, 16, 17};  // ASSIGN A, B, 1, 2 (System 00 00 2D, 2E, 36, 37)
     std::function<void(bool, s90es::ByteView, qint64)> probeTap_;
     int currentBank_ = -1, currentNumber_ = -1, currentMemory_ = -1;

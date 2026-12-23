@@ -4,6 +4,10 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 ## Unreleased
 
+- MIDI: before a Store, effect parameters are written as the instrument keeps them: values the chosen type does not use go to 0, values out of range to the nearest limit. A sound from the Catalogue with such values was stored correctly but reported as "written, but the data read back differ".
+- MIDI: after a Store, the instrument is set to the position just written (when it is in that mode), as after a Store on the panel; the display had gone to PRE1 001.
+- Librarian and Catalogue: the rename button is a drawn pencil instead of the ✎ character, which was hard to recognise.
+- Editor: the wave list has narrower tiles, so more waves fit on screen.
 - Editor: in Performance and Multi, the Amp and Filter envelope offsets of each part (Attack, Decay, Sustain, Release) have a graph you can drag. It is relative to the voice: the dashed shape is "no offset", the solid one shows what gets longer, shorter, higher or lower.
 - MIDI Player: with MIDI Clock on, a song whose last notes end exactly on a clock beat no longer freezes the app at the end with those notes left on.
 - MIDI: **writes to the user memory now survive switching the instrument off.** Until now a Store (from the editors, the librarian banks or the full memory) reached only the instrument's working memory and was lost at power off. Writes now go between the Yamaha bulk control messages 10 00 00 and 11 00 00, then wait about 2.4 s while the instrument saves; a bank or full-memory transfer saves once at the end. Verified with test F5 on a real S90 ES.

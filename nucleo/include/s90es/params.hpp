@@ -125,5 +125,10 @@ const EffectType* effect_type(int code);
 const EffectParam* effect_param(int type_code, int index, bool insertion);
 // Testo del valore: voce della tabella, oppure numero con offset, moltiplicatore, divisore e unità
 std::string effect_display(const EffectParam& e, int value);
+// Effetti come li memorizza lo strumento: i «Parameter N» che il tipo non usa vanno a 0, quelli usati
+// fuori intervallo al limite più vicino (prova del 23/12/2026: voce dal Catalogo, Warm Room con
+// High/Low Ratio a 0 riletti a 1, Symphonic con Low/High Freq e Gain a 0 riletti al minimo).
+// Restituisce quanti parametri ha cambiato; i tipi sconosciuti restano come sono.
+int conform_effects(Patch& patch);
 
 }  // namespace s90es::params
