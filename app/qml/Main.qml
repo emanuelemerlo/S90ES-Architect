@@ -720,7 +720,8 @@ ApplicationWindow {
                     rp.step++
                     if (rp.step === 1) { midi.simulateUnplug(true); midi.noteOn(60, 1); midi.noteOff(60); midi.syncWithInstrument() }
                     if (rp.step === 3) { console.log("REPLUG offline", !midi.online); midi.simulateUnplug(false) }
-                    if (rp.step === 7) { console.log("REPLUG back", midi.online); rp.stop() }
+                    // appena di nuovo in linea (al più 14 s dopo la riaccensione): sul runner Windows l'avvio è lento
+                    if (rp.step > 3 && (midi.online || rp.step === 10)) { console.log("REPLUG back", midi.online); rp.stop() }
                 })
             } else if (t[0] === "conn") { if (t[1]) height = Number(t[1]); conn.openWithCurrent() }
             if (t[0] === "mirror") {

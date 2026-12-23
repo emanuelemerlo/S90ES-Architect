@@ -20,7 +20,8 @@ for t in "page|0" "page|1" "page|1|goal:space" "page|2" "page|3" "page|4" "about
     ( export HOME="$HOME_DIR" XDG_CONFIG_HOME="$HOME_DIR/c" XDG_DATA_HOME="$HOME_DIR/d" QT_QPA_PLATFORM=offscreen \
              S90ES_UI_TEST="$t" S90ES_SCREENSHOT="$OUT/$name.png"
       # lo strumento simulato si spegne e si riaccende: serve il tempo di ricollegarsi
-      [ "$t" = "conn|replug" ] && export S90ES_SCREENSHOT_DELAY=17000
+      # (l'attesa conta dall'avvio dell'app: sul runner Windows l'avvio da solo prende parecchi secondi)
+      [ "$t" = "conn|replug" ] && export S90ES_SCREENSHOT_DELAY=35000
       limit 90 "$APP" ) > "$OUT/$name.log" 2>&1
     code=$?
     if [ $code -ne 0 ] || [ ! -f "$OUT/$name.png" ]; then
