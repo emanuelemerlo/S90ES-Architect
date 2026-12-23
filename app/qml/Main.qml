@@ -779,6 +779,11 @@ ApplicationWindow {
                     return
                 }
                 if (t[1]) { ed.page = t[1]; ed.instanceIndex = Number(t[2] || 0) }
+                // "multi-new|goal:time|0|tableopen|<parte>|<colonna>": apre sotto la riga la cella della tabella
+                if (t[3] === "tableopen" && t[0] !== "voice-new") {
+                    var pl = t[0] === "multi-new" ? multiPageL : masterPageL
+                    Qt.callLater(function() { pl.item.testTableOpen(Number(t[4] || 0), Number(t[5] || 0)) })
+                }
             }
             if (t[0] === "perf-new") {
                 pages.currentIndex = pages.tabEditor; editorStack.currentIndex = 2; perfEditor.newVoice()

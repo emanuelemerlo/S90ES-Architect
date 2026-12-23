@@ -74,8 +74,8 @@ Item {
                             { kind: "value", id: p + "16", label: qsTr("Note shift") }, { kind: "value", id: p + "10", label: qsTr("Detune") }, { kind: "value", id: p + "04", label: qsTr("Mono/Poly") }],
             "goal:tone": [{ kind: "value", id: p + "17", label: "Cutoff", sec: "Filter" }, { kind: "value", id: p + "18", label: "Reso", sec: "Filter" }, { kind: "value", id: p + "2C", label: qsTr("FEG depth"), sec: "Filter" },
                           { kind: "value", id: p + "30", label: "Low", sec: "EQ" }, { kind: "value", id: p + "34", label: "Mid", sec: "EQ" }, { kind: "value", id: p + "38", label: "High", sec: "EQ" }],
-            "goal:time": [{ kind: "value", id: p + "23", label: "Attack", sec: "AEG" }, { kind: "value", id: p + "25", label: "Decay", sec: "AEG" }, { kind: "value", id: p + "22", label: "Sustain", sec: "AEG" }, { kind: "value", id: p + "26", label: "Release", sec: "AEG" },
-                          { kind: "value", id: p + "28", label: "Attack", sec: "FEG" }, { kind: "value", id: p + "2A", label: "Decay", sec: "FEG" }, { kind: "value", id: p + "27", label: "Sustain", sec: "FEG" }, { kind: "value", id: p + "2B", label: "Release", sec: "FEG" },
+            // Scostamenti ADSR della parte: la miniatura come per gli Element della voce, si modifica sotto la riga
+            "goal:time": [{ kind: "env", page: "output", group: "Amp", label: "AEG" }, { kind: "env", page: "tone", group: "Filter", label: "FEG" },
                           { kind: "value", id: p + "0B", label: qsTr("Depth"), sec: "Velocity" }, { kind: "value", id: p + "0C", label: qsTr("Offset"), sec: "Velocity" }]
         }
     }
