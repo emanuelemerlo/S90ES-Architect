@@ -23,7 +23,7 @@ Item {
     onGoalListChanged: if (editor.page === "goal:custom" && !goalList.some(function(x) { return x.key === "goal:custom" })) setByGoalPage()
     function setByGoalPage() { var g = goalList.filter(function(x) { return x.key !== "goal:custom" }); editor.page = g.length ? g[0].key : (editor.pages.length ? editor.pages[0].key : "general") }
     // Tutti gli Element insieme (prova del 23/12/2026): colonne per area; gli inviluppi come miniature
-    readonly property var tableColumns: editor.kind !== "voice" ? [] : (({
+    readonly property var tableColumns: editor.kind !== "voice" ? (partColumns[editor.kind] || {})[pageKey] || [] : (({
         "goal:source": [{ kind: "range", low: "41xx0C", high: "41xx0D", label: qsTr("Key range") },
                         { kind: "range", low: "41xx0E", high: "41xx0F", label: qsTr("Velocity range") },
                         { kind: "value", id: "42xx00" }, { kind: "value", id: "42xx01" },
@@ -42,10 +42,92 @@ Item {
                           { kind: "scale", notes: ["43xx23", "43xx24", "43xx25", "43xx26"], offs: ["43xx27", "43xx29", "43xx2B", "43xx2D"], label: qsTr("Scaling"), sec: "Filter" },
                           { kind: "value", id: "41xx2F", label: qsTr("Level"), sec: "Amp" }, { kind: "value", id: "41xx3C", label: qsTr("AEG time"), sec: "Amp" },
                           { kind: "scale", notes: ["41xx30", "41xx31", "41xx32", "41xx33"], offs: ["41xx34", "41xx36", "41xx38", "41xx3A"], label: qsTr("Scaling"), sec: "Amp" }],
+        // LFO dell'Element e, come i «box» degli editor storici, l'LFO comune: per ogni box destinazione e
+        // profondità sopra, e per ogni Element se lo riceve e in che misura
+        "goal:movement": [{ kind: "value", id: "44xx40", label: qsTr("Wave"), sec: qsTr("Element LFO"), w: 1.4 }, { kind: "value", id: "44xx43", label: qsTr("Speed"), sec: qsTr("Element LFO") },
+                          { kind: "value", id: "44xx42", label: qsTr("Delay"), sec: qsTr("Element LFO") }, { kind: "value", id: "44xx47", label: qsTr("Fade in"), sec: qsTr("Element LFO") },
+                          { kind: "value", id: "44xx45", label: "PMod", sec: qsTr("Element LFO") }, { kind: "value", id: "44xx46", label: "FMod", sec: qsTr("Element LFO") }, { kind: "value", id: "44xx44", label: "AMod", sec: qsTr("Element LFO") },
+                          { kind: "switch", id: "41xx1A.0", label: qsTr("On"), sec: "Box 1", w: 0.6, common: [{ kind: "value", id: "40060A", label: qsTr("Destination") }, { kind: "value", id: "40060B", label: qsTr("Depth") }] },
+                          { kind: "value", id: "44xx51", label: qsTr("Ratio"), sec: "Box 1" },
+                          { kind: "switch", id: "41xx1A.1", label: qsTr("On"), sec: "Box 2", w: 0.6, common: [{ kind: "value", id: "40060D", label: qsTr("Destination") }, { kind: "value", id: "40060E", label: qsTr("Depth") }] },
+                          { kind: "value", id: "44xx52", label: qsTr("Ratio"), sec: "Box 2" },
+                          { kind: "switch", id: "41xx1A.2", label: qsTr("On"), sec: "Box 3", w: 0.6, common: [{ kind: "value", id: "400610", label: qsTr("Destination") }, { kind: "value", id: "400611", label: qsTr("Depth") }] },
+                          { kind: "value", id: "44xx53", label: qsTr("Ratio"), sec: "Box 3" },
+                          { kind: "value", id: "44xx50", label: qsTr("Phase"), sec: qsTr("Common LFO"), common: [{ kind: "value", id: "400601", label: qsTr("Wave") }, { kind: "value", id: "400602", label: qsTr("Speed") }] }],
+        // I sei Control Set come matrice: sorgente, destinazione e profondità sopra, gli Element sotto
+        "goal:play": [1, 2, 3, 4, 5, 6].map(function(n) {
+            var base = 0x500 + (n - 1) * 5, hex = function(v) { return ("400" + v.toString(16).toUpperCase()).slice(-6) }
+            return { kind: "switch", id: "41xx18." + (n - 1), label: qsTr("Element"), sec: qsTr("Set %1").arg(n),
+                     common: [{ kind: "value", id: hex(base), label: qsTr("Source") }, { kind: "value", id: hex(base + 1), label: qsTr("Destination") }, { kind: "value", id: hex(base + 3), label: qsTr("Depth") }] }
+        }),
         "goal:time": [{ kind: "env", page: "amp", group: "AEG", label: "AEG" },
                       { kind: "env", page: "filter", group: "FEG", label: "FEG" },
                       { kind: "env", page: "pitch", group: "PEG", label: "PEG" }]
     })[pageKey] || [])
+    // Parti, zone e tasti: le stesse tabelle, con il prefisso dei parametri di ogni editor
+    function partCols(p) {
+        return {
+            "goal:parts": [{ kind: "value", id: p + "0D", label: qsTr("Volume") }, { kind: "value", id: p + "0E", label: "Pan" },
+                           { kind: "value", id: p + "12", label: "Reverb" }, { kind: "value", id: p + "13", label: "Chorus" }, { kind: "value", id: p + "15", label: qsTr("Dry Level") }]
+                          .concat(p === "37xx" ? [{ kind: "value", id: "37xx03", label: qsTr("Channel") }] : []),
+            "goal:source": [{ kind: "range", low: p + "07", high: p + "08", label: qsTr("Key range") }, { kind: "range", low: p + "05", high: p + "06", label: qsTr("Velocity range") },
+                            { kind: "value", id: p + "16", label: qsTr("Note shift") }, { kind: "value", id: p + "10", label: qsTr("Detune") }, { kind: "value", id: p + "04", label: qsTr("Mono/Poly") }],
+            "goal:tone": [{ kind: "value", id: p + "17", label: "Cutoff", sec: "Filter" }, { kind: "value", id: p + "18", label: "Reso", sec: "Filter" }, { kind: "value", id: p + "2C", label: qsTr("FEG depth"), sec: "Filter" },
+                          { kind: "value", id: p + "30", label: "Low", sec: "EQ" }, { kind: "value", id: p + "34", label: "Mid", sec: "EQ" }, { kind: "value", id: p + "38", label: "High", sec: "EQ" }],
+            "goal:time": [{ kind: "value", id: p + "23", label: "Attack", sec: "AEG" }, { kind: "value", id: p + "25", label: "Decay", sec: "AEG" }, { kind: "value", id: p + "22", label: "Sustain", sec: "AEG" }, { kind: "value", id: p + "26", label: "Release", sec: "AEG" },
+                          { kind: "value", id: p + "28", label: "Attack", sec: "FEG" }, { kind: "value", id: p + "2A", label: "Decay", sec: "FEG" }, { kind: "value", id: p + "27", label: "Sustain", sec: "FEG" }, { kind: "value", id: p + "2B", label: "Release", sec: "FEG" },
+                          { kind: "value", id: p + "0B", label: qsTr("Depth"), sec: "Velocity" }, { kind: "value", id: p + "0C", label: qsTr("Offset"), sec: "Velocity" }]
+        }
+    }
+    readonly property var partColumns: ({
+        performance: partCols("31xx"),
+        multi: partCols("37xx"),
+        master: {
+            "goal:zones": [{ kind: "switch", id: "32xx00.5", label: qsTr("Tone generator"), w: 0.8 }, { kind: "switch", id: "32xx00.4", label: qsTr("MIDI out"), w: 0.8 },
+                           { kind: "value", id: "32xx00.0", label: qsTr("Channel") }, { kind: "range", low: "32xx03", high: "32xx04", label: qsTr("Key range") },
+                           { kind: "value", id: "32xx01", label: qsTr("Octave") }, { kind: "value", id: "32xx02", label: qsTr("Semitone") },
+                           { kind: "value", id: "32xx07", label: qsTr("Volume") }, { kind: "value", id: "32xx08", label: "Pan" }],
+            "goal:zonectl": [{ kind: "value", id: "32xx0E", label: qsTr("Slider") }, { kind: "value", id: "32xx0F", label: qsTr("Knob") },
+                             { kind: "switch", id: "32xx0C.0", label: qsTr("Volume"), w: 0.7 }, { kind: "switch", id: "32xx0C.1", label: "Pan", w: 0.7 },
+                             { kind: "switch", id: "32xx0C.2", label: "Sustain", w: 0.7 }, { kind: "switch", id: "32xx0C.6", label: "Pitch Bend", w: 0.7 },
+                             { kind: "switch", id: "32xx0D.4", label: qsTr("Mod wheel"), w: 0.7 }, { kind: "switch", id: "32xx0C.5", label: "Aftertouch", w: 0.7 },
+                             { kind: "switch", id: "32xx0C.3", label: "Bank Select", w: 0.7 }, { kind: "switch", id: "32xx0C.4", label: "Program Change", w: 0.7 }]
+        },
+        drum: {
+            "goal:key": [{ kind: "value", id: "48xx00", label: "Coarse", sec: "Pitch" }, { kind: "value", id: "48xx01", label: "Fine", sec: "Pitch" },
+                         { kind: "value", id: "49xx01", label: "Cutoff", sec: "Filter" }, { kind: "value", id: "49xx04", label: "Reso", sec: "Filter" },
+                         { kind: "value", id: "47xx20", label: qsTr("Level"), sec: "Amp" }, { kind: "value", id: "47xx0B", label: "Pan", sec: "Amp" },
+                         { kind: "value", id: "47xx0E", label: "Reverb", sec: qsTr("Sends") }, { kind: "value", id: "47xx0F", label: "Chorus", sec: qsTr("Sends") },
+                         { kind: "value", id: "47xx05", label: qsTr("Alt group") }]
+        }
+    })
+    // Colonna fissa con il nome di ciascuna riga: onda, voce della parte o della zona
+    readonly property var tableName: ({ voice: { id: "41xx03", page: "osc", header: qsTr("Element · wave") },
+                                        performance: { id: "31xx00", page: "voice", header: qsTr("Part · voice") },
+                                        multi: { id: "37xx00", page: "voice", header: qsTr("Part · voice") },
+                                        master: { id: "32xx09", page: "zone", header: qsTr("Zone · voice") },
+                                        drum: { id: "47xx06", page: "osc", header: qsTr("Key · wave") } })[editor.kind] || {}
+    // Nome di una riga: per le voci delle parti e delle zone serve anche banco e numero, presi dai gruppi
+    function rowName(inst) {
+        editor.revision
+        var gs = editor.groups(tableName.page, inst)
+        for (var i = 0; i < gs.length; i++) for (var k = 0; k < gs[i].params.length; k++) {
+            var q = gs[i].params[k]
+            if (q.id === tableName.id) return q
+        }
+        return editor.paramInfo(tableName.id, inst, "")
+    }
+    function openRowName(inst) {
+        if (editor.kind === "voice") { openWave(inst); return }
+        var q = rowName(inst)
+        if (editor.kind === "drum") {
+            listPicker.paramId = "47xx06"; listPicker.table = "DrumWaveList"; listPicker.inst = inst
+            listPicker.openWith(qsTr("Wave of key %1").arg(editor.instanceLabels[inst]), editor.tableLabels("DrumWaveList"),
+                                editor.tableIndex("DrumWaveList", q.value), optionHelp.key("DrumWaveList", "Wave"))
+            return
+        }
+        page.choosePartVoiceRequested(tableName.id, inst, q.bank, q.number)
+    }
     readonly property bool showTable: byGoal && tableColumns.length > 0 && editor.tableView
     function openWave(inst) {
         var inf = editor.paramInfo("41xx03", inst, "")
@@ -55,6 +137,42 @@ Item {
     }
     function isElementPage(key) { for (var i = 0; i < editor.pages.length; i++) if (editor.pages[i].key === key) return editor.pages[i].element; return false }
     function goalInfo(key) {
+        // Testi propri degli editor con parti, zone o tasti al posto degli Element
+        var own = ({
+            performance: {
+                "goal:quick": { title: qsTr("Quick Edit"), hint: qsTr("The performance's offsets for all parts together: volume, envelopes, filter, EQ and category.") },
+                "goal:parts": { title: qsTr("Parts"), hint: qsTr("Voice, level, pan and sends of each part.") },
+                "goal:source": { title: qsTr("Layers and split"), hint: qsTr("Key and velocity ranges, modes and tuning of each part.") },
+                "goal:tone": { title: qsTr("Filter and EQ"), hint: qsTr("Filter offsets and EQ of each part.") },
+                "goal:time": { title: qsTr("Envelopes"), hint: qsTr("Envelope and velocity offsets of each part.") },
+                "goal:play": { title: qsTr("Controllers"), hint: qsTr("Controller assignments, knobs, portamento and what each part receives.") },
+                "goal:space": { title: qsTr("Effects"), hint: qsTr("Sends, reverb, chorus, insertion and master effects, master EQ.") },
+                "goal:arp": { title: qsTr("Arpeggiator"), hint: qsTr("Type, timing and ranges of the arpeggio.") }
+            },
+            multi: {
+                "goal:quick": { title: qsTr("Quick Edit"), hint: qsTr("The multi's knob and master EQ offsets.") },
+                "goal:parts": { title: qsTr("Parts"), hint: qsTr("Voice, channel, level, pan and sends of each part.") },
+                "goal:source": { title: qsTr("Layers and split"), hint: qsTr("Key and velocity ranges, modes and tuning of each part.") },
+                "goal:tone": { title: qsTr("Filter and EQ"), hint: qsTr("Filter offsets and EQ of each part.") },
+                "goal:time": { title: qsTr("Envelopes"), hint: qsTr("Envelope and velocity offsets of each part.") },
+                "goal:play": { title: qsTr("Controllers"), hint: qsTr("Controller assignments and what each part receives.") },
+                "goal:space": { title: qsTr("Effects"), hint: qsTr("Sends, reverb, chorus, insertion and master effects, master EQ.") },
+                "goal:arp": { title: qsTr("Arpeggiator"), hint: qsTr("Type, timing and ranges of the arpeggio.") }
+            },
+            master: {
+                "goal:program": { title: qsTr("Program"), hint: qsTr("What the master recalls and whether the zones are used.") },
+                "goal:zones": { title: qsTr("Zones"), hint: qsTr("Channel, range, transposition, level and sound of each zone.") },
+                "goal:zonectl": { title: qsTr("Zone controllers"), hint: qsTr("Knobs, sliders and the messages each zone transmits.") }
+            },
+            drum: {
+                "goal:quick": { title: qsTr("Kit"), hint: qsTr("Volume, sends, pan, pitch bend, category and offsets of the whole kit.") },
+                "goal:key": { title: qsTr("Key"), hint: qsTr("Wave, tuning, filter, level, EQ and sends of the key chosen on the left.") },
+                "goal:play": { title: qsTr("Controllers"), hint: qsTr("The six control sets.") },
+                "goal:space": { title: qsTr("Effects"), hint: qsTr("Insertion, reverb and chorus.") },
+                "goal:arp": { title: qsTr("Arpeggiator"), hint: qsTr("Type, timing and ranges of the arpeggio.") }
+            }
+        })[editor.kind]
+        if (own && own[key]) return own[key]
         return ({
             "goal:custom": { title: qsTr("My tab"), hint: qsTr("The groups you chose: add or remove them with ⋯ next to the title of a group.") },
             "goal:quick": { title: qsTr("Quick Edit"), hint: qsTr("The voice's offsets for all Elements together, as with the knobs on the panel: brightness, resonance, envelopes, EQ, volume and sends.") },
@@ -824,7 +942,7 @@ Item {
                         width: Math.min(parent.width, appSettings.touchMode ? 420 : 340)
                         spacing: 4
                             Repeater {
-                                model: [{ on: false, label: qsTr("One Element") }, { on: true, label: qsTr("All Elements") }]
+                                model: ({ drum: [{ on: false, label: qsTr("One key") }, { on: true, label: qsTr("Keys in use") }], master: [{ on: false, label: qsTr("One zone") }, { on: true, label: qsTr("All zones") }], performance: [{ on: false, label: qsTr("One part") }, { on: true, label: qsTr("All parts") }], multi: [{ on: false, label: qsTr("One part") }, { on: true, label: qsTr("All parts") }] })[editor.kind] || [{ on: false, label: qsTr("One Element") }, { on: true, label: qsTr("All Elements") }]
                                 delegate: AbstractButton {
                                     id: tv
                                     required property var modelData
@@ -859,7 +977,8 @@ Item {
                         host: page
                         columns: visible ? page.tableColumns : []
                         onOpenElement: function(i) { editor.instanceIndex = i; editor.tableView = false }
-                        onWaveRequested: function(i) { page.openWave(i) }
+                        nameHeader: page.tableName.header || ""
+                        onWaveRequested: function(i) { page.openRowName(i) }
                     }
                     // Master EQ: le cinque bande in una curva sola (bug 15)
                     ResponseCurve {
@@ -957,13 +1076,14 @@ Item {
                                                     id: srcChip
                                                     visible: (card.modelData.page || "") !== ""
                                                     readonly property bool isElem: page.isElementPage(card.modelData.page || "")
-                                                    implicitHeight: 18; implicitWidth: srcT.implicitWidth + 12
+                                                    // Il riferimento alla pagina del manuale e dello strumento (23/12/2026): leggibile e comodo da toccare
+                                                    implicitHeight: appSettings.touchMode ? 30 : 22; implicitWidth: srcT.implicitWidth + 16
                                                     onClicked: { page.byGoal = false; editor.page = card.modelData.page }
                                                     Accessible.name: qsTr("Open the page %1").arg(srcT.text)
                                                     ToolTip.visible: hovered; ToolTip.delay: 500
                                                     ToolTip.text: (isElem ? qsTr("Parameter of the Element chosen on the left.") : qsTr("Common parameter: it applies to the whole voice.")) + " " + qsTr("Click to open its page.")
-                                                    contentItem: Text { id: srcT; text: (srcChip.isElem ? page.tInstance + " " + (editor.instanceLabels[page.element] || "") + " · " : qsTr("Common") + " · ") + page.pageLabel(card.modelData.page || "", ""); color: srcChip.hovered ? Theme.accent : Theme.textDim; font.pixelSize: 10; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-                                                    background: Rectangle { radius: 9; color: srcChip.isElem ? Theme.selectedSoft : "transparent"; border.color: Theme.border }
+                                                    contentItem: Text { id: srcT; text: (srcChip.isElem ? page.tInstance + " " + (editor.instanceLabels[page.element] || "") + " · " : qsTr("Common") + " · ") + page.pageLabel(card.modelData.page || "", "") + "  ›"; color: srcChip.hovered ? Theme.accent : Theme.textSoft; font.pixelSize: 11; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                                                    background: Rectangle { radius: height / 2; color: srcChip.isElem ? Theme.selectedSoft : Theme.surface2; border.color: srcChip.hovered ? Theme.accent : Theme.borderStrong }
                                                 }
                                                 AbstractButton {
                                                     id: gmb

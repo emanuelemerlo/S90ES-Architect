@@ -248,7 +248,47 @@ const std::vector<GoalDef>& goalDefs(Kind k) {
         {"goal:space", {{"general", "Main"}, {"amp", "Amp"}, {"osc", "Output"}, {"effect", "*"}}},
         {"goal:arp", {{"arp", "*"}}},
     };
-    return k == Kind::Voice ? voice : none;
+    // Performance e Multi: le parti al posto degli Element (23/12/2026)
+    static const std::vector<GoalDef> performance = {
+        {"goal:quick", {{"general", "General"}, {"general", "Amp Offsets"}, {"general", "Filter Offsets"}, {"general", "EQ Offsets"}, {"general", "Selection"}}},
+        {"goal:parts", {{"voice", "Part"}, {"output", "General"}}},
+        {"goal:source", {{"voice", "Ranges"}, {"voice", "Modes"}, {"tone", "Pitch"}}},
+        {"goal:tone", {{"tone", "Filter"}, {"peq", "*"}}},
+        {"goal:time", {{"output", "Amp"}, {"tone", "Filter"}}},
+        {"goal:play", {{"ctlset", "*"}, {"general", "Controls"}, {"general", "Portamento"}, {"rcvsw", "*"}}},
+        {"goal:space", {{"output", "General"}, {"effect", "*"}, {"adin", "*"}, {"meq", "*"}, {"other", "*"}}},
+        {"goal:arp", {{"arp", "*"}}},
+    };
+    static const std::vector<GoalDef> multi = {
+        {"goal:quick", {{"general", "*"}}},
+        {"goal:parts", {{"voice", "Part"}, {"output", "General"}}},
+        {"goal:source", {{"voice", "Ranges"}, {"voice", "Modes"}, {"tone", "Pitch"}}},
+        {"goal:tone", {{"tone", "Filter"}, {"peq", "*"}}},
+        {"goal:time", {{"output", "Amp"}, {"tone", "Filter"}}},
+        {"goal:play", {{"ctlset", "*"}, {"rcvsw", "*"}}},
+        {"goal:space", {{"output", "General"}, {"effect", "*"}, {"adin", "*"}, {"meq", "*"}, {"other", "*"}}},
+        {"goal:arp", {{"arp", "*"}}},
+    };
+    static const std::vector<GoalDef> master = {
+        {"goal:program", {{"general", "*"}}},
+        {"goal:zones", {{"zone", "*"}}},
+        {"goal:zonectl", {{"transmit", "*"}}},
+    };
+    static const std::vector<GoalDef> drum = {
+        {"goal:quick", {{"general", "*"}}},
+        {"goal:key", {{"osc", "*"}, {"pitch", "*"}, {"filter", "*"}, {"amp", "*"}, {"eq", "*"}, {"keffect", "*"}, {"kother", "*"}}},
+        {"goal:play", {{"ctlset", "*"}}},
+        {"goal:space", {{"effect", "*"}}},
+        {"goal:arp", {{"arp", "*"}}},
+    };
+    switch (k) {
+    case Kind::Voice: return voice;
+    case Kind::Performance: return performance;
+    case Kind::Multi: return multi;
+    case Kind::Master: return master;
+    case Kind::Drum: return drum;
+    }
+    return none;
 }
 const GoalDef* goalDef(Kind k, const QString& key) {
     for (const auto& g : goalDefs(k))
@@ -266,6 +306,8 @@ PatchEditorController::PatchEditorController(Kind kind, MidiController* midi, Li
         bool ok = goalDef(kind_, last) != nullptr || (last == QLatin1String("goal:custom") && !customIds().isEmpty());
         for (const auto& v : pages()) ok = ok || v.toMap().value("key").toString() == last;
         if (ok) page_ = last;
+        // Prima volta: dove ci sono le aree si parte da lì (23/12/2026, vista principale per le voci)
+        else if (!goalDefs(kind_).empty()) page_ = QLatin1String(goalDefs(kind_).front().key);
     }
     // Immagine reale (MIDI-16): se lo strumento cambia programma e la voce non è modificata, si rilegge.
     // Ogni editor segue solo i programmi del suo tipo: il Drum Kit Editor i banchi di batteria.

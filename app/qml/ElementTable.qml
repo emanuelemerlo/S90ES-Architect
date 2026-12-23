@@ -12,7 +12,16 @@ Item {
     id: table
     required property var editor
     required property var host        // PatchEditorPage: etichette, parametri non disponibili, scelta delle onde
-    property var columns: []          // {kind: "value"|"range"|"env", id, low, high, page, group, label}
+    property var columns: []          // {kind: "value"|"range"|"env"|"scale"|"switch", id, low, high, page, group, label, sec, w, common}
+    property string nameHeader: qsTr("Element · wave")
+    // Righe mostrate: per i Drum Kit solo i tasti con un'onda (73 tasti tutti insieme non si confrontano)
+    readonly property var rowList: {
+        editor.revision
+        var out = []
+        for (var i = 0; i < editor.instanceLabels.length; i++)
+            if (editor.kind !== "drum" || Number(info("47xx00", i).value) === 1) out.push(i)
+        return out
+    }
     signal openElement(int index)
     // Riga aperta: sotto la riga, l'inviluppo o lo scaling grande, da modificare lì
     property int openEl: -1
@@ -26,33 +35,40 @@ Item {
         for (var i = 0; i < columns.length; i++) {
             var sc = columns[i].sec || ""
             if (out.length && out[out.length - 1].sec === sc) out[out.length - 1].w += colWidth(columns[i])
-            else out.push({ sec: sc, w: colWidth(columns[i]) })
+            else out.push({ sec: sc, w: colWidth(columns[i]), common: columns[i].common || [] })
         }
         return out
     }
     readonly property bool hasSections: columns.some(function(c) { return !!c.sec })
+    // Parametri comuni di una sezione (sorgente, destinazione, profondità…): una fascia sopra le righe
+    readonly property int commonCount: { var n = 0; for (var i = 0; i < columns.length; i++) n = Math.max(n, (columns[i].common || []).length); return n }
+    readonly property int commonCellH: touch ? 60 : 50
+    readonly property int commonH: commonCount > 0 ? commonCount * (commonCellH + 14) + 6 : 0
     signal waveRequested(int index)
 
     readonly property bool touch: appSettings.touchMode
     readonly property bool hasEnv: columns.some(function(c) { return c.kind === "env" })
-    readonly property int fixedW: (touch ? 64 : 52) + 170
+    readonly property bool longLabels: editor.instanceLabels.some(function(l) { return String(l).length > 2 })
+    readonly property int elW: (touch ? 60 : 48) + (longLabels ? 22 : 0)
+    readonly property int fixedW: elW + 4 + 170
     // Larghezze: ogni colonna vale «w» unità (1 se non detto); le liste con disegno e spiegazione ne prendono di più
-    readonly property real units: { var n = 0; for (var i = 0; i < columns.length; i++) n += columns[i].w || 1; return Math.max(1, n) }
-    readonly property real minUnit: touch ? 104 : 84
-    readonly property real unit: Math.max(minUnit, (width - fixedW - 8) / units)
-    function colWidth(c) { return unit * ((c && c.w) || 1) }
-    function colX(i) { var x = fixedW; for (var k = 0; k < i; k++) x += colWidth(columns[k]); return x }
-    readonly property real rowW: fixedW + units * unit
-    // Gli inviluppi hanno le proporzioni del grafico grande (circa 3:1): la riga si alza con la colonna
+    // Gli inviluppi hanno le proporzioni del grafico grande (circa 3:1) e una riga bassa (E. Merlo, 23/12/2026:
+    // meglio vedere tutti gli Element insieme, anche se a destra resta spazio): la colonna ha la larghezza
+    // che serve al disegno, non si allarga
     readonly property real envAspect: 3
-    readonly property int rowH: {
-        var h = touch ? 64 : 54
-        for (var i = 0; i < columns.length; i++)
-            if (columns[i].kind === "env" && columns.length <= 4) h = Math.max(h, Math.min(touch ? 150 : 130, colWidth(columns[i]) / envAspect + 6))
-        return Math.round(h)
-    }
-    implicitHeight: (hasSections ? 22 : 0) + header.height + rows.implicitHeight + 8
-    implicitWidth: fixedW + units * minUnit
+    readonly property bool hasGraph: columns.some(function(c) { return c.kind === "env" })
+    readonly property int rowH: hasGraph ? (touch ? 84 : 72) : (touch ? 64 : 54)
+    readonly property real graphW: (rowH - 4 - 14) * envAspect + 14
+    function fixedCol(c) { return c && c.kind === "env" }
+    readonly property real fixedCols: { var n = 0; for (var i = 0; i < columns.length; i++) if (fixedCol(columns[i])) n += graphW; return n }
+    readonly property real units: { var n = 0; for (var i = 0; i < columns.length; i++) if (!fixedCol(columns[i])) n += columns[i].w || 1; return Math.max(1, n) }
+    readonly property real minUnit: touch ? 104 : 84
+    readonly property real unit: Math.max(minUnit, (width - fixedW - fixedCols - 8) / units)
+    function colWidth(c) { return fixedCol(c) ? graphW : unit * ((c && c.w) || 1) }
+    function colX(i) { var x = fixedW; for (var k = 0; k < i; k++) x += colWidth(columns[k]); return x }
+    readonly property real rowW: { var x = fixedW; for (var k = 0; k < columns.length; k++) x += colWidth(columns[k]); return x }
+    implicitHeight: (hasSections ? 22 : 0) + commonH + header.height + rows.implicitHeight + 8
+    implicitWidth: fixedW + fixedCols + units * minUnit
 
     // Solo per le prove automatiche: apre il riquadro di una cella
     function testPop(el, col) {
@@ -71,6 +87,7 @@ Item {
         return { list: out, total: 127, bip: true }
     }
     function testOpen(el, col) { toggleOpen(el, col) }
+    function rowWord(i) { var w = host.tInstance; return (w.charAt(0).toUpperCase() + w.slice(1)) + " " + (editor.instanceLabels[i] || "") }
     function info(id, i) { editor.revision; return editor.paramInfo(id, i, "") }
     function isList(inf) { return inf.table !== undefined && inf.table !== "" && inf.table !== "NOTENAME" && inf.table !== "PAN" }
     function labelOf(c) {
@@ -80,6 +97,7 @@ Item {
     }
 
     Flickable {
+        id: flick
         anchors.fill: parent
         contentWidth: Math.max(width, table.rowW)
         contentHeight: height
@@ -104,12 +122,46 @@ Item {
                     }
                 }
             }
+            // Parametri comuni delle sezioni
+            Row {
+                visible: table.commonCount > 0
+                height: table.commonH
+                Item { width: table.fixedW; height: parent.height; z: 2
+                    Item { x: flick.contentX; width: parent.width; height: parent.height
+                        Rectangle { anchors.fill: parent; color: Theme.surface }
+                        Text { anchors.bottom: parent.bottom; anchors.bottomMargin: 8; x: 6; width: parent.width - 12; text: qsTr("Common"); color: Theme.textDim; font.pixelSize: 11; font.bold: true; wrapMode: Text.WordWrap } } }
+                Repeater {
+                    model: table.spans
+                    delegate: Column {
+                        id: commonCol
+                        required property var modelData
+                        // altezza esplicita: una colonna vuota (sezione senza parametri comuni) alta 0 verrebbe saltata dalla Row
+                        width: modelData.w; height: table.commonH; spacing: 0
+                        Repeater {
+                            model: commonCol.modelData.common
+                            delegate: Column {
+                                required property var modelData
+                                width: commonCol.width
+                                Text { width: parent.width; text: modelData.label || ""; color: Theme.textDim; font.pixelSize: 10; leftPadding: 6; topPadding: 4; elide: Text.ElideRight }
+                                Loader {
+                                    width: parent.width; height: table.commonCellH
+                                    sourceComponent: valueCell
+                                    property var col: modelData
+                                    property int el: 0
+                                }
+                            }
+                        }
+                    }
+                }
+            }
             // Intestazione
             Row {
                 id: header
                 height: 26
-                Item { width: table.fixedW; height: parent.height
-                    Text { anchors.verticalCenter: parent.verticalCenter; x: 6; text: qsTr("Element · wave"); color: Theme.textDim; font.pixelSize: 11; font.bold: true } }
+                Item { width: table.fixedW; height: parent.height; z: 2
+                    Item { x: flick.contentX; width: parent.width; height: parent.height
+                        Rectangle { anchors.fill: parent; color: Theme.surface }
+                        Text { anchors.verticalCenter: parent.verticalCenter; x: 6; text: table.nameHeader; color: Theme.textDim; font.pixelSize: 11; font.bold: true } } }
                 Repeater {
                     model: table.columns
                     delegate: Text {
@@ -124,27 +176,52 @@ Item {
                 id: rows
                 spacing: 4
                 Repeater {
-                    model: table.editor.instanceLabels.length
+                    model: table.rowList
                     delegate: Rectangle {
                         id: rowItem
-                        required property int index
-                        readonly property bool on: { table.editor.revision; return table.editor.instanceSwitches[index] === true }
+                        required property int modelData
+                        readonly property int index: modelData
+                        readonly property bool hasSwitch: { table.editor.revision; return table.editor.instanceSwitches[index] !== undefined && table.editor.instanceSwitches[index] !== null }
+                        readonly property bool on: { table.editor.revision; return !hasSwitch || table.editor.instanceSwitches[index] === true }
                         width: table.rowW; height: table.rowH + (table.openEl === index ? table.expandH : 0)
                         radius: 6
                         color: table.host.element === index ? Theme.selectedSoft : Theme.surface2
                         border.color: table.host.element === index ? Theme.accent : Theme.border
                         Row {
                             x: 2; y: 2; width: parent.width - 4; height: table.rowH - 4
+                            // Le prime colonne restano ferme quando si scorre in orizzontale
+                            Item { width: table.fixedW - 2; height: parent.height }
+                            Repeater {
+                                model: table.columns
+                                delegate: Loader {
+                                    required property var modelData
+                                    width: table.colWidth(modelData); height: parent.height
+                                    sourceComponent: modelData.kind === "env" || modelData.kind === "scale" ? envCell : modelData.kind === "switch" ? switchCell : valueCell
+                                    property var col: modelData
+                                    property int el: rowItem.index
+                                    property int colIndex: index
+                                    required property int index
+                                }
+                            }
+                        }
+                        Rectangle {
+                            z: 2
+                            x: flick.contentX + 1; y: 1; width: table.fixedW - 1; height: table.rowH - 2
+                            radius: 6
+                            color: Theme.surface
+                            Rectangle { anchors.fill: parent; radius: 6; color: rowItem.color }
+                        Row {
+                            x: 1; y: 1; width: parent.width - 2; height: parent.height - 2
                             // Element: numero e interruttore
                             AbstractButton {
                                 id: elBtn
-                                width: table.touch ? 60 : 48; height: parent.height
-                                onClicked: table.editor.toggleInstanceSwitch(rowItem.index)
-                                Accessible.name: qsTr("Element %1").arg(table.editor.instanceLabels[rowItem.index]) + " · " + (rowItem.on ? qsTr("on") : qsTr("off"))
+                                width: table.elW; height: parent.height
+                                onClicked: if (rowItem.hasSwitch) table.editor.toggleInstanceSwitch(rowItem.index); else table.editor.instanceIndex = rowItem.index
+                                Accessible.name: table.rowWord(rowItem.index) + " · " + (rowItem.on ? qsTr("on") : qsTr("off"))
                                 ToolTip.visible: hovered; ToolTip.delay: 600; ToolTip.text: qsTr("Switches the Element on and off")
                                 contentItem: Row {
                                     spacing: 6; leftPadding: 6
-                                    Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 10; height: 10; radius: 5; color: rowItem.on ? Theme.ok : "transparent"; border.color: rowItem.on ? Theme.ok : Theme.textDim; border.width: 1.5 }
+                                    Rectangle { visible: rowItem.hasSwitch; anchors.verticalCenter: parent.verticalCenter; width: 10; height: 10; radius: 5; color: rowItem.on ? Theme.ok : "transparent"; border.color: rowItem.on ? Theme.ok : Theme.textDim; border.width: 1.5 }
                                     Text { anchors.verticalCenter: parent.verticalCenter; text: table.editor.instanceLabels[rowItem.index]; color: rowItem.on ? Theme.text : Theme.textDim; font.bold: true; font.strikeout: !rowItem.on; font.pixelSize: 15 }
                                 }
                                 background: Rectangle { radius: 5; color: elBtn.hovered ? Theme.surface : "transparent" }
@@ -153,34 +230,47 @@ Item {
                             AbstractButton {
                                 id: waveBtn
                                 width: 170; height: parent.height
-                                readonly property var inf: table.info("41xx03", rowItem.index)
+                                readonly property var inf: table.host.rowName(rowItem.index)
                                 onClicked: table.waveRequested(rowItem.index)
                                 Accessible.name: qsTr("Wave of Element %1: %2").arg(table.editor.instanceLabels[rowItem.index]).arg(String(inf.text || ""))
                                 contentItem: Text { leftPadding: 6; text: String(waveBtn.inf.text || "").split("|").slice(-1)[0]; color: rowItem.on ? Theme.text : Theme.textDim; font.pixelSize: 12; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter }
                                 background: Rectangle { radius: 5; color: waveBtn.hovered ? Theme.surface : "transparent"; border.color: waveBtn.hovered ? Theme.accent : "transparent" }
                             }
-                            Repeater {
-                                model: table.columns
-                                delegate: Loader {
-                                    required property var modelData
-                                    width: table.colWidth(modelData); height: parent.height
-                                    sourceComponent: modelData.kind === "env" || modelData.kind === "scale" ? envCell : valueCell
-                                    property var col: modelData
-                                    property int el: rowItem.index
-                                    property int colIndex: index
-                                    required property int index
-                                }
-                            }
+                        }
                         }
                         Loader {
                             active: table.openEl === rowItem.index && table.openCol >= 0
-                            x: 8; y: table.rowH; width: Math.min(parent.width, table.width) - 16; height: table.expandH - 8
+                            x: 8 + flick.contentX; y: table.rowH; width: Math.min(parent.width, table.width) - 16; height: table.expandH - 8
                             sourceComponent: expansion
                             property int el: rowItem.index
                         }
                         // Un clic sulla riga (fuori dalle celle) sceglie l'Element per il pannello e la tastiera
                         TapHandler { onTapped: table.editor.instanceIndex = rowItem.index }
                     }
+                }
+            }
+        }
+    }
+
+    // Interruttore per Element (matrici: Control Set e box dell'LFO comune): un tocco o un clic lo cambia
+    Component {
+        id: switchCell
+        AbstractButton {
+            id: sw
+            readonly property var c: parent ? parent.col : ({})
+            readonly property int el: parent ? parent.el : 0
+            readonly property var inf: table.info(c.id, el)
+            readonly property bool on: inf.value === 1
+            onClicked: table.editor.setValue(c.id, el, on ? 0 : 1)
+            Accessible.role: Accessible.CheckBox; Accessible.checked: on
+            Accessible.name: table.labelOf(c) + " · " + table.rowWord(el)
+            background: Rectangle { anchors.fill: parent; anchors.margins: 3; radius: 5; color: sw.hovered ? Theme.surface : Theme.graphBg; border.color: sw.on ? Theme.accent : Theme.border }
+            contentItem: Item {
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: table.touch ? 30 : 22; height: width; radius: 5
+                    color: sw.on ? Theme.accent : "transparent"; border.color: sw.on ? Theme.accent : Theme.textDim; border.width: 1.5
+                    Text { anchors.centerIn: parent; visible: sw.on; text: "✓"; color: Theme.accentText; font.pixelSize: table.touch ? 18 : 14; font.bold: true }
                 }
             }
         }
@@ -323,7 +413,7 @@ Item {
             ToolTip.visible: ma.containsMouse && !ma.pressed; ToolTip.delay: 600
             ToolTip.text: cell.off !== "" ? cell.off : cell.list ? String(cell.help.text || cell.inf.text || "") : String(cell.inf.minText || "") + " … " + String(cell.inf.maxText || "")
             Accessible.role: cell.list ? Accessible.Button : Accessible.Slider
-            Accessible.name: table.labelOf(cell.c) + " · " + qsTr("Element %1").arg(table.editor.instanceLabels[cell.el]) + ": " + String(cell.inf.text || "")
+            Accessible.name: table.labelOf(cell.c) + " · " + table.rowWord(cell.el) + ": " + String(cell.inf.text || "")
         }
     }
 
@@ -426,7 +516,7 @@ Item {
                     Layout.preferredWidth: parent.width * 0.42; Layout.fillHeight: true; spacing: 4
                     RowLayout {
                         Layout.fillWidth: true
-                        Text { Layout.fillWidth: true; text: table.labelOf(ex.c) + " · " + qsTr("Element %1").arg(table.editor.instanceLabels[ex.el]); color: Theme.text; font.bold: true; font.pixelSize: 13; elide: Text.ElideRight }
+                        Text { Layout.fillWidth: true; text: table.labelOf(ex.c) + " · " + table.rowWord(ex.el); color: Theme.text; font.bold: true; font.pixelSize: 13; elide: Text.ElideRight }
                         Btn2 { text: qsTr("Open in detail"); onClicked: table.openElement(ex.el) }
                         Btn2 { text: "✕"; implicitWidth: table.touch ? 44 : 30; onClicked: table.toggleOpen(-1, -1); Accessible.name: qsTr("Close") }
                     }
@@ -507,7 +597,7 @@ Item {
             spacing: 8
             Text {
                 Layout.fillWidth: true
-                text: pop.cell ? qsTr("Element %1").arg(table.editor.instanceLabels[pop.cell.el]) + " · " + table.labelOf(pop.cell.c) : ""
+                text: pop.cell ? table.rowWord(pop.cell.el) + " · " + table.labelOf(pop.cell.c) : ""
                 color: Theme.textSoft; font.pixelSize: 12; elide: Text.ElideRight
             }
             Text {
@@ -585,7 +675,7 @@ Item {
             }
             Btn2 {
                 Layout.alignment: Qt.AlignRight
-                text: qsTr("Open Element %1 in detail").arg(pop.cell ? table.editor.instanceLabels[pop.cell.el] : "")
+                text: qsTr("Open %1 in detail").arg(pop.cell ? table.rowWord(pop.cell.el) : "")
                 onClicked: { var e = pop.cell.el; pop.close(); table.openElement(e) }
             }
         }

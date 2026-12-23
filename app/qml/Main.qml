@@ -578,11 +578,12 @@ ApplicationWindow {
                 } else if (t[5]) voicePageL.item.testPick(t[5], t[6] || "", Number(t[7] || 0))
             }
             if (t[0] === "editor-groups") {
-                // Elenco dei gruppi di ogni pagina (per progettare le viste): editor-groups|file|slot
-                librarian.open("file://" + t[1]); voiceEditor.editLibrarySlot(Number(t[2] || 0))
-                for (var gi = 0; gi < voiceEditor.pages.length; gi++) {
-                    var gp = voiceEditor.pages[gi], gl = voiceEditor.groups(gp.key, 0)
-                    console.log("PAGE", gp.key, gp.title, gl.map(function(g) { return g.title + "(" + g.params.map(function(q) { return q.name }).join(",") + ")" }).join(" | "))
+                // Elenco dei gruppi di ogni pagina (per progettare le viste): editor-groups|file|slot[|drum|perf|multi|master]
+                var ge = ({ drum: drumEditor, perf: perfEditor, multi: multiEditor, master: masterEditor })[t[3] || ""] || voiceEditor
+                if (ge === voiceEditor) { librarian.open("file://" + t[1]); voiceEditor.editLibrarySlot(Number(t[2] || 0)) } else ge.newVoice()
+                for (var gi = 0; gi < ge.pages.length; gi++) {
+                    var gp = ge.pages[gi], gl = ge.groups(gp.key, 0)
+                    console.log("PAGE", gp.key, gp.title, gp.element ? "EL" : "", gl.map(function(g) { return g.title + "(" + g.params.map(function(q) { return q.id + ":" + q.name }).join(",") + ")" }).join(" | "))
                 }
             }
             if (t[0] === "drum") {
