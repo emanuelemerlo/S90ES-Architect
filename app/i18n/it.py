@@ -2087,6 +2087,8 @@ IT = {
     "Rename %1": "Rinomina %1",
     "Rename (F2)": "Rinomina (F2)",
     "Click to select, Ctrl or Shift for several. Double click opens the editor; the pencil (or F2) renames. Enter listens. Moving a voice updates the performances and multis that use it.": "Clic per scegliere, Ctrl o Maiuscole per sceglierne più d'una. Il doppio clic apre l'editor; la matita (o F2) rinomina. Invio fa sentire. Spostare una voce aggiorna le performance e i multi che la usano.",
+    "relative to the voice · dashed: no offset": "rispetto alla voce · tratteggio: nessuno scostamento",
+    "The instrument did not come back online.": "Lo strumento non è tornato in linea.",
     "By page": "Per pagina",
     "By goal": "Per obiettivo",
     "Goals": "Obiettivi",

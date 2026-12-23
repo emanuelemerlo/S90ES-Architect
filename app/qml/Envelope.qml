@@ -44,15 +44,21 @@ Item {
     readonly property int timedStages: { var n = 0; for (var i = 0; i < stages.length; i++) if (stages[i].time) n++; return Math.max(1, n) }
     readonly property real unitX: (width - 2 * padX - sustainW) / (timedStages * 127)
 
-    function norm(p) { return p ? (p.value - p.min) / Math.max(1, p.max - p.min) : 0 }
+    // Scostamenti (ADSR delle parti di Performance e Multi): il grafico non è l'inviluppo della voce, ma la
+    // forma di riferimento (tutto a 0, tratteggiata) e quella con gli scostamenti sopra
+    readonly property bool relative: { for (var i = 0; i < params.length; i++) if (params[i].relative) return true; return false }
+    function val(p, ref) { return ref ? -(p.offset || 0) : p.value }
+    function norm(p, ref) { return p ? (val(p, ref) - p.min) / Math.max(1, p.max - p.min) : 0 }
     function yOf(n) { return padY + (1 - n) * (height - 2 * padY) }
 
     // Punti del grafico: uno per fase, più l'inizio del sustain
-    readonly property var points: {
+    readonly property var points: buildPoints(false)
+    readonly property var refPoints: relative ? buildPoints(true) : []
+    function buildPoints(ref) {
         var pts = [], x = padX, y0
         var init = null
         for (var i = 0; i < stages.length; i++) if (stages[i].name === "Init" || stages[i].name === "Hold") { init = stages[i]; break }
-        y0 = init && init.level ? norm(init.level) : (bipolar ? 0.5 : 0)
+        y0 = init && init.level ? norm(init.level, ref) : (bipolar ? 0.5 : 0)
         pts.push({ x: x, y: y0, stage: init, fixedX: true })
         for (var k = 0; k < stages.length; k++) {
             var s = stages[k]
@@ -61,8 +67,8 @@ Item {
                 var last = pts[pts.length - 1]
                 pts.push({ x: last.x + sustainW, y: last.y, sustain: true })
             }
-            x = pts[pts.length - 1].x + (s.time ? s.time.value * unitX : 0)
-            var lv = s.level ? norm(s.level)
+            x = pts[pts.length - 1].x + (s.time ? val(s.time, ref) * unitX : 0)
+            var lv = s.level ? norm(s.level, ref)
                    : s.name === "Hold" ? pts[pts.length - 1].y
                    : s.name === "Attack" ? 1
                    : s.name === "Release" ? (bipolar ? 0.5 : 0) : pts[pts.length - 1].y
@@ -82,7 +88,9 @@ Item {
         Connections { target: Theme; function onNameChanged() { cv.requestPaint() } }   // tema cambiato
         anchors.fill: parent
         property var pts: env.points
+        property var ref: env.refPoints
         onPtsChanged: requestPaint()
+        onRefChanged: requestPaint()
         onWidthChanged: requestPaint()
         onPaint: {
             var c = getContext("2d")
@@ -90,6 +98,16 @@ Item {
             if (env.bipolar) {
                 c.strokeStyle = Theme.grid; c.lineWidth = 1
                 c.beginPath(); c.moveTo(env.padX, env.yOf(0.5)); c.lineTo(width - env.padX, env.yOf(0.5)); c.stroke()
+            }
+            // Riferimento (scostamenti tutti a 0): tratteggiato, sotto la forma con gli scostamenti
+            var r = ref
+            if (r.length > 1) {
+                c.save()
+                c.setLineDash([4, 4])
+                c.beginPath(); c.moveTo(r[0].x, env.yOf(r[0].y))
+                for (var q = 1; q < r.length; q++) c.lineTo(r[q].x, env.yOf(r[q].y))
+                c.strokeStyle = Theme.textDim; c.lineWidth = 1; c.stroke()
+                c.restore()
             }
             var p = pts
             if (p.length < 2) return
@@ -104,6 +122,15 @@ Item {
             for (var j = 1; j < p.length; j++) c.lineTo(p[j].x, env.yOf(p[j].y))
             c.strokeStyle = Theme.accent; c.lineWidth = 2; c.stroke()
         }
+    }
+
+    Text {
+        visible: env.relative && env.height > 80
+        anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 6
+        width: Math.min(implicitWidth, parent.width * 0.45); horizontalAlignment: Text.AlignRight
+        wrapMode: Text.WordWrap
+        text: qsTr("relative to the voice · dashed: no offset")
+        color: Theme.textDim; font.pixelSize: 11
     }
 
     // Punti trascinabili
