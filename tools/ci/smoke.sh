@@ -14,11 +14,13 @@ elif command -v gtimeout > /dev/null; then limit() { gtimeout "$@"; }
 else limit() { local s="$1"; shift; perl -e 'alarm shift; exec { $ARGV[0] } @ARGV or exit 127' "$s" "$@"; }
 fi
 fail=0
-for t in "page|0" "page|1" "page|1|goal:space" "page|2" "page|3" "page|4" "about" "bug" "license" "instr|all" "monitor" "conn|820"; do
+for t in "page|0" "page|1" "page|1|goal:space" "page|2" "page|3" "page|4" "about" "bug" "license" "instr|all" "monitor" "conn|820" "conn|replug"; do
     name="$(echo "$t" | tr '|:' '__')"
     # in una subshell: limit è una funzione, env non la vede
     ( export HOME="$HOME_DIR" XDG_CONFIG_HOME="$HOME_DIR/c" XDG_DATA_HOME="$HOME_DIR/d" QT_QPA_PLATFORM=offscreen \
              S90ES_UI_TEST="$t" S90ES_SCREENSHOT="$OUT/$name.png"
+      # lo strumento simulato si spegne e si riaccende: serve il tempo di ricollegarsi
+      [ "$t" = "conn|replug" ] && export S90ES_SCREENSHOT_DELAY=17000
       limit 90 "$APP" ) > "$OUT/$name.log" 2>&1
     code=$?
     if [ $code -ne 0 ] || [ ! -f "$OUT/$name.png" ]; then
@@ -26,6 +28,9 @@ for t in "page|0" "page|1" "page|1|goal:space" "page|2" "page|3" "page|4" "about
     fi
     if grep -E "TypeError|ReferenceError|is not a type|Cannot assign|Unable to assign|failed to load component|polish\(\) loop" "$OUT/$name.log"; then
         echo "::error::$t: QML errors"; fail=1; continue
+    fi
+    if [ "$t" = "conn|replug" ] && ! grep -q "REPLUG back true" "$OUT/$name.log"; then
+        echo "::error::$t: the app did not reconnect after the instrument came back"; fail=1; continue
     fi
     echo "ok  $t"
 done

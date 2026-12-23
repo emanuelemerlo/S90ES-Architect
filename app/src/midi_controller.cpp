@@ -113,6 +113,8 @@ void MidiController::setChannel(int ch) {
     emit settingsChanged();
 }
 
+void MidiController::simulateUnplug(bool on) { transport_.simulator().unplugged = on; }
+
 void MidiController::refreshPorts() {
     inputs_.clear();
     outputs_.clear();
@@ -256,6 +258,28 @@ void MidiController::tick() {
     lastTick_ = start;
     service_.poll(start);
     updateTransfer(start);
+    // Invio all'edit buffer in attesa: parte appena il trasferimento in corso finisce
+    if (pendingSend_ && !service_.busy()) {
+        auto ps = std::move(*pendingSend_);
+        pendingSend_.reset();
+        if (const auto err = sendEditBuffer(ps.patch, ps.what, std::move(ps.then)); !err.isEmpty())
+            emit transferFinished(ps.what, err);
+    }
+    // Ricollegamento automatico (23/12/2026): con l'USB, spegnendo lo strumento la porta sparisce e la
+    // connessione passa a Offline; riaccendendolo la porta torna ma nessuno la riapriva. Ogni 2 s, se le
+    // porte scelte ci sono di nuovo, si riaprono.
+    if (autoReconnect_ && everOnline_ && service_.state() == State::Offline && !service_.working_offline()
+        && findIndex_ < 0 && !in_.isEmpty() && !out_.isEmpty() && start >= nextReconnect_) {
+        nextReconnect_ = start + 2000;
+        QStringList ins, outs;
+        for (const auto& p : transport_.input_ports()) ins << QString::fromStdString(p);
+        for (const auto& p : transport_.output_ports()) outs << QString::fromStdString(p);
+        if (ins != inputs_ || outs != outputs_) { inputs_ = ins; outputs_ = outs; emit portsChanged(); }
+        if (ins.contains(in_) && outs.contains(out_)) {
+            AppLog::event(AppLog::Level::Info, QStringLiteral("midi"), QStringLiteral("connection.retry"), {});
+            configure(in_, out_, device_);
+        }
+    }
     if (const auto dropped = transport_.takeInputDrops(); dropped)
         AppLog::event(AppLog::Level::Warning, QStringLiteral("midi"), QStringLiteral("input_queue_overflow"),
                       {{QStringLiteral("dropped_messages"), qint64(dropped)}});
@@ -611,6 +635,17 @@ void MidiController::modeChange(const QString& mode) {
 }
 
 QString MidiController::sendEditBuffer(const s90es::Patch& p, const QString& what, std::function<void()> then) {
+    // Con un altro trasferimento in corso l'invio aspetta il suo turno invece di fallire (23/12/2026: nel
+    // log tanti «invio all'edit buffer non riuscito, altro trasferimento in corso», per esempio scorrendo
+    // i suoni del catalogo o tornando al multi dopo un brano). Ne aspetta uno solo, l'ultimo: quello che
+    // conta è ciò che l'utente ha chiesto per ultimo; quello sostituito non si manda più.
+    if (service_.busy()) {
+        if (pendingSend_)
+            AppLog::event(AppLog::Level::Debug, QStringLiteral("midi"), QStringLiteral("send_edit_buffer.superseded"),
+                          {{QStringLiteral("what"), pendingSend_->what}});
+        pendingSend_ = PendingSend{p, what, std::move(then)};
+        return {};
+    }
     const auto trace = AppLog::begin(QStringLiteral("midi"), QStringLiteral("send_edit_buffer"),
                                      {{QStringLiteral("patch_kind"), int(p.kind())}});
     auto e = service_.send_edit_buffer(p, [this, what, trace, then](const s90es::Message& err) {

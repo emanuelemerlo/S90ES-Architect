@@ -711,7 +711,16 @@ ApplicationWindow {
                 if (t[2] === "reset") voiceEditor.reset(); else if (t[2] === "a") voiceEditor.abSelect("A")
                 console.log("AB", id, JSON.stringify(voiceEditor.editFocus.value), voiceEditor.abLoaded, voiceEditor.abDirty, voiceEditor.hasA, voiceEditor.hasB)
             }
-            if (t[0] === "conn") { if (t[1]) height = Number(t[1]); conn.openWithCurrent() }
+            // «conn|replug»: lo strumento (simulato) si spegne e si riaccende; l'app deve ricollegarsi da sola
+            if (t[0] === "conn" && t[1] === "replug") {
+                var rp = Qt.createQmlObject('import QtQuick; Timer { interval: 2000; repeat: true; running: true; property int step: 0 }', win)
+                rp.triggered.connect(function() {
+                    rp.step++
+                    if (rp.step === 1) { midi.simulateUnplug(true); midi.noteOn(60, 1); midi.noteOff(60); midi.syncWithInstrument() }
+                    if (rp.step === 3) { console.log("REPLUG offline", !midi.online); midi.simulateUnplug(false) }
+                    if (rp.step === 7) { console.log("REPLUG back", midi.online); rp.stop() }
+                })
+            } else if (t[0] === "conn") { if (t[1]) height = Number(t[1]); conn.openWithCurrent() }
             if (t[0] === "mirror") {
                 // Copia dello strumento: «read» la legge, «grid» mostra la griglia delle performance
                 pages.currentIndex = pages.tabPanel
