@@ -396,7 +396,7 @@ Item {
                     Btn {
                         visible: editor.kind === "voice" || editor.kind === "drum"
                         text: qsTr("Choose…")
-                        iconName: "dial"
+                        iconName: "onda"
                         enabled: midi.online
                         tip: (editor.kind === "drum" ? qsTr("Choose a kit…") : qsTr("Choose a voice…")) + " " + qsTr("Puts the instrument in VOICE mode on the chosen program and reads it into the editor")
                         onClicked: page.guardClose(function() { page.chooseVoiceRequested() })
@@ -405,7 +405,7 @@ Item {
                     Btn {
                         visible: editor.kind === "performance" || editor.kind === "multi" || editor.kind === "master"
                         text: qsTr("Choose…")
-                        iconName: "dial"
+                        iconName: "onda"
                         tip: page.tChooseMemory + " " + (midi.online ? qsTr("Puts the instrument in %1 mode on the chosen position and reads it into the editor").arg(editor.mode)
                                          : qsTr("Offline: opens the position from the library open in the Librarian"))
                         onClicked: memoryPicker.openWith(page.tChooseMemory.replace("…", ""), editor.memoryLabels(), -1)
@@ -1489,7 +1489,7 @@ Item {
                     Btn {
                         visible: !row.p.memory
                         implicitHeight: 26
-                        text: qsTr("Choose…"); iconName: "dial"
+                        text: qsTr("Choose…"); iconName: "onda"
                         onClicked: page.choosePartVoiceRequested(row.param.id, row.inst, row.p.bank, row.p.number)
                     }
                 }
