@@ -71,7 +71,7 @@ int main(int argc, char** argv) {
     const auto& pan = *find("41xx08");
     CHECK(display(pan, 64) == "C" && display(pan, 1) == "L63" && display(pan, 127) == "R63");
     CHECK(display(*find("41xx0C"), 60) == "C3" && display(*find("41xx0C"), 0) == "C-2");
-    CHECK(display(*find("400005"), 66) == "2");  // PB Upper: offset -64
+    CHECK(display(*find("400005"), 66) == "+2" && display(*find("400005"), 64) == "0" && display(*find("400005"), 60) == "-4");  // PB Upper: offset -64, «+» come sullo strumento
     const auto& wave = *find("41xx03");
     CHECK(minimum(wave) >= 0 && maximum(wave) > 1900);
     CHECK(std::string(display(wave, 128)).find("Or") != std::string::npos);
