@@ -174,7 +174,9 @@ std::string display(const Param& p, int value) {
     for (const auto& v : table(p.table))
         if (v.code == value) return v.label;
     if (p.control == Control::Switch) return value ? "on" : "off";
-    return std::to_string(value + p.display_offset);
+    // Con lo zero al centro il «+» dice anche lo scostamento dallo zero, come sul display dello strumento
+    const int shown = value + p.display_offset;
+    return (p.display_offset < 0 && shown > 0 ? "+" : "") + std::to_string(shown);
 }
 
 // ---- Effetti ----
