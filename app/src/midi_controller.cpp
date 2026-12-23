@@ -662,8 +662,11 @@ QString MidiController::sendEditBuffer(const s90es::Patch& p, const QString& wha
     return coreText(e);
 }
 
-QString MidiController::storePatch(const s90es::Patch& p, std::uint8_t bank, std::uint8_t number, bool force,
+QString MidiController::storePatch(const s90es::Patch& original, std::uint8_t bank, std::uint8_t number, bool force,
                                    const QString& what) {
+    // Quello che lo strumento terrà davvero (effetti normalizzati): così la copia della memoria resta uguale
+    s90es::Patch p = original;
+    s90es::params::conform_effects(p);
     const auto trace = AppLog::begin(QStringLiteral("midi"), QStringLiteral("store_patch"),
                                      {{QStringLiteral("patch_kind"), int(p.kind())},
                                       {QStringLiteral("bank_code"), int(bank)},
@@ -678,6 +681,7 @@ QString MidiController::storePatch(const s90es::Patch& p, std::uint8_t bank, std
             AppLog::end(trace, QStringLiteral("midi"), QStringLiteral("store_patch"), fail.empty(),
                         QString::fromStdString(fail.key));
             if (fail.empty()) setLast(tr("Written and verified: %1").arg(what));
+            if (err.empty()) reselectAfterStore(p.kind(), bank, number);
             if (err.empty()) timed("memoryKnown", [&] { emit memoryKnown(bank, number, p); });
             emit transferFinished(what, coreText(fail));
         }, clock_.elapsed());
@@ -757,6 +761,22 @@ QString modeOf(s90es::PatchKind k) {
 }  // namespace
 
 QString MidiController::instrumentMode() const { return current_ ? modeOf(current_->kind()) : QString(); }
+
+// Dopo la chiusura della scrittura (Bulk 11 00 00) il display dello strumento è andato su PRE1 001
+// (prova del 23/12/2026, Store di una voce in VOICE): si sceglie la posizione appena scritta, come dopo
+// uno Store fatto sul pannello. Solo se lo strumento è nel modo di quella patch.
+void MidiController::reselectAfterStore(s90es::PatchKind kind, std::uint8_t bank, std::uint8_t number) {
+    if (!current_ || !service_.online() || playback_ || probing_) return;
+    const bool voiceLike = kind == s90es::PatchKind::NormalVoice || kind == s90es::PatchKind::DrumKit;
+    if (modeOf(current_->kind()) != modeOf(kind)) return;
+    if (voiceLike) {
+        const int b = presets_->bankFor(63, bank == 0x28 ? 40 : bank);
+        if (b >= 0) selectProgram(b, number, QStringLiteral("store"));
+        return;
+    }
+    const QString name = QString::fromStdString(current_->name()).trimmed();
+    selectModeProgram(modeOf(kind), number, name);
+}
 
 namespace {
 bool isUserMemory(int mem) { return mem == 8 || mem == 9 || mem == 0x28; }  // USER1-2, DR USER: si possono cambiare

@@ -539,7 +539,7 @@ Item {
                         Text { Layout.fillWidth: true; Layout.maximumWidth: implicitWidth; text: librarian.fileName; color: Theme.text; font.bold: true; font.pixelSize: 15; elide: Text.ElideMiddle }
                         UnsavedDot { visible: librarian.modified }
                         Item { Layout.fillWidth: true }
-                        Text { visible: titleBtn.enabled; text: "✎"; color: titleBtn.hovered ? Theme.text : Theme.textDim; font.pixelSize: 14 }
+                        PencilIcon { visible: titleBtn.enabled; Layout.alignment: Qt.AlignVCenter; size: 14; active: titleBtn.hovered }
                     }
                     background: Rectangle { radius: 5; color: titleBtn.hovered ? Theme.surface2 : "transparent" }
                 }
@@ -846,7 +846,7 @@ Item {
                                 onClicked: page.rename(sl.slot, sl.name)
                                 Accessible.name: qsTr("Rename %1").arg(sl.name)
                                 ToolTip.visible: pen.hovered; ToolTip.delay: 500; ToolTip.text: qsTr("Rename (F2)")
-                                contentItem: Text { text: "✎"; color: pen.hovered ? Theme.accent : Theme.textSoft; font.pixelSize: 15; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                                contentItem: Item { PencilIcon { anchors.centerIn: parent; size: appSettings.touchMode ? 20 : 16; active: pen.hovered } }
                                 background: Rectangle { radius: 4; color: pen.hovered ? Theme.surface2 : "transparent" }
                             }
                             Text { Layout.preferredWidth: 120; leftPadding: 6; text: sl.category; color: Theme.textSoft; elide: Text.ElideRight }

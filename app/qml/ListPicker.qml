@@ -184,8 +184,11 @@ Popup {
             Layout.fillWidth: true; Layout.fillHeight: true; Layout.margins: 12
             clip: true
             boundsBehavior: Flickable.StopAtBounds
-            cellWidth: width / Math.max(1, Math.floor(width / (picker.described ? 260 : 190)))
-            cellHeight: picker.described ? (appSettings.touchMode ? 64 : 56) : 44
+            // Onde: nome corto e una riga breve (stereo, canale…), riquadri più stretti per vederne di più
+            // (prova del 23/12/2026: con 260 px a 1080p restava molto spazio vuoto)
+            readonly property bool waves: picker.helpKey === "WaveList"
+            cellWidth: width / Math.max(1, Math.floor(width / (picker.described ? (waves ? 175 : 260) : 190)))
+            cellHeight: picker.described ? (appSettings.touchMode ? 64 : (waves ? 48 : 56)) : 44
             model: picker.shown
             ScrollBar.vertical: ScrollBar { }
             delegate: Item {

@@ -5189,33 +5189,33 @@
       <translation>Tutte</translation>
     </message>
     <message>
-      <location filename="../qml/ListPicker.qml" line="200" />
+      <location filename="../qml/ListPicker.qml" line="203" />
       <source>(current)</source>
       <translation>(attuale)</translation>
     </message>
     <message>
-      <location filename="../qml/ListPicker.qml" line="238" />
-      <location filename="../qml/ListPicker.qml" line="240" />
+      <location filename="../qml/ListPicker.qml" line="241" />
+      <location filename="../qml/ListPicker.qml" line="243" />
       <source>Listen without choosing</source>
       <translation>Ascolta senza scegliere</translation>
     </message>
     <message>
-      <location filename="../qml/ListPicker.qml" line="250" />
+      <location filename="../qml/ListPicker.qml" line="253" />
       <source>Nothing matches the search</source>
       <translation>Nessuna voce corrisponde alla ricerca</translation>
     </message>
     <message>
-      <location filename="../qml/ListPicker.qml" line="286" />
+      <location filename="../qml/ListPicker.qml" line="289" />
       <source>(Read from the name: to check.)</source>
       <translation>(Ricavato dal nome: da verificare.)</translation>
     </message>
     <message>
-      <location filename="../qml/ListPicker.qml" line="287" />
+      <location filename="../qml/ListPicker.qml" line="290" />
       <source>A click chooses and keeps the list open, to try more while playing; a double click chooses and closes.</source>
       <translation>Un clic sceglie e lascia aperta la lista, per provarne altre suonando; il doppio clic sceglie e chiude.</translation>
     </message>
     <message>
-      <location filename="../qml/ListPicker.qml" line="288" />
+      <location filename="../qml/ListPicker.qml" line="291" />
       <source>▶ plays the choice without closing; closing without choosing goes back to the previous one.</source>
       <translation>▶ fa sentire la voce senza chiudere; chiudendo senza scegliere si torna a quella di prima.</translation>
     </message>
@@ -5910,102 +5910,102 @@
       <translation>Collegato: risponde un S90 ES.</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="416" />
+      <location filename="../src/midi_controller.cpp" line="418" />
       <source>In: %1</source>
       <translation>In: %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="456" />
+      <location filename="../src/midi_controller.cpp" line="458" />
       <source>In: Mode Change %1</source>
       <translation>Ricevuto: Mode Change %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="542" />
+      <location filename="../src/midi_controller.cpp" line="544" />
       <source>Note On %1 · velocity %2 · Ch %3</source>
       <translation>Note On %1 · velocity %2 · Ch %3</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="547" />
+      <location filename="../src/midi_controller.cpp" line="549" />
       <source>Note Off %1 · Ch %2</source>
       <translation>Note Off %1 · Ch %2</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="552" />
+      <location filename="../src/midi_controller.cpp" line="554" />
       <source>Pitch Bend %1</source>
       <translation>Pitch Bend %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="556" />
+      <location filename="../src/midi_controller.cpp" line="558" />
       <source>Modulation %1</source>
       <translation>Modulation %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="564" />
+      <location filename="../src/midi_controller.cpp" line="566" />
       <source>Bank Select %1/%2 · Program Change %3 (%4)</source>
       <translation>Bank Select %1/%2 · Program Change %3 (%4)</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="585" />
+      <location filename="../src/midi_controller.cpp" line="587" />
       <source>Master Number Select %1 (%2)</source>
       <translation>Scelta del master %1 (%2)</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="594" />
+      <location filename="../src/midi_controller.cpp" line="596" />
       <source>Bank Select 63/%1 · Program Change %2 (%3)</source>
       <translation>Bank Select 63/%1 · Program Change %2 (%3)</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="599" />
+      <location filename="../src/midi_controller.cpp" line="601" />
       <source>Program Change %1 (%2)</source>
       <translation>Program Change %1 (%2)</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="614" />
+      <location filename="../src/midi_controller.cpp" line="616" />
       <source>Control Change %1 = %2</source>
       <translation>Control Change %1 = %2</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="627" />
+      <location filename="../src/midi_controller.cpp" line="629" />
       <source>Mode Change %1 (0A 00 01 = %2)</source>
       <translation>Mode Change %1 (0A 00 01 = %2)</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="654" />
+      <location filename="../src/midi_controller.cpp" line="656" />
       <source>Sent to the edit buffer: %1</source>
       <translation>Inviato all'edit buffer: %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="678" />
+      <location filename="../src/midi_controller.cpp" line="683" />
       <source>Written and verified: %1</source>
       <translation>Scritto e verificato: %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="781" />
+      <location filename="../src/midi_controller.cpp" line="803" />
       <source>Could not tell what is chosen on the instrument: %1</source>
       <translation>Non è stato possibile capire che cosa è scelto sullo strumento: %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="897" />
+      <location filename="../src/midi_controller.cpp" line="919" />
       <source>On the instrument: %1, %2 (%3)</source>
       <translation>Sullo strumento: %1, %2 (%3)</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="898" />
+      <location filename="../src/midi_controller.cpp" line="920" />
       <source>On the instrument: %1, %2</source>
       <translation>Sullo strumento: %1, %2</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="1048" />
+      <location filename="../src/midi_controller.cpp" line="1070" />
       <source>In MASTER mode the arpeggio belongs to the voice or performance the master recalls</source>
       <translation>In modo MASTER l'arpeggio è quello della voce o della performance richiamata dal master</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="1048" />
+      <location filename="../src/midi_controller.cpp" line="1070" />
       <source>The instrument has not been read yet</source>
       <translation>Lo strumento non è ancora stato letto</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="1053" />
+      <location filename="../src/midi_controller.cpp" line="1075" />
       <source>ARPEGGIO %1</source>
       <translation>ARPEGGIO %1</translation>
     </message>
@@ -6014,12 +6014,12 @@
       <translation>lo strumento non è collegato: cambia solo la tastiera dell'app</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="1068" />
+      <location filename="../src/midi_controller.cpp" line="1090" />
       <source>Keyboard channel %1</source>
       <translation>Canale della tastiera %1</translation>
     </message>
     <message>
-      <location filename="../src/midi_controller.cpp" line="1160" />
+      <location filename="../src/midi_controller.cpp" line="1182" />
       <source>%1 %2 = %3</source>
       <translation>%1 %2 = %3</translation>
     </message>

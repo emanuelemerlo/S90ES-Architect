@@ -1,4 +1,5 @@
 #include "s90es/midi.hpp"
+#include "s90es/params.hpp"
 
 #include <algorithm>
 
@@ -536,14 +537,17 @@ Message Service::store(const Patch& p, std::uint8_t bank, std::uint8_t number, b
         j.out.push_back(make_bulk_dump(s_.device, {0x10, 0x00, 0x00}, {}));
         write_opened_ = true;
     }
+    // Effetti come li terrà lo strumento: altrimenti la rilettura differisce e la scrittura sembra fallita
+    Patch stored = p;
+    params::conform_effects(stored);
     j.out.push_back(make_bulk_header(s_.device, bank, number));
-    Bytes all = p.to_messages(s_.device);
+    Bytes all = stored.to_messages(s_.device);
     for (auto m : split_messages(all)) j.out.emplace_back(m.begin(), m.end());
     j.out.push_back(make_bulk_footer(s_.device, bank, number));
     j.total = int(j.out.size());
     j.next_send = now;
     j.on_done = std::move(cb);
-    j.verify = p;
+    j.verify = std::move(stored);
     j.bank = bank;
     j.number = number;
     job_ = std::move(j);
