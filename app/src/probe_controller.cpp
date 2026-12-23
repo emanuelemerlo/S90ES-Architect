@@ -192,6 +192,12 @@ ProbeController::ProbeController(MidiController* midi, QObject* parent) : QObjec
         }
     });
     connect(midi_, &MidiController::stateChanged, this, [this] {
+        // Durante lo spegnimento chiesto da F5 la disconnessione è attesa (con l'USB la porta sparisce):
+        // si aspetta che torni (23/12/2026: il test si fermava appena lo strumento si spegneva)
+        if (running_ && !midi_->online() && powerOff_) {
+            mark(QStringLiteral("instrument disconnected (expected: power cycle)"));
+            return;
+        }
         if (running_ && !midi_->online()) {
             out(QStringLiteral("\n**The instrument was disconnected.**"));
             finish(true, tr("The instrument was disconnected."));
@@ -475,6 +481,7 @@ void ProbeController::finish(bool cancelled, const QString& why) {
     timeout_.stop();
     pending_.reset();
     running_ = false;
+    powerOff_ = false;
     prompt_.clear();
     askDone_ = nullptr;
     listenDone_ = nullptr;
@@ -1405,8 +1412,25 @@ void ProbeController::f5(Next done) {
         wait(3000, n);
     };
     auto powerCycle = [this](Next n) {
+        powerOff_ = true;
         ask(tr("Switch the instrument OFF, wait 10 seconds, switch it ON again and wait for the usual screen. When the app shows it online again, press Continue."),
-            {tr("Continue")}, [n](int, QString) { n(); });
+            {tr("Continue")}, [this, n](int, QString) {
+                // Se non è ancora in linea si aspetta fino a 60 s che la connessione torni da sola
+                auto tries = std::make_shared<int>(0);
+                auto check = std::make_shared<std::function<void()>>();
+                *check = [this, n, tries, check] {
+                    if (!running_) return;
+                    if (midi_->online() || ++*tries > 120) {
+                        powerOff_ = false;
+                        if (!midi_->online()) { out(QStringLiteral("\n**The instrument did not come back online.**")); finish(true, tr("The instrument did not come back online.")); return; }
+                        mark(QStringLiteral("instrument back online"));
+                        wait(1500, n);   // il tempo di finire l'avvio
+                        return;
+                    }
+                    wait(500, *check);
+                };
+                (*check)();
+            });
     };
     auto readBack = [this, pos](std::shared_ptr<Dump> into, Next n) {
         dump(PatchKind::NormalVoice, 0x09, std::uint8_t(*pos), 6000, [into, n](const Dump& d) { *into = d; n(); });
