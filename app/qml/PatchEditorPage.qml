@@ -28,15 +28,15 @@ Item {
                         { kind: "range", low: "41xx0E", high: "41xx0F", label: qsTr("Velocity range") },
                         { kind: "value", id: "42xx00" }, { kind: "value", id: "42xx01" },
                         { kind: "value", id: "41xx20" }, { kind: "value", id: "41xx08" }],
-        "goal:tone": [{ kind: "value", id: "43xx00", sec: "Filter" }, { kind: "value", id: "43xx01", sec: "Filter" }, { kind: "value", id: "43xx05", sec: "Filter" },
+        "goal:tone": [{ kind: "value", id: "43xx00", sec: "Filter", w: 2 }, { kind: "value", id: "43xx01", sec: "Filter" }, { kind: "value", id: "43xx05", sec: "Filter" },
                       { kind: "value", id: "43xx07", sec: "Filter" }, { kind: "env", page: "filter", group: "FEG", label: "FEG", sec: "Filter" },
-                      { kind: "value", id: "44xx00", sec: "EQ" }, { kind: "value", id: "44xx04", sec: "EQ" }, { kind: "value", id: "44xx07", sec: "EQ" }],
+                      { kind: "value", id: "44xx00", sec: "EQ", w: 1.6 }, { kind: "value", id: "44xx04", sec: "EQ" }, { kind: "value", id: "44xx07", sec: "EQ" }],
         // Come la finestra Sensitivity degli editor storici: Pitch, Filter e Amp affiancati
         "goal:dynamics": [{ kind: "range", low: "41xx0E", high: "41xx0F", label: qsTr("Velocity range"), sec: "Element" },
                           { kind: "value", id: "42xx02", label: "Pitch", sec: "Pitch" }, { kind: "value", id: "42xx17", label: qsTr("PEG level"), sec: "Pitch" }, { kind: "value", id: "42xx16", label: qsTr("PEG time"), sec: "Pitch" },
                           { kind: "value", id: "43xx03", label: "Cutoff", sec: "Filter" }, { kind: "value", id: "43xx06", label: "Reso", sec: "Filter" },
                           { kind: "value", id: "43xx20", label: qsTr("FEG level"), sec: "Filter" }, { kind: "value", id: "43xx1F", label: qsTr("FEG time"), sec: "Filter" },
-                          { kind: "value", id: "41xx21", label: qsTr("Level"), sec: "Amp" }, { kind: "value", id: "41xx22", label: qsTr("Curve"), sec: "Amp" }, { kind: "value", id: "41xx2E", label: qsTr("AEG time"), sec: "Amp" }],
+                          { kind: "value", id: "41xx21", label: qsTr("Level"), sec: "Amp" }, { kind: "value", id: "41xx22", label: qsTr("Curve"), sec: "Amp", w: 1.3 }, { kind: "value", id: "41xx2E", label: qsTr("AEG time"), sec: "Amp" }],
         "goal:keyboard": [{ kind: "value", id: "42xx19", label: "Pitch", sec: "Pitch" }, { kind: "value", id: "42xx1A", label: qsTr("Center"), sec: "Pitch" },
                           { kind: "value", id: "43xx22", label: "Cutoff", sec: "Filter" }, { kind: "value", id: "43xx2F", label: "HPF", sec: "Filter" }, { kind: "value", id: "43xx30", label: qsTr("FEG time"), sec: "Filter" },
                           { kind: "scale", notes: ["43xx23", "43xx24", "43xx25", "43xx26"], offs: ["43xx27", "43xx29", "43xx2B", "43xx2D"], label: qsTr("Scaling"), sec: "Filter" },
@@ -522,7 +522,7 @@ Item {
                         visible: editor.hasVoice && page.goalList.length > 0
                         spacing: 2
                         Repeater {
-                            model: [{ goal: false, label: qsTr("By page") }, { goal: true, label: qsTr("By area") }]
+                            model: [{ goal: true, label: qsTr("By area") }, { goal: false, label: qsTr("By page") }]
                             delegate: AbstractButton {
                                 id: vsb
                                 required property var modelData
@@ -810,10 +810,39 @@ Item {
                     anchors.leftMargin: 10; anchors.rightMargin: 10; anchors.bottomMargin: 6
                     height: visible ? implicitHeight : 0
                 }
+                // Un Element alla volta o tutti insieme (solo nelle aree che lo prevedono): fuori dalla parte che
+                // scorre, così resta sempre a portata
+                Item {
+                    id: tableBar
+                    visible: editor.hasVoice && !page.mixer && page.byGoal && page.tableColumns.length > 0
+                    anchors.left: parent.left; anchors.right: parent.right
+                    anchors.top: strip.visible ? strip.bottom : partBanner.visible ? partBanner.bottom : parent.top
+                    anchors.leftMargin: 10; anchors.rightMargin: 10; anchors.topMargin: visible ? 10 : 0
+                    height: visible ? tableSwitch.implicitHeight : 0
+                    RowLayout {
+                        id: tableSwitch
+                        width: Math.min(parent.width, appSettings.touchMode ? 420 : 340)
+                        spacing: 4
+                            Repeater {
+                                model: [{ on: false, label: qsTr("One Element") }, { on: true, label: qsTr("All Elements") }]
+                                delegate: AbstractButton {
+                                    id: tv
+                                    required property var modelData
+                                    readonly property bool chosen: editor.tableView === modelData.on
+                                    Layout.fillWidth: true; Layout.preferredWidth: 1; implicitHeight: appSettings.touchMode ? 40 : 28
+                                    checkable: true; checked: chosen
+                                    onClicked: editor.tableView = modelData.on
+                                    Accessible.name: modelData.label
+                                    contentItem: Text { text: tv.modelData.label; color: tv.chosen ? Theme.accentText : Theme.text; font.pixelSize: 12; font.bold: tv.chosen; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                                    background: Rectangle { radius: 6; color: tv.chosen ? Theme.accent : (tv.hovered ? Theme.surface2 : Theme.surface); border.color: tv.chosen ? Theme.accent : Theme.border }
+                                }
+                            }
+                    }
+                }
                 ScrollView {
                     id: sv
                     anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: rangeKb.visible ? rangeKb.top : legend.top
-                    anchors.top: strip.visible ? strip.bottom : partBanner.visible ? partBanner.bottom : parent.top
+                    anchors.top: tableBar.visible ? tableBar.bottom : strip.visible ? strip.bottom : partBanner.visible ? partBanner.bottom : parent.top
                     anchors.margins: 10
                     contentWidth: availableWidth
                     visible: editor.hasVoice && !page.mixer
@@ -822,26 +851,6 @@ Item {
                     Column {
                     width: sv.availableWidth
                     spacing: 10
-                    // Un Element alla volta o tutti insieme (solo nelle aree che lo prevedono)
-                    RowLayout {
-                        visible: page.byGoal && page.tableColumns.length > 0
-                        width: Math.min(parent.width, appSettings.touchMode ? 420 : 340); height: visible ? implicitHeight : 0
-                        spacing: 4
-                        Repeater {
-                            model: [{ on: false, label: qsTr("One Element") }, { on: true, label: qsTr("All Elements") }]
-                            delegate: AbstractButton {
-                                id: tv
-                                required property var modelData
-                                readonly property bool chosen: editor.tableView === modelData.on
-                                Layout.fillWidth: true; Layout.preferredWidth: 1; implicitHeight: appSettings.touchMode ? 40 : 28
-                                checkable: true; checked: chosen
-                                onClicked: editor.tableView = modelData.on
-                                Accessible.name: modelData.label
-                                contentItem: Text { text: tv.modelData.label; color: tv.chosen ? Theme.accentText : Theme.text; font.pixelSize: 12; font.bold: tv.chosen; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-                                background: Rectangle { radius: 6; color: tv.chosen ? Theme.accent : (tv.hovered ? Theme.surface2 : Theme.surface); border.color: tv.chosen ? Theme.accent : Theme.border }
-                            }
-                        }
-                    }
                     ElementTable {
                         id: elementTable
                         visible: page.showTable

@@ -25,8 +25,8 @@ Item {
         var out = []
         for (var i = 0; i < columns.length; i++) {
             var sc = columns[i].sec || ""
-            if (out.length && out[out.length - 1].sec === sc) out[out.length - 1].n++
-            else out.push({ sec: sc, n: 1 })
+            if (out.length && out[out.length - 1].sec === sc) out[out.length - 1].w += colWidth(columns[i])
+            else out.push({ sec: sc, w: colWidth(columns[i]) })
         }
         return out
     }
@@ -35,16 +35,29 @@ Item {
 
     readonly property bool touch: appSettings.touchMode
     readonly property bool hasEnv: columns.some(function(c) { return c.kind === "env" })
-    readonly property int rowH: hasEnv ? (touch ? 76 : 64) : (touch ? 56 : 40)
     readonly property int fixedW: (touch ? 64 : 52) + 170
-    readonly property real colW: Math.max(touch ? 96 : 78, (width - fixedW - 8) / Math.max(1, columns.length))
+    // Larghezze: ogni colonna vale «w» unità (1 se non detto); le liste con disegno e spiegazione ne prendono di più
+    readonly property real units: { var n = 0; for (var i = 0; i < columns.length; i++) n += columns[i].w || 1; return Math.max(1, n) }
+    readonly property real minUnit: touch ? 104 : 84
+    readonly property real unit: Math.max(minUnit, (width - fixedW - 8) / units)
+    function colWidth(c) { return unit * ((c && c.w) || 1) }
+    function colX(i) { var x = fixedW; for (var k = 0; k < i; k++) x += colWidth(columns[k]); return x }
+    readonly property real rowW: fixedW + units * unit
+    // Gli inviluppi hanno le proporzioni del grafico grande (circa 3:1): la riga si alza con la colonna
+    readonly property real envAspect: 3
+    readonly property int rowH: {
+        var h = touch ? 64 : 54
+        for (var i = 0; i < columns.length; i++)
+            if (columns[i].kind === "env" && columns.length <= 4) h = Math.max(h, Math.min(touch ? 150 : 130, colWidth(columns[i]) / envAspect + 6))
+        return Math.round(h)
+    }
     implicitHeight: (hasSections ? 22 : 0) + header.height + rows.implicitHeight + 8
-    implicitWidth: fixedW + columns.length * (touch ? 96 : 78)
+    implicitWidth: fixedW + units * minUnit
 
     // Solo per le prove automatiche: apre il riquadro di una cella
     function testPop(el, col) {
         var c = columns[col]
-        pop.openFor({ c: c, el: el, range: c.kind === "range", width: colW, height: rowH, mapToItem: function() { return { x: fixedW + col * colW, y: 30 + (el + 1) * (rowH + 4) } } })
+        pop.openFor({ c: c, el: el, range: c.kind === "range", width: colWidth(c), height: rowH, mapToItem: function() { return { x: colX(col), y: 30 + (el + 1) * (rowH + 4) } } })
     }
     // Scaling: quattro punti (nota, scostamento) da C-2 a G8; prima del primo e dopo l'ultimo il valore resta
     function scalePts(c, el) {
@@ -68,7 +81,7 @@ Item {
 
     Flickable {
         anchors.fill: parent
-        contentWidth: Math.max(width, table.fixedW + table.columns.length * table.colW)
+        contentWidth: Math.max(width, table.rowW)
         contentHeight: height
         flickableDirection: Flickable.HorizontalFlick
         boundsBehavior: Flickable.StopAtBounds
@@ -85,7 +98,7 @@ Item {
                     model: table.spans
                     delegate: Item {
                         required property var modelData
-                        width: modelData.n * table.colW; height: 22
+                        width: modelData.w; height: 22
                         Rectangle { visible: modelData.sec !== ""; anchors.fill: parent; anchors.leftMargin: 3; anchors.rightMargin: 3; anchors.bottomMargin: 2; radius: 4; color: Theme.surface2
                             Text { anchors.centerIn: parent; text: modelData.sec; color: Theme.textSoft; font.pixelSize: 11; font.bold: true; font.letterSpacing: 0.6 } }
                     }
@@ -101,7 +114,7 @@ Item {
                     model: table.columns
                     delegate: Text {
                         required property var modelData
-                        width: table.colW; height: header.height
+                        width: table.colWidth(modelData); height: header.height
                         text: table.labelOf(modelData); color: Theme.textDim; font.pixelSize: 11; font.bold: true
                         elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter; leftPadding: 6
                     }
@@ -116,7 +129,7 @@ Item {
                         id: rowItem
                         required property int index
                         readonly property bool on: { table.editor.revision; return table.editor.instanceSwitches[index] === true }
-                        width: table.fixedW + table.columns.length * table.colW; height: table.rowH + (table.openEl === index ? table.expandH : 0)
+                        width: table.rowW; height: table.rowH + (table.openEl === index ? table.expandH : 0)
                         radius: 6
                         color: table.host.element === index ? Theme.selectedSoft : Theme.surface2
                         border.color: table.host.element === index ? Theme.accent : Theme.border
@@ -150,7 +163,7 @@ Item {
                                 model: table.columns
                                 delegate: Loader {
                                     required property var modelData
-                                    width: table.colW; height: parent.height
+                                    width: table.colWidth(modelData); height: parent.height
                                     sourceComponent: modelData.kind === "env" || modelData.kind === "scale" ? envCell : valueCell
                                     property var col: modelData
                                     property int el: rowItem.index
@@ -173,7 +186,11 @@ Item {
         }
     }
 
-    // Cella con un valore (o un intervallo): testo, barra, trascinamento col mouse, riquadro al tocco
+    // Cella con un valore (o un intervallo). Numeri: valore in alto e, sotto, il cursore con tutto
+    // l'intervallo, lo zero se c'è e la maniglia. Liste: disegno, nome e una riga di spiegazione.
+    //  - maniglia: si trascina col mouse, col dito o con la penna e il valore segue la posizione;
+    //  - resto della cella: col mouse un trascinamento in orizzontale cambia il valore poco a poco;
+    //  - un clic o un tocco apre il riquadro; la rotella fa un passo.
     Component {
         id: valueCell
         Item {
@@ -183,26 +200,72 @@ Item {
             readonly property bool range: c.kind === "range"
             readonly property var inf: table.info(range ? c.low : c.id, el)
             readonly property var inf2: range ? table.info(c.high, el) : ({})
+            readonly property bool list: table.isList(inf)
+            readonly property var help: list ? optionHelp.item(optionHelp.key(inf.table, inf.name || ""), String(inf.text || "")) : ({})
             readonly property string off: table.host.unavailable({ id: c.id || "" }, el)
-            readonly property real frac: inf.max > inf.min ? (inf.value - inf.min) / (inf.max - inf.min) : 0
+            function fracOf(v, i) { return i.max > i.min ? (v - i.min) / (i.max - i.min) : 0 }
+            readonly property real frac: fracOf(inf.value, inf)
+            readonly property real frac2: range ? fracOf(inf2.value, inf2) : 0
+            // Zero al centro: pan (64) o parametri con scostamento negativo
+            readonly property real zero: inf.table === "PAN" ? fracOf(64, inf)
+                                       : (inf.offset < 0 ? Math.max(0, Math.min(1, fracOf(-inf.offset, inf))) : 0)
+            readonly property bool centred: inf.table === "PAN" || inf.offset < 0
             opacity: off !== "" ? 0.35 : 1
             Rectangle {
+                id: box
                 anchors.fill: parent; anchors.margins: 3; radius: 5
                 color: ma.containsMouse && cell.off === "" ? Theme.surface : Theme.graphBg
                 border.color: pop.opened && pop.cell === cell ? Theme.accent : Theme.border
-                Text {
-                    anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6; anchors.bottomMargin: 4
-                    text: cell.range ? String(cell.inf.text) + " – " + String(cell.inf2.text) : String(cell.inf.text || "").split("|").slice(-1)[0]
-                    color: Theme.text; font.family: Theme.mono; font.pixelSize: 12; elide: Text.ElideRight
-                    verticalAlignment: Text.AlignVCenter; horizontalAlignment: table.isList(cell.inf) ? Text.AlignLeft : Text.AlignRight
+                // Lista: disegno, nome e spiegazione
+                Row {
+                    visible: cell.list
+                    anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
+                    spacing: 6
+                    OptionIcon { kind: cell.help.icon || ""; width: 40; height: 24; anchors.verticalCenter: parent.verticalCenter }
+                    Column {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width - (cell.help.icon ? 46 : 0)
+                        Text { width: parent.width; text: String(cell.inf.text || "").split("|").slice(-1)[0]; color: Theme.text; font.pixelSize: 13; font.bold: true; elide: Text.ElideRight }
+                        Text {
+                            visible: !!cell.help.text && box.height >= 44
+                            width: parent.width; text: String(cell.help.text || "").split(/[.;:]/)[0]
+                            color: Theme.textSoft; font.pixelSize: 10; elide: Text.ElideRight
+                        }
+                    }
                 }
-                // Barra del valore (o dell'intervallo)
-                Rectangle {
-                    visible: !table.isList(cell.inf)
-                    anchors.bottom: parent.bottom; anchors.bottomMargin: 3
-                    x: 4 + (cell.range ? cell.frac : 0) * (parent.width - 8)
-                    width: Math.max(2, (cell.range ? ((cell.inf2.value - cell.inf.value) / Math.max(1, cell.inf.max - cell.inf.min)) : cell.frac) * (parent.width - 8))
-                    height: 3; radius: 1.5; color: Theme.accent
+                // Numero o intervallo
+                Text {
+                    visible: !cell.list
+                    anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
+                    anchors.leftMargin: 8; anchors.rightMargin: 8; anchors.topMargin: 4
+                    text: cell.range ? String(cell.inf.text) + " – " + String(cell.inf2.text) : String(cell.inf.text || "")
+                    color: Theme.text; font.family: Theme.mono; font.pixelSize: 13; elide: Text.ElideRight
+                    horizontalAlignment: Text.AlignRight
+                }
+                Item {
+                    id: track
+                    visible: !cell.list
+                    anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
+                    anchors.leftMargin: 10; anchors.rightMargin: 10; anchors.bottomMargin: table.touch ? 10 : 8
+                    height: 4
+                    readonly property real lo: cell.range ? cell.frac : Math.min(cell.zero, cell.frac)
+                    readonly property real hi: cell.range ? cell.frac2 : Math.max(cell.zero, cell.frac)
+                    Rectangle { anchors.fill: parent; radius: 2; color: Theme.borderStrong }
+                    Rectangle { x: track.lo * track.width; width: Math.max(2, (track.hi - track.lo) * track.width); height: parent.height; radius: 2; color: Theme.accent }
+                    // Zero
+                    Rectangle { visible: cell.centred; x: cell.zero * track.width - 1; y: -3; width: 2; height: 10; radius: 1; color: Theme.textDim }
+                    // Maniglie (due per un intervallo)
+                    Repeater {
+                        model: cell.range ? [cell.frac, cell.frac2] : [cell.frac]
+                        delegate: Rectangle {
+                            required property real modelData
+                            readonly property real d: table.touch ? 18 : 12
+                            width: d; height: d; radius: d / 2
+                            x: modelData * track.width - d / 2; y: (track.height - d) / 2
+                            color: ma.grab ? Theme.text : Theme.handle
+                            border.color: Theme.graphBg; border.width: 2
+                        }
+                    }
                 }
             }
             MouseArea {
@@ -210,30 +273,56 @@ Item {
                 anchors.fill: parent
                 enabled: cell.off === ""
                 hoverEnabled: true
+                cursorShape: cell.list ? Qt.PointingHandCursor : Qt.SizeHorCursor
                 property real sx: 0; property int v0: 0; property bool dragging: false
-                onPressed: function(m) { sx = m.x; v0 = cell.inf.value; dragging = false }
+                property bool grab: false          // presa la maniglia: il valore segue la posizione
+                property string grabId: ""
+                preventStealing: grab
+                function valueAt(x, i) {
+                    var p = track.mapFromItem(ma, x, 0).x / Math.max(1, track.width)
+                    return Math.max(i.min, Math.min(i.max, Math.round(i.min + Math.max(0, Math.min(1, p)) * (i.max - i.min))))
+                }
+                onPressed: function(m) {
+                    sx = m.x; v0 = cell.inf.value; dragging = false; grab = false
+                    if (cell.list) return
+                    var tx = track.mapFromItem(ma, m.x, m.y), hit = table.touch ? 24 : 12
+                    if (Math.abs(tx.y - track.height / 2) > hit + 6) return
+                    var d1 = Math.abs(tx.x - cell.frac * track.width), d2 = cell.range ? Math.abs(tx.x - cell.frac2 * track.width) : 1e9
+                    if (Math.min(d1, d2) <= hit) { grab = true; grabId = cell.range ? (d2 < d1 ? cell.c.high : cell.c.low) : cell.c.id }
+                }
                 onPositionChanged: function(m) {
-                    // Solo col mouse vero: col dito si scorre la tabella e si tocca per aprire il riquadro
-                    if (!pressed || m.source !== Qt.MouseEventNotSynthesized || cell.range || table.isList(cell.inf)) return
+                    if (!pressed) return
+                    if (grab) {
+                        var i = grabId === cell.c.high ? cell.inf2 : cell.inf
+                        var nv = valueAt(m.x, i)
+                        if (cell.range) nv = grabId === cell.c.high ? Math.max(nv, cell.inf.value) : Math.min(nv, cell.inf2.value)
+                        dragging = true
+                        if (nv !== i.value) table.editor.setValue(grabId, cell.el, nv)
+                        return
+                    }
+                    // Col dito, fuori dalla maniglia, si scorre la tabella
+                    if (m.source !== Qt.MouseEventNotSynthesized || cell.range || cell.list) return
                     if (!dragging && Math.abs(m.x - sx) < 4) return
                     dragging = true
                     var span = cell.inf.max - cell.inf.min, per = Math.max(1, 160 / Math.max(1, span))
-                    var nv = Math.max(cell.inf.min, Math.min(cell.inf.max, Math.round(v0 + (m.x - sx) / per)))
-                    if (nv !== cell.inf.value) table.editor.setValue(cell.c.id, cell.el, nv)
+                    var v = Math.max(cell.inf.min, Math.min(cell.inf.max, Math.round(v0 + (m.x - sx) / per)))
+                    if (v !== cell.inf.value) table.editor.setValue(cell.c.id, cell.el, v)
                 }
-                onReleased: if (!dragging) pop.openFor(cell)
+                onReleased: { if (!dragging) pop.openFor(cell); grab = false }
+                onCanceled: grab = false
             }
             WheelStep {
                 active: cell.off === "" && !cell.range
                 onStep: function(n) {
-                    if (table.isList(cell.inf)) {
+                    if (cell.list) {
                         var i = Math.max(0, Math.min(table.editor.tableLabels(cell.inf.table).length - 1, table.editor.tableIndex(cell.inf.table, cell.inf.value) + n))
                         table.editor.setValue(cell.c.id, cell.el, table.editor.tableValue(cell.inf.table, i))
                     } else table.editor.setValue(cell.c.id, cell.el, Math.max(cell.inf.min, Math.min(cell.inf.max, cell.inf.value + n)))
                 }
             }
-            ToolTip.visible: ma.containsMouse && cell.off !== ""; ToolTip.text: cell.off; ToolTip.delay: 400
-            Accessible.role: Accessible.Button
+            ToolTip.visible: ma.containsMouse && !ma.pressed; ToolTip.delay: 600
+            ToolTip.text: cell.off !== "" ? cell.off : cell.list ? String(cell.help.text || cell.inf.text || "") : String(cell.inf.minText || "") + " … " + String(cell.inf.maxText || "")
+            Accessible.role: cell.list ? Accessible.Button : Accessible.Slider
             Accessible.name: table.labelOf(cell.c) + " · " + qsTr("Element %1").arg(table.editor.instanceLabels[cell.el]) + ": " + String(cell.inf.text || "")
         }
     }
@@ -258,50 +347,33 @@ Item {
             Accessible.name: qsTr("%1 of Element %2: open it below the row").arg(table.labelOf(c)).arg(table.editor.instanceLabels[el])
             ToolTip.visible: hovered; ToolTip.delay: 600; ToolTip.text: ec.opened ? qsTr("Close") : qsTr("Edit it below the row")
             background: Rectangle { anchors.fill: parent; anchors.margins: 3; radius: 5; color: Theme.graphBg; border.color: ec.opened || ec.hovered ? Theme.accent : Theme.border; border.width: ec.opened ? 2 : 1 }
-            contentItem: Canvas {
-                id: cv
-                // Linea dell'inviluppo: ogni fase avanza del suo tempo e arriva al suo livello; il sustain
-                // ha una larghezza fissa. PEG e FEG stanno sopra e sotto lo zero.
-                readonly property var pts: ec.c.kind === "scale" ? table.scalePts(ec.c, ec.el) : envPts
-                readonly property var envPts: {
-                    var order = ["Init", "Hold", "Attack", "Decay 1", "Decay 2", "Decay", "Release"], m = {}, bip = false
-                    for (var i = 0; i < ec.params.length; i++) {
-                        var p = ec.params[i]
-                        if (!p.stage || p.stage === "Sustain") continue
-                        if (!m[p.stage]) m[p.stage] = {}
-                        var inf = table.info(p.id, ec.el)
-                        if (p.role === "Time") m[p.stage].t = inf.value
-                        if (p.role === "Level") { m[p.stage].l = inf.value; m[p.stage].min = inf.min; m[p.stage].max = inf.max; if (p.offset < 0) bip = true }
-                    }
-                    var out = [], x = 0, last = 0
-                    for (var j = 0; j < order.length; j++) {
-                        var st = m[order[j]]
-                        if (!st) continue
-                        if (order[j] === "Release") x += 40   // sustain
-                        x += st.t !== undefined ? st.t : 0
-                        var lv = st.l !== undefined ? (st.l - st.min) / Math.max(1, st.max - st.min) : (order[j] === "Release" && !bip ? 0 : last)
-                        if (order[j] === "Release" && st.l === undefined) lv = bip ? 0.5 : 0
-                        if (out.length === 0 && order[j] !== "Init") out.push({ x: 0, y: bip ? 0.5 : 0 })
-                        out.push({ x: x, y: lv }); last = lv
-                        if (order[j] === "Decay 2" || order[j] === "Decay") { out.push({ x: x + 40, y: lv }); x += 0 }
-                    }
-                    return { list: out, total: Math.max(1, x), bip: bip }
+            // Stesse proporzioni del grafico grande (circa 3:1): nelle colonne larghe il disegno non si stira
+            contentItem: Item {
+                readonly property real gw: Math.min(width - 8, (height - 8) * table.envAspect)
+                Envelope {
+                    visible: ec.c.kind === "env"
+                    preview: true
+                    x: 4; y: 4; width: parent.gw; height: parent.height - 8
+                    editor: table.editor
+                    params: visible ? table.host.currentAll(ec.params) : []
+                    instance: ec.el
                 }
-                onPtsChanged: requestPaint()
-                onWidthChanged: requestPaint()
-                onPaint: {
-                    var c = getContext("2d"); c.reset()
-                    var w = width - 12, h = height - 12, L = pts.list
-                    if (pts.bip) { c.strokeStyle = Theme.grid; c.lineWidth = 1; c.beginPath(); c.moveTo(6, 6 + h / 2); c.lineTo(6 + w, 6 + h / 2); c.stroke() }
-                    if (L.length < 2) return
-                    c.beginPath()
-                    for (var i = 0; i < L.length; i++) {
-                        var px = 6 + L[i].x / pts.total * w, py = 6 + (1 - L[i].y) * h
-                        if (i === 0) c.moveTo(px, py); else c.lineTo(px, py)
+                Canvas {
+                    id: scv
+                    visible: ec.c.kind === "scale"
+                    x: 4; y: 4; width: parent.gw; height: parent.height - 8
+                    readonly property var pts: visible ? table.scalePts(ec.c, ec.el) : ({ list: [] })
+                    onPtsChanged: requestPaint()
+                    onWidthChanged: requestPaint(); onHeightChanged: requestPaint()
+                    onPaint: {
+                        var g = getContext("2d"); g.reset()
+                        var w = width - 8, h = height - 8, L = pts.list
+                        g.strokeStyle = Theme.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(4, 4 + h / 2); g.lineTo(4 + w, 4 + h / 2); g.stroke()
+                        if (L.length < 2) return
+                        g.strokeStyle = Theme.accent; g.lineWidth = 2; g.beginPath()
+                        for (var i = 0; i < L.length; i++) { var px = 4 + L[i].x / 127 * w, py = 4 + (1 - L[i].y) * h; if (i === 0) g.moveTo(px, py); else g.lineTo(px, py) }
+                        g.stroke()
                     }
-                    c.strokeStyle = Theme.accent; c.lineWidth = 2; c.stroke()
-                    c.lineTo(6 + w, 6 + (pts.bip ? h / 2 : h)); c.lineTo(6, 6 + (pts.bip ? h / 2 : h)); c.closePath()
-                    c.fillStyle = Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.15); c.fill()
                 }
             }
         }
@@ -427,7 +499,8 @@ Item {
             open()
             Qt.callLater(function() { if (pop.list) popList.positionViewAtIndex(popList.currentIndex, ListView.Center) })
         }
-        width: table.touch ? 360 : 300
+        width: pop.list ? (table.touch ? 440 : 400) : (table.touch ? 360 : 300)
+        margins: 8   // resta dentro la finestra
         padding: 12
         background: Rectangle { radius: 10; color: Theme.dialog; border.color: Theme.dialogBorder }
         contentItem: ColumnLayout {
@@ -483,9 +556,20 @@ Item {
                     id: li
                     required property string modelData
                     required property int index
-                    width: ListView.view.width; implicitHeight: table.touch ? 44 : 30
+                    readonly property var help: optionHelp.item(optionHelp.key(pop.inf.table, pop.inf.name || ""), modelData)
+                    readonly property bool cur: index === ListView.view.currentIndex
+                    width: ListView.view.width; implicitHeight: help.text ? (table.touch ? 52 : 42) : (table.touch ? 44 : 30)
                     onClicked: table.editor.setValue(pop.cell.c.id, pop.cell.el, table.editor.tableValue(pop.inf.table, index))
-                    contentItem: Text { leftPadding: 8; text: li.modelData; color: li.index === li.ListView.view.currentIndex ? Theme.accentText : Theme.text; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
+                    contentItem: Row {
+                        spacing: 8; leftPadding: 6
+                        OptionIcon { kind: li.help.icon || ""; width: 40; height: 24; anchors.verticalCenter: parent.verticalCenter; ink: li.cur ? Theme.accentText : Theme.accent }
+                        Column {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: li.width - (li.help.icon ? 60 : 14)
+                            Text { width: parent.width; text: li.modelData; color: li.cur ? Theme.accentText : Theme.text; font.pixelSize: 13; font.bold: true; elide: Text.ElideRight }
+                            Text { visible: !!li.help.text; width: parent.width; text: String(li.help.text || ""); color: li.cur ? Theme.accentText : Theme.textSoft; font.pixelSize: 11; elide: Text.ElideRight }
+                        }
+                    }
                     background: Rectangle { radius: 5; color: li.index === li.ListView.view.currentIndex ? Theme.accent : (li.hovered ? Theme.surface2 : "transparent") }
                 }
             }

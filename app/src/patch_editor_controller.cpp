@@ -1243,7 +1243,7 @@ QVariantMap PatchEditorController::paramInfo(const QString& id, int index, const
     QVariantMap m{{"id", id}, {"sysex", sysex}, {"name", view.name}, {"datalist", QString::fromLatin1(p->datalist)},
                   {"section", QString::fromLatin1(p->section).replace(QLatin1Char(':'), QStringLiteral(" › "))},
                   {"address", q([&] { auto a = pr::address(*p, inst); char b[12]; std::snprintf(b, sizeof b, "%02X %02X %02X", a.hi, a.mid, a.lo); return std::string(b); }())},
-                  {"value", value}, {"text", view.text(value)},
+                  {"value", value}, {"text", view.text(value)}, {"offset", view.offset},
                   {"minText", view.text(view.min)}, {"maxText", view.text(view.max)}, {"min", view.min}, {"max", view.max},
                   {"status", p->status == pr::Status::Agreed ? QString() : p->status == pr::Status::ToVerify ? QStringLiteral("verify") : QStringLiteral("single")},
                   {"table", view.table},
