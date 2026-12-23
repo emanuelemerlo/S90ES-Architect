@@ -803,6 +803,18 @@ bool PatchEditorController::instancePage() const {
     return false;
 }
 
+bool PatchEditorController::tableView() const
+{
+    return QSettings().value(QStringLiteral("editor/table/") + kindKey(), false).toBool();
+}
+
+void PatchEditorController::setTableView(bool on)
+{
+    if (on == tableView()) return;
+    QSettings().setValue(QStringLiteral("editor/table/") + kindKey(), on);
+    emit tableViewChanged();
+}
+
 void PatchEditorController::setPage(const QString& key) {
     if (key == page_) return;
     page_ = key;
@@ -1234,6 +1246,7 @@ QVariantMap PatchEditorController::paramInfo(const QString& id, int index, const
                   {"value", value}, {"text", view.text(value)},
                   {"minText", view.text(view.min)}, {"maxText", view.text(view.max)}, {"min", view.min}, {"max", view.max},
                   {"status", p->status == pr::Status::Agreed ? QString() : p->status == pr::Status::ToVerify ? QStringLiteral("verify") : QStringLiteral("single")},
+                  {"table", view.table},
                   {"description", helpFor(view.fx ? QString() : QString::fromLatin1(p->id), view.name, QString::fromLatin1(view.fx ? "Effects" : p->section), lang)}};
     if (!view.fx)
         if (auto d = neutralDefault(*p); d && *d >= view.min && *d <= view.max) {

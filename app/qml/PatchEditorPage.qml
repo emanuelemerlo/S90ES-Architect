@@ -22,6 +22,26 @@ Item {
     // Tolto l'ultimo parametro dalla propria scheda, si torna al primo obiettivo
     onGoalListChanged: if (editor.page === "goal:custom" && !goalList.some(function(x) { return x.key === "goal:custom" })) setByGoalPage()
     function setByGoalPage() { var g = goalList.filter(function(x) { return x.key !== "goal:custom" }); editor.page = g.length ? g[0].key : (editor.pages.length ? editor.pages[0].key : "general") }
+    // Tutti gli Element insieme (prova del 23/12/2026): colonne per area; gli inviluppi come miniature
+    readonly property var tableColumns: editor.kind !== "voice" ? [] : (({
+        "goal:source": [{ kind: "range", low: "41xx0C", high: "41xx0D", label: qsTr("Key range") },
+                        { kind: "range", low: "41xx0E", high: "41xx0F", label: qsTr("Velocity range") },
+                        { kind: "value", id: "42xx00" }, { kind: "value", id: "42xx01" },
+                        { kind: "value", id: "41xx20" }, { kind: "value", id: "41xx08" }],
+        "goal:tone": [{ kind: "value", id: "43xx00" }, { kind: "value", id: "43xx01" }, { kind: "value", id: "43xx05" },
+                      { kind: "value", id: "43xx07" }, { kind: "env", page: "filter", group: "FEG", label: "FEG" },
+                      { kind: "value", id: "44xx00" }, { kind: "value", id: "44xx04" }, { kind: "value", id: "44xx07" }],
+        "goal:time": [{ kind: "env", page: "amp", group: "AEG", label: "AEG" },
+                      { kind: "env", page: "filter", group: "FEG", label: "FEG" },
+                      { kind: "env", page: "pitch", group: "PEG", label: "PEG" }]
+    })[pageKey] || [])
+    readonly property bool showTable: byGoal && tableColumns.length > 0 && editor.tableView
+    function openWave(inst) {
+        var inf = editor.paramInfo("41xx03", inst, "")
+        listPicker.paramId = "41xx03"; listPicker.table = "WaveList"; listPicker.inst = inst
+        listPicker.openWith(qsTr("Wave of Element %1").arg(editor.instanceLabels[inst]), editor.tableLabels("WaveList"),
+                            editor.tableIndex("WaveList", inf.value), optionHelp.key("WaveList", "Wave"))
+    }
     function isElementPage(key) { for (var i = 0; i < editor.pages.length; i++) if (editor.pages[i].key === key) return editor.pages[i].element; return false }
     function goalInfo(key) {
         return ({
@@ -791,6 +811,36 @@ Item {
                     Column {
                     width: sv.availableWidth
                     spacing: 10
+                    // Un Element alla volta o tutti insieme (solo nelle aree che lo prevedono)
+                    RowLayout {
+                        visible: page.byGoal && page.tableColumns.length > 0
+                        width: Math.min(parent.width, appSettings.touchMode ? 420 : 340); height: visible ? implicitHeight : 0
+                        spacing: 4
+                        Repeater {
+                            model: [{ on: false, label: qsTr("One Element") }, { on: true, label: qsTr("All Elements") }]
+                            delegate: AbstractButton {
+                                id: tv
+                                required property var modelData
+                                readonly property bool chosen: editor.tableView === modelData.on
+                                Layout.fillWidth: true; Layout.preferredWidth: 1; implicitHeight: appSettings.touchMode ? 40 : 28
+                                checkable: true; checked: chosen
+                                onClicked: editor.tableView = modelData.on
+                                Accessible.name: modelData.label
+                                contentItem: Text { text: tv.modelData.label; color: tv.chosen ? Theme.accentText : Theme.text; font.pixelSize: 12; font.bold: tv.chosen; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                                background: Rectangle { radius: 6; color: tv.chosen ? Theme.accent : (tv.hovered ? Theme.surface2 : Theme.surface); border.color: tv.chosen ? Theme.accent : Theme.border }
+                            }
+                        }
+                    }
+                    ElementTable {
+                        id: elementTable
+                        visible: page.showTable
+                        width: parent.width; height: visible ? implicitHeight : 0
+                        editor: page.editor
+                        host: page
+                        columns: visible ? page.tableColumns : []
+                        onOpenElement: function(i) { editor.instanceIndex = i; editor.tableView = false }
+                        onWaveRequested: function(i) { page.openWave(i) }
+                    }
                     // Master EQ: le cinque bande in una curva sola (bug 15)
                     ResponseCurve {
                         visible: page.pageKey === "meq" && page.groups.length > 0
@@ -809,6 +859,7 @@ Item {
                     Row {
                         id: columnsRow
                         spacing: 10
+                        visible: !page.showTable
                         readonly property int count: Math.max(1, Math.min(4, Math.floor((sv.availableWidth + 10) / 330)))
                         readonly property real colWidth: (sv.availableWidth - (count - 1) * 10) / count
                         // Pagina degli effetti: le colonne seguono lo schema da sinistra a destra
@@ -1448,6 +1499,7 @@ Item {
         }
     }
 
+    function testTablePop(el, col) { elementTable.testPop(el, col) }
     // Solo per le prove automatiche: apre la schermata di scelta su una tabella
     function testPick(table, title, cur) {
         listPicker.table = table

@@ -52,6 +52,8 @@ class PatchEditorController : public QObject {
     Q_PROPERTY(QStringList storeBanks READ storeBanks CONSTANT)
     Q_PROPERTY(QVariantList storeSizes READ storeSizes CONSTANT)
     Q_PROPERTY(int revision READ revision NOTIFY voiceChanged)
+    // Vista «tutti gli Element» nelle aree (prova): ricordata per tipo di editor
+    Q_PROPERTY(bool tableView READ tableView WRITE setTableView NOTIFY tableViewChanged)
     // Punto di modifica condiviso da editor e pannello (EDIT sullo strumento)
     Q_PROPERTY(QString page READ page WRITE setPage NOTIFY focusChanged)
     Q_PROPERTY(int instanceIndex READ instanceIndex WRITE setInstanceIndex NOTIFY focusChanged)
@@ -114,6 +116,8 @@ public:
     s90es::PatchKind patchKind() const;
 
     QString page() const { return page_; }
+    bool tableView() const;
+    void setTableView(bool on);
     void setPage(const QString& key);
     int instanceIndex() const { return instance_; }
     void setInstanceIndex(int index);
@@ -275,6 +279,7 @@ public:
     Q_INVOKABLE void allAudible();            // toglie tutti gli M e gli S
 
 signals:
+    void tableViewChanged();
     void voiceChanged();
     void liveChanged();
     void message(const QString& text);

@@ -67,7 +67,7 @@ qt_add_executable(s90es-architect
 set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 # I file QML stanno in qml/ ma nel modulo sono alla radice, accanto al qmldir.
-set(S90ES_QML Main Theme ModeIndicator ConnectionDialog FullPanel Keyboard Wheel DataDial Check CatalogPage ImportDialog StoreDialog LibrarianPage TransferDialog PatchEditorPage Magnifier Envelope SettingsDialog SoundGrid ListPicker EffectChain CategoryFilter SlotPicker CategorySearch PartMixer RangeKeyboard DrumKeyList ResponseCurve MidiMonitor AddToLibraryDialog Splash PlayerPage IconText BrandWord LazyPage NumSpin InstrumentSettingsDialog BugReportDialog LicenseDialog DialogFrame AboutDialog UpdateDialog OptionIcon LfoGraph LogDialog BackupGate TransferBadge ProbeDialog RollbackPrompt ConsolidateDialog TrashDialog ImportDuplicatesDialog SongSetupDialog IntegrityDialog VersionsDialog WheelStep)
+set(S90ES_QML Main Theme ModeIndicator ConnectionDialog FullPanel Keyboard Wheel DataDial Check CatalogPage ImportDialog StoreDialog LibrarianPage TransferDialog PatchEditorPage Magnifier Envelope SettingsDialog SoundGrid ListPicker EffectChain CategoryFilter SlotPicker CategorySearch PartMixer RangeKeyboard DrumKeyList ResponseCurve MidiMonitor AddToLibraryDialog Splash PlayerPage IconText BrandWord LazyPage NumSpin InstrumentSettingsDialog BugReportDialog LicenseDialog DialogFrame AboutDialog UpdateDialog OptionIcon LfoGraph LogDialog BackupGate TransferBadge ProbeDialog RollbackPrompt ConsolidateDialog TrashDialog ImportDuplicatesDialog SongSetupDialog IntegrityDialog VersionsDialog WheelStep ElementTable)
 foreach(f IN LISTS S90ES_QML)
   set_source_files_properties(qml/${f}.qml PROPERTIES QT_RESOURCE_ALIAS ${f}.qml)
 endforeach()
@@ -114,6 +114,7 @@ qt_add_qml_module(s90es-architect
     qml/LazyPage.qml
     qml/NumSpin.qml
     qml/WheelStep.qml
+    qml/ElementTable.qml
     qml/InstrumentSettingsDialog.qml
     qml/BugReportDialog.qml
     qml/LicenseDialog.qml
