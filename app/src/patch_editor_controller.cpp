@@ -251,20 +251,22 @@ const std::vector<GoalDef>& goalDefs(Kind k) {
     // Performance e Multi: le parti al posto degli Element (23/12/2026)
     static const std::vector<GoalDef> performance = {
         {"goal:quick", {{"general", "General"}, {"general", "Amp Offsets"}, {"general", "Filter Offsets"}, {"general", "EQ Offsets"}, {"general", "Selection"}}},
-        {"goal:parts", {{"voice", "Part"}, {"output", "General"}}},
+        // «Gruppo|nome,nome»: solo quei parametri del gruppo, perché «Una parte» mostri quelli della tabella
+        // e non un riquadro intero dello strumento (23/12/2026: negli Inviluppi c'erano Volume, Cutoff…)
+        {"goal:parts", {{"voice", "Part"}, {"output", "General"}, {"output", "Amp|Volume,Dry Level"}}},
         {"goal:source", {{"voice", "Ranges"}, {"voice", "Modes"}, {"tone", "Pitch"}}},
-        {"goal:tone", {{"tone", "Filter"}, {"peq", "*"}}},
-        {"goal:time", {{"output", "Amp"}, {"tone", "Filter"}}},
+        {"goal:tone", {{"tone", "Filter|Cutoff,Reso,FEG Depth"}, {"peq", "*"}}},
+        {"goal:time", {{"output", "Amp|VeloDepth,VeloOffset,Attack,Decay,Sustain,Release"}, {"tone", "Filter|FEG Depth,Attack,Decay,Sustain,Release"}}},
         {"goal:play", {{"ctlset", "*"}, {"general", "Controls"}, {"general", "Portamento"}, {"rcvsw", "*"}}},
         {"goal:space", {{"output", "General"}, {"effect", "*"}, {"adin", "*"}, {"meq", "*"}, {"other", "*"}}},
         {"goal:arp", {{"arp", "*"}}},
     };
     static const std::vector<GoalDef> multi = {
         {"goal:quick", {{"general", "*"}}},
-        {"goal:parts", {{"voice", "Part"}, {"output", "General"}}},
+        {"goal:parts", {{"voice", "Part"}, {"output", "General"}, {"output", "Amp|Volume,Dry Level"}}},
         {"goal:source", {{"voice", "Ranges"}, {"voice", "Modes"}, {"tone", "Pitch"}}},
-        {"goal:tone", {{"tone", "Filter"}, {"peq", "*"}}},
-        {"goal:time", {{"output", "Amp"}, {"tone", "Filter"}}},
+        {"goal:tone", {{"tone", "Filter|Cutoff,Reso,FEG Depth"}, {"peq", "*"}}},
+        {"goal:time", {{"output", "Amp|VeloDepth,VeloOffset,Attack,Decay,Sustain,Release"}, {"tone", "Filter|FEG Depth,Attack,Decay,Sustain,Release"}}},
         {"goal:play", {{"ctlset", "*"}, {"rcvsw", "*"}}},
         {"goal:space", {{"output", "General"}, {"effect", "*"}, {"adin", "*"}, {"meq", "*"}, {"other", "*"}}},
         {"goal:arp", {{"arp", "*"}}},
@@ -566,9 +568,24 @@ QVariantList PatchEditorController::groups(const QString& page, int index) const
         for (const auto& [pg, grp] : g->groups) {
             auto it = cache.find(pg);
             if (it == cache.end()) it = cache.emplace(pg, groups(QString::fromLatin1(pg), index)).first;
+            const QString spec = QString::fromUtf8(grp);
+            const QString title = spec.section(QLatin1Char('|'), 0, 0);
+            const QStringList only = spec.contains(QLatin1Char('|')) ? spec.section(QLatin1Char('|'), 1).split(QLatin1Char(',')) : QStringList();
             for (const auto& v : it->second) {
                 auto m = v.toMap();
-                if (std::string_view(grp) != "*" && m.value("title").toString() != QString::fromUtf8(grp)) continue;
+                if (title != QLatin1String("*") && m.value("title").toString() != title) continue;
+                if (!only.isEmpty()) {
+                    QVariantList keep;
+                    for (const auto& name : only)  // nell'ordine della definizione
+                        for (const auto& pv : m.value("params").toList())
+                            if (pv.toMap().value("name").toString() == name) keep << pv;
+                    if (keep.isEmpty()) continue;
+                    m["params"] = keep;
+                    // senza fasi rimaste il grafico dell'inviluppo sarebbe un riquadro vuoto
+                    bool stages = false;
+                    for (const auto& pv : keep) stages = stages || !pv.toMap().value("stage").toString().isEmpty();
+                    if (!stages) m["envelope"] = false;
+                }
                 m["page"] = QString::fromLatin1(pg);
                 l << m;
             }
