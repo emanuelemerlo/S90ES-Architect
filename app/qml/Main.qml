@@ -253,6 +253,9 @@ ApplicationWindow {
                                     clip: true
                                     Rectangle { width: parent.width; height: parent.height + 12; radius: 8; color: Theme.bg; border.color: Theme.borderStrong }
                                 }
+                                // copre la riga della cornice sotto la linguetta: con la scala al 125% restava una
+                                // linea sottile che la staccava dal riquadro (23/12/2026)
+                                Rectangle { visible: et.checked; x: 1; width: parent.width - 2; y: parent.height - 2; height: 4; color: Theme.bg }
                                 Rectangle { visible: et.checked; x: 10; width: parent.width - 20; y: 0; height: 3; radius: 1.5; color: Theme.accent }
                                 Rectangle { visible: !et.checked && et.hovered; anchors.fill: parent; anchors.bottomMargin: 4; radius: 8; color: Theme.surface2 }
                             }
@@ -580,8 +583,10 @@ ApplicationWindow {
                 [voiceEditor, drumEditor, perfEditor, multiEditor, masterEditor].forEach(function(ed) {
                     ed.newVoice()
                     var seen = {}
-                    ed.goals().forEach(function(g) { if (g.key === "goal:custom") return; ed.groups(g.key, 0).forEach(function(gr) { (gr.pages || [gr.page]).forEach(function(pg) { seen[pg + "|" + gr.title] = true }) }) })
-                    ed.pages.forEach(function(p) { ed.groups(p.key, 0).forEach(function(gr) { if (!seen[p.key + "|" + gr.title]) console.log("UNCOVERED", ed.kind, p.key, gr.title) }) })
+                    // per parametro: un'area può prendere solo alcuni parametri di un gruppo
+                    var pid = function(pr) { return pr.id || (pr.low && pr.low.id) || pr.name }
+                    ed.goals().forEach(function(g) { if (g.key === "goal:custom") return; ed.groups(g.key, 0).forEach(function(gr) { gr.params.forEach(function(pr) { seen[pid(pr)] = true }) }) })
+                    ed.pages.forEach(function(p) { ed.groups(p.key, 0).forEach(function(gr) { gr.params.forEach(function(pr) { if (!seen[pid(pr)]) console.log("UNCOVERED", ed.kind, p.key, gr.title, pr.name) }) }) })
                 })
                 console.log("COVERAGE done")
             }

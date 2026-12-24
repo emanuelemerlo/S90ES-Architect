@@ -2,6 +2,11 @@
 
 All notable changes to S90ES Architect. Versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+- Editor tabs: no thin line between the chosen tab and the box below it.
+- Editor, Performance and Multi: an area shows in One part the same parameters as in All parts. Envelopes no longer has Volume, Dry Level, Cutoff and Reso (they are in Parts and in Filter and EQ); All parts has a FEG depth column.
+
 ## 1.0.0-rc.3 — 23 December 2026
 
 - Editor: **new organisation by areas.** On the left the parameters are grouped by what you want to do (Quick Edit, Oscillators / Layers and split, Filter and EQ, Envelopes, Velocity, Key tracking, Modulation, Controllers, Effects, Arpeggiator; Parts and Mixer for performances and multis, Zones for the master, Key for the drum kit) instead of by instrument page. Each box says which instrument page it comes from. The view by page is gone; an instrument page asked for from the panel or the search opens in the area that holds it.

@@ -71,7 +71,7 @@ Item {
             "goal:tone": [{ kind: "value", id: p + "17", label: "Cutoff", sec: "Filter" }, { kind: "value", id: p + "18", label: "Reso", sec: "Filter" }, { kind: "value", id: p + "2C", label: qsTr("FEG depth"), sec: "Filter" },
                           { kind: "value", id: p + "30", label: "Low", sec: "EQ" }, { kind: "value", id: p + "34", label: "Mid", sec: "EQ" }, { kind: "value", id: p + "38", label: "High", sec: "EQ" }],
             // Scostamenti ADSR della parte: la miniatura come per gli Element della voce, si modifica sotto la riga
-            "goal:time": [{ kind: "env", page: "output", group: "Amp", label: "AEG" }, { kind: "env", page: "tone", group: "Filter", label: "FEG" },
+            "goal:time": [{ kind: "env", page: "output", group: "Amp", label: "AEG" }, { kind: "env", page: "tone", group: "Filter", label: "FEG" }, { kind: "value", id: p + "2C", label: qsTr("FEG depth") },
                           { kind: "value", id: p + "0B", label: qsTr("Depth"), sec: "Velocity" }, { kind: "value", id: p + "0C", label: qsTr("Offset"), sec: "Velocity" }]
         }
     }
