@@ -96,15 +96,26 @@ Item {
     visible: hasInsertion || hasSystem || hasMaster
     implicitHeight: visible ? h + 8 : 0
 
-    // «Tutti»: gli effetti affiancati, per confrontarli; un clic su un blocco torna a uno solo
-    Button {
-        id: allBtn
+    // Vista: un effetto alla volta (quello scelto nello schema) o tutti affiancati per confrontarli.
+    // Due pulsanti come «Una parte / Tutte le parti», non un link poco visibile (24/12/2026)
+    Row {
         anchors.right: parent.right; anchors.top: parent.top
-        flat: true; font.pixelSize: 12
-        text: chain.selectedFx === "" ? qsTr("One at a time") : qsTr("All effects")
-        onClicked: chain.picked(chain.selectedFx === "" ? "insA" : "")
-        ToolTip.visible: hovered; ToolTip.delay: 500
-        ToolTip.text: qsTr("Click a block of the diagram to edit that effect; this shows all of them side by side.")
+        spacing: 4
+        Repeater {
+            model: [{ all: false, label: qsTr("One effect") }, { all: true, label: qsTr("All effects") }]
+            delegate: AbstractButton {
+                id: vb
+                required property var modelData
+                readonly property bool on: (chain.selectedFx === "") === modelData.all
+                implicitWidth: vbt.implicitWidth + 28; implicitHeight: appSettings.touchMode ? 40 : 30
+                onClicked: if (!on) chain.picked(modelData.all ? "" : "insA")
+                Accessible.role: Accessible.RadioButton; Accessible.name: modelData.label; Accessible.checked: on
+                ToolTip.visible: hovered; ToolTip.delay: 500
+                ToolTip.text: modelData.all ? qsTr("All the effects side by side, to compare them.") : qsTr("Only the effect chosen in the diagram: click a block to change it.")
+                background: Rectangle { radius: 6; color: vb.on ? Theme.accent : (vb.hovered ? Theme.surface2 : Theme.surface); border.color: vb.on ? Theme.accent : Theme.borderStrong }
+                contentItem: Text { id: vbt; text: vb.modelData.label; color: vb.on ? Theme.accentText : Theme.text; font.pixelSize: 13; font.bold: vb.on; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+            }
+        }
     }
 
     readonly property rect rA: !info.insB ? Qt.rect(insX, mid - bh / 2, bw, bh)
@@ -217,23 +228,24 @@ Item {
             Accessible.name: title + ": " + chain.typeName(param)
             ToolTip.visible: hovered; ToolTip.delay: 500
             ToolTip.text: title + ": " + chain.typeName(param) + (unused ? "\n" + qsTr("No Element goes through it: InsFX Send is thru (or the other insertion) for all of them.") : "")
+            // Il blocco aperto sotto è pieno, come un pulsante scelto (24/12/2026: col solo bordo si notava poco)
             background: Rectangle {
                 radius: 6
-                color: node.current ? Theme.selectedSoft : (node.hovered ? Theme.surface2 : Theme.surface)
-                border.color: node.current || !node.off ? Theme.accent : Theme.borderStrong
-                border.width: node.current ? 2 : 1
+                color: node.current ? Theme.accent : (node.hovered ? Theme.surface2 : Theme.surface)
+                border.color: node.current ? Theme.accent : !node.off ? Theme.textSoft : Theme.borderStrong
+                border.width: 1
             }
             contentItem: Column {
                 leftPadding: 10; rightPadding: 8; topPadding: 6; spacing: 1
                 Text {
                     width: node.width - 18; elide: Text.ElideRight
                     text: node.title + (node.extra !== "" ? "  ·  " + node.extra : "")
-                    color: Theme.textSoft; font.pixelSize: 12; font.bold: true
+                    color: node.current ? Theme.accentText : Theme.textSoft; font.pixelSize: 12; font.bold: true
                 }
                 Text {
                     width: node.width - 18; elide: Text.ElideRight
                     text: node.unused && !chain.isOff(node.param) ? qsTr("%1 · not used").arg(chain.typeName(node.param)) : node.off ? qsTr("off") : chain.typeName(node.param)
-                    color: node.off ? Theme.textSoft : Theme.text; font.pixelSize: 14; font.bold: !node.off; font.italic: node.off
+                    color: node.current ? Theme.accentText : node.off ? Theme.textSoft : Theme.text; font.pixelSize: 14; font.bold: !node.off; font.italic: node.off
                 }
             }
         }
@@ -259,15 +271,15 @@ Item {
             Accessible.name: qsTr("Master Effect") + ": " + chain.typeName(chain.info.master)
             background: Rectangle {
                 radius: 6
-                color: mfx.current ? Theme.selectedSoft : (mfx.hovered ? Theme.surface2 : Theme.surface)
-                border.color: mfx.current || !chain.masterOff ? Theme.accent : Theme.borderStrong
-                border.width: mfx.current ? 2 : 1
+                color: mfx.current ? Theme.accent : (mfx.hovered ? Theme.surface2 : Theme.surface)
+                border.color: mfx.current ? Theme.accent : !chain.masterOff ? Theme.textSoft : Theme.borderStrong
+                border.width: 1
             }
             contentItem: Column {
                 leftPadding: 10; rightPadding: 8; topPadding: 6; spacing: 1
-                Text { width: mfx.width - 18; elide: Text.ElideRight; text: qsTr("Master Effect"); color: Theme.textSoft; font.pixelSize: 12; font.bold: true }
+                Text { width: mfx.width - 18; elide: Text.ElideRight; text: qsTr("Master Effect"); color: mfx.current ? Theme.accentText : Theme.textSoft; font.pixelSize: 12; font.bold: true }
                 Text { width: mfx.width - 18; elide: Text.ElideRight; text: chain.masterOff ? qsTr("off") : chain.typeName(chain.info.master)
-                       color: chain.masterOff ? Theme.textSoft : Theme.text; font.pixelSize: 14; font.bold: !chain.masterOff; font.italic: chain.masterOff }
+                       color: mfx.current ? Theme.accentText : chain.masterOff ? Theme.textSoft : Theme.text; font.pixelSize: 14; font.bold: !chain.masterOff; font.italic: chain.masterOff }
             }
         }
         Text {

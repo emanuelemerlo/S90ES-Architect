@@ -2232,90 +2232,103 @@
   <context>
     <name>EffectChain</name>
     <message>
-      <location filename="../qml/EffectChain.qml" line="104" />
       <source>One at a time</source>
       <translation>Uno alla volta</translation>
     </message>
     <message>
-      <location filename="../qml/EffectChain.qml" line="104" />
+      <location filename="../qml/EffectChain.qml" line="105" />
       <source>All effects</source>
       <translation>Tutti gli effetti</translation>
     </message>
     <message>
-      <location filename="../qml/EffectChain.qml" line="107" />
       <source>Click a block of the diagram to edit that effect; this shows all of them side by side.</source>
       <translation>Un clic su un blocco dello schema apre quell'effetto; questo li mostra tutti affiancati.</translation>
     </message>
     <message>
-      <location filename="../qml/EffectChain.qml" line="219" />
+      <location filename="../qml/EffectChain.qml" line="105" />
+      <source>One effect</source>
+      <translation>Un effetto</translation>
+    </message>
+    <message>
+      <location filename="../qml/EffectChain.qml" line="114" />
+      <source>All the effects side by side, to compare them.</source>
+      <translation>Tutti gli effetti affiancati, per confrontarli.</translation>
+    </message>
+    <message>
+      <location filename="../qml/EffectChain.qml" line="114" />
+      <source>Only the effect chosen in the diagram: click a block to change it.</source>
+      <translation>Solo l'effetto scelto nello schema: un clic su un blocco per cambiarlo.</translation>
+    </message>
+    <message>
+      <location filename="../qml/EffectChain.qml" line="230" />
       <source>No Element goes through it: InsFX Send is thru (or the other insertion) for all of them.</source>
       <translation>Nessun Element ci passa: InsFX Send è thru (o l'altra insertion) per tutti.</translation>
     </message>
     <message>
-      <location filename="../qml/EffectChain.qml" line="235" />
-      <location filename="../qml/EffectChain.qml" line="269" />
+      <location filename="../qml/EffectChain.qml" line="247" />
+      <location filename="../qml/EffectChain.qml" line="281" />
       <source>off</source>
       <translation>spento</translation>
     </message>
     <message>
-      <location filename="../qml/EffectChain.qml" line="235" />
+      <location filename="../qml/EffectChain.qml" line="247" />
       <source>%1 · not used</source>
       <translation>%1 · non usato</translation>
     </message>
     <message>
-      <location filename="../qml/EffectChain.qml" line="242" />
+      <location filename="../qml/EffectChain.qml" line="254" />
       <source>Output</source>
       <translation>Uscita</translation>
     </message>
     <message>
-      <location filename="../qml/EffectChain.qml" line="243" />
+      <location filename="../qml/EffectChain.qml" line="255" />
       <source>Insertion A</source>
       <translation>Insertion A</translation>
     </message>
     <message>
-      <location filename="../qml/EffectChain.qml" line="244" />
+      <location filename="../qml/EffectChain.qml" line="256" />
       <source>Insertion B</source>
       <translation>Insertion B</translation>
     </message>
     <message>
-      <location filename="../qml/EffectChain.qml" line="246" />
+      <location filename="../qml/EffectChain.qml" line="258" />
       <source>Chorus</source>
       <translation>Chorus</translation>
     </message>
     <message>
-      <location filename="../qml/EffectChain.qml" line="247" />
-      <location filename="../qml/EffectChain.qml" line="251" />
+      <location filename="../qml/EffectChain.qml" line="259" />
+      <location filename="../qml/EffectChain.qml" line="263" />
       <source>return %1</source>
       <translation>ritorno %1</translation>
     </message>
     <message>
-      <location filename="../qml/EffectChain.qml" line="250" />
+      <location filename="../qml/EffectChain.qml" line="262" />
       <source>Reverb</source>
       <translation>Reverb</translation>
     </message>
     <message>
-      <location filename="../qml/EffectChain.qml" line="259" />
-      <location filename="../qml/EffectChain.qml" line="268" />
+      <location filename="../qml/EffectChain.qml" line="271" />
+      <location filename="../qml/EffectChain.qml" line="280" />
       <source>Master Effect</source>
       <translation>Master Effect</translation>
     </message>
     <message>
-      <location filename="../qml/EffectChain.qml" line="276" />
+      <location filename="../qml/EffectChain.qml" line="288" />
       <source>A and B in parallel</source>
       <translation>A e B in parallelo</translation>
     </message>
     <message>
-      <location filename="../qml/EffectChain.qml" line="276" />
+      <location filename="../qml/EffectChain.qml" line="288" />
       <source>B → A</source>
       <translation>B → A</translation>
     </message>
     <message>
-      <location filename="../qml/EffectChain.qml" line="276" />
+      <location filename="../qml/EffectChain.qml" line="288" />
       <source>A → B</source>
       <translation>A → B</translation>
     </message>
     <message>
-      <location filename="../qml/EffectChain.qml" line="282" />
+      <location filename="../qml/EffectChain.qml" line="294" />
       <source>dry</source>
       <translation>diretto</translation>
     </message>

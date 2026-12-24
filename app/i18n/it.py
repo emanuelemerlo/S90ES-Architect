@@ -2271,4 +2271,7 @@ IT = {
     'Click a block of the diagram to edit that effect; this shows all of them side by side.': "Un clic su un blocco dello schema apre quell'effetto; questo li mostra tutti affiancati.",
     '%1 · not used': '%1 · non usato',
     'No Element goes through it: InsFX Send is thru (or the other insertion) for all of them.': "Nessun Element ci passa: InsFX Send è thru (o l'altra insertion) per tutti.",
+    'One effect': 'Un effetto',
+    'All the effects side by side, to compare them.': 'Tutti gli effetti affiancati, per confrontarli.',
+    'Only the effect chosen in the diagram: click a block to change it.': "Solo l'effetto scelto nello schema: un clic su un blocco per cambiarlo.",
 }
