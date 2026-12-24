@@ -16,6 +16,9 @@ Item {
     required property var editor
     required property var groups
     property string sourceLabel: "Voice"
+    // Effetto aperto sotto lo schema (insA, insB, chorus, reverb, master); "" = tutti affiancati
+    property string selectedFx: ""
+    signal picked(string key)
 
     readonly property var info: {
         var r = { insA: null, insB: null, connection: -1, reverb: null, chorus: null,
@@ -37,6 +40,25 @@ Item {
         }
         return r
     }
+    // Voce: un'insertion senza Element che ci passano non lavora (InsFX Send «thru» per tutti), anche se ha un tipo.
+    // In serie, chi entra nella prima passa anche per la seconda.
+    readonly property var sends: {
+        editor.revision
+        var r = []
+        if (editor.kind !== "voice") return r
+        for (var e = 0; e < 4; e++) {
+            var gs = editor.groups("osc", e)
+            for (var i = 0; i < gs.length; i++)
+                for (var k = 0; k < gs[i].params.length; k++)
+                    if (gs[i].params[k].name === "InsFX Send") r.push(gs[i].params[k].value)
+        }
+        return r
+    }
+    readonly property bool sendsKnown: sends.length > 0
+    readonly property bool toA: sends.indexOf(1) >= 0
+    readonly property bool toB: sends.indexOf(2) >= 0
+    readonly property bool insAUnused: sendsKnown && !(toA || (bFirst && toB))
+    readonly property bool insBUnused: sendsKnown && !(toB || (serial && !bFirst && toA))
     readonly property bool hasInsertion: info.insA !== null
     readonly property bool hasSystem: info.reverb !== null || info.chorus !== null
     // Master Effect di Performance e Multi: dopo il missaggio, prima dell'uscita
@@ -73,6 +95,17 @@ Item {
 
     visible: hasInsertion || hasSystem || hasMaster
     implicitHeight: visible ? h + 8 : 0
+
+    // «Tutti»: gli effetti affiancati, per confrontarli; un clic su un blocco torna a uno solo
+    Button {
+        id: allBtn
+        anchors.right: parent.right; anchors.top: parent.top
+        flat: true; font.pixelSize: 12
+        text: chain.selectedFx === "" ? qsTr("One at a time") : qsTr("All effects")
+        onClicked: chain.picked(chain.selectedFx === "" ? "insA" : "")
+        ToolTip.visible: hovered; ToolTip.delay: 500
+        ToolTip.text: qsTr("Click a block of the diagram to edit that effect; this shows all of them side by side.")
+    }
 
     readonly property rect rA: !info.insB ? Qt.rect(insX, mid - bh / 2, bw, bh)
                              : parallel ? Qt.rect(insX, mid - bh - 6, bw, bh)
@@ -173,13 +206,17 @@ Item {
             property rect r: Qt.rect(0, 0, 0, 0)
             property string title: ""
             property string extra: ""
-            readonly property bool off: chain.isOff(param)
-            readonly property bool current: param !== null && chain.editor.selected === param.id
+            property string key: ""
+            property bool unused: false          // insertion senza Element che ci passano
+            readonly property bool off: chain.isOff(param) || unused
+            readonly property bool current: param !== null && chain.selectedFx === key
             visible: param !== null
             x: r.x; y: r.y; width: r.width; height: r.height
-            onClicked: if (param) chain.editor.selected = param.id
+            // un clic apre sotto l'editor di questo effetto (e ne sceglie il tipo, per la guida)
+            onClicked: if (param) { chain.picked(key); chain.editor.selected = param.id }
             Accessible.name: title + ": " + chain.typeName(param)
-            ToolTip.visible: hovered; ToolTip.delay: 500; ToolTip.text: title + ": " + chain.typeName(param)
+            ToolTip.visible: hovered; ToolTip.delay: 500
+            ToolTip.text: title + ": " + chain.typeName(param) + (unused ? "\n" + qsTr("No Element goes through it: InsFX Send is thru (or the other insertion) for all of them.") : "")
             background: Rectangle {
                 radius: 6
                 color: node.current ? Theme.selectedSoft : (node.hovered ? Theme.surface2 : Theme.surface)
@@ -195,7 +232,7 @@ Item {
                 }
                 Text {
                     width: node.width - 18; elide: Text.ElideRight
-                    text: node.off ? qsTr("off") : chain.typeName(node.param)
+                    text: node.unused && !chain.isOff(node.param) ? qsTr("%1 · not used").arg(chain.typeName(node.param)) : node.off ? qsTr("off") : chain.typeName(node.param)
                     color: node.off ? Theme.textSoft : Theme.text; font.pixelSize: 14; font.bold: !node.off; font.italic: node.off
                 }
             }
@@ -203,22 +240,22 @@ Item {
 
         Terminal { x: 0; label: chain.sourceLabel }
         Terminal { x: chain.outX; label: qsTr("Output") }
-        Node { param: chain.info.insA; r: chain.rA; title: qsTr("Insertion A") }
-        Node { param: chain.info.insB; r: chain.rB; title: qsTr("Insertion B") }
+        Node { param: chain.info.insA; r: chain.rA; title: qsTr("Insertion A"); key: "insA"; unused: chain.insAUnused }
+        Node { param: chain.info.insB; r: chain.rB; title: qsTr("Insertion B"); key: "insB"; unused: chain.insBUnused }
         Node {
-            param: chain.info.chorus; r: chain.rChorus; title: qsTr("Chorus")
+            param: chain.info.chorus; r: chain.rChorus; title: qsTr("Chorus"); key: "chorus"
             extra: chain.info.chorusReturn ? qsTr("return %1").arg(chain.info.chorusReturn.text) : ""
         }
         Node {
-            param: chain.info.reverb; r: chain.rReverb; title: qsTr("Reverb")
+            param: chain.info.reverb; r: chain.rReverb; title: qsTr("Reverb"); key: "reverb"
             extra: chain.info.reverbReturn ? qsTr("return %1").arg(chain.info.reverbReturn.text) : ""
         }
         AbstractButton {
             id: mfx
             visible: chain.hasMaster
             x: chain.mfxX; y: chain.mid - chain.bh / 2; width: chain.bw; height: chain.bh
-            readonly property bool current: chain.info.master !== null && chain.editor.selected === chain.info.master.id
-            onClicked: if (chain.info.master) chain.editor.selected = chain.info.master.id
+            readonly property bool current: chain.info.master !== null && chain.selectedFx === "master"
+            onClicked: if (chain.info.master) { chain.picked("master"); chain.editor.selected = chain.info.master.id }
             Accessible.name: qsTr("Master Effect") + ": " + chain.typeName(chain.info.master)
             background: Rectangle {
                 radius: 6

@@ -236,7 +236,8 @@ const std::vector<GoalDef>& goalDefs(Kind k) {
     static const std::vector<GoalDef> none;
     static const std::vector<GoalDef> voice = {
         {"goal:quick", {{"general", "Filter"}, {"general", "Amp"}, {"general", "Main"}, {"general", "Equalizer"}, {"general", "Selection"}}},
-        {"goal:source", {{"osc", "*"}, {"pitch", "Pitch"}, {"amp", "Amp"}}},
+        {"goal:source", {{"osc", "*"}, {"pitch", "Pitch"}, {"amp", "Amp"},
+                         {"eother", "Data List|Element Group Number,Rcv Note Off,Key Assign,Alternate Group"}}},
         {"goal:tone", {{"filter", "Filter"}, {"filter", "FEG"}, {"eq", "*"}}},
         {"goal:time", {{"amp", "AEG"}, {"filter", "FEG"}, {"pitch", "PEG"}}},
         {"goal:dynamics", {{"amp", "Sens · Velocity"}, {"filter", "Sens · Velocity"}, {"pitch", "Sens · Velocity"}, {"osc", "Ranges"}}},
@@ -245,7 +246,12 @@ const std::vector<GoalDef>& goalDefs(Kind k) {
                            {"amp", "Scaling · Point 1"}, {"amp", "Scaling · Point 2"}, {"amp", "Scaling · Point 3"}, {"amp", "Scaling · Point 4"}}},
         {"goal:movement", {{"elfo", "*"}, {"lfo", "*"}}},
         {"goal:play", {{"ctlset", "*"}, {"general", "Controls"}, {"general", "Pitch"}, {"general", "Portamento"}, {"general", "Modes"}}},
-        {"goal:space", {{"general", "Main"}, {"amp", "Amp"}, {"osc", "Output"}, {"eother", "*"}, {"effect", "*"}}},
+        // Effetti: gli effetti, più un riquadro «Mandate e pan» per Element (24/12/2026); il resto del gruppo
+        // Data List e del gruppo Output (gruppo, note off, ritardo…) sta con gli oscillatori
+        {"goal:space", {{"effect", "*"},
+                        {"osc", "Output|InsFX Send>Sends and pan"},
+                        {"eother", "Data List|Element Reverb Send Level,Element Chorus Send Level>Sends and pan"},
+                        {"amp", "Amp|Pan,Random,Alt Pan,Scaling>Sends and pan"}}},
         {"goal:arp", {{"arp", "*"}}},
     };
     // Performance e Multi: le parti al posto degli Element (23/12/2026)
@@ -568,7 +574,10 @@ QVariantList PatchEditorController::groups(const QString& page, int index) const
         for (const auto& [pg, grp] : g->groups) {
             auto it = cache.find(pg);
             if (it == cache.end()) it = cache.emplace(pg, groups(QString::fromLatin1(pg), index)).first;
-            const QString spec = QString::fromUtf8(grp);
+            // «Gruppo|nome,nome>Nuovo titolo»: alcuni parametri, riuniti con quelli di altre pagine in un riquadro
+            QString spec = QString::fromUtf8(grp);
+            QString rename;
+            if (spec.contains(QLatin1Char('>'))) { rename = spec.section(QLatin1Char('>'), 1); spec = spec.section(QLatin1Char('>'), 0, 0); }
             const QString title = spec.section(QLatin1Char('|'), 0, 0);
             const QStringList only = spec.contains(QLatin1Char('|')) ? spec.section(QLatin1Char('|'), 1).split(QLatin1Char(',')) : QStringList();
             for (const auto& v : it->second) {
@@ -587,6 +596,22 @@ QVariantList PatchEditorController::groups(const QString& page, int index) const
                     if (!stages) m["envelope"] = false;
                 }
                 m["page"] = QString::fromLatin1(pg);
+                if (!rename.isEmpty()) {
+                    m["title"] = rename;
+                    m["page"] = QString();  // da più pagine: niente riferimento a una sola
+                    bool merged = false;
+                    for (auto& e : l) {
+                        auto em = e.toMap();
+                        if (em.value("title").toString() != rename) continue;
+                        auto ps = em.value("params").toList();
+                        ps << m.value("params").toList();
+                        em["params"] = ps;
+                        e = em;
+                        merged = true;
+                        break;
+                    }
+                    if (merged) continue;
+                }
                 l << m;
             }
         }

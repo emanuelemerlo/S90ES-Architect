@@ -220,6 +220,33 @@ Item {
     // Quando cambiano solo i valori si aggiorna «live»: i controlli restano gli stessi e un
     // trascinamento in corso non si interrompe (prima ogni valore ricreava tutti i cursori).
     readonly property var rawGroups: { editor.revision; return editor.groups(pageKey, element) }
+    // Effetto aperto sotto lo schema: insA, insB, chorus, reverb, master; "" = tutti affiancati
+    property string fxFocus: "insA"
+    // l'effetto scelto, o il primo che c'è (Performance e Multi non hanno le insertion qui)
+    function fxEffective(all) {
+        var order = ["insA", "insB", "chorus", "reverb", "master"], have = {}
+        for (var i = 0; i < all.length; i++) have[fxKeyOf(all[i], all)] = true
+        if (have[fxFocus]) return fxFocus
+        for (var j = 0; j < order.length; j++) if (have[order[j]]) return order[j]
+        return ""
+    }
+    function fxKeyOf(grp, all) {
+        var ps = grp.params
+        for (var i = 0; i < ps.length; i++) {
+            var t = ps[i].table
+            if (t === "INSFX_TYPES") {
+                // la prima insertion che compare è A, la seconda B
+                for (var j = 0; j < all.length; j++)
+                    for (var k = 0; k < all[j].params.length; k++)
+                        if (all[j].params[k].table === "INSFX_TYPES") return all[j] === grp ? "insA" : "insB"
+            }
+            if (t === "CHORUS_TYPES") return "chorus"
+            if (t === "REVERB_TYPES") return "reverb"
+            if (t === "MASTER_FX_TYPES") return "master"
+        }
+        for (var n = 0; n < ps.length; n++) if (ps[n].table === "INSERT_CONNECT1") return "ins"
+        return ""
+    }
     property var groups: []
     property var live: ({})
     property string structure: ""
@@ -993,6 +1020,8 @@ Item {
                         width: parent.width
                         editor: page.editor
                         groups: page.rawGroups
+                        selectedFx: page.fxFocus === "" ? "" : page.fxEffective(page.rawGroups)
+                        onPicked: function(key) { page.fxFocus = key }
                         sourceLabel: ({ voice: qsTr("Voice"), drum: qsTr("Drum Kit"), performance: qsTr("Parts"), multi: qsTr("Parts"), master: qsTr("Master") })[editor.kind] || ""
                     }
                     Row {
@@ -1038,7 +1067,12 @@ Item {
                         }
                         readonly property var columns: {
                             var g = page.groups
-                            for (var e = 0; e < g.length; e++) if (effectKind(g[e]) === "chorus" || effectKind(g[e]) === "reverb") return effectColumns(g)
+                            var fx = false
+                            for (var e = 0; e < g.length; e++) if (effectKind(g[e]) === "chorus" || effectKind(g[e]) === "reverb") fx = true
+                            // Un effetto alla volta (24/12/2026): quello scelto nello schema, più i riquadri che non
+                            // sono di un effetto (mandate e pan); «Tutti» li mostra affiancati come prima
+                            if (fx && page.fxFocus === "") return effectColumns(g)
+                            if (fx) { var all = g, f = page.fxEffective(all); g = g.filter(function(x) { var k = page.fxKeyOf(x, all); return k === "" || k === f || (k === "ins" && (f === "insA" || f === "insB")) }) }
                             var cols = [], h = []
                             for (var c = 0; c < count; c++) { cols.push([]); h.push(0) }
                             for (var i = 0; i < g.length; i++) {

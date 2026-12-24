@@ -2266,4 +2266,9 @@ IT = {
     'MIDI handling was late for a moment (up to %1 ms).': 'La gestione MIDI è stata in ritardo per un momento (fino a %1 ms).',
     'The interface was busy for %1 ms.': "L'interfaccia è stata occupata per %1 ms.",
     "On the instrument and in the manual it is on this page.": "Sullo strumento e nel manuale sta in questa pagina.",
+    'One at a time': 'Uno alla volta',
+    'All effects': 'Tutti gli effetti',
+    'Click a block of the diagram to edit that effect; this shows all of them side by side.': "Un clic su un blocco dello schema apre quell'effetto; questo li mostra tutti affiancati.",
+    '%1 · not used': '%1 · non usato',
+    'No Element goes through it: InsFX Send is thru (or the other insertion) for all of them.': "Nessun Element ci passa: InsFX Send è thru (o l'altra insertion) per tutti.",
 }
