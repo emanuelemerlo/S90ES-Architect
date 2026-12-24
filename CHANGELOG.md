@@ -4,6 +4,7 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 ## Unreleased
 
+- Editor, Effects: **one effect at a time.** A click on a block of the diagram opens only that effect below (the chosen block is filled); One effect / All effects switches to all of them side by side, to compare. An insertion that no Element goes through is shown as not used. A Sends and pan box gathers InsFX Send, the Reverb and Chorus sends and the Element's pan; group, note off, key assign and alternate group moved to Oscillators / Layers and split.
 - Editor tabs: no thin line between the chosen tab and the box below it.
 - Editor, Performance and Multi: an area shows in One part the same parameters as in All parts. Envelopes no longer has Volume, Dry Level, Cutoff and Reso (they are in Parts and in Filter and EQ); All parts has a FEG depth column.
 
