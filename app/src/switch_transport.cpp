@@ -4,13 +4,13 @@ using s90es::midi::Simulator;
 
 std::vector<std::string> SwitchTransport::input_ports() {
     auto p = system_.input_ports();
-    p.push_back(Simulator::kPortName);
+    if (!sim_.unplugged) p.push_back(Simulator::kPortName);  // come una porta vera: sparisce quando è «staccato»
     return p;
 }
 
 std::vector<std::string> SwitchTransport::output_ports() {
     auto p = system_.output_ports();
-    p.push_back(Simulator::kPortName);
+    if (!sim_.unplugged) p.push_back(Simulator::kPortName);  // come una porta vera: sparisce quando è «staccato»
     return p;
 }
 

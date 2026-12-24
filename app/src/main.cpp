@@ -58,6 +58,13 @@ int main(int argc, char* argv[]) {
     startup.start();
     QCoreApplication::setOrganizationName(QStringLiteral("S90ES Architect"));
     QCoreApplication::setApplicationName(QStringLiteral("S90ES Architect"));
+    // Prove automatiche: impostazioni in un file .ini di una cartella data, su ogni sistema. Su Windows
+    // (registro) e macOS (plist) QSettings ignorava il file della prova, l'app partiva senza porte
+    // e la prova di ricollegamento col simulatore falliva (24/12/2026).
+    if (const QByteArray dir = qgetenv("S90ES_TEST_SETTINGS"); !dir.isEmpty()) {
+        QSettings::setDefaultFormat(QSettings::IniFormat);
+        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, QString::fromLocal8Bit(dir));
+    }
     // Dimensione dell'interfaccia (Impostazioni › Dimensione): va decisa prima di creare l'applicazione
     const auto& scale = ui_scale::prepare();
 #if defined(Q_OS_LINUX)

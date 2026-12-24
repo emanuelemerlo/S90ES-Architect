@@ -7,6 +7,9 @@ APP="$1"; OUT="${2:-$(mktemp -d)}"; mkdir -p "$OUT"
 HOME_DIR="$(mktemp -d)"; mkdir -p "$HOME_DIR/c/S90ES Architect"
 printf '[midi]\nin=S90 ES Simulator\nout=S90 ES Simulator\n[ui]\nlanguage=en\nsplash=false\n[app]\nlicenseNotice=true\n[editor]\ntable\\voice=true\ntable\\multi=true\ntable\\master=true\n' \
     > "$HOME_DIR/c/S90ES Architect/S90ES Architect.conf"
+# Su Windows e macOS QSettings non legge quel file (registro, plist): con S90ES_TEST_SETTINGS l'app usa un
+# .ini nella stessa cartella su ogni sistema (24/12/2026)
+cp "$HOME_DIR/c/S90ES Architect/S90ES Architect.conf" "$HOME_DIR/c/S90ES Architect/S90ES Architect.ini"
 # Limite di tempo per ogni avvio: `timeout` (Linux, Git Bash su Windows), `gtimeout` (coreutils su
 # macOS) o, se mancano tutti e due come sulle macchine macOS di GitHub, perl con alarm
 if command -v timeout > /dev/null; then limit() { timeout "$@"; }
@@ -15,14 +18,14 @@ else limit() { local s="$1"; shift; perl -e 'alarm shift; exec { $ARGV[0] } @ARG
 fi
 fail=0
 tests=("coverage" "page|0" "page|1" "page|1|goal:space" "page|2" "page|3" "page|4" "about" "bug" "license" "instr|all" "monitor" "conn|820" "voice-new|goal:time|0" "multi-new|goal:time|0|tableopen|1|0" "master-new|goal:zones|0")
-# Ricollegamento col simulatore: solo su Linux. Sui runner Windows e macOS il simulatore non torna in linea
-# (REPLUG back false, causa da capire: lì c'è anche il backend MIDI di sistema); con lo strumento vero su
-# Windows il ricollegamento è verificato (F5, 23/12/2026).
-case "$(uname -s)" in Linux*) tests+=("conn|replug") ;; esac
+# Ricollegamento col simulatore, su ogni sistema: prima falliva su Windows e macOS perché lì l'app non
+# leggeva le impostazioni della prova e partiva senza porte scelte (ora S90ES_TEST_SETTINGS)
+tests+=("conn|replug")
 for t in "${tests[@]}"; do
     name="$(echo "$t" | tr '|:' '__')"
     # in una subshell: limit è una funzione, env non la vede
     ( export HOME="$HOME_DIR" XDG_CONFIG_HOME="$HOME_DIR/c" XDG_DATA_HOME="$HOME_DIR/d" QT_QPA_PLATFORM=offscreen \
+             S90ES_TEST_SETTINGS="$HOME_DIR/c" \
              S90ES_UI_TEST="$t" S90ES_SCREENSHOT="$OUT/$name.png"
       # lo strumento simulato si spegne e si riaccende: serve il tempo di ricollegarsi
       # (l'attesa conta dall'avvio dell'app: sul runner Windows l'avvio da solo prende parecchi secondi)

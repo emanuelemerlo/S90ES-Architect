@@ -734,9 +734,8 @@ ApplicationWindow {
                 var rp = Qt.createQmlObject('import QtQuick; Timer { interval: 2000; repeat: true; running: true; property int step: 0 }', win)
                 rp.triggered.connect(function() {
                     rp.step++
-                    // prima il simulatore, esplicitamente: sul runner Windows c'è una porta MIDI vera (GS Wavetable)
-                    // e l'app non ci si collegava da sola, quindi non era mai stata in linea
-                    if (rp.step === 1) midi.tryPorts("S90 ES Simulator", "S90 ES Simulator", 1)
+                    // il simulatore è già scelto nelle impostazioni della prova; qui solo un controllo in più
+                    if (rp.step === 1 && !midi.online) midi.tryPorts("S90 ES Simulator", "S90 ES Simulator", 1)
                     if (rp.step === 3) { console.log("REPLUG online", midi.online); midi.simulateUnplug(true); midi.noteOn(60, 1); midi.noteOff(60); midi.syncWithInstrument() }
                     if (rp.step === 5) { console.log("REPLUG offline", !midi.online); midi.simulateUnplug(false) }
                     // appena di nuovo in linea (al più 14 s dopo la riaccensione)
