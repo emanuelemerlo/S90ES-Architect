@@ -1022,7 +1022,37 @@ Item {
                         groups: page.rawGroups
                         selectedFx: page.fxFocus === "" ? "" : page.fxEffective(page.rawGroups)
                         onPicked: function(key) { page.fxFocus = key }
+                        onRoutingRequested: routingCard.flash()
                         sourceLabel: ({ voice: qsTr("Voice"), drum: qsTr("Drum Kit"), performance: qsTr("Parts"), multi: qsTr("Parts"), master: qsTr("Master") })[editor.kind] || ""
+                    }
+                    // Routing della voce (24/12/2026): sempre visibile sotto lo schema, qualunque effetto sia aperto.
+                    // Collegamento A/B e Chorus → Reverb sopra; per ogni Element dove entra e quanto manda.
+                    Rectangle {
+                        id: routingCard
+                        readonly property bool shown: editor.kind === "voice" && page.pageKey === "goal:space" && !page.showTable && editor.hasVoice
+                        visible: shown
+                        width: parent.width; height: shown ? routingCol.implicitHeight + 16 : 0
+                        radius: 8; color: Theme.surface2; border.color: flashT.running ? Theme.accent : Theme.border; border.width: flashT.running ? 2 : 1
+                        function flash() { flashT.restart() }
+                        Timer { id: flashT; interval: 900 }
+                        Column {
+                            id: routingCol
+                            x: 10; y: 8; width: parent.width - 20; spacing: 4
+                            Text { text: qsTr("Routing"); color: Theme.textDim; font.pixelSize: 12; font.bold: true; font.letterSpacing: 0.6 }
+                            ElementTable {
+                                width: parent.width; height: routingCard.shown ? implicitHeight : 0
+                                editor: page.editor
+                                host: page
+                                columns: routingCard.shown ? [
+                                    { kind: "value", id: "41xx16", label: qsTr("Goes into"), sec: qsTr("Insertion"),
+                                      common: [{ kind: "value", id: "400040", label: qsTr("A and B") }] },
+                                    { kind: "value", id: "41xx13", label: qsTr("Reverb send"), sec: qsTr("Reverb and chorus"),
+                                      common: [{ kind: "value", id: "400224", label: qsTr("Chorus → Reverb") }] },
+                                    { kind: "value", id: "41xx14", label: qsTr("Chorus send"), sec: qsTr("Reverb and chorus") }] : []
+                                onOpenElement: function(i) { editor.instanceIndex = i }
+                                onWaveRequested: function(i) { page.openRowName(i) }
+                            }
+                        }
                     }
                     Row {
                         id: columnsRow

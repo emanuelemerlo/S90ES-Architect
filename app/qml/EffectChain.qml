@@ -19,9 +19,10 @@ Item {
     // Effetto aperto sotto lo schema (insA, insB, chorus, reverb, master); "" = tutti affiancati
     property string selectedFx: ""
     signal picked(string key)
+    signal routingRequested()      // una connessione cambiata dallo schema: il riquadro Routing la mostra
 
     readonly property var info: {
-        var r = { insA: null, insB: null, connection: -1, reverb: null, chorus: null,
+        var r = { insA: null, insB: null, connection: -1, connParam: null, reverb: null, chorus: null,
                   reverbReturn: null, chorusReturn: null, chorusToReverb: null, master: null, masterOn: null }
         var g = groups || []
         for (var i = 0; i < g.length; i++) {
@@ -29,7 +30,7 @@ Item {
             for (var k = 0; k < ps.length; k++) {
                 var p = ps[k]
                 if (p.table === "INSFX_TYPES") { if (!r.insA) r.insA = p; else r.insB = p }
-                else if (p.table === "INSERT_CONNECT1") r.connection = editor.tableIndex(p.table, p.value)
+                else if (p.table === "INSERT_CONNECT1") { r.connection = editor.tableIndex(p.table, p.value); r.connParam = p }
                 else if (p.table === "REVERB_TYPES") { r.reverb = p; kind = "reverb" }
                 else if (p.table === "CHORUS_TYPES") { r.chorus = p; kind = "chorus" }
                 else if (p.table === "MASTER_FX_TYPES") { r.master = p; kind = "master" }
@@ -205,6 +206,17 @@ Item {
             }
         }
 
+        component Pill: AbstractButton {
+            id: pill
+            property string tip: ""
+            implicitWidth: pillT.implicitWidth + 18
+            implicitHeight: appSettings.touchMode ? 40 : 26
+            hoverEnabled: true
+            Accessible.role: Accessible.Button; Accessible.name: text; Accessible.description: tip
+            ToolTip.visible: hovered; ToolTip.delay: 500; ToolTip.text: tip
+            background: Rectangle { radius: height / 2; color: pill.hovered ? Theme.selectedSoft : Theme.surface2; border.color: pill.hovered ? Theme.accent : Theme.borderStrong }
+            contentItem: Text { id: pillT; text: pill.text; color: Theme.text; font.pixelSize: 12; font.bold: true; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+        }
         component Terminal: Rectangle {
             property string label: ""
             width: chain.tw; height: chain.bh; y: chain.mid - chain.bh / 2
@@ -282,11 +294,52 @@ Item {
                        color: mfx.current ? Theme.accentText : chain.masterOff ? Theme.textSoft : Theme.text; font.pixelSize: 14; font.bold: !chain.masterOff; font.italic: chain.masterOff }
             }
         }
-        Text {
-            visible: chain.info.insB !== null
-            x: chain.insX; y: chain.parallel ? chain.h - 12 : chain.mid + chain.bh / 2 + 6
+        // Connessioni modificabili dallo schema (25/12/2026): pastiglie con l'aspetto di un pulsante.
+        // Collegamento delle insertion: un clic passa al successivo (parallelo, A → B, B → A).
+        Pill {
+            visible: chain.info.insB !== null && chain.info.connParam !== null
+            x: chain.insX; y: chain.parallel ? chain.h - height + 2 : chain.mid + chain.bh / 2 + 4
             text: chain.parallel ? qsTr("A and B in parallel") : chain.bFirst ? qsTr("B → A") : qsTr("A → B")
-            color: Theme.textSoft; font.pixelSize: 12
+            tip: qsTr("How Insertion A and B are connected. Click for the next way.")
+            onClicked: {
+                var p = chain.info.connParam
+                chain.editor.setValue(p.id, 0, p.value >= p.max ? p.min : p.value + 1)
+                chain.routingRequested()
+            }
+        }
+        // Chorus → Reverb: quanto del chorus va nel reverb; un clic apre il cursore
+        Pill {
+            id: crPill
+            visible: chain.info.chorus !== null && chain.info.reverb !== null && chain.info.chorusToReverb !== null
+            x: chain.rChorus.x + chain.rChorus.width - 24 - width / 2
+            y: chain.mid - height / 2
+            text: chain.info.chorusToReverb ? "↓ " + chain.info.chorusToReverb.text : ""
+            tip: qsTr("How much of the chorus goes into the reverb. Click to change it.")
+            onClicked: crPop.open()
+            Popup {
+                id: crPop
+                y: crPill.height + 4; x: -60
+                padding: 10
+                background: Rectangle { radius: 8; color: Theme.surface2; border.color: Theme.borderStrong }
+                contentItem: Column {
+                    spacing: 6
+                    Text { text: qsTr("Chorus → Reverb"); color: Theme.textSoft; font.pixelSize: 12; font.bold: true }
+                    Row {
+                        spacing: 8
+                        Slider {
+                            id: crSlider
+                            width: 180
+                            from: chain.info.chorusToReverb ? chain.info.chorusToReverb.min : 0
+                            to: chain.info.chorusToReverb ? chain.info.chorusToReverb.max : 127
+                            stepSize: 1
+                            value: chain.info.chorusToReverb ? chain.info.chorusToReverb.value : 0
+                            onMoved: if (chain.info.chorusToReverb) chain.editor.setValue(chain.info.chorusToReverb.id, 0, Math.round(value))
+                            Accessible.name: qsTr("Chorus → Reverb")
+                        }
+                        Text { anchors.verticalCenter: parent.verticalCenter; text: chain.info.chorusToReverb ? chain.info.chorusToReverb.text : ""; color: Theme.text; font.pixelSize: 13; width: 30 }
+                    }
+                }
+            }
         }
         Text {
             visible: chain.hasSystem
