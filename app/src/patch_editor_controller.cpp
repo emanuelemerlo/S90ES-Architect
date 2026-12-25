@@ -236,8 +236,7 @@ const std::vector<GoalDef>& goalDefs(Kind k) {
     static const std::vector<GoalDef> none;
     static const std::vector<GoalDef> voice = {
         {"goal:quick", {{"general", "Filter"}, {"general", "Amp"}, {"general", "Main"}, {"general", "Equalizer"}, {"general", "Selection"}}},
-        {"goal:source", {{"osc", "*"}, {"pitch", "Pitch"}, {"amp", "Amp"},
-                         {"eother", "Data List|Element Group Number,Rcv Note Off,Key Assign,Alternate Group"}}},
+        {"goal:source", {{"osc", "*"}, {"pitch", "Pitch"}, {"amp", "Amp"}, {"eother", "*"}}},
         {"goal:tone", {{"filter", "Filter"}, {"filter", "FEG"}, {"eq", "*"}}},
         {"goal:time", {{"amp", "AEG"}, {"filter", "FEG"}, {"pitch", "PEG"}}},
         {"goal:dynamics", {{"amp", "Sens · Velocity"}, {"filter", "Sens · Velocity"}, {"pitch", "Sens · Velocity"}, {"osc", "Ranges"}}},
@@ -248,10 +247,9 @@ const std::vector<GoalDef>& goalDefs(Kind k) {
         {"goal:play", {{"ctlset", "*"}, {"general", "Controls"}, {"general", "Pitch"}, {"general", "Portamento"}, {"general", "Modes"}}},
         // Effetti: gli effetti, più un riquadro «Mandate e pan» per Element (24/12/2026); il resto del gruppo
         // Data List e del gruppo Output (gruppo, note off, ritardo…) sta con gli oscillatori
-        {"goal:space", {{"effect", "*"},
-                        {"osc", "Output|InsFX Send>Sends and pan"},
-                        {"eother", "Data List|Element Reverb Send Level,Element Chorus Send Level>Sends and pan"},
-                        {"amp", "Amp|Pan,Random,Alt Pan,Scaling>Sends and pan"}}},
+        // Effetti: solo gli effetti; le mandate di tutti gli Element stanno nel riquadro Routing sotto lo schema
+        // (25/12/2026), il pan dell'Element con gli oscillatori
+        {"goal:space", {{"effect", "*"}}},
         {"goal:arp", {{"arp", "*"}}},
     };
     // Performance e Multi: le parti al posto degli Element (23/12/2026)
