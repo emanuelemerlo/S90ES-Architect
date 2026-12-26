@@ -4,6 +4,7 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 ## Unreleased
 
+- Performance and Multi, Effects: the Routing box shows which parts use the insertion effects of their voice (Insertion Part Sw, at most eight at once, as on the instrument), with a button per part, A/D input and PLG parts. Before, this setting appeared as an "Enable" switch on the A/D Input page that read a reserved byte.
 - Editor, Effects: **one effect at a time.** A click on a block of the diagram opens only that effect below (the chosen block is filled); One effect / All effects switches to all of them side by side, to compare. An insertion that no Element goes through is shown as not used. **Routing**: the connection of Insertion A and B and the Chorus → Reverb send can be changed on the diagram itself; a Routing box under it, always visible, has them too, with where each Element goes (thru, InsA, InsB) and its Reverb and Chorus sends, all four Elements together. Element group, note off, key assign, alternate group and pan are in Oscillators / Layers and split.
 - Editor tabs: no thin line between the chosen tab and the box below it.
 - Editor, Performance and Multi: an area shows in One part the same parameters as in All parts. Envelopes no longer has Volume, Dry Level, Cutoff and Reso (they are in Parts and in Filter and EQ); All parts has a FEG depth column.

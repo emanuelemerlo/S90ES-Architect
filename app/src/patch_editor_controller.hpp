@@ -110,6 +110,9 @@ public:
     QStringList instanceLabels() const;
     int firstNote() const { return kind_ == Kind::Drum ? 24 : -1; }
     QVariantList instanceSwitches() const;
+    // Insertion Part Sw di Performance e Multi: quali parti usano le insertion della loro voce (max 8)
+    Q_INVOKABLE QVariantList insertionParts() const;
+    Q_INVOKABLE bool setInsertionPart(int index, bool on);
     QStringList storeBanks() const;
     QVariantList storeSizes() const;
     int revision() const { return revision_; }

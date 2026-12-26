@@ -1029,7 +1029,9 @@ Item {
                     // Collegamento A/B e Chorus → Reverb sopra; per ogni Element dove entra e quanto manda.
                     Rectangle {
                         id: routingCard
-                        readonly property bool shown: editor.kind === "voice" && page.pageKey === "goal:space" && !page.showTable && editor.hasVoice
+                        readonly property bool voice: editor.kind === "voice"
+                        readonly property bool parts: editor.kind === "performance" || editor.kind === "multi"
+                        readonly property bool shown: (voice || parts) && page.pageKey === "goal:space" && !page.showTable && editor.hasVoice
                         visible: shown
                         width: parent.width; height: shown ? routingCol.implicitHeight + 16 : 0
                         radius: 8; color: Theme.surface2; border.color: flashT.running ? Theme.accent : Theme.border; border.width: flashT.running ? 2 : 1
@@ -1039,11 +1041,45 @@ Item {
                             id: routingCol
                             x: 10; y: 8; width: parent.width - 20; spacing: 4
                             Text { text: qsTr("Routing"); color: Theme.textDim; font.pixelSize: 12; font.bold: true; font.letterSpacing: 0.6 }
+                            // Performance e Multi: quali parti usano le insertion della loro voce (Insertion Part Sw,
+                            // al massimo otto insieme; 26/12/2026)
+                            Flow {
+                                id: insFlow
+                                visible: routingCard.parts
+                                width: parent.width; spacing: 6
+                                readonly property var items: { editor.revision; return routingCard.parts ? editor.insertionParts() : [] }
+                                readonly property int count: { var n = 0; for (var i = 0; i < items.length; i++) if (items[i].on) n++; return n }
+                                Text {
+                                    height: appSettings.touchMode ? 40 : 28; verticalAlignment: Text.AlignVCenter
+                                    text: qsTr("Insertion effects on (%1 of 8):").arg(insFlow.count)
+                                    color: Theme.textSoft; font.pixelSize: 13
+                                }
+                                Repeater {
+                                    model: insFlow.items
+                                    delegate: AbstractButton {
+                                        id: ip
+                                        required property var modelData
+                                        readonly property bool full: !modelData.on && insFlow.count >= 8
+                                        implicitWidth: Math.max(implicitHeight, ipt.implicitWidth + 16); implicitHeight: appSettings.touchMode ? 40 : 28
+                                        hoverEnabled: true
+                                        onClicked: editor.setInsertionPart(modelData.index, !modelData.on)  // l'ottava in più resta spenta: lo dice il suggerimento
+                                        Accessible.role: Accessible.CheckBox; Accessible.checked: modelData.on
+                                        Accessible.name: qsTr("Insertion effects of part %1").arg(modelData.label)
+                                        ToolTip.visible: hovered; ToolTip.delay: 500
+                                        ToolTip.text: (modelData.on ? qsTr("Part %1 uses the insertion effects of its voice.") : qsTr("Part %1 without insertion effects.")).arg(modelData.label)
+                                                      + (ip.full ? "\n" + qsTr("Already eight on: turn one off first.") : "")
+                                                      + (modelData.plg ? "\n" + qsTr("PLG part: from the documentation, not verified.") : "")
+                                        background: Rectangle { radius: 6; color: ip.modelData.on ? Theme.accent : (ip.hovered ? Theme.surface2 : Theme.surface); border.color: ip.modelData.on ? Theme.accent : Theme.borderStrong; opacity: ip.full ? 0.5 : 1 }
+                                        contentItem: Text { id: ipt; text: ip.modelData.label; color: ip.modelData.on ? Theme.accentText : Theme.text; font.pixelSize: 13; font.bold: ip.modelData.on; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                                    }
+                                }
+                            }
                             ElementTable {
-                                width: parent.width; height: routingCard.shown ? implicitHeight : 0
+                                visible: routingCard.voice
+                                width: parent.width; height: routingCard.shown && routingCard.voice ? implicitHeight : 0
                                 editor: page.editor
                                 host: page
-                                columns: routingCard.shown ? [
+                                columns: routingCard.shown && routingCard.voice ? [
                                     { kind: "value", id: "41xx16", label: qsTr("Goes into"), sec: qsTr("Insertion"),
                                       common: [{ kind: "value", id: "400040", label: qsTr("A and B") }] },
                                     { kind: "value", id: "41xx13", label: qsTr("Reverb send"), sec: qsTr("Reverb and chorus"),

@@ -17,7 +17,7 @@ elif command -v gtimeout > /dev/null; then limit() { gtimeout "$@"; }
 else limit() { local s="$1"; shift; perl -e 'alarm shift; exec { $ARGV[0] } @ARGV or exit 127' "$s" "$@"; }
 fi
 fail=0
-tests=("coverage" "page|0" "page|1" "page|1|goal:space" "page|2" "page|3" "page|4" "about" "bug" "license" "instr|all" "monitor" "conn|820" "voice-new|goal:time|0" "multi-new|goal:time|0|tableopen|1|0" "master-new|goal:zones|0")
+tests=("coverage" "page|0" "page|1" "page|1|goal:space" "page|2" "page|3" "page|4" "about" "bug" "license" "instr|all" "monitor" "conn|820" "voice-new|goal:time|0" "multi-new|goal:time|0|tableopen|1|0" "master-new|goal:zones|0" "multi-new|goal:space|0|insw")
 # Ricollegamento col simulatore, su ogni sistema: prima falliva su Windows e macOS perché lì l'app non
 # leggeva le impostazioni della prova e partiva senza porte scelte (ora S90ES_TEST_SETTINGS)
 tests+=("conn|replug")
@@ -37,6 +37,10 @@ for t in "${tests[@]}"; do
     fi
     if grep -E "TypeError|ReferenceError|is not a type|Cannot assign|Unable to assign|failed to load component|polish\(\) loop" "$OUT/$name.log"; then
         echo "::error::$t: QML errors"; fail=1; continue
+    fi
+    # Insertion Part Sw: nove richieste, otto accese (il limite dello strumento)
+    if [ "$t" = "multi-new|goal:space|0|insw" ] && grep -q "INSW" "$OUT/$name.log" && ! grep -q "INSW on 8" "$OUT/$name.log"; then
+        echo "::error::$t: Insertion Part Sw does not stop at eight parts"; grep "INSW" "$OUT/$name.log"; fail=1; continue
     fi
     if [ "$t" = "coverage" ] && grep -q "UNCOVERED" "$OUT/$name.log"; then
         echo "::error::$t: parameter groups that no area shows"; grep "UNCOVERED" "$OUT/$name.log"; fail=1; continue

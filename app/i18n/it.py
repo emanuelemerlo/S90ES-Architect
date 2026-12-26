@@ -2284,4 +2284,10 @@ IT = {
     'Chorus send': 'Mandata chorus',
     'How Insertion A and B are connected. Click for the next way.': 'Come sono collegate Insertion A e B. Un clic passa al collegamento successivo.',
     'How much of the chorus goes into the reverb. Click to change it.': 'Quanto del chorus va nel reverb. Un clic per cambiarlo.',
+    'Insertion effects on (%1 of 8):': 'Insertion accese (%1 su 8):',
+    'Insertion effects of part %1': 'Insertion della parte %1',
+    'Part %1 uses the insertion effects of its voice.': 'La parte %1 usa le insertion della sua voce.',
+    'Part %1 without insertion effects.': 'La parte %1 senza insertion.',
+    'Already eight on: turn one off first.': 'Già otto accese: spegnine prima una.',
+    'PLG part: from the documentation, not verified.': 'Parte PLG: dalla documentazione, non verificato.',
 }
