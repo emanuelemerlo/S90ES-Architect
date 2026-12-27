@@ -55,6 +55,30 @@ int main(int argc, char** argv) {
         CHECK(get(v, *find("400102"), 0) == 20);
         CHECK(conform_effects(v) == 0);     // già a posto
     }
+    // Prova del 27/12/2026 (memoria completa rimandata): il Dry/Wet del Master Effect resta, il Release
+    // di Wah+Dist+Delay va da 52 a 67, l'EQ delle parti PLG lo strumento lo porta nei limiti
+    {
+        auto pf = default_patch(PatchKind::Performance, "Fx");
+        set(pf, *find("301100"), 0, 328);   // Master Effect: Control Delay
+        set(pf, *find("301114"), 0, 64);    // Parameter 10: Dry/Wet
+        set(pf, *find("31xx2E"), 0x60, 0);  // Low Freq della parte PLG1, come la rilegge lo strumento
+        set(pf, *find("31xx30"), 0x60, 0);
+        set(pf, *find("31xx38"), 0x60, 0);
+        conform_effects(pf);
+        CHECK(get(pf, *find("31xx38"), 0x60) == 32);
+        CHECK(get(pf, *find("301114"), 0) == 64);
+        CHECK(get(pf, *find("31xx2E"), 0x60) == 46);
+        CHECK(get(pf, *find("31xx30"), 0x60) == 32);
+        CHECK(conform_effects(pf) == 0);
+        auto v = default_patch(PatchKind::NormalVoice, "Wah");
+        set(v, *find("400300"), 0, 1600);   // Insertion A: Wah+Distortion+Delay
+        set(v, *find("40031C"), 0, 57);     // Parameter 14: Release
+        conform_effects(v);
+        CHECK(get(v, *find("40031C"), 0) == 57);
+        set(v, *find("40031C"), 0, 15);
+        conform_effects(v);
+        CHECK(get(v, *find("40031C"), 0) == 52);
+    }
 
     // Ogni parametro delle patch trova il suo posto nei dati per ogni istanza (a parte i blocchi
     // non presenti nei dump, che si contano)

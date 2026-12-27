@@ -423,6 +423,11 @@ bool LibrarianController::open(const QUrl& file) {
         for (std::size_t d = 0; d < docs_.size(); ++d)
             if (!docs_[d]->path().empty() && docs_[d]->path() == pathOf(file)) {
                 switchTo(int(d));
+                // Con modifiche non salvate si vede la copia modificata, non il file: lo si dice
+                if (docs_[d]->modified())
+                    emit message(tr("“%1” is already open, with changes not saved: this is the changed copy, not the file. "
+                                    "For the file as saved, close it without saving and open it again.")
+                                     .arg(documents().value(int(d)).toMap().value("name").toString()));
                 AppLog::end(trace, QStringLiteral("librarian"), QStringLiteral("library.open"), true);
                 return true;
             }
@@ -885,6 +890,18 @@ LibrarianController::Plan LibrarianController::plan(const QVariantList& rows, co
     std::set<lb::SlotRef> taken;
     const auto* fixed = code >= 0 ? lb::bank_info(std::uint8_t(code)) : nullptr;
     int next = std::max(0, index);
+    // Sostituendo di seguito: finito il banco scelto si continua nei banchi seguenti dello stesso tipo
+    // (256 voci da USER1:001 vanno in USER1 e USER2)
+    std::vector<const lb::BankInfo*> run;
+    if (fixed) {
+        bool reached = false;
+        for (const auto& b : lb::banks()) {
+            if (b.kind != fixed->kind) continue;
+            if (b.code == fixed->code) reached = true;
+            if (reached) run.push_back(&b);
+        }
+    }
+    std::size_t runBank = 0;
     for (const auto& rv : rows) {
         const int row = rv.toInt();
         const auto& v = catalogPatch(row);
@@ -923,11 +940,15 @@ LibrarianController::Plan LibrarianController::plan(const QVariantList& rows, co
                 ++p.wrongKind;
                 continue;
             }
-            if (next >= fixed->size) {
+            while (runBank < run.size() && next >= run[runBank]->size) {
+                ++runBank;
+                next = 0;
+            }
+            if (runBank >= run.size()) {
                 ++p.left;
                 continue;
             }
-            const lb::SlotRef r{fixed->code, next++};
+            const lb::SlotRef r{run[runBank]->code, next++};
             p.put.push_back({row, r, !placeholder(dst, r)});
             continue;
         }

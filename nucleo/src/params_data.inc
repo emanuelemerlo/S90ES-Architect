@@ -1,5 +1,5 @@
 // Generato da tools/gen_params.py: non modificare a mano.
-// Parametri: 1345; tabelle di valori: 159.
+// Parametri: 1345; tabelle di valori: 158.
 
 static const Value kT0[] = {
     {0, "off"},
@@ -5844,24 +5844,6 @@ static const Value kT27[] = {
     {67, "680"},
 };
 static const Value kT28[] = {
-    {0, "10"},
-    {1, "15"},
-    {2, "25"},
-    {3, "35"},
-    {4, "45"},
-    {5, "55"},
-    {6, "65"},
-    {7, "75"},
-    {8, "85"},
-    {9, "100"},
-    {10, "115"},
-    {11, "140"},
-    {12, "170"},
-    {13, "230"},
-    {14, "340"},
-    {15, "680"},
-};
-static const Value kT29[] = {
     {0, "44.1k"},
     {1, "22.1k"},
     {2, "14.7k"},
@@ -5991,7 +5973,7 @@ static const Value kT29[] = {
     {126, "347.2"},
     {127, "344.5"},
 };
-static const Value kT30[] = {
+static const Value kT29[] = {
     {0, "32nd/3"},
     {1, "64th."},
     {2, "32nd"},
@@ -6015,7 +5997,7 @@ static const Value kT30[] = {
     {20, "4thx7"},
     {21, "4thx8"},
 };
-static const Value kT31[] = {
+static const Value kT30[] = {
     {0, "-oo"},
     {1, "-60"},
     {2, "-57"},
@@ -6073,7 +6055,7 @@ static const Value kT31[] = {
     {54, "17"},
     {55, "18"},
 };
-static const Value kT32[] = {
+static const Value kT31[] = {
     {0, "0.3"},
     {1, "0.9"},
     {2, "1.8"},
@@ -6203,7 +6185,7 @@ static const Value kT32[] = {
     {126, "225"},
     {127, "227"},
 };
-static const Value kT33[] = {
+static const Value kT32[] = {
     {0, "2.6"},
     {1, "3.0"},
     {2, "3.4"},
@@ -6333,7 +6315,7 @@ static const Value kT33[] = {
     {126, "2128"},
     {127, "2171"},
 };
-static const Value kT34[] = {
+static const Value kT33[] = {
     {0, "0.5"},
     {1, "1.5"},
     {2, "2.0"},
@@ -6463,7 +6445,7 @@ static const Value kT34[] = {
     {126, "4.73k"},
     {127, "5.00k"},
 };
-static const Value kT35[] = {
+static const Value kT34[] = {
     {0, "0.0"},
     {1, "0.1"},
     {2, "0.2"},
@@ -6593,7 +6575,7 @@ static const Value kT35[] = {
     {126, "48.4"},
     {127, "50.0"},
 };
-static const Value kT36[] = {
+static const Value kT35[] = {
     {0, "0.09"},
     {1, "0.11"},
     {2, "0.13"},
@@ -6735,7 +6717,7 @@ static const Value kT36[] = {
     {138, "35.77"},
     {139, "36.21"},
 };
-static const Value kT37[] = {
+static const Value kT36[] = {
     {0, "-180"},
     {1, "-158"},
     {2, "-135"},
@@ -6754,7 +6736,7 @@ static const Value kT37[] = {
     {15, "158"},
     {16, "180"},
 };
-static const Value kT38[] = {
+static const Value kT37[] = {
     {0, "0.040"},
     {1, "0.042"},
     {2, "0.045"},
@@ -6992,7 +6974,7 @@ static const Value kT38[] = {
     {234, "9.757"},
     {235, "10.00"},
 };
-static const Value kT39[] = {
+static const Value kT38[] = {
     {0, "0.100"},
     {1, "0.103"},
     {2, "0.105"},
@@ -7247,7 +7229,7 @@ static const Value kT39[] = {
     {251, "9.841"},
     {252, "10.00"},
 };
-static const Value kT40[] = {
+static const Value kT39[] = {
     {0, "0.100"},
     {1, "0.103"},
     {2, "0.105"},
@@ -7504,7 +7486,7 @@ static const Value kT40[] = {
     {253, "19.51"},
     {254, "20.00"},
 };
-static const Value kT41[] = {
+static const Value kT40[] = {
     {0, "0.3"},
     {1, "0.4"},
     {2, "0.5"},
@@ -7576,7 +7558,7 @@ static const Value kT41[] = {
     {68, "17.0"},
     {69, "18.0"},
 };
-static const Value kT42[] = {
+static const Value kT41[] = {
     {0, "0.3"},
     {1, "0.4"},
     {2, "0.5"},
@@ -7648,7 +7630,7 @@ static const Value kT42[] = {
     {68, "8.0"},
     {69, "10.0"},
 };
-static const Value kT43[] = {
+static const Value kT42[] = {
     {0, "0.3"},
     {1, "0.4"},
     {2, "0.5"},
@@ -7720,7 +7702,7 @@ static const Value kT43[] = {
     {68, "23.0"},
     {69, "26.0"},
 };
-static const Value kT44[] = {
+static const Value kT43[] = {
     {0, "20"},
     {1, "22"},
     {2, "25"},
@@ -7783,7 +7765,7 @@ static const Value kT44[] = {
     {59, "18.0k"},
     {60, "20.0k"},
 };
-static const Value kT45[] = {
+static const Value kT44[] = {
     {0, "0.3"},
     {1, "0.4"},
     {2, "0.5"},
@@ -7856,7 +7838,7 @@ static const Value kT45[] = {
     {69, "30.0"},
     {70, "99.0"},
 };
-static const Value kT46[] = {
+static const Value kT45[] = {
     {0, "0.1"},
     {1, "1.7"},
     {2, "3.2"},
@@ -7986,7 +7968,7 @@ static const Value kT46[] = {
     {126, "198.4"},
     {127, "200.0"},
 };
-static const Value kT47[] = {
+static const Value kT46[] = {
     {0, "0.1"},
     {1, "0.3"},
     {2, "0.4"},
@@ -8116,7 +8098,7 @@ static const Value kT47[] = {
     {126, "19.8"},
     {127, "20.0"},
 };
-static const Value kT48[] = {
+static const Value kT47[] = {
     {0, "0.1"},
     {1, "3.2"},
     {2, "6.4"},
@@ -8246,7 +8228,7 @@ static const Value kT48[] = {
     {126, "396.9"},
     {127, "400.0"},
 };
-static const Value kT49[] = {
+static const Value kT48[] = {
     {0, "1"},
     {1, "2"},
     {2, "3"},
@@ -8278,7 +8260,7 @@ static const Value kT49[] = {
     {28, "180"},
     {29, "200"},
 };
-static const Value kT50[] = {
+static const Value kT49[] = {
     {0, "10"},
     {1, "15"},
     {2, "25"},
@@ -8304,7 +8286,7 @@ static const Value kT50[] = {
     {22, "2400"},
     {23, "3000"},
 };
-static const Value kT51[] = {
+static const Value kT50[] = {
     {0, "--|-- SinTest"},
     {1, "Ap|Ap GrndStSw1"},
     {2, "Ap|Ap GrndStSw2"},
@@ -10242,6 +10224,14 @@ static const Value kT51[] = {
     {1934, "Ap|Ap S700SwSt1"},
     {1935, "Ap|Ap S700SwSt2"},
 };
+static const Value kT51[] = {
+    {0, "1"},
+    {1, "1/2"},
+    {2, "1/4"},
+    {3, "1/8"},
+    {4, "1/16"},
+    {5, "1/32"},
+};
 static const Value kT52[] = {
     {0, "1"},
     {1, "1/2"},
@@ -10249,6 +10239,8 @@ static const Value kT52[] = {
     {3, "1/8"},
     {4, "1/16"},
     {5, "1/32"},
+    {6, "1/64"},
+    {7, "1/128"},
 };
 static const Value kT53[] = {
     {0, "1"},
@@ -10259,34 +10251,24 @@ static const Value kT53[] = {
     {5, "1/32"},
     {6, "1/64"},
     {7, "1/128"},
+    {8, "1/256"},
 };
 static const Value kT54[] = {
     {0, "1"},
-    {1, "1/2"},
-    {2, "1/4"},
-    {3, "1/8"},
-    {4, "1/16"},
-    {5, "1/32"},
-    {6, "1/64"},
-    {7, "1/128"},
-    {8, "1/256"},
+    {1, "2"},
 };
 static const Value kT55[] = {
     {0, "1"},
     {1, "2"},
-};
-static const Value kT56[] = {
-    {0, "1"},
-    {1, "2"},
     {2, "3"},
 };
-static const Value kT57[] = {
+static const Value kT56[] = {
     {0, "4"},
     {1, "6"},
     {2, "8"},
     {3, "10"},
 };
-static const Value kT58[] = {
+static const Value kT57[] = {
     {0, "4"},
     {1, "6"},
     {2, "8"},
@@ -10294,14 +10276,14 @@ static const Value kT58[] = {
     {4, "12"},
     {5, "16"},
 };
-static const Value kT59[] = {
+static const Value kT58[] = {
     {0, "A"},
     {1, "B"},
     {2, "C"},
     {3, "D"},
     {4, "E"},
 };
-static const Value kT60[] = {
+static const Value kT59[] = {
     {0, "A"},
     {1, "B"},
     {2, "C"},
@@ -10313,7 +10295,7 @@ static const Value kT60[] = {
     {8, "I"},
     {9, "J"},
 };
-static const Value kT61[] = {
+static const Value kT60[] = {
     {0, "Flat"},
     {1, "Stack"},
     {2, "Combo"},
@@ -10321,13 +10303,13 @@ static const Value kT61[] = {
     {4, "Radio"},
     {5, "Megaphone"},
 };
-static const Value kT62[] = {
+static const Value kT61[] = {
     {0, "High"},
     {1, "Mid"},
     {2, "Low"},
     {3, "Bass"},
 };
-static const Value kT63[] = {
+static const Value kT62[] = {
     {0, "LPF (12dB)"},
     {1, "LPF (18dB)"},
     {2, "LPF (24dB)"},
@@ -10335,12 +10317,12 @@ static const Value kT63[] = {
     {4, "BPF"},
     {5, "BEF"},
 };
-static const Value kT64[] = {
+static const Value kT63[] = {
     {0, "L"},
     {1, "R"},
     {2, "L&R"},
 };
-static const Value kT65[] = {
+static const Value kT64[] = {
     {0, "Normal"},
     {1, "Low"},
     {2, "Mid"},
@@ -10355,7 +10337,7 @@ static const Value kT65[] = {
     {11, "Hard"},
     {12, "Basic"},
 };
-static const Value kT66[] = {
+static const Value kT65[] = {
     {0, "S-Hall"},
     {1, "L-Hall"},
     {2, "Random"},
@@ -10363,57 +10345,57 @@ static const Value kT66[] = {
     {4, "Plate"},
     {5, "Spring"},
 };
-static const Value kT67[] = {
+static const Value kT66[] = {
     {0, "Sin"},
     {1, "Tri"},
 };
-static const Value kT68[] = {
+static const Value kT67[] = {
     {0, "Transistor"},
     {1, "Vintage Tube"},
     {2, "Distortion1"},
     {3, "Distortion2"},
     {4, "Fuzz"},
 };
-static const Value kT69[] = {
+static const Value kT68[] = {
     {0, "Trianle"},
     {1, "Sine"},
     {2, "Random"},
 };
-static const Value kT70[] = {
+static const Value kT69[] = {
     {0, "Type-A"},
     {1, "Type-B"},
 };
-static const Value kT71[] = {
+static const Value kT70[] = {
     {0, "a"},
     {1, "i"},
     {2, "u"},
     {3, "e"},
     {4, "o"},
 };
-static const Value kT72[] = {
+static const Value kT71[] = {
     {0, "mono"},
     {1, "stereo"},
 };
-static const Value kT73[] = {
+static const Value kT72[] = {
     {0, "normal"},
     {1, "inverse"},
 };
-static const Value kT74[] = {
+static const Value kT73[] = {
     {0, "normal"},
     {1, "scratch"},
 };
-static const Value kT75[] = {
+static const Value kT74[] = {
     {0, "off"},
     {1, "KeyOnReset"},
     {2, "SEQ Start Reset"},
 };
-static const Value kT76[] = {
+static const Value kT75[] = {
     {0, "off"},
     {1, "Stack"},
     {2, "Combo"},
     {3, "Tube"},
 };
-static const Value kT77[] = {
+static const Value kT76[] = {
     {0, "off"},
     {1, "stack"},
     {2, "combo"},
@@ -10422,21 +10404,21 @@ static const Value kT77[] = {
     {5, "hi gain"},
     {6, "british"},
 };
-static const Value kT78[] = {
+static const Value kT77[] = {
     {0, "off"},
     {1, "wet"},
     {2, "wet+dry"},
 };
-static const Value kT79[] = {
+static const Value kT78[] = {
     {0, "slow"},
     {1, "fast"},
 };
-static const Value kT80[] = {
+static const Value kT79[] = {
     {0, "slow"},
     {1, "normal"},
     {2, "fast"},
 };
-static const Value kT81[] = {
+static const Value kT80[] = {
     {0, "sound4"},
     {1, "sound3"},
     {2, "sound2"},
@@ -10447,7 +10429,7 @@ static const Value kT81[] = {
     {7, "rythm3"},
     {8, "rythm4"},
 };
-static const Value kT82[] = {
+static const Value kT81[] = {
     {0, "thru"},
     {1, "Power Bass"},
     {2, "Radio"},
@@ -10455,43 +10437,43 @@ static const Value kT82[] = {
     {4, "Clean"},
     {5, "Low"},
 };
-static const Value kT83[] = {
+static const Value kT82[] = {
     {0, "tri"},
     {1, "sine"},
 };
-static const Value kT84[] = {
+static const Value kT83[] = {
     {0, "tri"},
     {1, "sine"},
     {2, "saw up"},
     {3, "saw down"},
 };
-static const Value kT85[] = {
+static const Value kT84[] = {
     {0, "typeA"},
     {1, "typeB"},
     {2, "typeC"},
 };
-static const Value kT86[] = {
+static const Value kT85[] = {
     {0, "typeA"},
     {1, "typeB"},
     {2, "typeC"},
     {3, "typeD"},
 };
-static const Value kT87[] = {
+static const Value kT86[] = {
     {0, "up"},
     {1, "down"},
 };
-static const Value kT88[] = {
+static const Value kT87[] = {
     {0, "norm"},
     {1, "soft"},
     {2, "hard"},
     {3, "wide"},
     {4, "fixed"},
 };
-static const Value kT89[] = {
+static const Value kT88[] = {
     {0, "mic"},
     {1, "line"},
 };
-static const Value kT90[] = {
+static const Value kT89[] = {
     {0, "1"},
     {1, "2"},
     {2, "3"},
@@ -10510,12 +10492,12 @@ static const Value kT90[] = {
     {15, "16"},
     {16, "Kbd Ch"},
 };
-static const Value kT91[] = {
+static const Value kT90[] = {
     {0, "sync-off"},
     {1, "off"},
     {2, "on"},
 };
-static const Value kT92[] = {
+static const Value kT91[] = {
     {0, "50%"},
     {1, "66%"},
     {2, "75%"},
@@ -10524,22 +10506,22 @@ static const Value kT92[] = {
     {5, "150%"},
     {6, "200%"},
 };
-static const Value kT93[] = {
+static const Value kT92[] = {
     {0, "sort"},
     {1, "thru"},
     {2, "direct"},
     {3, "sort+direct"},
     {4, "thru+direct"},
 };
-static const Value kT94[] = {
+static const Value kT93[] = {
     {0, "original"},
     {1, "thru"},
 };
-static const Value kT95[] = {
+static const Value kT94[] = {
     {0, "realtime"},
     {1, "measure"},
 };
-static const Value kT96[] = {
+static const Value kT95[] = {
     {0, "32nd"},
     {1, "16th triplet"},
     {2, "16th"},
@@ -10548,7 +10530,7 @@ static const Value kT96[] = {
     {5, "4th triplet"},
     {6, "4th"},
 };
-static const Value kT97[] = {
+static const Value kT96[] = {
     {0, "Pan&Send"},
     {1, "Tone"},
     {2, "Assign"},
@@ -10557,23 +10539,23 @@ static const Value kT97[] = {
     {5, "ARP FX"},
     {6, "Volume"},
 };
+static const Value kT97[] = {
+    {0, "shelv"},
+    {1, "peak"},
+};
 static const Value kT98[] = {
     {0, "shelv"},
     {1, "peak"},
 };
 static const Value kT99[] = {
-    {0, "shelv"},
-    {1, "peak"},
-};
-static const Value kT100[] = {
     {0, "Mono"},
     {1, "Poly"},
 };
-static const Value kT101[] = {
+static const Value kT100[] = {
     {0, "fingered"},
     {1, "fulltime"},
 };
-static const Value kT102[] = {
+static const Value kT101[] = {
     {0, "1"},
     {1, "2"},
     {2, "3"},
@@ -10591,7 +10573,7 @@ static const Value kT102[] = {
     {14, "15"},
     {15, "16"},
 };
-static const Value kT103[] = {
+static const Value kT102[] = {
     {0, "Pan&Send"},
     {1, "Tone"},
     {2, "Assign"},
@@ -10601,13 +10583,13 @@ static const Value kT103[] = {
     {6, "Zone"},
     {7, "Volume"},
 };
-static const Value kT104[] = {
+static const Value kT103[] = {
     {0, "L mono"},
     {1, "R mono"},
     {2, "L+R mono"},
     {3, "stereo"},
 };
-static const Value kT105[] = {
+static const Value kT104[] = {
     {0, "1"},
     {1, "2"},
     {2, "3"},
@@ -10626,12 +10608,12 @@ static const Value kT105[] = {
     {15, "16"},
     {16, "Kbd Ch"},
 };
-static const Value kT106[] = {
+static const Value kT105[] = {
     {0, "sync-off"},
     {1, "off"},
     {2, "on"},
 };
-static const Value kT107[] = {
+static const Value kT106[] = {
     {0, "50%"},
     {1, "66%"},
     {2, "75%"},
@@ -10640,22 +10622,22 @@ static const Value kT107[] = {
     {5, "150%"},
     {6, "200%"},
 };
-static const Value kT108[] = {
+static const Value kT107[] = {
     {0, "sort"},
     {1, "thru"},
     {2, "direct"},
     {3, "sort+direct"},
     {4, "thru+direct"},
 };
-static const Value kT109[] = {
+static const Value kT108[] = {
     {0, "original"},
     {1, "thru"},
 };
-static const Value kT110[] = {
+static const Value kT109[] = {
     {0, "realtime"},
     {1, "measure"},
 };
-static const Value kT111[] = {
+static const Value kT110[] = {
     {0, "32th"},
     {1, "16th triplet"},
     {2, "16th"},
@@ -10664,7 +10646,7 @@ static const Value kT111[] = {
     {5, "4th triplet"},
     {6, "4th"},
 };
-static const Value kT112[] = {
+static const Value kT111[] = {
     {0, "Pan&Send"},
     {1, "Tone"},
     {2, "Assign"},
@@ -10673,37 +10655,37 @@ static const Value kT112[] = {
     {5, "ARP FX"},
     {6, "Volume"},
 };
+static const Value kT112[] = {
+    {0, "shelv"},
+    {1, "peak"},
+};
 static const Value kT113[] = {
     {0, "shelv"},
     {1, "peak"},
 };
 static const Value kT114[] = {
-    {0, "shelv"},
-    {1, "peak"},
-};
-static const Value kT115[] = {
     {0, "Mono"},
     {1, "Poly"},
 };
-static const Value kT116[] = {
+static const Value kT115[] = {
     {0, "fingered"},
     {1, "fulltime"},
 };
-static const Value kT117[] = {
+static const Value kT116[] = {
     {0, "L mono"},
     {1, "R mono"},
     {2, "L+R mono"},
     {3, "stereo"},
 };
-static const Value kT118[] = {
+static const Value kT117[] = {
     {0, "single"},
     {1, "multi"},
 };
-static const Value kT119[] = {
+static const Value kT118[] = {
     {0, "mono"},
     {1, "poly"},
 };
-static const Value kT120[] = {
+static const Value kT119[] = {
     {0, "Equal"},
     {1, "PureMajor"},
     {2, "PureMinor"},
@@ -10718,17 +10700,17 @@ static const Value kT120[] = {
     {11, "Arabic 2"},
     {12, "Arabic 3"},
 };
-static const Value kT121[] = {
+static const Value kT120[] = {
     {0, "fingered"},
     {1, "fulltime"},
 };
-static const Value kT122[] = {
+static const Value kT121[] = {
     {0, "rate1"},
     {1, "time1"},
     {2, "rate2"},
     {3, "time2"},
 };
-static const Value kT123[] = {
+static const Value kT122[] = {
     {0, "C"},
     {1, "C#"},
     {2, "D"},
@@ -10742,7 +10724,7 @@ static const Value kT123[] = {
     {10, "A#"},
     {11, "B"},
 };
-static const Value kT124[] = {
+static const Value kT123[] = {
     {0, "0"},
     {1, "90"},
     {2, "120"},
@@ -10750,7 +10732,7 @@ static const Value kT124[] = {
     {4, "240"},
     {5, "270"},
 };
-static const Value kT125[] = {
+static const Value kT124[] = {
     {0, "tri"},
     {1, "tri+"},
     {2, "sawup"},
@@ -10765,10 +10747,18 @@ static const Value kT125[] = {
     {11, "S/H 2"},
     {12, "user"},
 };
-static const Value kT126[] = {
+static const Value kT125[] = {
     {0, "off"},
     {1, "each-on"},
     {2, "1st-on"},
+};
+static const Value kT126[] = {
+    {0, "Amp"},
+    {1, "Pitch"},
+    {2, "Cutoff"},
+    {3, "Reso"},
+    {4, "Pan"},
+    {5, "Elem LFO Speed"},
 };
 static const Value kT127[] = {
     {0, "Amp"},
@@ -10787,14 +10777,6 @@ static const Value kT128[] = {
     {5, "Elem LFO Speed"},
 };
 static const Value kT129[] = {
-    {0, "Amp"},
-    {1, "Pitch"},
-    {2, "Cutoff"},
-    {3, "Reso"},
-    {4, "Pan"},
-    {5, "Elem LFO Speed"},
-};
-static const Value kT130[] = {
     {0, "2"},
     {1, "3"},
     {2, "4"},
@@ -10803,18 +10785,18 @@ static const Value kT130[] = {
     {5, "12"},
     {6, "16"},
 };
-static const Value kT131[] = {
+static const Value kT130[] = {
     {0, "Off"},
     {1, "Up"},
     {2, "Down"},
     {3, "Up&Down"},
 };
-static const Value kT132[] = {
+static const Value kT131[] = {
     {0, "sync-off"},
     {1, "off"},
     {2, "on"},
 };
-static const Value kT133[] = {
+static const Value kT132[] = {
     {0, "50%"},
     {1, "66%"},
     {2, "75%"},
@@ -10823,22 +10805,22 @@ static const Value kT133[] = {
     {5, "150%"},
     {6, "200%"},
 };
-static const Value kT134[] = {
+static const Value kT133[] = {
     {0, "sort"},
     {1, "thru"},
     {2, "direct"},
     {3, "sort+direct"},
     {4, "thru+direct"},
 };
-static const Value kT135[] = {
+static const Value kT134[] = {
     {0, "original"},
     {1, "thru"},
 };
-static const Value kT136[] = {
+static const Value kT135[] = {
     {0, "realtime"},
     {1, "measure"},
 };
-static const Value kT137[] = {
+static const Value kT136[] = {
     {0, "32th"},
     {1, "16th triplet"},
     {2, "16th"},
@@ -10847,7 +10829,7 @@ static const Value kT137[] = {
     {5, "4th triplet"},
     {6, "4th"},
 };
-static const Value kT138[] = {
+static const Value kT137[] = {
     {0, "Pan&Send"},
     {1, "Tone"},
     {2, "Assign"},
@@ -10855,17 +10837,24 @@ static const Value kT138[] = {
     {4, "MasterEffect"},
     {5, "ARP FX"},
 };
-static const Value kT139[] = {
+static const Value kT138[] = {
     {0, "thru"},
     {1, "InsA"},
     {2, "InsB"},
 };
-static const Value kT140[] = {
+static const Value kT139[] = {
     {0, "0"},
     {1, "1"},
     {2, "2"},
     {3, "3"},
     {4, "4"},
+};
+static const Value kT140[] = {
+    {0, "Atk"},
+    {1, "Atk+Dcy"},
+    {2, "Dcy"},
+    {3, "Atc+Rls"},
+    {4, "All"},
 };
 static const Value kT141[] = {
     {0, "Atk"},
@@ -10875,34 +10864,27 @@ static const Value kT141[] = {
     {4, "All"},
 };
 static const Value kT142[] = {
-    {0, "Atk"},
-    {1, "Atk+Dcy"},
-    {2, "Dcy"},
-    {3, "Atc+Rls"},
-    {4, "All"},
+    {0, "0"},
+    {1, "1"},
+    {2, "2"},
+    {3, "3"},
+    {4, "4"},
 };
 static const Value kT143[] = {
-    {0, "0"},
-    {1, "1"},
-    {2, "2"},
-    {3, "3"},
-    {4, "4"},
-};
-static const Value kT144[] = {
     {0, "Atk"},
     {1, "Atk+Dcy"},
     {2, "Dcy"},
     {3, "Atc+Rls"},
     {4, "All"},
 };
-static const Value kT145[] = {
+static const Value kT144[] = {
     {0, "0"},
     {1, "1"},
     {2, "2"},
     {3, "3"},
     {4, "4"},
 };
-static const Value kT146[] = {
+static const Value kT145[] = {
     {0, "EQ L/H"},
     {1, "P.EQ"},
     {2, "Boost6"},
@@ -10910,12 +10892,12 @@ static const Value kT146[] = {
     {4, "Boost18"},
     {5, "thru"},
 };
-static const Value kT147[] = {
+static const Value kT146[] = {
     {0, "saw"},
     {1, "tri"},
     {2, "squ"},
 };
-static const Value kT148[] = {
+static const Value kT147[] = {
     {0, "+0"},
     {1, "+90"},
     {2, "+120"},
@@ -10923,12 +10905,12 @@ static const Value kT148[] = {
     {4, "+240"},
     {5, "+270"},
 };
-static const Value kT149[] = {
+static const Value kT148[] = {
     {0, "sync-off"},
     {1, "off"},
     {2, "on"},
 };
-static const Value kT150[] = {
+static const Value kT149[] = {
     {0, "50%"},
     {1, "66%"},
     {2, "75%"},
@@ -10937,22 +10919,22 @@ static const Value kT150[] = {
     {5, "150%"},
     {6, "200%"},
 };
-static const Value kT151[] = {
+static const Value kT150[] = {
     {0, "sort"},
     {1, "thru"},
     {2, "direct"},
     {3, "sort+direct"},
     {4, "thru+direct"},
 };
-static const Value kT152[] = {
+static const Value kT151[] = {
     {0, "original"},
     {1, "thru"},
 };
-static const Value kT153[] = {
+static const Value kT152[] = {
     {0, "realtime"},
     {1, "measure"},
 };
-static const Value kT154[] = {
+static const Value kT153[] = {
     {0, "32th"},
     {1, "16th triplet"},
     {2, "16th"},
@@ -10961,7 +10943,7 @@ static const Value kT154[] = {
     {5, "4th triplet"},
     {6, "4th"},
 };
-static const Value kT155[] = {
+static const Value kT154[] = {
     {0, "Pan&Send"},
     {1, "Tone"},
     {2, "Assign"},
@@ -10969,16 +10951,16 @@ static const Value kT155[] = {
     {4, "MasterEffect"},
     {5, "ARP FX"},
 };
-static const Value kT156[] = {
+static const Value kT155[] = {
     {0, "single"},
     {1, "multi"},
 };
-static const Value kT157[] = {
+static const Value kT156[] = {
     {0, "thru"},
     {1, "InsA"},
     {2, "InsB"},
 };
-static const Value kT158[] = {
+static const Value kT157[] = {
     {0, "EQ L/H"},
     {1, "P.EQ"},
     {2, "Boost6"},
@@ -11016,137 +10998,136 @@ static const Table kTables[] = {
     {"TABLE_10", kT25, sizeof kT25 / sizeof kT25[0]},
     {"TABLE_11", kT26, sizeof kT26 / sizeof kT26[0]},
     {"TABLE_12", kT27, sizeof kT27 / sizeof kT27[0]},
-    {"TABLE_12@0", kT28, sizeof kT28 / sizeof kT28[0]},
-    {"TABLE_13", kT29, sizeof kT29 / sizeof kT29[0]},
-    {"TABLE_14", kT30, sizeof kT30 / sizeof kT30[0]},
-    {"TABLE_15", kT31, sizeof kT31 / sizeof kT31[0]},
-    {"TABLE_17", kT32, sizeof kT32 / sizeof kT32[0]},
-    {"TABLE_18", kT33, sizeof kT33 / sizeof kT33[0]},
-    {"TABLE_19", kT34, sizeof kT34 / sizeof kT34[0]},
-    {"TABLE_2", kT35, sizeof kT35 / sizeof kT35[0]},
-    {"TABLE_20", kT36, sizeof kT36 / sizeof kT36[0]},
-    {"TABLE_21", kT37, sizeof kT37 / sizeof kT37[0]},
-    {"TABLE_22", kT38, sizeof kT38 / sizeof kT38[0]},
-    {"TABLE_23", kT39, sizeof kT39 / sizeof kT39[0]},
-    {"TABLE_24", kT40, sizeof kT40 / sizeof kT40[0]},
-    {"TABLE_25", kT41, sizeof kT41 / sizeof kT41[0]},
-    {"TABLE_26", kT42, sizeof kT42 / sizeof kT42[0]},
-    {"TABLE_27", kT43, sizeof kT43 / sizeof kT43[0]},
-    {"TABLE_3", kT44, sizeof kT44 / sizeof kT44[0]},
-    {"TABLE_4", kT45, sizeof kT45 / sizeof kT45[0]},
-    {"TABLE_5", kT46, sizeof kT46 / sizeof kT46[0]},
-    {"TABLE_6", kT47, sizeof kT47 / sizeof kT47[0]},
-    {"TABLE_7", kT48, sizeof kT48 / sizeof kT48[0]},
-    {"TABLE_8", kT49, sizeof kT49 / sizeof kT49[0]},
-    {"TABLE_9", kT50, sizeof kT50 / sizeof kT50[0]},
-    {"WaveList", kT51, sizeof kT51 / sizeof kT51[0]},
-    {"fx:1|1/2|1/4|1/8|1/16|1/32", kT52, sizeof kT52 / sizeof kT52[0]},
-    {"fx:1|1/2|1/4|1/8|1/16|1/32|1/64|1/128", kT53, sizeof kT53 / sizeof kT53[0]},
-    {"fx:1|1/2|1/4|1/8|1/16|1/32|1/64|1/128|1/256", kT54, sizeof kT54 / sizeof kT54[0]},
-    {"fx:1|2", kT55, sizeof kT55 / sizeof kT55[0]},
-    {"fx:1|2|3", kT56, sizeof kT56 / sizeof kT56[0]},
-    {"fx:4|6|8|10", kT57, sizeof kT57 / sizeof kT57[0]},
-    {"fx:4|6|8|10|12|16", kT58, sizeof kT58 / sizeof kT58[0]},
-    {"fx:A|B|C|D|E", kT59, sizeof kT59 / sizeof kT59[0]},
-    {"fx:A|B|C|D|E|F|G|H|I|J", kT60, sizeof kT60 / sizeof kT60[0]},
-    {"fx:Flat|Stack|Combo|Twin|Radio|Megaphone", kT61, sizeof kT61 / sizeof kT61[0]},
-    {"fx:High|Mid|Low|Bass", kT62, sizeof kT62 / sizeof kT62[0]},
-    {"fx:LPF (12dB)|LPF (18dB)|LPF (24dB)|HPF|BPF|BEF", kT63, sizeof kT63 / sizeof kT63[0]},
-    {"fx:L|R|L&R", kT64, sizeof kT64 / sizeof kT64[0]},
-    {"fx:Normal|Low|Mid|High|Low/High|Low/Mid|Mid/High|FullBit|Wild|Attacky|Low End|Hard|Basic", kT65, sizeof kT65 / sizeof kT65[0]},
-    {"fx:S-Hall|L-Hall|Random|Reverse|Plate|Spring", kT66, sizeof kT66 / sizeof kT66[0]},
-    {"fx:Sin|Tri", kT67, sizeof kT67 / sizeof kT67[0]},
-    {"fx:Transistor|Vintage Tube|Distortion1|Distortion2|Fuzz", kT68, sizeof kT68 / sizeof kT68[0]},
-    {"fx:Trianle|Sine|Random", kT69, sizeof kT69 / sizeof kT69[0]},
-    {"fx:Type-A|Type-B", kT70, sizeof kT70 / sizeof kT70[0]},
-    {"fx:a|i|u|e|o", kT71, sizeof kT71 / sizeof kT71[0]},
-    {"fx:mono|stereo", kT72, sizeof kT72 / sizeof kT72[0]},
-    {"fx:normal|inverse", kT73, sizeof kT73 / sizeof kT73[0]},
-    {"fx:normal|scratch", kT74, sizeof kT74 / sizeof kT74[0]},
-    {"fx:off|KeyOnReset|SEQ Start Reset", kT75, sizeof kT75 / sizeof kT75[0]},
-    {"fx:off|Stack|Combo|Tube", kT76, sizeof kT76 / sizeof kT76[0]},
-    {"fx:off|stack|combo|tube|crunch|hi gain|british", kT77, sizeof kT77 / sizeof kT77[0]},
-    {"fx:off|wet|wet+dry", kT78, sizeof kT78 / sizeof kT78[0]},
-    {"fx:slow|fast", kT79, sizeof kT79 / sizeof kT79[0]},
-    {"fx:slow|normal|fast", kT80, sizeof kT80 / sizeof kT80[0]},
-    {"fx:sound4|sound3|sound2|sound1|normal|rythm1|rythm2|rythm3|rythm4", kT81, sizeof kT81 / sizeof kT81[0]},
-    {"fx:thru|Power Bass|Radio|Telephone|Clean|Low", kT82, sizeof kT82 / sizeof kT82[0]},
-    {"fx:tri|sine", kT83, sizeof kT83 / sizeof kT83[0]},
-    {"fx:tri|sine|saw up|saw down", kT84, sizeof kT84 / sizeof kT84[0]},
-    {"fx:typeA|typeB|typeC", kT85, sizeof kT85 / sizeof kT85[0]},
-    {"fx:typeA|typeB|typeC|typeD", kT86, sizeof kT86 / sizeof kT86[0]},
-    {"fx:up|down", kT87, sizeof kT87 / sizeof kT87[0]},
-    {"inline:000012", kT88, sizeof kT88 / sizeof kT88[0]},
-    {"inline:000025", kT89, sizeof kT89 / sizeof kT89[0]},
-    {"inline:300012", kT90, sizeof kT90 / sizeof kT90[0]},
-    {"inline:300017", kT91, sizeof kT91 / sizeof kT91[0]},
-    {"inline:300018", kT92, sizeof kT92 / sizeof kT92[0]},
-    {"inline:30001D", kT93, sizeof kT93 / sizeof kT93[0]},
-    {"inline:30001E", kT94, sizeof kT94 / sizeof kT94[0]},
-    {"inline:30001F", kT95, sizeof kT95 / sizeof kT95[0]},
-    {"inline:300020", kT96, sizeof kT96 / sizeof kT96[0]},
-    {"inline:300034", kT97, sizeof kT97 / sizeof kT97[0]},
-    {"inline:301003", kT98, sizeof kT98 / sizeof kT98[0]},
-    {"inline:301013", kT99, sizeof kT99 / sizeof kT99[0]},
-    {"inline:31xx04", kT100, sizeof kT100 / sizeof kT100[0]},
-    {"inline:31xx1C", kT101, sizeof kT101 / sizeof kT101[0]},
-    {"inline:32xx00", kT102, sizeof kT102 / sizeof kT102[0]},
-    {"inline:330012", kT103, sizeof kT103 / sizeof kT103[0]},
-    {"inline:34xx00", kT104, sizeof kT104 / sizeof kT104[0]},
-    {"inline:360012", kT105, sizeof kT105 / sizeof kT105[0]},
-    {"inline:360017", kT106, sizeof kT106 / sizeof kT106[0]},
-    {"inline:360018", kT107, sizeof kT107 / sizeof kT107[0]},
-    {"inline:36001D", kT108, sizeof kT108 / sizeof kT108[0]},
-    {"inline:36001E", kT109, sizeof kT109 / sizeof kT109[0]},
-    {"inline:36001F", kT110, sizeof kT110 / sizeof kT110[0]},
-    {"inline:360020", kT111, sizeof kT111 / sizeof kT111[0]},
-    {"inline:360034", kT112, sizeof kT112 / sizeof kT112[0]},
-    {"inline:361003", kT113, sizeof kT113 / sizeof kT113[0]},
-    {"inline:361013", kT114, sizeof kT114 / sizeof kT114[0]},
-    {"inline:37xx04", kT115, sizeof kT115 / sizeof kT115[0]},
-    {"inline:37xx1C", kT116, sizeof kT116 / sizeof kT116[0]},
-    {"inline:38xx00", kT117, sizeof kT117 / sizeof kT117[0]},
-    {"inline:400002", kT118, sizeof kT118 / sizeof kT118[0]},
-    {"inline:400003", kT119, sizeof kT119 / sizeof kT119[0]},
-    {"inline:400004", kT120, sizeof kT120 / sizeof kT120[0]},
-    {"inline:400007", kT121, sizeof kT121 / sizeof kT121[0]},
-    {"inline:40000A", kT122, sizeof kT122 / sizeof kT122[0]},
-    {"inline:40000F", kT123, sizeof kT123 / sizeof kT123[0]},
-    {"inline:400600", kT124, sizeof kT124 / sizeof kT124[0]},
-    {"inline:400601", kT125, sizeof kT125 / sizeof kT125[0]},
-    {"inline:400609", kT126, sizeof kT126 / sizeof kT126[0]},
-    {"inline:40060A", kT127, sizeof kT127 / sizeof kT127[0]},
-    {"inline:40060D", kT128, sizeof kT128 / sizeof kT128[0]},
-    {"inline:400610", kT129, sizeof kT129 / sizeof kT129[0]},
-    {"inline:400613", kT130, sizeof kT130 / sizeof kT130[0]},
-    {"inline:400614", kT131, sizeof kT131 / sizeof kT131[0]},
-    {"inline:407017", kT132, sizeof kT132 / sizeof kT132[0]},
-    {"inline:407018", kT133, sizeof kT133 / sizeof kT133[0]},
-    {"inline:40701D", kT134, sizeof kT134 / sizeof kT134[0]},
-    {"inline:40701E", kT135, sizeof kT135 / sizeof kT135[0]},
-    {"inline:40701F", kT136, sizeof kT136 / sizeof kT136[0]},
-    {"inline:407020", kT137, sizeof kT137 / sizeof kT137[0]},
-    {"inline:407034", kT138, sizeof kT138 / sizeof kT138[0]},
-    {"inline:41xx16", kT139, sizeof kT139 / sizeof kT139[0]},
-    {"inline:41xx22", kT140, sizeof kT140 / sizeof kT140[0]},
-    {"inline:41xx2D", kT141, sizeof kT141 / sizeof kT141[0]},
-    {"inline:42xx15", kT142, sizeof kT142 / sizeof kT142[0]},
-    {"inline:42xx18", kT143, sizeof kT143 / sizeof kT143[0]},
-    {"inline:43xx1E", kT144, sizeof kT144 / sizeof kT144[0]},
-    {"inline:43xx21", kT145, sizeof kT145 / sizeof kT145[0]},
-    {"inline:44xx00", kT146, sizeof kT146 / sizeof kT146[0]},
-    {"inline:44xx40", kT147, sizeof kT147 / sizeof kT147[0]},
-    {"inline:44xx50", kT148, sizeof kT148 / sizeof kT148[0]},
-    {"inline:467017", kT149, sizeof kT149 / sizeof kT149[0]},
-    {"inline:467018", kT150, sizeof kT150 / sizeof kT150[0]},
-    {"inline:46701D", kT151, sizeof kT151 / sizeof kT151[0]},
-    {"inline:46701E", kT152, sizeof kT152 / sizeof kT152[0]},
-    {"inline:46701F", kT153, sizeof kT153 / sizeof kT153[0]},
-    {"inline:467020", kT154, sizeof kT154 / sizeof kT154[0]},
-    {"inline:467034", kT155, sizeof kT155 / sizeof kT155[0]},
-    {"inline:47xx04", kT156, sizeof kT156 / sizeof kT156[0]},
-    {"inline:47xx11", kT157, sizeof kT157 / sizeof kT157[0]},
-    {"inline:4Axx00", kT158, sizeof kT158 / sizeof kT158[0]},
+    {"TABLE_13", kT28, sizeof kT28 / sizeof kT28[0]},
+    {"TABLE_14", kT29, sizeof kT29 / sizeof kT29[0]},
+    {"TABLE_15", kT30, sizeof kT30 / sizeof kT30[0]},
+    {"TABLE_17", kT31, sizeof kT31 / sizeof kT31[0]},
+    {"TABLE_18", kT32, sizeof kT32 / sizeof kT32[0]},
+    {"TABLE_19", kT33, sizeof kT33 / sizeof kT33[0]},
+    {"TABLE_2", kT34, sizeof kT34 / sizeof kT34[0]},
+    {"TABLE_20", kT35, sizeof kT35 / sizeof kT35[0]},
+    {"TABLE_21", kT36, sizeof kT36 / sizeof kT36[0]},
+    {"TABLE_22", kT37, sizeof kT37 / sizeof kT37[0]},
+    {"TABLE_23", kT38, sizeof kT38 / sizeof kT38[0]},
+    {"TABLE_24", kT39, sizeof kT39 / sizeof kT39[0]},
+    {"TABLE_25", kT40, sizeof kT40 / sizeof kT40[0]},
+    {"TABLE_26", kT41, sizeof kT41 / sizeof kT41[0]},
+    {"TABLE_27", kT42, sizeof kT42 / sizeof kT42[0]},
+    {"TABLE_3", kT43, sizeof kT43 / sizeof kT43[0]},
+    {"TABLE_4", kT44, sizeof kT44 / sizeof kT44[0]},
+    {"TABLE_5", kT45, sizeof kT45 / sizeof kT45[0]},
+    {"TABLE_6", kT46, sizeof kT46 / sizeof kT46[0]},
+    {"TABLE_7", kT47, sizeof kT47 / sizeof kT47[0]},
+    {"TABLE_8", kT48, sizeof kT48 / sizeof kT48[0]},
+    {"TABLE_9", kT49, sizeof kT49 / sizeof kT49[0]},
+    {"WaveList", kT50, sizeof kT50 / sizeof kT50[0]},
+    {"fx:1|1/2|1/4|1/8|1/16|1/32", kT51, sizeof kT51 / sizeof kT51[0]},
+    {"fx:1|1/2|1/4|1/8|1/16|1/32|1/64|1/128", kT52, sizeof kT52 / sizeof kT52[0]},
+    {"fx:1|1/2|1/4|1/8|1/16|1/32|1/64|1/128|1/256", kT53, sizeof kT53 / sizeof kT53[0]},
+    {"fx:1|2", kT54, sizeof kT54 / sizeof kT54[0]},
+    {"fx:1|2|3", kT55, sizeof kT55 / sizeof kT55[0]},
+    {"fx:4|6|8|10", kT56, sizeof kT56 / sizeof kT56[0]},
+    {"fx:4|6|8|10|12|16", kT57, sizeof kT57 / sizeof kT57[0]},
+    {"fx:A|B|C|D|E", kT58, sizeof kT58 / sizeof kT58[0]},
+    {"fx:A|B|C|D|E|F|G|H|I|J", kT59, sizeof kT59 / sizeof kT59[0]},
+    {"fx:Flat|Stack|Combo|Twin|Radio|Megaphone", kT60, sizeof kT60 / sizeof kT60[0]},
+    {"fx:High|Mid|Low|Bass", kT61, sizeof kT61 / sizeof kT61[0]},
+    {"fx:LPF (12dB)|LPF (18dB)|LPF (24dB)|HPF|BPF|BEF", kT62, sizeof kT62 / sizeof kT62[0]},
+    {"fx:L|R|L&R", kT63, sizeof kT63 / sizeof kT63[0]},
+    {"fx:Normal|Low|Mid|High|Low/High|Low/Mid|Mid/High|FullBit|Wild|Attacky|Low End|Hard|Basic", kT64, sizeof kT64 / sizeof kT64[0]},
+    {"fx:S-Hall|L-Hall|Random|Reverse|Plate|Spring", kT65, sizeof kT65 / sizeof kT65[0]},
+    {"fx:Sin|Tri", kT66, sizeof kT66 / sizeof kT66[0]},
+    {"fx:Transistor|Vintage Tube|Distortion1|Distortion2|Fuzz", kT67, sizeof kT67 / sizeof kT67[0]},
+    {"fx:Trianle|Sine|Random", kT68, sizeof kT68 / sizeof kT68[0]},
+    {"fx:Type-A|Type-B", kT69, sizeof kT69 / sizeof kT69[0]},
+    {"fx:a|i|u|e|o", kT70, sizeof kT70 / sizeof kT70[0]},
+    {"fx:mono|stereo", kT71, sizeof kT71 / sizeof kT71[0]},
+    {"fx:normal|inverse", kT72, sizeof kT72 / sizeof kT72[0]},
+    {"fx:normal|scratch", kT73, sizeof kT73 / sizeof kT73[0]},
+    {"fx:off|KeyOnReset|SEQ Start Reset", kT74, sizeof kT74 / sizeof kT74[0]},
+    {"fx:off|Stack|Combo|Tube", kT75, sizeof kT75 / sizeof kT75[0]},
+    {"fx:off|stack|combo|tube|crunch|hi gain|british", kT76, sizeof kT76 / sizeof kT76[0]},
+    {"fx:off|wet|wet+dry", kT77, sizeof kT77 / sizeof kT77[0]},
+    {"fx:slow|fast", kT78, sizeof kT78 / sizeof kT78[0]},
+    {"fx:slow|normal|fast", kT79, sizeof kT79 / sizeof kT79[0]},
+    {"fx:sound4|sound3|sound2|sound1|normal|rythm1|rythm2|rythm3|rythm4", kT80, sizeof kT80 / sizeof kT80[0]},
+    {"fx:thru|Power Bass|Radio|Telephone|Clean|Low", kT81, sizeof kT81 / sizeof kT81[0]},
+    {"fx:tri|sine", kT82, sizeof kT82 / sizeof kT82[0]},
+    {"fx:tri|sine|saw up|saw down", kT83, sizeof kT83 / sizeof kT83[0]},
+    {"fx:typeA|typeB|typeC", kT84, sizeof kT84 / sizeof kT84[0]},
+    {"fx:typeA|typeB|typeC|typeD", kT85, sizeof kT85 / sizeof kT85[0]},
+    {"fx:up|down", kT86, sizeof kT86 / sizeof kT86[0]},
+    {"inline:000012", kT87, sizeof kT87 / sizeof kT87[0]},
+    {"inline:000025", kT88, sizeof kT88 / sizeof kT88[0]},
+    {"inline:300012", kT89, sizeof kT89 / sizeof kT89[0]},
+    {"inline:300017", kT90, sizeof kT90 / sizeof kT90[0]},
+    {"inline:300018", kT91, sizeof kT91 / sizeof kT91[0]},
+    {"inline:30001D", kT92, sizeof kT92 / sizeof kT92[0]},
+    {"inline:30001E", kT93, sizeof kT93 / sizeof kT93[0]},
+    {"inline:30001F", kT94, sizeof kT94 / sizeof kT94[0]},
+    {"inline:300020", kT95, sizeof kT95 / sizeof kT95[0]},
+    {"inline:300034", kT96, sizeof kT96 / sizeof kT96[0]},
+    {"inline:301003", kT97, sizeof kT97 / sizeof kT97[0]},
+    {"inline:301013", kT98, sizeof kT98 / sizeof kT98[0]},
+    {"inline:31xx04", kT99, sizeof kT99 / sizeof kT99[0]},
+    {"inline:31xx1C", kT100, sizeof kT100 / sizeof kT100[0]},
+    {"inline:32xx00", kT101, sizeof kT101 / sizeof kT101[0]},
+    {"inline:330012", kT102, sizeof kT102 / sizeof kT102[0]},
+    {"inline:34xx00", kT103, sizeof kT103 / sizeof kT103[0]},
+    {"inline:360012", kT104, sizeof kT104 / sizeof kT104[0]},
+    {"inline:360017", kT105, sizeof kT105 / sizeof kT105[0]},
+    {"inline:360018", kT106, sizeof kT106 / sizeof kT106[0]},
+    {"inline:36001D", kT107, sizeof kT107 / sizeof kT107[0]},
+    {"inline:36001E", kT108, sizeof kT108 / sizeof kT108[0]},
+    {"inline:36001F", kT109, sizeof kT109 / sizeof kT109[0]},
+    {"inline:360020", kT110, sizeof kT110 / sizeof kT110[0]},
+    {"inline:360034", kT111, sizeof kT111 / sizeof kT111[0]},
+    {"inline:361003", kT112, sizeof kT112 / sizeof kT112[0]},
+    {"inline:361013", kT113, sizeof kT113 / sizeof kT113[0]},
+    {"inline:37xx04", kT114, sizeof kT114 / sizeof kT114[0]},
+    {"inline:37xx1C", kT115, sizeof kT115 / sizeof kT115[0]},
+    {"inline:38xx00", kT116, sizeof kT116 / sizeof kT116[0]},
+    {"inline:400002", kT117, sizeof kT117 / sizeof kT117[0]},
+    {"inline:400003", kT118, sizeof kT118 / sizeof kT118[0]},
+    {"inline:400004", kT119, sizeof kT119 / sizeof kT119[0]},
+    {"inline:400007", kT120, sizeof kT120 / sizeof kT120[0]},
+    {"inline:40000A", kT121, sizeof kT121 / sizeof kT121[0]},
+    {"inline:40000F", kT122, sizeof kT122 / sizeof kT122[0]},
+    {"inline:400600", kT123, sizeof kT123 / sizeof kT123[0]},
+    {"inline:400601", kT124, sizeof kT124 / sizeof kT124[0]},
+    {"inline:400609", kT125, sizeof kT125 / sizeof kT125[0]},
+    {"inline:40060A", kT126, sizeof kT126 / sizeof kT126[0]},
+    {"inline:40060D", kT127, sizeof kT127 / sizeof kT127[0]},
+    {"inline:400610", kT128, sizeof kT128 / sizeof kT128[0]},
+    {"inline:400613", kT129, sizeof kT129 / sizeof kT129[0]},
+    {"inline:400614", kT130, sizeof kT130 / sizeof kT130[0]},
+    {"inline:407017", kT131, sizeof kT131 / sizeof kT131[0]},
+    {"inline:407018", kT132, sizeof kT132 / sizeof kT132[0]},
+    {"inline:40701D", kT133, sizeof kT133 / sizeof kT133[0]},
+    {"inline:40701E", kT134, sizeof kT134 / sizeof kT134[0]},
+    {"inline:40701F", kT135, sizeof kT135 / sizeof kT135[0]},
+    {"inline:407020", kT136, sizeof kT136 / sizeof kT136[0]},
+    {"inline:407034", kT137, sizeof kT137 / sizeof kT137[0]},
+    {"inline:41xx16", kT138, sizeof kT138 / sizeof kT138[0]},
+    {"inline:41xx22", kT139, sizeof kT139 / sizeof kT139[0]},
+    {"inline:41xx2D", kT140, sizeof kT140 / sizeof kT140[0]},
+    {"inline:42xx15", kT141, sizeof kT141 / sizeof kT141[0]},
+    {"inline:42xx18", kT142, sizeof kT142 / sizeof kT142[0]},
+    {"inline:43xx1E", kT143, sizeof kT143 / sizeof kT143[0]},
+    {"inline:43xx21", kT144, sizeof kT144 / sizeof kT144[0]},
+    {"inline:44xx00", kT145, sizeof kT145 / sizeof kT145[0]},
+    {"inline:44xx40", kT146, sizeof kT146 / sizeof kT146[0]},
+    {"inline:44xx50", kT147, sizeof kT147 / sizeof kT147[0]},
+    {"inline:467017", kT148, sizeof kT148 / sizeof kT148[0]},
+    {"inline:467018", kT149, sizeof kT149 / sizeof kT149[0]},
+    {"inline:46701D", kT150, sizeof kT150 / sizeof kT150[0]},
+    {"inline:46701E", kT151, sizeof kT151 / sizeof kT151[0]},
+    {"inline:46701F", kT152, sizeof kT152 / sizeof kT152[0]},
+    {"inline:467020", kT153, sizeof kT153 / sizeof kT153[0]},
+    {"inline:467034", kT154, sizeof kT154 / sizeof kT154[0]},
+    {"inline:47xx04", kT155, sizeof kT155 / sizeof kT155[0]},
+    {"inline:47xx11", kT156, sizeof kT156 / sizeof kT156[0]},
+    {"inline:4Axx00", kT157, sizeof kT157 / sizeof kT157[0]},
 };
 
 static const Param kParams[] = {
@@ -13687,7 +13668,7 @@ static const EffectParam kFxParams[] = {
     {11, "Sensitivity", 2, 0, 127, "", "", false, 0, 1, 1},
     {12, "Cutoff", 2, 0, 127, "", "", false, 0, 1, 1},
     {13, "Resonance", 2, 10, 120, "", "", false, 0, 1, 10},
-    {14, "Release", 2, 0, 15, "TABLE_12@0", "", false, 0, 1, 1},
+    {14, "Release", 2, 52, 67, "TABLE_12", "", false, 0, 1, 1},
     {1, "Delay Time", 2, 1, 16383, "", "ms", false, 0, 1, 10},
     {2, "Delay Feedback Level", 2, 1, 127, "", "", false, -64, 1, 1},
     {3, "Delay Mix", 2, 0, 127, "", "", false, 0, 1, 1},
@@ -13699,7 +13680,7 @@ static const EffectParam kFxParams[] = {
     {11, "Sensitivity", 2, 0, 127, "", "", false, 0, 1, 1},
     {12, "Cutoff", 2, 0, 127, "", "", false, 0, 1, 1},
     {13, "Resonance", 2, 10, 120, "", "", false, 0, 1, 10},
-    {14, "Release", 2, 0, 15, "TABLE_12@0", "", false, 0, 1, 1},
+    {14, "Release", 2, 52, 67, "TABLE_12", "", false, 0, 1, 1},
     {1, "Sampling Freq", 2, 0, 127, "TABLE_13", "Hz", false, 0, 1, 1},
     {2, "Word Length", 2, 1, 127, "", "", false, 0, 1, 1},
     {3, "Output Gain", 2, 0, 42, "", "dB", false, -6, 1, 1},
