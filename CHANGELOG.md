@@ -4,6 +4,11 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 ## Unreleased
 
+- MIDI: **a Store or a bank transmit sends the patch as it is.** Before, the effects were "conformed" first to what the app thinks the instrument keeps, and a wrong table changed data (the Master Effect's Dry/Wet). Now the conformed version only helps to read the check: a byte that differs is accepted if it is what the instrument is expected to keep, and the copy of the instrument's memory takes the data as read back. A wrong expectation can at most show a difference, never change a sound. (From an external code review.)
+- MIDI: a reply to a read must be for the position asked: a dump of another position (a late reply, a dump sent from the instrument) is skipped instead of being taken for the one asked.
+- MIDI: when the end of a write (Bulk 11 00 00) does not reach the instrument, a Store or a transmit no longer says "written and verified", and the copy of the instrument's memory is not updated.
+- MIDI: data with values above 127 (a damaged file) is refused instead of being sent: in a SysEx message such a byte would be a status byte.
+- MIDI Player: SysEx split over several events (F0 then F7 continuations) is joined into one message; F7 "escape" packets are sent only when they carry a complete message, never as loose data bytes, and stay escape packets when the song is saved.
 - Catalogue, add to a library: the target library is in the window's title and in an outlined box. With many sounds the window opens at once with "Reading the sounds…", and sounds that come from the same file are read once (256 voices of one file: a moment instead of tens of seconds).
 - Catalogue: **Find a library…** above the list of libraries filters them by name. The New collection window no longer lets its box run out of the frame.
 - Librarian: a transfer shows a bar at the bottom of every page, with the percentage and the time left (estimated from the time each kind of position takes, at the speed seen so far: a drum kit takes ten times a voice), and what you can do meanwhile. Live changes made during a transfer (editors, mixer, settings, sounds sent to the edit buffer) wait and are sent when it ends, in order; Play in the MIDI Player waits too, instead of stopping the transfer.

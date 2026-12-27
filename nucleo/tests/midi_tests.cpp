@@ -67,6 +67,18 @@ void test_messages() {
     CHECK(parse_identity_reply(reply) && !parse_identity_reply(reply)->is_s90es());
     CHECK(make_dump_request(1, {0x0E, 0x0F, 0x00}) == (Bytes{0xF0, 0x43, 0x21, 0x7F, 0x01, 0x0E, 0x0F, 0x00, 0xF7}));
     CHECK(edit_buffer_bank(PatchKind::DrumKit) == 0x2F && edit_buffer_bank(PatchKind::Master) == 0x7F);
+    // Bulk Dump con un byte oltre 127: rifiutato anche con il checksum giusto; e non si costruisce
+    {
+        Bytes ok = make_bulk_dump(0, {0x40, 0x00, 0x00}, Bytes{1, 2, 3});
+        CHECK(parse_bulk_dump(ok).has_value());
+        Bytes bad = ok;
+        bad[10] = 0x81;
+        bad[bad.size() - 2] = checksum(ByteView(bad).subspan(5, bad.size() - 7));
+        CHECK(!parse_bulk_dump(bad));
+        bool threw = false;
+        try { make_bulk_dump(0, {0x40, 0x00, 0x00}, Bytes{0x80}); } catch (const FormatError&) { threw = true; }
+        CHECK(threw);
+    }
     auto l = locate({0x41, 0x02, 0x05});  // Element 3, Oscillator, byte 5
     CHECK(l && l->first == PatchKind::NormalVoice && l->second == 312 + 2 * 161 + 5);
     CHECK(!locate({0x05, 0x00, 0x00}));
@@ -369,6 +381,60 @@ void test_send_and_store() {
     r.svc.begin_write();
     r.svc.end_write([&](auto& c) { empty = c; }, r.now);
     CHECK(empty.empty());
+
+    // Si scrive la patch com'è (review del 27/12/2026). Lo strumento porta gli effetti nei limiti: la
+    // verifica lo accetta e la rilettura dice com'è davvero; se non li tocca, niente è stato cambiato da noi.
+    {
+        auto fx = s90es::params::default_patch(PatchKind::NormalVoice, "FxCheck");
+        s90es::params::set(fx, *s90es::params::find("400300"), 0, 1600);  // Insertion A: Wah+Distortion+Delay
+        s90es::params::set(fx, *s90es::params::find("40031C"), 0, 15);    // Release fuori dai limiti (52-67)
+        Patch expected = fx;
+        CHECK(s90es::params::conform_effects(expected) > 0);  // ha effetti da portare nei limiti
+        r.sim.conform_on_store = true;
+        Message e1 = msg("x");
+        std::optional<Patch> back;
+        CHECK(r.svc.store(fx, 0x08, 7, false, [&](auto& e) { e1 = e; back = r.svc.last_readback(); }, r.now).empty());
+        r.run(1000);
+        CHECK(e1.empty() && back && back->data() == expected.data());
+        r.sim.conform_on_store = false;
+        Message e2 = msg("x");
+        CHECK(r.svc.store(fx, 0x08, 8, false, [&](auto& e) { e2 = e; back = r.svc.last_readback(); }, r.now).empty());
+        r.run(1000);
+        CHECK(e2.empty() && r.sim.memory(0x08, 8)->data() == fx.data() && back->data() == fx.data());
+    }
+    // Una risposta in ritardo di un'altra posizione non si prende per quella chiesta
+    {
+        r.sim.set_memory(0x08, 20, sample_voice("Asked"));
+        r.sim.set_memory(0x08, 21, sample_voice("Other"));
+        r.sim.late_dump = true;
+        std::optional<Patch> got;
+        CHECK(r.svc.request_patch(PatchKind::NormalVoice, 0x08, 20, [&](auto p, auto&) { got = p; }, r.now).empty());
+        r.run(2000);
+        CHECK(got && got->name() == "Asked");
+    }
+    // Byte oltre 127: non partono
+    {
+        auto broken = sample_voice("Broken");
+        broken.data()[40] = 0x80;
+        CHECK(r.svc.store(broken, 0x08, 9, false, nullptr, r.now).key == "sysex.not_7bit");
+        CHECK(r.svc.send_edit_buffer(broken, nullptr, r.now).key == "sysex.not_7bit");
+        CHECK(r.svc.parameter_change({0x41, 0x00, 0x00}, Bytes{0x80}).key == "sysex.not_7bit");
+    }
+    // Cornice che non si chiude (porte sparite dopo la scrittura): la chiusura dà errore, niente falso successo
+    {
+        Message w = msg("x"), c = msg("x");
+        r.svc.begin_write();
+        CHECK(r.svc.store(v, 0x08, 10, false, [&](auto& e) {
+            w = e;
+            r.sim.unplugged = true;
+            r.svc.end_write([&](auto& ce) { c = ce; }, r.now);
+        }, r.now).empty());
+        r.run(4000);
+        CHECK(w.empty() && !c.empty() && c.key != "x");
+        r.sim.unplugged = false;
+        r.svc.configure(r.set, r.now);
+        r.run(200);
+    }
 
     // Parameter Change: Element 1, Oscillator, Element Switch (41 00 00)
     CHECK(r.svc.parameter_change({0x41, 0x00, 0x00}, Bytes{0x00}).empty());

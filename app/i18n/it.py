@@ -2305,4 +2305,6 @@ IT = {
     'Find a library': 'Cerca una libreria',
     "Meanwhile you can browse the catalogue, organise libraries and edit: changes for the instrument are sent when the transfer ends. Songs can play after it.": "Intanto puoi sfogliare il catalogo, riordinare le librerie e modificare: le modifiche per lo strumento partono alla fine del trasferimento. I brani si suonano dopo.",
     "A transfer with the instrument is running: the song can play when it ends.": "È in corso un trasferimento con lo strumento: il brano si potrà suonare alla fine.",
+    "Data with values above 127: they cannot go in a SysEx message (damaged file?)": "Dati con valori oltre 127: non possono stare in un messaggio SysEx (file rovinato?)",
+    "written: %1, but the end of the writing did not reach the instrument (%2): they may not stay after switching off": "scritte: %1, ma la fine della scrittura non è arrivata allo strumento (%2): potrebbero non restare allo spegnimento",
 }

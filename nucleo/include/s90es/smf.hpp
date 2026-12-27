@@ -22,11 +22,14 @@ struct Event {
     Bytes data;           // messaggio MIDI completo (SysEx con F0 iniziale); vuoto per i meta
     int meta = -1;        // tipo del meta evento, -1 se è un messaggio MIDI
     Bytes meta_data;
+    // Pacchetto SysEx «escape» del file (evento F7 che non continua un SysEx): byte da inviare così come sono,
+    // senza F7 davanti. Il tipo è segnato qui, non dedotto dal primo byte (review del 27/12/2026)
+    bool escape = false;
     bool is_note_on() const { return data.size() == 3 && (data[0] & 0xF0) == 0x90 && data[2] > 0; }
     bool is_note_off() const {
         return data.size() == 3 && ((data[0] & 0xF0) == 0x80 || ((data[0] & 0xF0) == 0x90 && data[2] == 0));
     }
-    int channel() const { return data.empty() || data[0] >= 0xF0 ? -1 : data[0] & 0x0F; }
+    int channel() const { return escape || data.empty() || data[0] < 0x80 || data[0] >= 0xF0 ? -1 : data[0] & 0x0F; }
 };
 
 struct TrackInfo {

@@ -1221,9 +1221,12 @@ void LibrarianController::finishTransfer() {
     if (!received.empty() && !mirrorOnly_) lib().set_many(received, "receive");
     // Ciò che si è letto o scritto è ora certo: va nella copia dello strumento, e i nomi delle posizioni
     // (USER1/2, DR USER) al pannello e alla griglia del dial (bug 8)
+    // Le scritture vanno com'è le ha rilette lo strumento; se la cornice non si è chiusa non sono certe
+    const bool closed = transfer_->close_error().empty();
     for (const auto& r : transfer_->results()) {
         if (!r.error.empty()) continue;
-        const auto patch = r.read ? std::optional<s90es::Patch>(*r.read) : lib().slot(r.where).patch;
+        if (!r.read && !closed) continue;
+        const auto patch = r.read ? std::optional<s90es::Patch>(*r.read) : r.stored ? r.stored : lib().slot(r.where).patch;
         if (patch) noteInstrument(r.where, *patch);
     }
     if (mirrorOnly_ && !transfer_->cancelled() && transfer_->errors() == 0) {
@@ -1258,10 +1261,13 @@ void LibrarianController::finishTransfer() {
     mirrorOnly_ = false;
     QString t = transfer_->cancelled() ? tr("%1 stopped").arg(transferWhat_) : tr("%1 finished").arg(transferWhat_);
     if (reads) t += QStringLiteral(" · ") + tr("received: %1").arg(reads);
-    if (writes) t += QStringLiteral(" · ") + tr("written and verified: %1").arg(writes);
+    if (writes && closed) t += QStringLiteral(" · ") + tr("written and verified: %1").arg(writes);
+    if (writes && !closed)
+        t += QStringLiteral(" · ") + tr("written: %1, but the end of the writing did not reach the instrument (%2): they may not stay after switching off")
+                                         .arg(writes).arg(coreText(transfer_->close_error()));
     if (transfer_->errors()) t += QStringLiteral(" · ") + tr("errors: %1 (%2)").arg(transfer_->errors()).arg(firstError);
     if (!verifyNote.isEmpty() && !transfer_->cancelled()) t += QStringLiteral(" · ") + verifyNote;
-    const bool succeeded = transfer_->errors() == 0 && !transfer_->cancelled();
+    const bool succeeded = transfer_->errors() == 0 && !transfer_->cancelled() && closed;
     AppLog::end(transferTrace_, QStringLiteral("librarian"), QStringLiteral("bank_transfer"), succeeded,
                 succeeded ? QString() : (transfer_->cancelled() ? QStringLiteral("cancelled") : QStringLiteral("midi.transfer_failed")),
                 {{QStringLiteral("read_count"), reads}, {QStringLiteral("written_count"), writes},

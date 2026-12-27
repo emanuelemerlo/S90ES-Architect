@@ -133,6 +133,40 @@ void test_parse() {
         CHECK(n == 0);
     }
     CHECK(std::string(gm_name(0)) == "Acoustic Grand Piano" && std::string(gm_name(127)) == "Gunshot");
+    // SysEx spezzato (F0 + continuazioni F7), pacchetti escape e un SysEx senza fine (review del 27/12/2026)
+    {
+        Bytes hdr{0, 0, 0, 1, 0, 96};
+        Bytes t;
+        var(t, 0); t.insert(t.end(), {0xF0, 3, 0x7E, 0x7F, 0x09});      // prima parte (GM On)
+        var(t, 10); t.insert(t.end(), {0xF7, 2, 0x01, 0xF7});           // continuazione finale
+        var(t, 0); t.insert(t.end(), {0xF7, 3, 0x43, 0x10, 0x4C});      // escape senza stato: non si invia
+        var(t, 0); t.insert(t.end(), {0xF7, 0});                         // escape vuoto
+        var(t, 0); t.insert(t.end(), {0xF7, 1, 0xFA});                   // escape con un messaggio di sistema (Start)
+        var(t, 0); t.insert(t.end(), {0xF0, 2, 0x43, 0x10});            // SysEx che non finisce mai
+        var(t, 0); t.insert(t.end(), {0xFF, 0x2F, 0});
+        Bytes f = chunk("MThd", hdr);
+        const auto c = chunk("MTrk", t);
+        f.insert(f.end(), c.begin(), c.end());
+        const auto song = Song::parse(ByteView(f.data(), f.size()));
+        int whole = 0, escapes = 0;
+        for (const auto& e : song.events) {
+            if (!e.escape && !e.data.empty() && e.data[0] == 0xF0) whole += e.data == Bytes{0xF0, 0x7E, 0x7F, 0x09, 0x01, 0xF7};
+            escapes += e.escape;
+        }
+        CHECK(whole == 1 && escapes == 3);
+        CHECK(song.count(SysexClass::Universal) == 1);
+        Player pl(song);
+        std::vector<Bytes> sent;
+        for (auto& o : pl.advance(10000)) sent.push_back(o.data);
+        CHECK(sent.size() == 2);  // il GM On riunito e lo Start; niente dati senza stato
+        CHECK(sent.size() == 2 && sent[0] == (Bytes{0xF0, 0x7E, 0x7F, 0x09, 0x01, 0xF7}) && sent[1] == Bytes{0xFA});
+        // Riscritto in formato 0, i pacchetti escape restano tali
+        const auto w = write_format0(song, false);
+        const auto again = Song::parse(ByteView(w.data(), w.size()));
+        int esc2 = 0;
+        for (const auto& e : again.events) esc2 += e.escape;
+        CHECK(esc2 == 2);  // quello vuoto non si scrive
+    }
     bool threw = false;
     try {
         Bytes bad = {'R', 'I', 'F', 'F', 0, 0, 0, 6, 0, 0, 0, 1, 0, 96};

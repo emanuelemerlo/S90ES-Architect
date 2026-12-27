@@ -174,6 +174,7 @@ public:
         SlotRef where;
         std::optional<Patch> read;
         Message error;
+        std::optional<Patch> stored;  // scrittura: com'è stata riletta dallo strumento
     };
     Transfer(midi::Service& s, std::vector<Item> items, bool force = false);
     // Va chiamato a ogni poll del servizio. Restituisce true quando ha finito.
@@ -184,8 +185,11 @@ public:
     int total() const { return int(items_.size()); }
     int errors() const;
     const std::vector<Result>& results() const { return results_; }
+    // Chiusura della cornice di scrittura (11 00 00) non riuscita: le scritture non sono certe
+    const Message& close_error() const { return close_error_; }
 
 private:
+    Message close_error_;
     midi::Service& svc_;
     std::vector<Item> items_;
     std::vector<Result> results_;

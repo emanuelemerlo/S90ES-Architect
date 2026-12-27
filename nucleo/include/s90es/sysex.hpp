@@ -25,6 +25,8 @@ struct Address {
 
 // Checksum Yamaha: somma dei byte, complemento a due, 7 bit.
 std::uint8_t checksum(ByteView bytes);
+// Tutti i byte a 7 bit (0-127): dentro un SysEx un byte da 128 in su sarebbe un byte di stato
+bool seven_bit(ByteView bytes);
 
 // Costruisce un Bulk Dump completo.
 Bytes make_bulk_dump(std::uint8_t device, Address addr, ByteView data);

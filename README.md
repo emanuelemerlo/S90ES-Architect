@@ -21,7 +21,7 @@ Packages for Windows, macOS and Linux are on the [Releases](https://github.com/e
 
 ## Building from source
 
-Requirements: CMake ≥ 3.25, a C++20 compiler (MSVC 2022, GCC 12, Clang 15 or newer), Qt 6.4 or newer, 6.8 LTS recommended (Core, Gui, Qml, Quick, QuickControls2, Svg, LinguistTools) and, on Linux, the ALSA development package (`libasound2-dev`). libremidi is downloaded by CMake on the first configure.
+Requirements: CMake ≥ 3.21, a C++20 compiler (MSVC 2022, GCC 12, Clang 15 or newer), Qt 6.4 or newer, 6.8 LTS recommended (Core, Gui, Qml, Quick, QuickControls2, Svg, LinguistTools) and, on Linux, the ALSA development package (`libasound2-dev`). libremidi is downloaded by CMake on the first configure.
 
 ```sh
 # QTDIR = the Qt installation, e.g. ~/Qt/6.8.3/gcc_64 or C:\Qt\6.8.3\msvc2022_64

@@ -679,9 +679,8 @@ QString MidiController::sendEditBuffer(const s90es::Patch& p, const QString& wha
 
 QString MidiController::storePatch(const s90es::Patch& original, std::uint8_t bank, std::uint8_t number, bool force,
                                    const QString& what) {
-    // Quello che lo strumento terrà davvero (effetti normalizzati): così la copia della memoria resta uguale
-    s90es::Patch p = original;
-    s90es::params::conform_effects(p);
+    // Si scrive la patch com'è; nella copia della memoria va com'è stata riletta (review del 27/12/2026)
+    const s90es::Patch& p = original;
     const auto trace = AppLog::begin(QStringLiteral("midi"), QStringLiteral("store_patch"),
                                      {{QStringLiteral("patch_kind"), int(p.kind())},
                                       {QStringLiteral("bank_code"), int(bank)},
@@ -691,13 +690,15 @@ QString MidiController::storePatch(const s90es::Patch& original, std::uint8_t ba
     // (prova F5 del 23/12/2026; senza, restava solo nella RAM)
     service_.begin_write();
     auto e = service_.store(p, bank, number, force, [this, what, trace, p, bank, number](const s90es::Message& err) {
-        service_.end_write([this, what, trace, p, bank, number, err](const s90es::Message& closeErr) {
+        const s90es::Patch stored = service_.last_readback().value_or(p);
+        service_.end_write([this, what, trace, p, stored, bank, number, err](const s90es::Message& closeErr) {
             const auto& fail = err.empty() ? closeErr : err;
             AppLog::end(trace, QStringLiteral("midi"), QStringLiteral("store_patch"), fail.empty(),
                         QString::fromStdString(fail.key));
             if (fail.empty()) setLast(tr("Written and verified: %1").arg(what));
-            if (err.empty()) reselectAfterStore(p.kind(), bank, number);
-            if (err.empty()) timed("memoryKnown", [&] { emit memoryKnown(bank, number, p); });
+            // Con la cornice non chiusa la scrittura non è certa: niente copia della memoria né riselezione
+            if (fail.empty()) reselectAfterStore(p.kind(), bank, number);
+            if (fail.empty()) timed("memoryKnown", [&] { emit memoryKnown(bank, number, stored); });
             emit transferFinished(what, coreText(fail));
         }, clock_.elapsed());
     }, clock_.elapsed());
