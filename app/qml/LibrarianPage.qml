@@ -1114,19 +1114,5 @@ Item {
         }
     }
 
-    // Avanzamento dei trasferimenti
-    Rectangle {
-        visible: librarian.busy
-        anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 16
-        width: 520; height: 64; radius: 10; color: Theme.surface; border.color: Theme.borderStrong
-        ColumnLayout {
-            anchors.fill: parent; anchors.margins: 10
-            RowLayout {
-                Layout.fillWidth: true
-                Text { Layout.fillWidth: true; text: librarian.progressText; color: Theme.text; elide: Text.ElideRight }
-                Btn { text: qsTr("Stop"); onClicked: librarian.cancelTransfer() }
-            }
-            ProgressBar { Layout.fillWidth: true; value: librarian.progress }
-        }
-    }
+    // L'avanzamento dei trasferimenti è in fondo alla finestra (Main.qml), su tutte le pagine
 }

@@ -30,19 +30,33 @@ Popup {
     readonly property bool single: rows.length === 1
     readonly property var bank: banks[bankIndex] || ({ code: 0x08, name: "USER1", size: 128 })
 
+    // Con molti suoni la prima lettura dall'archivio può durare (un file per suono): la finestra si apre
+    // subito con «Lettura dei suoni…», e il calcolo parte dopo che è comparsa (27/12/2026)
+    property bool reading: false
+    readonly property string targetName: docIndex >= 0 && librarian.documents[docIndex] ? librarian.documents[docIndex].name : ""
     function openFor(r) {
         rows = r
         kind = r.length ? librarian.catalogKind(r[0]) : "voice"
         banks = librarian.targetBanks(kind)
         doc = librarian.activeDocument
         startCode = -1; startIndex = 0; replace = false
+        preview = ({}); slots = []
+        reading = true
+        open()
+        readLater.start()
+    }
+    Timer {
+        id: readLater
+        interval: 80
+        onTriggered: { dlg.prepare(); dlg.reading = false }
+    }
+    function prepare() {
         update()
         // la griglia mostra il banco della prima destinazione (USER1 se ha posti liberi, altrimenti USER2)
         var p = preview.places || []
         bankIndex = 0
         if (p.length > 0) for (var i = 0; i < banks.length; i++) if (banks[i].code === p[0].code) bankIndex = i
         refreshSlots()
-        open()
     }
     function update() {
         var freeOnly = single ? (startCode < 0 || isFree(startCode, startIndex)) : !replace
@@ -106,15 +120,18 @@ Popup {
         anchors.fill: parent; spacing: 10
         Text {
             Layout.fillWidth: true; wrapMode: Text.WordWrap
-            text: qsTr("Add %n sound(s) to a library", "", dlg.rows.length); color: Theme.text; font.pixelSize: 17; font.bold: true
+            text: dlg.targetName !== "" ? qsTr("Add %n sound(s) to “%1”", "", dlg.rows.length).arg(dlg.targetName)
+                                        : qsTr("Add %n sound(s) to a new library", "", dlg.rows.length)
+            color: Theme.text; font.pixelSize: 17; font.bold: true
         }
         RowLayout {
             Layout.fillWidth: true; spacing: 8
-            Text { text: qsTr("Library"); color: Theme.textSoft }
+            Text { text: qsTr("Into the library"); color: Theme.text; font.bold: true }
             ComboBox {
                 id: docBox
-                Layout.preferredWidth: 320
-                implicitHeight: appSettings.touchMode ? 40 : 32
+                Layout.preferredWidth: 380
+                implicitHeight: appSettings.touchMode ? 44 : 36
+                font.bold: true
                 // la libreria attiva nel Librarian è segnata; * = modifiche da salvare
                 model: librarian.documents.map(function(d, i) {
                     return d.name + (d.modified ? " *" : "") + (i === librarian.activeDocument ? "  — " + qsTr("active") : "")
@@ -122,7 +139,8 @@ Popup {
                 currentIndex: dlg.doc
                 onActivated: function(i) { dlg.doc = i; dlg.startCode = -1; dlg.update(); dlg.refreshSlots() }
                 contentItem: Text { leftPadding: 10; text: docBox.displayText; color: Theme.text; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
-                background: Rectangle { radius: 6; color: Theme.surface2; border.color: docBox.activeFocus ? Theme.accent : Theme.borderStrong }
+                // la destinazione si vede: bordo del colore d'accento, sempre
+                background: Rectangle { radius: 6; color: Theme.surface2; border.color: Theme.accent; border.width: docBox.activeFocus ? 3 : 2 }
             }
             Item { Layout.fillWidth: true }
             // Banco mostrato nella griglia
@@ -244,6 +262,18 @@ Popup {
                 text: qsTr("Add"); primary: true; enabled: dlg.preview.fits > 0
                 onClicked: dlg.preview.overwrite > 0 ? confirm.open() : dlg.add()
             }
+        }
+    }
+
+    // Lettura dei suoni in corso: copre la finestra finché il calcolo non è pronto
+    Rectangle {
+        anchors.fill: parent; visible: dlg.reading; color: Theme.surface; radius: 8; z: 10
+        MouseArea { anchors.fill: parent }   // niente clic sotto
+        Column {
+            anchors.centerIn: parent; spacing: 12
+            BusyIndicator { anchors.horizontalCenter: parent.horizontalCenter; running: dlg.reading }
+            Text { anchors.horizontalCenter: parent.horizontalCenter; color: Theme.text; font.pixelSize: 15
+                   text: qsTr("Reading %n sound(s) from the catalogue…", "", dlg.rows.length) }
         }
     }
 

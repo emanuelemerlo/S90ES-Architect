@@ -168,7 +168,7 @@ ApplicationWindow {
             readonly property int tabPlayer: 4
             currentIndex: tabPanel
             // Le prove automatiche del catalogo partono dalla sua scheda
-            Component.onCompleted: if (/^(select|store|import|search|filters|versions|coll)\|/.test(appSettings.uiTest)) currentIndex = tabCatalog
+            Component.onCompleted: if (/^(select|store|import|search|filters|versions|coll|collname|pkgsearch)\|/.test(appSettings.uiTest)) currentIndex = tabCatalog
             ColumnLayout {
                 id: panelColumn
                 spacing: 10
@@ -357,6 +357,8 @@ ApplicationWindow {
             }
         }
 
+        // Trasferimento del Librarian in corso (27/12/2026): in fondo a ogni pagina
+        TransferBar { Layout.fillWidth: true }
         RowLayout {
             Layout.fillWidth: true
             // Un clic apre il monitor MIDI (MIDI-09)

@@ -107,12 +107,23 @@ Item {
                 }
                 Btn { Layout.fillWidth: true; text: qsTr("Import a folder…"); primary: true; enabled: !catalog.busy; onClicked: importer.start() }
                 Text { text: qsTr("LIBRARIES"); color: Theme.textDim; font.pixelSize: 12; font.bold: true; font.letterSpacing: 0.8; topPadding: 4 }
+                // Ricerca fra le librerie, per nome (27/12/2026); «Tutti i suoni» resta sempre
+                Field {
+                    id: pkgSearch
+                    Layout.fillWidth: true
+                    placeholderText: qsTr("Find a library…")
+                    Keys.onEscapePressed: text = ""
+                    Accessible.name: qsTr("Find a library")
+                }
                 ListView {
                     id: pkgList
                     Layout.fillWidth: true; Layout.fillHeight: true
                     clip: true; spacing: 2
                     // Solo le versioni attuali; le altre stanno nella cronologia della libreria (ARC-81)
-                    model: [{ id: 0, name: qsTr("All sounds"), sounds: catalog.totalSounds, documents: 0 }].concat(catalog.packages.filter(function(p) { return p.current }))
+                    model: [{ id: 0, name: qsTr("All sounds"), sounds: catalog.totalSounds, documents: 0 }].concat(catalog.packages.filter(function(p) {
+                        var f = pkgSearch.text.trim().toLowerCase()
+                        return p.current && (f === "" || p.name.toLowerCase().indexOf(f) >= 0)
+                    }))
                     delegate: Rectangle {
                         required property var modelData
                         width: pkgList.width; height: modelData.id !== 0 && (modelData.versions > 1 || modelData.variantOf) ? 62 : 44; radius: 6
@@ -772,7 +783,9 @@ Item {
             nameField.text = i >= 0 && catalog.collections[i] ? catalog.collections[i].name : ""
             open(); nameField.forceActiveFocus(); nameField.selectAll()
         }
-        TextField { id: nameField; width: 340; placeholderText: qsTr("Name, for example “Live 2027” or “Pads”"); onAccepted: collName.accept() }
+        // La casella riempie la finestra: con una larghezza sua usciva dal bordo (27/12/2026)
+        width: Math.min(440, page.width - 40)
+        contentItem: Field { id: nameField; placeholderText: qsTr("Name, for example “Live 2027” or “Pads”"); onAccepted: collName.accept() }
         onAccepted: {
             if (index >= 0) { catalog.renameCollection(index, nameField.text); return }
             var c = catalog.newCollection(nameField.text)
@@ -1046,6 +1059,8 @@ Item {
             if (t[0] === "store") { page.pick(Number(t[1] || 0)); storeDialog.openFor(page.current, page.info.name) }
             if (t[0] === "import") { importer.phase = "reading"; importer.open(); catalog.scanFolder("file://" + t[1]); if (t[2] === "dups") importDups.start(); if (t[2] === "run") { if (t[3] === "variant") Qt.callLater(function() { importVariant.start() }); importRun.start() } }
             if (t[0] === "search") { catalog.search = t[1]; page.pick(0) }
+            if (t[0] === "collname") collName.openFor(-1, [])
+            if (t[0] === "pkgsearch") pkgSearch.text = t[1] || ""
             if (t[0] === "coll") {
                 // Raccolta di prova con i primi suoni; "add" apre anche la finestra per la libreria
                 page.choose(0, 0); page.choose(5, Qt.ShiftModifier)

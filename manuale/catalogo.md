@@ -45,7 +45,7 @@ L'impronta ignora i byte che non cambiano il suono: una voce passata dallo strum
 | Strumento | Uso |
 | --- | --- |
 | **Ricerca** | Nome, commento, libreria, categoria. |
-| **Librerie** (a sinistra) | **Tutti i suoni**, oppure una libreria importata, con il numero di suoni e di documenti. |
+| **Librerie** (a sinistra) | **Tutti i suoni**, oppure una libreria importata, con il numero di suoni e di documenti. **Cerca una libreria…** le filtra per nome. |
 | **Categorie** | Quali categorie e sottocategorie vedere. |
 | **Filtri di visualizzazione** (a destra) | Origine (S90 ES o **adattati** da altri modelli), valutazione, **Preferiti**, **Commentati**. **Azzera tutto** li toglie. |
 | Intestazioni delle colonne | Ordinano per nome, categoria, libreria, posizione, copie, origine. |
@@ -91,9 +91,10 @@ Nel pannello dei dettagli del suono scelto:
 
 Scegli più suoni (++ctrl++ + clic, ++shift++ + clic, ++ctrl+a++) e usa **Aggiungi a una libreria…**. La finestra mostra la **griglia del banco** (USER1 o USER2, con quante posizioni libere ha ciascuno):
 
-- le posizioni **libere** sono verdi (anche quelle con *Init Voice*); la libreria attiva nel Librarian è segnata **attiva**;
+- la libreria di destinazione è nel titolo e nella casella **Nella libreria**, bordata di colore; quella attiva nel Librarian è segnata **attiva**;
+- le posizioni **libere** sono verdi (anche quelle con *Init Voice*);
 - i suoni vanno nelle **posizioni libere** dalla prima in avanti: ogni casella di destinazione mostra il numero e il nome del suono;
-- **tocca una casella** per partire da lì; con **Di seguito, sostituendo** i suoni prendono le posizioni una dopo l'altra anche se occupate (in arancione);
+- **tocca una casella** per partire da lì; con **Di seguito, sostituendo** i suoni prendono le posizioni una dopo l'altra anche se occupate (in arancione), e finito il banco continuano nel successivo;
 - con un solo suono basta toccare la posizione voluta;
 - sostituire posizioni occupate chiede **conferma**; Annulla nel Librarian le riporta.
 

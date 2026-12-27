@@ -1068,10 +1068,26 @@ std::optional<Patch> Catalog::sound_patch(const SoundRec& s) const {
     const FileRec* f = file(s.file);
     if (!f || !inside_archive(root_, f->archived)) return std::nullopt;
     try {
-        Bytes data = read_path(root_ / from_utf8(f->archived));
-        FileInfo info = analyze(data, utf8(from_utf8(f->archived).filename()));
-        if (s.index < 0 || std::size_t(s.index) >= info.voices.size()) return std::nullopt;
-        return info.voices[std::size_t(s.index)].voice;
+        const fs::path path = root_ / from_utf8(f->archived);
+        // la chiave comprende dimensione e data: un file rimpiazzato nell'archivio si rilegge
+        std::error_code ec;
+        const auto size = fs::file_size(path, ec);
+        const auto when = fs::last_write_time(path, ec).time_since_epoch().count();
+        const std::string key = utf8(path) + '|' + std::to_string(size) + '|' + std::to_string(when);
+        std::shared_ptr<const FileInfo> info;
+        {
+            std::lock_guard<std::mutex> lock(last_->m);
+            if (last_->info && last_->path == key) info = last_->info;
+        }
+        if (!info) {
+            Bytes data = read_path(path);
+            info = std::make_shared<const FileInfo>(analyze(data, utf8(from_utf8(f->archived).filename())));
+            std::lock_guard<std::mutex> lock(last_->m);
+            last_->path = key;
+            last_->info = info;
+        }
+        if (s.index < 0 || std::size_t(s.index) >= info->voices.size()) return std::nullopt;
+        return info->voices[std::size_t(s.index)].voice;
     } catch (const FormatError&) {
         return std::nullopt;
     }

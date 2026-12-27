@@ -4,6 +4,9 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 ## Unreleased
 
+- Catalogue, add to a library: the target library is in the window's title and in an outlined box. With many sounds the window opens at once with "Reading the sounds…", and sounds that come from the same file are read once (256 voices of one file: a moment instead of tens of seconds).
+- Catalogue: **Find a library…** above the list of libraries filters them by name. The New collection window no longer lets its box run out of the frame.
+- Librarian: a transfer shows a bar at the bottom of every page, with the percentage and the time left (estimated from the time each kind of position takes, at the speed seen so far: a drum kit takes ten times a voice), and what you can do meanwhile.
 - MIDI: **the Master Effect's Dry/Wet is kept again.** Since 1.0.0-rc.3 a Store or a bank transfer of a performance or multi set it to 0, so the instrument kept 1 (almost dry); the copy check then reported "the data read back differ" for every performance and multi with a master effect that uses it. Found while sending a full memory back to a real S90 ES.
 - MIDI: the Release of Wah+Distortion+Delay and Wah+Overdrive+Delay goes from 52 to 67, as the instrument keeps it; a Store changed a valid value to 15. The EQ of the PLG parts of a performance is written as the instrument keeps it, so sending performances no longer reports differences there.
 - Catalogue, add to a library, "One after another, replacing": when the chosen bank is full the sounds continue in the next bank of the same kind (256 voices from USER1:001 fill USER1 and USER2); before, the rest stayed out.
