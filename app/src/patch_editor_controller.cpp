@@ -158,6 +158,9 @@ std::pair<const PageDef*, QString> placeOf(const EditorDef& ed, const pr::Param&
     const bool inst = p.area == ed.instance;
     if (p.area != ed.common && !inst) return {nullptr, {}};
     if (p.control == pr::Control::Text || p.control == pr::Control::Reserved) return {nullptr, {}};  // il nome si modifica in alto
+    // Insertion Part Sw (30 00 60, 36 00 60): quattro byte di bit, uno per parte; nel catalogo era un
+    // «Enable» che leggeva il byte riservato. Si modifica con le pastiglie del Routing (26/12/2026)
+    if (std::string_view(p.id) == "300060" || std::string_view(p.id) == "360060") return {nullptr, {}};
     // Parametri nativi delle schede PLG: blocchi di byte propri della scheda, non si modificano qui
     if (std::string_view(p.datalist).find("Native") != std::string_view::npos) return {nullptr, {}};
     // I caratteri del nome, quando la Data List li elenca uno per uno (Performance)
@@ -2586,3 +2589,66 @@ void PatchEditorController::restoreToInstrument() {
         }, midi_->now());
     });
 }
+
+// ---- Insertion Part Sw di Performance e Multi (Data List: 30/36 00 60, 4 byte di bit) ----
+// Multi: byte 1 = Part15, Part16, PB1-3, A/D (bit 0-5); byte 2 = Part8-14; byte 3 = Part1-7.
+// Performance: byte 1 = PB1-3, A/D (bit 2-5); byte 3 = Part1-4. Al massimo otto accesi insieme.
+namespace {
+struct InsBit { const char* key; int byte; int bit; bool plg; };
+const std::vector<InsBit>& insBits(bool multi) {
+    static const std::vector<InsBit> m = {
+        {"1", 3, 0, false}, {"2", 3, 1, false}, {"3", 3, 2, false}, {"4", 3, 3, false}, {"5", 3, 4, false},
+        {"6", 3, 5, false}, {"7", 3, 6, false}, {"8", 2, 0, false}, {"9", 2, 1, false}, {"10", 2, 2, false},
+        {"11", 2, 3, false}, {"12", 2, 4, false}, {"13", 2, 5, false}, {"14", 2, 6, false}, {"15", 1, 0, false},
+        {"16", 1, 1, false}, {"A/D", 1, 5, false}, {"PLG1", 1, 2, true}, {"PLG2", 1, 3, true}, {"PLG3", 1, 4, true}};
+    static const std::vector<InsBit> p = {
+        {"1", 3, 0, false}, {"2", 3, 1, false}, {"3", 3, 2, false}, {"4", 3, 3, false},
+        {"A/D", 1, 5, false}, {"PLG1", 1, 2, true}, {"PLG2", 1, 3, true}, {"PLG3", 1, 4, true}};
+    return multi ? m : p;
+}
+}  // namespace
+
+QVariantList PatchEditorController::insertionParts() const {
+    QVariantList l;
+    if (!patch_ || (kind_ != Kind::Performance && kind_ != Kind::Multi)) return l;
+    const auto* p = pr::find(kind_ == Kind::Multi ? "360060" : "300060");
+    const auto o = p ? pr::offset(*p, 0) : std::nullopt;
+    if (!o || *o + 4 > patch_->data().size()) return l;
+    const auto& d = patch_->data();
+    for (int i = 0; i < int(insBits(kind_ == Kind::Multi).size()); ++i) {
+        const auto& b = insBits(kind_ == Kind::Multi)[std::size_t(i)];
+        l << QVariantMap{{"index", i}, {"label", QString::fromLatin1(b.key)}, {"plg", b.plg},
+                         {"on", (d[*o + std::size_t(b.byte)] >> b.bit & 1) != 0}};
+    }
+    return l;
+}
+
+bool PatchEditorController::setInsertionPart(int index, bool on) {
+    if (!patch_ || (kind_ != Kind::Performance && kind_ != Kind::Multi)) return false;
+    const auto& bits = insBits(kind_ == Kind::Multi);
+    if (index < 0 || index >= int(bits.size())) return false;
+    const auto* p = pr::find(kind_ == Kind::Multi ? "360060" : "300060");
+    const auto o = p ? pr::offset(*p, 0) : std::nullopt;
+    if (!o || *o + 4 > patch_->data().size()) return false;
+    auto& d = patch_->data();
+    const auto& b = bits[std::size_t(index)];
+    const bool now = (d[*o + std::size_t(b.byte)] >> b.bit & 1) != 0;
+    if (now == on) return true;
+    if (on) {  // lo strumento ne accende al massimo otto
+        int count = 0;
+        for (const auto& x : bits) count += d[*o + std::size_t(x.byte)] >> x.bit & 1;
+        if (count >= 8) return false;
+    }
+    if (comparing_) compare(false);
+    undo_.push_back(d);
+    redo_.clear();
+    lastId_.clear();
+    auto& byte = d[*o + std::size_t(b.byte)];
+    byte = std::uint8_t(on ? (byte | (1 << b.bit)) : (byte & ~(1 << b.bit)));
+    if (live_ && midi_->online() && !comparing_)
+        midi_->service().parameter_change(pr::address(*p, 0), pr::stored(*patch_, *p, 0));
+    if (!live_ || !midi_->online()) confirmed_ = false;
+    touched();
+    return true;
+}
+

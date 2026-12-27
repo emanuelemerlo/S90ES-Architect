@@ -75,6 +75,8 @@ QString signedText(int v, const QString& unit = {}) { return (v > 0 ? QStringLit
 // Master EQ: stessi valori del Master EQ della performance (30 10 xx), di cui si usa la tabella.
 struct View { int min, max; QString kind; QList<int> values; QStringList options; };
 
+QString textOf(const pr::Param& p, int v);
+
 std::optional<View> special(const pr::Param& p) {
     const QString id = QString::fromLatin1(p.id);
     auto channels = [](bool omni) {
@@ -94,6 +96,17 @@ std::optional<View> special(const pr::Param& p) {
     // Master Tune: quattro byte da 4 bit, 0–2047 con il centro a 1024 (−102,4…+102,3 centesimi, da verificare con H1)
     if (id == QLatin1String("000002")) return View{0, 2047, QStringLiteral("range"), {}, {}};
     if (id == QLatin1String("002100")) return View{p.min, p.max, QStringLiteral("readonly"), {}, {}};
+    // Byte di bit (Data List, verifica del 27/12/2026): prima si vedevano come numeri grezzi 0–3 e 0–127
+    if (id == QLatin1String("00001A") || id == QLatin1String("00001C")) {
+        View v{0, 3, QStringLiteral("choice"), {0, 1, 2, 3}, {}};
+        for (int i = 0; i < 4; ++i) v.options << textOf(p, i);
+        return v;
+    }
+    if (id == QLatin1String("000010")) {  // un bit per coppia di uscite individuali (scheda mLAN16E)
+        View v{0, 127, QStringLiteral("list"), {}, {}};
+        for (int i = 0; i < 128; ++i) { v.values << i; v.options << textOf(p, i); }
+        return v;
+    }
     // MIDI IN/OUT: prese MIDI, USB o mLAN (manuale dello strumento, Utility › MIDI › OTHER)
     if (id == QLatin1String("000019")) return View{0, 2, QStringLiteral("choice"), {0, 1, 2}, {QStringLiteral("MIDI"), QStringLiteral("USB"), QStringLiteral("mLAN")}};
     return std::nullopt;
@@ -107,6 +120,23 @@ QString textOf(const pr::Param& p, int v) {
     if (id == QLatin1String("00000B")) return v < 16 ? QString::number(v + 1) : QStringLiteral("off");
     if (id == QLatin1String("000035")) return QString::number(v + 1);
     if (id == QLatin1String("000019")) return v == 0 ? QStringLiteral("MIDI") : v == 1 ? QStringLiteral("USB") : QStringLiteral("mLAN");
+    // Effect Bypass: bit0/bit1 = effetti esclusi (Reverb e Chorus; Insertion interne e della scheda Plug-in)
+    if (id == QLatin1String("00001A") || id == QLatin1String("00001C")) {
+        const bool sys = id == QLatin1String("00001A");
+        const QString a = sys ? QStringLiteral("Reverb") : InstrumentSettings::tr("internal");
+        const QString b = sys ? QStringLiteral("Chorus") : InstrumentSettings::tr("Plug-in board");
+        switch (v & 3) {
+            case 0: return InstrumentSettings::tr("none");
+            case 1: return a;
+            case 2: return b;
+            default: return a + QStringLiteral(" + ") + b;
+        }
+    }
+    if (id == QLatin1String("000010")) {  // bit n: +6 dB sulle uscite 2n+1 e 2n+2
+        QStringList on;
+        for (int b = 0; b < 7; ++b) if (v >> b & 1) on << QStringLiteral("%1&%2").arg(2 * b + 1).arg(2 * b + 2);
+        return on.isEmpty() ? QStringLiteral("0 dB") : QStringLiteral("+6 dB: ") + on.join(QStringLiteral(", "));
+    }
     if (p.hi == 0x00 && (p.mid == 0x20 || p.mid == 0x21)) {
         char twin[8];
         std::snprintf(twin, sizeof twin, "30%02X%02X", p.mid == 0x20 ? 0x10 : 0x11, p.lo);
