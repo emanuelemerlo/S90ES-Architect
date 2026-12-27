@@ -3196,72 +3196,87 @@
       <translation>Master EQ ed effetto</translation>
     </message>
     <message>
-      <location filename="../src/instrument_settings.cpp" line="130" />
+      <location filename="../src/instrument_settings.cpp" line="126" />
+      <source>internal</source>
+      <translation>interne</translation>
+    </message>
+    <message>
+      <location filename="../src/instrument_settings.cpp" line="127" />
+      <source>Plug-in board</source>
+      <translation>scheda Plug-in</translation>
+    </message>
+    <message>
+      <location filename="../src/instrument_settings.cpp" line="129" />
+      <source>none</source>
+      <translation>nessuna</translation>
+    </message>
+    <message>
+      <location filename="../src/instrument_settings.cpp" line="160" />
       <source>the instrument did not answer</source>
       <translation>lo strumento non ha risposto</translation>
     </message>
     <message>
-      <location filename="../src/instrument_settings.cpp" line="163" />
+      <location filename="../src/instrument_settings.cpp" line="193" />
       <source>Reading from the instrument…</source>
       <translation>Lettura dallo strumento…</translation>
     </message>
     <message>
-      <location filename="../src/instrument_settings.cpp" line="164" />
+      <location filename="../src/instrument_settings.cpp" line="194" />
       <source>Offline: values read at %1, changes are not sent</source>
       <translation>Non collegato: valori letti alle %1, le modifiche non si inviano</translation>
     </message>
     <message>
-      <location filename="../src/instrument_settings.cpp" line="165" />
+      <location filename="../src/instrument_settings.cpp" line="195" />
       <source>Offline: connect the instrument to read and change its settings</source>
       <translation>Non collegato: collega lo strumento per leggere e cambiare le sue impostazioni</translation>
     </message>
     <message>
-      <location filename="../src/instrument_settings.cpp" line="166" />
+      <location filename="../src/instrument_settings.cpp" line="196" />
       <source>Could not read the settings: %1</source>
       <translation>Impostazioni non lette: %1</translation>
     </message>
     <message>
-      <location filename="../src/instrument_settings.cpp" line="167" />
+      <location filename="../src/instrument_settings.cpp" line="197" />
       <source>Not read yet</source>
       <translation>Non ancora lette</translation>
     </message>
     <message>
-      <location filename="../src/instrument_settings.cpp" line="168" />
+      <location filename="../src/instrument_settings.cpp" line="198" />
       <source>Read from the instrument at %1. Changes are sent at once.</source>
       <translation>Lette dallo strumento alle %1. Le modifiche partono subito.</translation>
     </message>
     <message>
-      <location filename="../src/instrument_settings.cpp" line="224" />
+      <location filename="../src/instrument_settings.cpp" line="254" />
       <source>With Local Control off the instrument's keyboard no longer plays its own sounds: only what arrives through MIDI does.</source>
       <translation>Con Local Control spento la tastiera dello strumento non suona più i suoi suoni: suona solo quello che arriva via MIDI.</translation>
     </message>
     <message>
-      <location filename="../src/instrument_settings.cpp" line="225" />
+      <location filename="../src/instrument_settings.cpp" line="255" />
       <source>The application follows these channels: it selects programs on the receive channel and plays the keyboard on the transmit channel.</source>
       <translation>L'applicazione segue questi canali: sceglie i programmi sul canale di ricezione e suona la tastiera sul canale di trasmissione.</translation>
     </message>
     <message>
-      <location filename="../src/instrument_settings.cpp" line="226" />
+      <location filename="../src/instrument_settings.cpp" line="256" />
       <source>This chooses the instrument's MIDI connection (MIDI sockets or USB): choosing the one the application does not use cuts the connection, and you have to change it back on the instrument.</source>
       <translation>Sceglie il collegamento MIDI dello strumento (prese MIDI o USB): scegliendo quello che l'applicazione non usa il collegamento si interrompe, e va rimesso sullo strumento.</translation>
     </message>
     <message>
-      <location filename="../src/instrument_settings.cpp" line="227" />
+      <location filename="../src/instrument_settings.cpp" line="257" />
       <source>The MIDI Control Mode changes how the instrument answers program changes and controllers from outside.</source>
       <translation>Il MIDI Control Mode cambia il modo in cui lo strumento risponde ai cambi di programma e ai controller che arrivano da fuori.</translation>
     </message>
     <message>
-      <location filename="../src/instrument_settings.cpp" line="228" />
+      <location filename="../src/instrument_settings.cpp" line="258" />
       <source>If the instrument stops receiving Bank Select or Program Change, the application and the MIDI Player can no longer choose its sounds.</source>
       <translation>Se lo strumento smette di ricevere Bank Select o Program Change, l'applicazione e il MIDI Player non possono più sceglierne i suoni.</translation>
     </message>
     <message>
-      <location filename="../src/instrument_settings.cpp" line="286" />
+      <location filename="../src/instrument_settings.cpp" line="316" />
       <source>unknown setting</source>
       <translation>impostazione sconosciuta</translation>
     </message>
     <message>
-      <location filename="../src/instrument_settings.cpp" line="287" />
+      <location filename="../src/instrument_settings.cpp" line="317" />
       <source>the instrument is not connected</source>
       <translation>lo strumento non è collegato</translation>
     </message>
@@ -5379,12 +5394,12 @@
       <translation>Riapri</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="933" />
+      <location filename="../qml/Main.qml" line="939" />
       <source>Choose a sound in the Catalogue and press Edit: it opens in the editor. Undo there goes back to the previous one.</source>
       <translation>Scegli un suono nel Catalogo e premi Modifica: si apre nell'editor. Lì Annulla torna a quello di prima.</translation>
     </message>
     <message>
-      <location filename="../qml/Main.qml" line="838" />
+      <location filename="../qml/Main.qml" line="844" />
       <source>The manual could not be opened</source>
       <translation>Non è stato possibile aprire il manuale</translation>
     </message>

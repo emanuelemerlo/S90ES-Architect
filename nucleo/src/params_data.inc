@@ -1,5 +1,5 @@
 // Generato da tools/gen_params.py: non modificare a mano.
-// Parametri: 1342; tabelle di valori: 159.
+// Parametri: 1345; tabelle di valori: 159.
 
 static const Value kT0[] = {
     {0, "off"},
@@ -12473,9 +12473,12 @@ static const Param kParams[] = {
     {"37xx1F.2", Area::MultiPart, "Multi Part", 0x37, 0x00, 0x1F, true, 1, 0, 1, kNoDefault, 0, "Control Change", "", "Mix:PLGPart:Controllers", "", Control::Switch, Status::SingleSource, "E", 0x4, 2},
     {"37xx1F.5", Area::MultiPart, "Multi Part", 0x37, 0x00, 0x1F, true, 1, 0, 1, kNoDefault, 0, "Aftertouch", "", "Mix:PLGPart:Controllers", "", Control::Switch, Status::SingleSource, "E", 0x20, 5},
     {"37xx1F.6", Area::MultiPart, "Multi Part", 0x37, 0x00, 0x1F, true, 1, 0, 1, kNoDefault, 0, "Pitch Bend", "", "Mix:PLGPart:Controllers", "", Control::Switch, Status::SingleSource, "E", 0x40, 6},
-    {"37xx20.0", Area::MultiPart, "Multi Part", 0x37, 0x00, 0x20, true, 1, 0, 1, kNoDefault, 0, "Expression", "Receive Volume/Expression", "Mix:PLGPart:Controllers", "", Control::Switch, Status::Agreed, "DEY", 0x1, 0},
+    {"37xx1F.3", Area::MultiPart, "Multi Part", 0x37, 0x00, 0x1F, true, 1, 0, 1, kNoDefault, 0, "Bank Select", "", "Mix:PLGPart:Controllers", "", Control::Switch, Status::SingleSource, "D", 0x8, 3},
+    {"37xx1F.4", Area::MultiPart, "Multi Part", 0x37, 0x00, 0x1F, true, 1, 0, 1, kNoDefault, 0, "Program Change", "", "Mix:PLGPart:Controllers", "", Control::Switch, Status::SingleSource, "D", 0x10, 4},
+    {"37xx20.0", Area::MultiPart, "Multi Part", 0x37, 0x00, 0x20, true, 1, 0, 1, kNoDefault, 0, "Volume/Expression", "Receive Volume/Expression", "Mix:PLGPart:Controllers", "", Control::Switch, Status::Agreed, "DEY", 0x1, 0},
     {"37xx20.3", Area::MultiPart, "Multi Part", 0x37, 0x00, 0x20, true, 1, 0, 1, kNoDefault, 0, "Sustain", "Receive Volume/Expression", "Mix:PLGPart:Controllers", "", Control::Switch, Status::Agreed, "DEY", 0x8, 3},
     {"37xx20.5", Area::MultiPart, "Multi Part", 0x37, 0x00, 0x20, true, 1, 0, 1, kNoDefault, 0, "Modulation Wheel", "Receive Volume/Expression", "Mix:PLGPart:Controllers", "", Control::Switch, Status::Agreed, "DEY", 0x20, 5},
+    {"37xx20.1", Area::MultiPart, "Multi Part", 0x37, 0x00, 0x20, true, 1, 0, 1, kNoDefault, 0, "Pan", "Receive Volume/Expression", "Mix:PLGPart:Controllers", "", Control::Switch, Status::SingleSource, "D", 0x2, 1},
     {"37xx21.1", Area::MultiPart, "Multi Part", 0x37, 0x00, 0x21, true, 1, 0, 1, kNoDefault, 0, "Footswitch", "Receive FC2", "Mix:Part:Controllers", "", Control::Switch, Status::Agreed, "DEY", 0x2, 1},
     {"37xx21.2", Area::MultiPart, "Multi Part", 0x37, 0x00, 0x21, true, 1, 0, 1, kNoDefault, 0, "Foot Controller 1", "Receive FC2", "Mix:Part:Controllers", "", Control::Switch, Status::Agreed, "DEY", 0x4, 2},
     {"37xx21.0", Area::MultiPart, "Multi Part", 0x37, 0x00, 0x21, true, 1, 0, 1, kNoDefault, 0, "Foot Controller 2", "Receive FC2", "Mix:Part:Controllers", "", Control::Switch, Status::Agreed, "DEY", 0x1, 0},

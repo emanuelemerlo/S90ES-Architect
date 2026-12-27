@@ -2290,4 +2290,6 @@ IT = {
     'Part %1 without insertion effects.': 'La parte %1 senza insertion.',
     'Already eight on: turn one off first.': 'Già otto accese: spegnine prima una.',
     'PLG part: from the documentation, not verified.': 'Parte PLG: dalla documentazione, non verificato.',
+    'internal': 'interne',
+    'Plug-in board': 'scheda Plug-in',
 }
