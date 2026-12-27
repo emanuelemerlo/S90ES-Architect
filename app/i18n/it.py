@@ -2292,4 +2292,5 @@ IT = {
     'PLG part: from the documentation, not verified.': 'Parte PLG: dalla documentazione, non verificato.',
     'internal': 'interne',
     'Plug-in board': 'scheda Plug-in',
+    '“%1” is already open, with changes not saved: this is the changed copy, not the file. For the file as saved, close it without saving and open it again.': "«%1» è già aperta, con modifiche non salvate: questa è la copia modificata, non il file. Per il file com'è salvato, chiudila senza salvare e riaprila.",
 }

@@ -188,7 +188,9 @@ std::optional<EffectSlot> effect_slot(const Param& p) {
         if (t.area != p.area || t.hi != p.hi || t.mid != p.mid || t.lo != 0x00 || t.per_instance != p.per_instance) continue;
         const std::string_view tab(t.table);
         if (tab.size() < 6 || tab.substr(tab.size() - 6) != "_TYPES") return std::nullopt;
-        return EffectSlot{&t, p.lo / 2, tab == "INSFX_TYPES"};
+        // Il Master Effect è un effetto a sé come le Insertion: ha anche il Dry/Wet (lo strumento lo tiene,
+        // fra 1 e 127; prova del 27/12/2026: inviato 0, riletto 1)
+        return EffectSlot{&t, p.lo / 2, tab == "INSFX_TYPES" || tab == "MASTER_FX_TYPES"};
     }
     return std::nullopt;
 }
@@ -227,6 +229,24 @@ int conform_effects(Patch& patch) {
             if (want != v) {
                 set(patch, prm, i, want);
                 ++changed;
+            }
+        }
+    }
+    // EQ delle parti PLG della performance (31 6x 2E-3B): lette dallo strumento sono a 0, ma quando riceve la
+    // performance lo strumento porta frequenze e guadagni al minimo (prova del 27/12/2026, 128 performance)
+    if (patch.kind() == PatchKind::Performance) {
+        for (const auto& prm : all()) {
+            if (prm.area != Area::PerformancePart || prm.lo < 0x2E || prm.lo > 0x3B || prm.control == Control::Reserved) continue;
+            for (int i : instances(prm.area)) {
+                if (i < 0x60) continue;
+                const auto o = offset(prm, i);
+                if (!o || *o + prm.size > patch.data().size()) continue;
+                const int v = get(patch, prm, i);
+                const int want = std::clamp(v, prm.min, prm.max);  // i limiti del parametro, non della tabella delle frequenze
+                if (want != v) {
+                    set(patch, prm, i, want);
+                    ++changed;
+                }
             }
         }
     }

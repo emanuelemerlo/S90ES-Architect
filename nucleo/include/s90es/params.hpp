@@ -117,7 +117,7 @@ std::string display(const Param& p, int value);
 struct EffectSlot {
     const Param* type;
     int index;
-    bool insertion;        // il blocco è un'Insertion (tabella INSFX_TYPES)
+    bool insertion;        // il blocco è un'Insertion o il Master Effect (tabelle INSFX_TYPES, MASTER_FX_TYPES)
 };
 std::optional<EffectSlot> effect_slot(const Param& p);
 const EffectType* effect_type(int code);
