@@ -109,6 +109,8 @@ sequenceDiagram
 
 **Trasmetti allo strumento…** scrive i banchi scelti nella memoria dello strumento. Ogni posizione occupata sostituisce quella dello strumento, poi viene **riletta e controllata**; le posizioni vuote non si inviano. **Trasmetti la selezione…** scrive solo le posizioni scelte (con le voci che usano, se lo chiedi: partono prima).
 
+Durante un trasferimento una barra in fondo alla finestra, su ogni pagina, mostra a che punto è, la percentuale e il tempo che manca; **Interrompi** lo ferma dopo la posizione in corso. Intanto puoi sfogliare il catalogo, riordinare le librerie e modificare negli editor: le modifiche per lo strumento aspettano e partono alla fine, nell'ordine. I brani del MIDI Player si suonano dopo.
+
 ```mermaid
 flowchart LR
     subgraph U[Tu]

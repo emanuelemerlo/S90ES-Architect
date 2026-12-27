@@ -128,6 +128,10 @@ public:
     QString sendEditBuffer(const s90es::Patch& p, const QString& what, std::function<void()> then = {});
     QString storePatch(const s90es::Patch& p, std::uint8_t bank, std::uint8_t number, bool force, const QString& what);
     Q_INVOKABLE bool transferBusy() const { return service_.busy(); }
+    // Trasferimento lungo del Librarian (27/12/2026): le modifiche dal vivo (Parameter Change, invii
+    // all'edit buffer) aspettano la fine e partono allora, nell'ordine
+    void holdLive(bool on);
+    bool liveHeld() const { return liveHeld_; }
     // MIDI Player (spec 10): invio dal thread di riproduzione; durante il play le letture periodiche
     // dello strumento si sospendono (MPL-15)
     bool sendFromPlayer(s90es::ByteView m) { return transport_.sendFromPlayer(m); }
@@ -166,6 +170,7 @@ public:
     // Trasferimento lungo in corso (Bulk Dump che entrano o escono, o un'attesa di risposta lunga):
     // l'indicatore in alto avvisa che lo strumento può rispondere in ritardo finché non finisce
     Q_PROPERTY(bool transferring READ transferring NOTIFY transferChanged)
+    Q_PROPERTY(bool liveHeld READ liveHeld NOTIFY transferChanged)
     Q_PROPERTY(QString transferKind READ transferKind NOTIFY transferChanged)   // "read" o "write"
     Q_PROPERTY(int transferBytes READ transferBytes NOTIFY transferChanged)
     bool arpeggio() const { return arpeggio_; }
@@ -269,6 +274,7 @@ private:
     void tick();
     void configure(const QString& in, const QString& out, int device);
     struct PendingSend { s90es::Patch patch; QString what; std::function<void()> then; };
+    bool liveHeld_ = false;
     std::optional<PendingSend> pendingSend_;   // invio all'edit buffer che aspetta la fine del trasferimento in corso
     qint64 nextReconnect_ = 0;
     bool testsRunning_ = false;   // prossimo tentativo di riaprire le porte tornate (USB)

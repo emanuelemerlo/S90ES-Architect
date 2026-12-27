@@ -433,6 +433,11 @@ QString PlayerController::saveFormat0(const QUrl& file) {
 void PlayerController::play() {
     if (!song_) return;
     if (setupPending_) return;  // la finestra dei Suoni del brano è aperta: prima la scelta
+    // Trasferimento del Librarian in corso: le note si mescolerebbero e il trasferimento si fermerebbe
+    if (midi_->liveHeld() && !outputAux_) {
+        say(tr("A transfer with the instrument is running: the song can play when it ends."));
+        return;
+    }
     // Al primo Play lo strumento si imposta (modo Multi, GM o i suoni del brano), poi il brano parte
     if (!setupApplied_ && setupKind_ != QStringLiteral("none") && !outputAux_ && midi_->online() && run_ != Run::Playing) {
         if (applySetup().isEmpty()) {

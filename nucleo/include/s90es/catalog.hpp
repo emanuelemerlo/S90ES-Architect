@@ -12,6 +12,8 @@
 #include <filesystem>
 #include <functional>
 #include <map>
+#include <memory>
+#include <mutex>
 #include <optional>
 #include <string>
 #include <vector>
@@ -313,6 +315,13 @@ private:
     int next_package_ = 1, next_file_ = 1;
     bool needs_rekey_ = false;
     bool recovered_ = false;
+    // Ultimo file letto da sound_patch: molti suoni di uno stesso file (256 voci di un .all) si leggono una volta
+    struct LastFile {
+        std::mutex m;
+        std::string path;
+        std::shared_ptr<const FileInfo> info;
+    };
+    std::shared_ptr<LastFile> last_ = std::make_shared<LastFile>();
 };
 
 }  // namespace s90es::catalog

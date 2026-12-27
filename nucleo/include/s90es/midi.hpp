@@ -111,6 +111,11 @@ public:
     // risultato arriva al callback durante poll(). Una sola operazione alla volta.
     Message send_short(ByteView msg);
     Message parameter_change(Address addr, ByteView data);
+    // Modifiche dal vivo trattenute (27/12/2026): durante un trasferimento lungo del Librarian i Parameter
+    // Change non partono, si accodano (per indirizzo vale l'ultimo valore, nell'ordine) e partono alla fine.
+    void hold_parameter_changes(bool on);
+    bool holding_parameter_changes() const { return hold_; }
+    std::size_t held_parameter_changes() const { return held_.size(); }
     // Parameter Request (Data List 3-6-6): lo strumento risponde con un Parameter Change, che arriva
     // al Listener come other_sysex
     Message parameter_request(Address addr);
@@ -201,6 +206,8 @@ private:
     State state_ = State::Offline;
     Message note_;
     bool working_offline_ = false;
+    bool hold_ = false;
+    std::vector<std::pair<Address, Bytes>> held_;
     bool playback_ = false;
     bool identity_pending_ = false;
     Clock identity_deadline_ = 0, next_identity_ = 0, last_activity_ = 0;

@@ -360,8 +360,25 @@ void LibrarianController::cleanExit() {
 
 QString LibrarianController::fileName() const { return docTitle(lib()); }
 
+QString LibrarianController::remainingText() const {
+    if (!transfer_) return {};
+    const int done = transfer_->done();
+    const double elapsed = transferClock_.elapsed() / 1000.0;
+    if (done < 5 || elapsed < 5 || std::size_t(done) > expected_.size()) return {};
+    double before = 0, after = 0;
+    for (std::size_t i = 0; i < expected_.size(); ++i) (int(i) < done ? before : after) += expected_[i];
+    if (before <= 0) return {};
+    const int left = int(after * elapsed / before + 0.5);  // le durate attese, alla velocità vista finora
+    if (left < 60) return tr("less than a minute left");
+    return tr("about %n minute(s) left", "", (left + 30) / 60);
+}
+
 double LibrarianController::progress() const {
-    return transfer_ && transfer_->total() ? double(transfer_->done()) / transfer_->total() : 0;
+    if (!transfer_ || !transfer_->total()) return 0;
+    // in proporzione al tempo atteso: i Drum Kit durano dieci volte una voce
+    double before = 0, all = 0;
+    for (std::size_t i = 0; i < expected_.size(); ++i) { all += expected_[i]; if (int(i) < transfer_->done()) before += expected_[i]; }
+    return all > 0 ? before / all : double(transfer_->done()) / transfer_->total();
 }
 
 void LibrarianController::refresh() {
@@ -1159,7 +1176,22 @@ void LibrarianController::startTransfer(std::vector<lb::Transfer::Item> items, b
                                    {{QStringLiteral("direction"), direction},
                                     {QStringLiteral("item_count"), qint64(items.size())},
                                     {QStringLiteral("forced"), force}});
+    // Durate misurate su un S90 ES (27/12/2026, memoria completa): scrittura con verifica, lettura
+    expected_.clear();
+    for (const auto& it : items) {
+        const auto* b = lb::bank_info(it.where.bank);
+        const auto k = b ? b->kind : s90es::PatchKind::NormalVoice;
+        const bool w = it.write.has_value();
+        double sec = w ? 1.25 : 0.33;
+        if (k == s90es::PatchKind::DrumKit) sec = w ? 11.1 : 2.3;
+        else if (k == s90es::PatchKind::Performance) sec = w ? 0.74 : 0.22;
+        else if (k == s90es::PatchKind::Multi) sec = w ? 1.08 : 0.30;
+        else if (k == s90es::PatchKind::Master) sec = w ? 0.31 : 0.15;
+        expected_.push_back(sec);
+    }
+    transferClock_.start();
     transfer_ = std::make_unique<lb::Transfer>(midi_->service(), std::move(items), force);
+    midi_->holdLive(true);  // le modifiche dal vivo aspettano la fine
     transferWhat_ = what;
     progressText_ = what;
     emit busyChanged();
@@ -1235,6 +1267,7 @@ void LibrarianController::finishTransfer() {
                 {{QStringLiteral("read_count"), reads}, {QStringLiteral("written_count"), writes},
                  {QStringLiteral("error_count"), transfer_->errors()}, {QStringLiteral("cancelled"), transfer_->cancelled()}});
     transfer_.reset();
+    midi_->holdLive(false);
     emit busyChanged();
     emit progressChanged();
     refresh();

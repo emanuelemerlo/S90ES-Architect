@@ -6,6 +6,7 @@
 #include "app_log.hpp"
 
 #include <QAbstractListModel>
+#include <QElapsedTimer>
 #include <QObject>
 #include <QTimer>
 #include <QUrl>
@@ -55,6 +56,7 @@ class LibrarianController : public QObject {
     Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
     Q_PROPERTY(double progress READ progress NOTIFY progressChanged)
     Q_PROPERTY(QString progressText READ progressText NOTIFY progressChanged)
+    Q_PROPERTY(QString remainingText READ remainingText NOTIFY progressChanged)  // «circa 4 minuti»; vuoto finché non è stimabile
     Q_PROPERTY(bool isVoiceBank READ isVoiceBank NOTIFY bankChanged)
     Q_PROPERTY(int current MEMBER current_ NOTIFY currentChanged)  // posizione selezionata nella pagina
     // Ordinamento della vista (LIB-12): "" = per posizione, "name", "category", "comment". Non cambia la memoria
@@ -108,6 +110,7 @@ public:
     Q_INVOKABLE void dropRows(const QVariantList& rows, int toDoc, int target);  // target -1: primo tratto libero
     double progress() const;
     QString progressText() const { return progressText_; }
+    QString remainingText() const;
     bool isVoiceBank() const;
     QString sortKey() const { return sortKey_; }
     bool sortDescending() const { return sortDesc_; }
@@ -306,5 +309,8 @@ private:
     AppLog::Trace transferTrace_;
     QString transferWhat_;
     QString progressText_;
+    // Tempo rimanente: durata attesa di ogni elemento (secondi, per tipo e direzione), corretta con la velocità vista
+    std::vector<double> expected_;
+    QElapsedTimer transferClock_;
     QTimer timer_;
 };

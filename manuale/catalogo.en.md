@@ -45,7 +45,7 @@ The fingerprint ignores the bytes that do not change the sound: a voice that wen
 | Tool | Use |
 | --- | --- |
 | **Search** | Name, comment, library, category. |
-| **Libraries** (on the left) | **All sounds**, or an imported library, with the number of sounds and documents. |
+| **Libraries** (on the left) | **All sounds**, or an imported library, with the number of sounds and documents. **Find a library…** filters them by name. |
 | **Categories** | Which categories and subcategories to show. |
 | **View filters** (on the right) | Origin (S90 ES or **adapted** from other models), rating, **Favourites**, **Commented**. **Clear all** removes them. |
 | Column headers | Sort by name, category, library, position, copies, origin. |
@@ -91,9 +91,10 @@ In the details panel of the chosen sound:
 
 Choose several sounds (++ctrl++ + click, ++shift++ + click, ++ctrl+a++) and use **Add to a library…**. The window shows the **bank grid** (USER1 or USER2, with how many free positions each has):
 
-- **free** positions are green (including those with *Init Voice*); the library active in the Librarian is marked **active**;
+- the target library is in the title and in the **Into the library** box, outlined in colour; the one active in the Librarian is marked **active**;
+- **free** positions are green (including those with *Init Voice*);
 - the sounds go into the **free positions** from the first one on: each destination cell shows the number and name of the sound;
-- **tap a cell** to start from there; with **One after another, replacing** the sounds take the positions one after the other even if they are used (in orange);
+- **tap a cell** to start from there; with **One after another, replacing** the sounds take the positions one after the other even if they are used (in orange), and when the bank is full they go on into the next one;
 - with a single sound just tap the position you want;
 - replacing used positions asks for **confirmation**; Undo in the Librarian brings them back.
 

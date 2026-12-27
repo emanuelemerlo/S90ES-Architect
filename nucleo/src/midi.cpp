@@ -365,7 +365,22 @@ Message Service::send_short(ByteView m) {
 
 Message Service::parameter_change(Address a, ByteView data) {
     if (auto e = precheck(false, false); !e.empty()) return e;
+    if (hold_) {
+        held_.erase(std::remove_if(held_.begin(), held_.end(), [&](const auto& h) { return h.first == a; }), held_.end());
+        held_.push_back({a, Bytes(data.begin(), data.end())});
+        return {};
+    }
     return t_.send(make_parameter_change(s_.device, a, data));
+}
+
+void Service::hold_parameter_changes(bool on) {
+    if (on == hold_) return;
+    hold_ = on;
+    if (on) return;
+    auto held = std::move(held_);
+    held_.clear();
+    if (!precheck(false, false).empty()) return;  // scollegato: quelle modifiche restano solo nell'app
+    for (const auto& [a, d] : held) t_.send(make_parameter_change(s_.device, a, d));
 }
 
 Message Service::parameter_request(Address a) {
