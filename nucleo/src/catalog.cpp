@@ -1072,8 +1072,8 @@ std::optional<Patch> Catalog::sound_patch(const SoundRec& s) const {
         // la chiave comprende dimensione e data: un file rimpiazzato nell'archivio si rilegge
         std::error_code ec;
         const auto size = fs::file_size(path, ec);
-        const auto when = fs::last_write_time(path, ec).time_since_epoch().count();
-        const std::string key = utf8(path) + '|' + std::to_string(size) + '|' + std::to_string(when);
+        const auto when = static_cast<long long>(fs::last_write_time(path, ec).time_since_epoch().count());  // su macOS il contatore non è un long long
+        const std::string key = utf8(path) + '|' + std::to_string(static_cast<unsigned long long>(size)) + '|' + std::to_string(when);
         std::shared_ptr<const FileInfo> info;
         {
             std::lock_guard<std::mutex> lock(last_->m);
