@@ -33,7 +33,7 @@ Rectangle {
         ProgressBar { Layout.fillWidth: true; value: librarian.progress }
         Text {
             Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textSoft; font.pixelSize: 12
-            text: qsTr("Meanwhile you can browse the catalogue and organise libraries. Better not to edit or play songs on the instrument until it ends: the S90 ES answers late and the edits would mix with the transfer.")
+            text: qsTr("Meanwhile you can browse the catalogue, organise libraries and edit: changes for the instrument are sent when the transfer ends. Songs can play after it.")
         }
     }
 }

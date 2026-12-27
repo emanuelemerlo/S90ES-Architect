@@ -2303,4 +2303,6 @@ IT = {
     'Reading %n sound(s) from the catalogue…': ('Lettura di %n suono dal catalogo…', 'Lettura di %n suoni dal catalogo…'),
     'Find a library…': 'Cerca una libreria…',
     'Find a library': 'Cerca una libreria',
+    "Meanwhile you can browse the catalogue, organise libraries and edit: changes for the instrument are sent when the transfer ends. Songs can play after it.": "Intanto puoi sfogliare il catalogo, riordinare le librerie e modificare: le modifiche per lo strumento partono alla fine del trasferimento. I brani si suonano dopo.",
+    "A transfer with the instrument is running: the song can play when it ends.": "È in corso un trasferimento con lo strumento: il brano si potrà suonare alla fine.",
 }

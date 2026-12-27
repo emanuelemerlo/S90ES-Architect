@@ -261,11 +261,19 @@ void MidiController::tick() {
     service_.poll(start);
     updateTransfer(start);
     // Invio all'edit buffer in attesa: parte appena il trasferimento in corso finisce
-    if (pendingSend_ && !service_.busy()) {
+    if (pendingSend_ && !service_.busy() && !liveHeld_) {
         auto ps = std::move(*pendingSend_);
         pendingSend_.reset();
         if (const auto err = sendEditBuffer(ps.patch, ps.what, std::move(ps.then)); !err.isEmpty())
             emit transferFinished(ps.what, err);
+    }
+    // Fine del trasferimento del Librarian: prima l'edit buffer in attesa (sopra), poi i Parameter Change
+    // trattenuti, che vanno sopra il suono appena mandato
+    if (!liveHeld_ && !pendingSend_ && !service_.busy() && service_.holding_parameter_changes()) {
+        const auto n = service_.held_parameter_changes();
+        service_.hold_parameter_changes(false);
+        if (n) AppLog::event(AppLog::Level::Info, QStringLiteral("midi"), QStringLiteral("live_changes.released"),
+                             {{QStringLiteral("count"), qint64(n)}});
     }
     // Ricollegamento automatico (23/12/2026): con l'USB, spegnendo lo strumento la porta sparisce e la
     // connessione passa a Offline; riaccendendolo la porta torna ma nessuno la riapriva. Ogni 2 s, se le
@@ -636,12 +644,19 @@ void MidiController::modeChange(const QString& mode) {
     emit modeRequested(mode);
 }
 
+void MidiController::holdLive(bool on) {
+    if (on == liveHeld_) return;
+    liveHeld_ = on;
+    if (on) service_.hold_parameter_changes(true);  // il rilascio lo fa tick(), dopo l'eventuale edit buffer
+    emit transferChanged();
+}
+
 QString MidiController::sendEditBuffer(const s90es::Patch& p, const QString& what, std::function<void()> then) {
     // Con un altro trasferimento in corso l'invio aspetta il suo turno invece di fallire (23/12/2026: nel
     // log tanti «invio all'edit buffer non riuscito, altro trasferimento in corso», per esempio scorrendo
     // i suoni del catalogo o tornando al multi dopo un brano). Ne aspetta uno solo, l'ultimo: quello che
     // conta è ciò che l'utente ha chiesto per ultimo; quello sostituito non si manda più.
-    if (service_.busy()) {
+    if (service_.busy() || liveHeld_) {
         if (pendingSend_)
             AppLog::event(AppLog::Level::Debug, QStringLiteral("midi"), QStringLiteral("send_edit_buffer.superseded"),
                           {{QStringLiteral("what"), pendingSend_->what}});

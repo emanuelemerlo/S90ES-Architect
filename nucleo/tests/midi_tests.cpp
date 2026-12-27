@@ -166,6 +166,20 @@ void test_requests() {
         r.run(2000);
         CHECK(p && p->kind() == k && p->name() == "Simulator");
     }
+    // Modifiche trattenute durante un trasferimento del Librarian: per indirizzo resta l'ultima, partono al rilascio
+    {
+        r.svc.hold_parameter_changes(true);
+        CHECK(r.svc.parameter_change({0x0A, 0x00, 0x01}, Bytes{1}).empty());
+        CHECK(r.svc.parameter_change({0x0A, 0x00, 0x01}, Bytes{3}).empty());
+        CHECK(r.svc.held_parameter_changes() == 1);
+        r.svc.hold_parameter_changes(false);
+        CHECK(r.svc.held_parameter_changes() == 0 && !r.svc.holding_parameter_changes());
+        r.run(100);
+        std::optional<Patch> p;
+        r.svc.request_edit_buffer(PatchKind::Multi, [&](auto q, auto&) { p = q; }, r.now);
+        r.run(2000);
+        CHECK(p && p->kind() == PatchKind::Multi);  // il modo Multi (3), l'ultimo valore, è arrivato
+    }
     r.svc.parameter_change({0x0A, 0x00, 0x01}, Bytes{0});
     for (auto b : {Bytes{0xB0, 0x00, 63}, Bytes{0xB0, 0x20, 0}, Bytes{0xC0, 0}}) r.svc.send_short(b);  // di nuovo una voce normale
     r.run(100);

@@ -109,7 +109,7 @@ sequenceDiagram
 
 **Transmit to the instrument…** writes the chosen banks into the instrument's memory. Each used position replaces the instrument's, then it is **read back and checked**; empty positions are not sent. **Transmit the selection…** writes only the chosen positions (with the voices they use, if you ask: those go first).
 
-During a transfer a bar at the bottom of the window, on every page, shows how far it is, the percentage and the time left; **Stop** ends it after the position being transferred. Meanwhile you can browse the catalogue and organise libraries; better not to edit sounds or play songs on the instrument until it ends.
+During a transfer a bar at the bottom of the window, on every page, shows how far it is, the percentage and the time left; **Stop** ends it after the position being transferred. Meanwhile you can browse the catalogue, organise libraries and edit in the editors: changes for the instrument wait and are sent when it ends, in order. Songs in the MIDI Player play after it.
 
 ```mermaid
 flowchart LR

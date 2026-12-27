@@ -1191,6 +1191,7 @@ void LibrarianController::startTransfer(std::vector<lb::Transfer::Item> items, b
     }
     transferClock_.start();
     transfer_ = std::make_unique<lb::Transfer>(midi_->service(), std::move(items), force);
+    midi_->holdLive(true);  // le modifiche dal vivo aspettano la fine
     transferWhat_ = what;
     progressText_ = what;
     emit busyChanged();
@@ -1266,6 +1267,7 @@ void LibrarianController::finishTransfer() {
                 {{QStringLiteral("read_count"), reads}, {QStringLiteral("written_count"), writes},
                  {QStringLiteral("error_count"), transfer_->errors()}, {QStringLiteral("cancelled"), transfer_->cancelled()}});
     transfer_.reset();
+    midi_->holdLive(false);
     emit busyChanged();
     emit progressChanged();
     refresh();
