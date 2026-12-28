@@ -4,6 +4,7 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 ## Unreleased
 
+- Editor, table of all Elements (parts, zones): with the mouse a click on a slider sets the value there and drags, without opening the box; the box (− / +, typing a value) opens with the right button. Lists, touch and pen work as before.
 - MIDI: **a Store or a bank transmit sends the patch as it is.** Before, the effects were "conformed" first to what the app thinks the instrument keeps, and a wrong table changed data (the Master Effect's Dry/Wet). Now the conformed version only helps to read the check: a byte that differs is accepted if it is what the instrument is expected to keep, and the copy of the instrument's memory takes the data as read back. A wrong expectation can at most show a difference, never change a sound. (From an external code review.)
 - MIDI: a reply to a read must be for the position asked: a dump of another position (a late reply, a dump sent from the instrument) is skipped instead of being taken for the one asked.
 - MIDI: when the end of a write (Bulk 11 00 00) does not reach the instrument, a Store or a transmit no longer says "written and verified", and the copy of the instrument's memory is not updated.

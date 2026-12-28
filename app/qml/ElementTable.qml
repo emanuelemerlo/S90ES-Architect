@@ -372,7 +372,12 @@ Item {
                 anchors.fill: parent
                 enabled: cell.off === ""
                 hoverEnabled: true
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
                 cursorShape: cell.list ? Qt.PointingHandCursor : Qt.SizeHorCursor
+                // Sul PC un clic su un cursore imposta il valore lì e si trascina, senza aprire il riquadro
+                // (28/12/2026: il riquadro rallentava; si rivaluta per il tablet). Il riquadro resta per le
+                // liste, al tocco e con il tasto destro (per scrivere un valore).
+                readonly property bool direct: !table.touch && !cell.list
                 property real sx: 0; property int v0: 0; property bool dragging: false
                 property bool grab: false          // presa la maniglia: il valore segue la posizione
                 property string grabId: ""
@@ -383,7 +388,19 @@ Item {
                 }
                 onPressed: function(m) {
                     sx = m.x; v0 = cell.inf.value; dragging = false; grab = false
+                    if (m.button === Qt.RightButton) return
                     if (cell.list) return
+                    if (direct) {
+                        var px = track.mapFromItem(ma, m.x, 0).x
+                        var n1 = Math.abs(px - cell.frac * track.width), n2 = cell.range ? Math.abs(px - cell.frac2 * track.width) : 1e9
+                        grab = true; dragging = true
+                        grabId = cell.range ? (n2 < n1 ? cell.c.high : cell.c.low) : cell.c.id
+                        var gi = grabId === cell.c.high ? cell.inf2 : cell.inf
+                        var gv = valueAt(m.x, gi)
+                        if (cell.range) gv = grabId === cell.c.high ? Math.max(gv, cell.inf.value) : Math.min(gv, cell.inf2.value)
+                        if (gv !== gi.value) table.editor.setValue(grabId, cell.el, gv)
+                        return
+                    }
                     var tx = track.mapFromItem(ma, m.x, m.y), hit = table.touch ? 24 : 12
                     if (Math.abs(tx.y - track.height / 2) > hit + 6) return
                     var d1 = Math.abs(tx.x - cell.frac * track.width), d2 = cell.range ? Math.abs(tx.x - cell.frac2 * track.width) : 1e9
@@ -407,7 +424,10 @@ Item {
                     var v = Math.max(cell.inf.min, Math.min(cell.inf.max, Math.round(v0 + (m.x - sx) / per)))
                     if (v !== cell.inf.value) table.editor.setValue(cell.c.id, cell.el, v)
                 }
-                onReleased: { if (!dragging) pop.openFor(cell); grab = false }
+                onReleased: function(m) {
+                    if (m.button === Qt.RightButton || !dragging) pop.openFor(cell)
+                    grab = false
+                }
                 onCanceled: grab = false
             }
             WheelStep {
