@@ -1110,6 +1110,38 @@ void PatchEditorController::sendParam(const pr::Param& p, int instance, int valu
     if (!live_ || !midi_->online() || comparing_) return;
     (void)value;  // si inviano i byte della patch: per i parametri a bit anche gli altri bit del byte
     midi_->service().parameter_change(pr::address(p, instance), pr::stored(*patch_, p, instance));
+    const std::string_view tab(p.table);
+    if (p.lo == 0x00 && tab.size() >= 6 && tab.substr(tab.size() - 6) == "_TYPES") refreshEffect(&p, instance);
+}
+
+// Cambiato il tipo di un effetto, lo strumento carica i valori predefiniti del nuovo tipo (prova del
+// 28/12/2026: Multi Band Comp → Lo-Fi): si rilegge l'edit buffer e si prendono i parametri di quel
+// blocco, così l'editor mostra quello che lo strumento usa. Niente voce nell'annulla: annullando il
+// cambio di tipo tornano tipo e valori di prima.
+void PatchEditorController::refreshEffect(const pr::Param* type, int instance) {
+    QTimer::singleShot(600, this, [this, type, instance] {
+        if (!patch_ || !midi_->online() || !live_ || comparing_) return;
+        const int want = pr::get(*patch_, *type, instance);
+        midi_->service().request_edit_buffer(def(kind_).patch, [this, type, instance, want](std::optional<s90es::Patch> p, const s90es::Message&) {
+            if (!p || !patch_ || p->kind() != patch_->kind() || pr::get(*patch_, *type, instance) != want ||
+                pr::get(*p, *type, instance) != want)
+                return;  // nel frattempo è cambiato qualcosa, oppure lo strumento non ha ancora quel tipo
+            int changed = 0;
+            for (const auto& t : pr::all()) {
+                if (t.area != type->area || t.hi != type->hi || t.mid != type->mid || t.per_instance != type->per_instance) continue;
+                const auto o = pr::offset(t, instance);
+                if (!o || *o + t.size > patch_->data().size() || *o + t.size > p->data().size()) continue;
+                const int v = pr::get(*p, t, instance);
+                if (v != pr::get(*patch_, t, instance)) {
+                    pr::set(*patch_, t, instance, v);
+                    ++changed;
+                }
+            }
+            AppLog::event(AppLog::Level::Info, QStringLiteral("editor"), QStringLiteral("effect.refreshed"),
+                          {{QStringLiteral("changed"), changed}});
+            if (changed) touched();
+        }, midi_->now());
+    });
 }
 
 void PatchEditorController::setPlayValue(const QString& id, int value) {
