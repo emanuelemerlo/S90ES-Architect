@@ -235,10 +235,27 @@ void Service::handle(const Bytes& m, Clock now) {
             job_->bad = true;
             return;
         }
+        // La risposta deve essere della posizione chiesta (review del 27/12/2026): lo strumento ripete banco
+        // e numero della Dump Request (1229 risposte su 1229 nei log). Un dump di un'altra posizione (risposta
+        // in ritardo, invio fatto dallo strumento) si salta fino al suo Bulk Footer.
+        const auto& rq = job_->request;
+        const bool asked = rq.size() == 9 && rq[5] == 0x0E;
         if (d->addr.hi == 0x0E) {
+            job_->foreign = asked && (d->addr.mid != rq[6] || d->addr.lo != rq[7]);
+            if (job_->foreign) {
+                if (l_) l_->other_sysex(m);
+                return;
+            }
             job_->header = true;
+            job_->blocks.clear();  // blocchi arrivati prima di questa intestazione non sono di questa risposta
         } else if (d->addr.hi == 0x0F) {
+            if (job_->foreign) {
+                job_->foreign = false;
+                return;
+            }
             finish_request(now);
+        } else if (job_->foreign) {
+            return;
         } else {
             job_->blocks[key(d->addr)] = std::move(d->data);
             if (l_) l_->progress(int(job_->blocks.size()), job_->total);
@@ -341,7 +358,20 @@ void Service::finish_request(Clock now) {
     }
     if (err.empty()) alive(true);
     if (j.verify) {
-        if (err.empty() && patch->data() != j.verify->data()) err = msg("midi.verify_failed");
+        // La patch si scrive così com'è (review del 27/12/2026: non perdere mai dati). Lo strumento porta nei
+        // limiti certi valori: un byte diverso va bene se è quello che ci aspettiamo che lo strumento tenga.
+        // Se la nostra attesa è sbagliata, al più si segnala una differenza, senza aver cambiato niente.
+        last_readback_.reset();
+        if (err.empty()) {
+            const auto& got = patch->data();
+            const auto& sent = j.verify->data();
+            const Bytes* alt = j.verify_alt ? &j.verify_alt->data() : nullptr;
+            bool same = got.size() == sent.size();
+            for (std::size_t i = 0; same && i < got.size(); ++i)
+                same = got[i] == sent[i] || (alt && i < alt->size() && got[i] == (*alt)[i]);
+            if (!same) err = msg("midi.verify_failed");
+            last_readback_ = std::move(patch);
+        }
         if (j.on_done) j.on_done(err);
     } else if (j.on_patch) {
         j.on_patch(err.empty() ? std::move(patch) : std::nullopt, err);
@@ -365,6 +395,8 @@ Message Service::send_short(ByteView m) {
 
 Message Service::parameter_change(Address a, ByteView data) {
     if (auto e = precheck(false, false); !e.empty()) return e;
+    const std::uint8_t ab[3] = {a.hi, a.mid, a.lo};
+    if (!seven_bit(ab) || !seven_bit(data)) return msg("sysex.not_7bit");
     if (hold_) {
         held_.erase(std::remove_if(held_.begin(), held_.end(), [&](const auto& h) { return h.first == a; }), held_.end());
         held_.push_back({a, Bytes(data.begin(), data.end())});
@@ -484,6 +516,7 @@ Message Service::probe_edit_buffer(PatchKind k, PatchCallback cb, Clock now) {
 
 Message Service::send_edit_buffer(const Patch& p, DoneCallback cb, Clock now) {
     if (auto e = precheck(false, false); !e.empty()) return e;
+    if (!seven_bit(p.data())) return msg("sysex.not_7bit");
     // Anche durante la riproduzione del MIDI Player (18/12/2026): è il modo di provare un suono su una
     // parte mentre suona il brano. Il trasporto invia un messaggio intero alla volta, tra un evento e
     // l'altro del brano; restano escluse letture e scritture in memoria.
@@ -542,6 +575,7 @@ void Service::start_close(DoneCallback cb, Clock now) {
 Message Service::store(const Patch& p, std::uint8_t bank, std::uint8_t number, bool force, DoneCallback cb,
                         Clock now) {
     if (auto e = precheck(true, force); !e.empty()) return e;
+    if (!seven_bit(p.data())) return msg("sysex.not_7bit");
     if (playback_) return msg("midi.playback");
     if (job_ && defer_done(cb, [this, p, bank, number, force](DoneCallback c, Clock t) { return store(p, bank, number, force, std::move(c), t); }))
         return {};
@@ -552,17 +586,17 @@ Message Service::store(const Patch& p, std::uint8_t bank, std::uint8_t number, b
         j.out.push_back(make_bulk_dump(s_.device, {0x10, 0x00, 0x00}, {}));
         write_opened_ = true;
     }
-    // Effetti come li terrà lo strumento: altrimenti la rilettura differisce e la scrittura sembra fallita
-    Patch stored = p;
-    params::conform_effects(stored);
+    // Si scrive la patch com'è; la versione con gli effetti nei limiti serve solo a capire la rilettura
+    Patch expected = p;
+    if (params::conform_effects(expected)) j.verify_alt = std::move(expected);
     j.out.push_back(make_bulk_header(s_.device, bank, number));
-    Bytes all = stored.to_messages(s_.device);
+    Bytes all = p.to_messages(s_.device);
     for (auto m : split_messages(all)) j.out.emplace_back(m.begin(), m.end());
     j.out.push_back(make_bulk_footer(s_.device, bank, number));
     j.total = int(j.out.size());
     j.next_send = now;
     j.on_done = std::move(cb);
-    j.verify = std::move(stored);
+    j.verify = p;
     j.bank = bank;
     j.number = number;
     job_ = std::move(j);

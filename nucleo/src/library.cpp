@@ -547,7 +547,7 @@ bool Transfer::step(midi::Clock now) {
         if (writing_) {
             writing_ = false;
             waiting_ = true;
-            svc_.end_write([this](const Message&) { waiting_ = false; }, now);
+            svc_.end_write([this](const Message& e) { close_error_ = e; waiting_ = false; }, now);
             return false;
         }
         return true;
@@ -563,7 +563,7 @@ bool Transfer::step(midi::Clock now) {
     if (it.write) {
         if (!writing_) { svc_.begin_write(); writing_ = true; }
         e = svc_.store(*it.write, b->memory, std::uint8_t(it.where.index), force_, [this, w = it.where](const Message& err) {
-            results_.push_back({w, std::nullopt, err});
+            results_.push_back({w, std::nullopt, err, svc_.last_readback()});
             waiting_ = false;
         }, now);
     } else {

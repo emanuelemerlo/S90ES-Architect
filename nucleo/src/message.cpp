@@ -15,6 +15,7 @@ const std::map<std::string, const char*>& catalogue() {
         // SysEx e patch
         {"sysex.block_too_large", "Block too large for a Bulk Dump"},
         {"sysex.stray_byte", "Byte outside a SysEx message"},
+        {"sysex.not_7bit", "Data with values above 127: they cannot go in a SysEx message (damaged file?)"},
         {"sysex.unterminated", "SysEx message not terminated"},
         {"patch.wrong_size", "Wrong size for {0}: {1} bytes"},
         {"patch.block_count", "The number of blocks differs from the layout"},

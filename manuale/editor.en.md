@@ -61,7 +61,7 @@ Each box says **which page it comes from** (for example *Element 1 · Filter* or
 Under the commands, **One Element** / **All Elements** (for parts **One part** / **All parts**, the same for zones and keys) changes the view:
 
 - **One Element**: the boxes with sliders and graphs for the Element chosen on the left (buttons **1–4**).
-- **All Elements**: a **table** with one row per Element (or part, zone, key in use) and one column per parameter, grouped by section. The wave or voice name stays on the left while the table scrolls. Each cell has the value and its slider, which you drag with the mouse, a finger or a pen; a click opens a box with **−** / **+**, the slider and a field to type it. Lists show a picture and the name. **Envelopes** and **scalings** are thumbnails in proportion: a click opens them under the row, with the large graph and the values of each stage. The editor remembers the chosen view for each type.
+- **All Elements**: a **table** with one row per Element (or part, zone, key in use) and one column per parameter, grouped by section. The wave or voice name stays on the left while the table scrolls. Each cell has the value and its slider: with the mouse a click moves the value there and you drag; the **right button** opens a box with **−** / **+**, the slider and a field to type it. With a finger or a pen you drag the handle, and a tap opens the box. Lists show a picture and the name. **Envelopes** and **scalings** are thumbnails in proportion: a click opens them under the row, with the large graph and the values of each stage. The editor remembers the chosen view for each type.
 
 ![The Velocity area with All Elements](img/en/editor-voice-amp.png){ .schermata }
 

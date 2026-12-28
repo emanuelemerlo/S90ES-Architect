@@ -103,6 +103,14 @@ void Simulator::reply_dump(std::uint8_t bank, std::uint8_t number) {
         if (!match && !edit_buffer_any_mode) return;
     }
     std::uint8_t dev = device == 16 ? 0 : device;
+    if (late_dump) {  // risposta in ritardo a una richiesta precedente, di un'altra posizione
+        late_dump = false;
+        const std::uint8_t other = std::uint8_t(number ^ 1);
+        out_.push_back(make_bulk_header(dev, bank, other));
+        Bytes old = patch_at(bank, other).to_messages(dev);
+        for (auto m : split_messages(old)) out_.emplace_back(m.begin(), m.end());
+        out_.push_back(make_bulk_footer(dev, bank, other));
+    }
     out_.push_back(make_bulk_header(dev, bank, number));
     Bytes all = patch_at(bank, number).to_messages(dev);
     bool first = true;
@@ -129,6 +137,7 @@ void Simulator::bulk(const BulkDump& d) {
                 edit_.at(k) = *incoming_;
                 if (k == PatchKind::NormalVoice || k == PatchKind::DrumKit) voice_kind_ = k;
             } else {
+                if (conform_on_store) params::conform_effects(*incoming_);
                 memory_.insert_or_assign(slot(bank, number), *incoming_);
                 ++writes_;
             }

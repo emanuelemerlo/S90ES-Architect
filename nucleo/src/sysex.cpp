@@ -26,8 +26,16 @@ std::uint8_t checksum(ByteView bytes) {
     return std::uint8_t((0x80 - (sum & 0x7F)) & 0x7F);
 }
 
+bool seven_bit(ByteView bytes) {
+    for (auto b : bytes)
+        if (b > 0x7F) return false;
+    return true;
+}
+
 Bytes make_bulk_dump(std::uint8_t device, Address addr, ByteView data) {
     if (data.size() > 0x3FFF) throw FormatError(msg("sysex.block_too_large"));
+    const std::uint8_t a[3] = {addr.hi, addr.mid, addr.lo};
+    if (!seven_bit(a) || !seven_bit(data)) throw FormatError(msg("sysex.not_7bit"));
     Bytes m{0xF0, kYamahaId, std::uint8_t(device & 0x0F), kModelHi, kModelLo,
             std::uint8_t(data.size() >> 7), std::uint8_t(data.size() & 0x7F), addr.hi, addr.mid, addr.lo};
     m.insert(m.end(), data.begin(), data.end());
@@ -41,6 +49,7 @@ std::optional<BulkDump> parse_bulk_dump(ByteView m) {
     if (m[1] != kYamahaId || (m[2] & 0xF0) != 0x00 || m[3] != kModelHi || m[4] != kModelLo) return std::nullopt;
     std::size_t n = (std::size_t(m[5]) << 7) | m[6];
     if (m.size() != n + 12) return std::nullopt;
+    if (!seven_bit(m.subspan(1, m.size() - 2))) return std::nullopt;  // dati MIDI: niente byte di stato dentro
     if (checksum(m.subspan(5, n + 5)) != m[m.size() - 2]) return std::nullopt;
     BulkDump d;
     d.device = m[2] & 0x0F;

@@ -4,10 +4,21 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 ## Unreleased
 
+## 1.0.0-rc.4 — 28 December 2026
+
+**Update recommended**: 1.0.0-rc.3 sets the Master Effect's Dry/Wet of performances and multis to almost dry when it stores or transmits them.
+
+- MIDI: **the Master Effect's Dry/Wet is kept again.** Since 1.0.0-rc.3 a Store or a bank transfer of a performance or multi set it to 0, so the instrument kept 1 (almost dry); the copy check then reported "the data read back differ" for every performance and multi with a master effect that uses it. Found while sending a full memory back to a real S90 ES.
+- Editor: after changing the type of an effect, the editor reads that effect back from the instrument and shows the values of the new type that the instrument loaded, instead of the old type's ones.
+- Editor, table of all Elements (parts, zones): with the mouse a click on a slider sets the value there and drags, without opening the box; the box (− / +, typing a value) opens with the right button. Lists, touch and pen work as before.
+- MIDI: **a Store or a bank transmit sends the patch as it is.** Before, the effects were "conformed" first to what the app thinks the instrument keeps, and a wrong table changed data (the Master Effect's Dry/Wet). Now the conformed version only helps to read the check: a byte that differs is accepted if it is what the instrument is expected to keep, and the copy of the instrument's memory takes the data as read back. A wrong expectation can at most show a difference, never change a sound. (From an external code review.)
+- MIDI: a reply to a read must be for the position asked: a dump of another position (a late reply, a dump sent from the instrument) is skipped instead of being taken for the one asked.
+- MIDI: when the end of a write (Bulk 11 00 00) does not reach the instrument, a Store or a transmit no longer says "written and verified", and the copy of the instrument's memory is not updated.
+- MIDI: data with values above 127 (a damaged file) is refused instead of being sent: in a SysEx message such a byte would be a status byte.
+- MIDI Player: SysEx split over several events (F0 then F7 continuations) is joined into one message; F7 "escape" packets are sent only when they carry a complete message, never as loose data bytes, and stay escape packets when the song is saved.
 - Catalogue, add to a library: the target library is in the window's title and in an outlined box. With many sounds the window opens at once with "Reading the sounds…", and sounds that come from the same file are read once (256 voices of one file: a moment instead of tens of seconds).
 - Catalogue: **Find a library…** above the list of libraries filters them by name. The New collection window no longer lets its box run out of the frame.
 - Librarian: a transfer shows a bar at the bottom of every page, with the percentage and the time left (estimated from the time each kind of position takes, at the speed seen so far: a drum kit takes ten times a voice), and what you can do meanwhile. Live changes made during a transfer (editors, mixer, settings, sounds sent to the edit buffer) wait and are sent when it ends, in order; Play in the MIDI Player waits too, instead of stopping the transfer.
-- MIDI: **the Master Effect's Dry/Wet is kept again.** Since 1.0.0-rc.3 a Store or a bank transfer of a performance or multi set it to 0, so the instrument kept 1 (almost dry); the copy check then reported "the data read back differ" for every performance and multi with a master effect that uses it. Found while sending a full memory back to a real S90 ES.
 - MIDI: the Release of Wah+Distortion+Delay and Wah+Overdrive+Delay goes from 52 to 67, as the instrument keeps it; a Store changed a valid value to 15. The EQ of the PLG parts of a performance is written as the instrument keeps it, so sending performances no longer reports differences there.
 - Catalogue, add to a library, "One after another, replacing": when the chosen bank is full the sounds continue in the next bank of the same kind (256 voices from USER1:001 fill USER1 and USER2); before, the rest stayed out.
 - Librarian: opening a library that is already open with unsaved changes says so: what you see is the changed copy, not the file.
@@ -16,6 +27,7 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 - Editor, Effects: **one effect at a time.** A click on a block of the diagram opens only that effect below (the chosen block is filled); One effect / All effects switches to all of them side by side, to compare. An insertion that no Element goes through is shown as not used. **Routing**: the connection of Insertion A and B and the Chorus → Reverb send can be changed on the diagram itself; a Routing box under it, always visible, has them too, with where each Element goes (thru, InsA, InsB) and its Reverb and Chorus sends, all four Elements together. Element group, note off, key assign, alternate group and pan are in Oscillators / Layers and split.
 - Editor tabs: no thin line between the chosen tab and the box below it.
 - Editor, Performance and Multi: an area shows in One part the same parameters as in All parts. Envelopes no longer has Volume, Dry Level, Cutoff and Reso (they are in Parts and in Filter and EQ); All parts has a FEG depth column.
+- Version: a build folder configured for an earlier version no longer shows the old version number (a build of rc.3 showed rc.2).
 
 ## 1.0.0-rc.3 — 23 December 2026
 

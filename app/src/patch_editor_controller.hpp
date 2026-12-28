@@ -295,6 +295,7 @@ signals:
 private:
     void load(const s90es::Patch& p, const QString& source, bool confirmed);
     void touched();
+    void refreshEffect(const s90es::params::Param* type, int instance);
     void sendParam(const s90es::params::Param& p, int instance, int value);
     std::vector<const s90es::library::BankInfo*> banks() const;
     int instanceAt(int index) const;

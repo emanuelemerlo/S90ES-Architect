@@ -114,6 +114,8 @@ public:
     // Modifiche dal vivo trattenute (27/12/2026): durante un trasferimento lungo del Librarian i Parameter
     // Change non partono, si accodano (per indirizzo vale l'ultimo valore, nell'ordine) e partono alla fine.
     void hold_parameter_changes(bool on);
+    // Rilettura dell'ultimo store verificato: com'è davvero nello strumento (vale dentro il callback dello store)
+    const std::optional<Patch>& last_readback() const { return last_readback_; }
     bool holding_parameter_changes() const { return hold_; }
     std::size_t held_parameter_changes() const { return held_.size(); }
     // Parameter Request (Data List 3-6-6): lo strumento risponde con un Parameter Change, che arriva
@@ -160,6 +162,7 @@ private:
         Bytes request;               // Dump Request, per ripeterla
         std::map<std::uint32_t, Bytes> blocks;
         bool header = false, bad = false;
+        bool foreign = false;        // arriva un dump di un'altra posizione: i suoi blocchi non si prendono
         Clock deadline = 0;
         int retries = 0;
         PatchCallback on_patch;
@@ -170,6 +173,7 @@ private:
         std::vector<PatchKind> next; // read_current: tipi ancora da provare
         // Store con verifica
         std::optional<Patch> verify;
+        std::optional<Patch> verify_alt;  // come pensiamo che lo strumento la tenga (effetti nei limiti)
         std::uint8_t bank = 0, number = 0;
         // Attesa dopo l'ultimo messaggio (scrittura nella memoria permanente)
         int settle_ms = 0;
@@ -207,6 +211,7 @@ private:
     Message note_;
     bool working_offline_ = false;
     bool hold_ = false;
+    std::optional<Patch> last_readback_;
     std::vector<std::pair<Address, Bytes>> held_;
     bool playback_ = false;
     bool identity_pending_ = false;

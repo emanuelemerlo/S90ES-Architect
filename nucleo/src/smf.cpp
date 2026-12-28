@@ -80,6 +80,17 @@ Song Song::parse(ByteView file) {
         TrackInfo info;
         std::uint32_t tick = 0;
         std::uint8_t running = 0;
+        std::optional<std::size_t> open_sysex;  // SysEx spezzato ancora aperto (indice in s.events)
+        auto note_sysex = [&s](const Bytes& d) {
+            const auto classified = classify_sysex(ByteView(d.data(), d.size()));
+            ++s.sysex_by_class[std::size_t(classified.cls)];
+            if (classified.device >= 0 && (classified.target == "S90 ES" || classified.cls == SysexClass::MotifEs) &&
+                std::find(s.sysex_devices.begin(), s.sysex_devices.end(), classified.device) == s.sysex_devices.end())
+                s.sysex_devices.push_back(classified.device);
+            if (classified.target != "S90 ES" && !classified.target.empty() && classified.cls != SysexClass::Universal &&
+                std::find(s.sysex_targets.begin(), s.sysex_targets.end(), classified.target) == s.sysex_targets.end())
+                s.sysex_targets.push_back(classified.target);
+        };
         std::vector<bool> chans(16, false);
         while (r.p < end) {
             const auto delta = r.var();
@@ -116,21 +127,31 @@ Song Song::parse(ByteView file) {
             if (b == 0xF0 || b == 0xF7) {
                 auto n = r.var();
                 auto v = r.take(n);
-                if (b == 0xF0) e.data.push_back(0xF0);
-                e.data.insert(e.data.end(), v.begin(), v.end());
                 running = 0;
+                // Un SysEx può essere spezzato: F0 con la prima parte, poi eventi F7 con il seguito fino a
+                // quello che finisce con F7. Le parti si riuniscono nel primo evento, all'istante del primo.
+                // Un evento F7 senza un SysEx aperto è un pacchetto «escape»: byte da inviare così come sono.
+                if (b == 0xF7 && open_sysex) {
+                    auto& first = s.events[*open_sysex];
+                    first.data.insert(first.data.end(), v.begin(), v.end());
+                    if (!first.data.empty() && first.data.back() == 0xF7) {
+                        note_sysex(first.data);
+                        open_sysex.reset();
+                    }
+                    continue;
+                }
+                if (b == 0xF0) e.data.push_back(0xF0);
+                else e.escape = true;
+                e.data.insert(e.data.end(), v.begin(), v.end());
                 ++s.sysex;
-                if (b == 0xF0) {
-                    const auto classified = classify_sysex(ByteView(e.data.data(), e.data.size()));
-                    ++s.sysex_by_class[std::size_t(classified.cls)];
-                    if (classified.device >= 0 && (classified.target == "S90 ES" || classified.cls == SysexClass::MotifEs) &&
-                        std::find(s.sysex_devices.begin(), s.sysex_devices.end(), classified.device) == s.sysex_devices.end())
-                        s.sysex_devices.push_back(classified.device);
-                    if (classified.target != "S90 ES" && !classified.target.empty() && classified.cls != SysexClass::Universal &&
-                        std::find(s.sysex_targets.begin(), s.sysex_targets.end(), classified.target) == s.sysex_targets.end())
-                        s.sysex_targets.push_back(classified.target);
-                } else {
-                    ++s.sysex_by_class[std::size_t(SysexClass::Invalid)];  // continuazione F7: non si invia
+                if (b == 0xF0 && (e.data.size() < 2 || e.data.back() != 0xF7)) {
+                    open_sysex = s.events.size();  // continua negli eventi F7 seguenti
+                } else if (b == 0xF0) {
+                    note_sysex(e.data);
+                } else if (e.data.empty() || e.data[0] < 0x80 || e.data[0] == 0xF7) {
+                    ++s.sysex_by_class[std::size_t(SysexClass::Invalid)];  // dati senza stato: non si inviano
+                } else if (e.data[0] == 0xF0) {
+                    note_sysex(e.data);  // un SysEx intero dentro un pacchetto escape
                 }
                 s.events.push_back(std::move(e));
                 continue;
@@ -160,6 +181,11 @@ Song Song::parse(ByteView file) {
             s.events.push_back(std::move(e));
         }
         r.p = end;
+        // SysEx rimasto senza la parte finale: non si invia
+        if (open_sysex) {
+            s.events.erase(s.events.begin() + std::ptrdiff_t(*open_sysex));
+            ++s.sysex_by_class[std::size_t(SysexClass::Invalid)];
+        }
         for (int c = 0; c < 16; ++c)
             if (chans[std::size_t(c)]) info.channels.push_back(c);
         s.tracks.push_back(std::move(info));
@@ -282,6 +308,10 @@ Bytes write_format0(const Song& s, bool only_s90_sysex) {
             trk.push_back(std::uint8_t(e.meta));
             put_var(trk, std::uint32_t(e.meta_data.size()));
             trk.insert(trk.end(), e.meta_data.begin(), e.meta_data.end());
+        } else if (e.escape) {
+            trk.push_back(0xF7);  // pacchetto escape: resta tale
+            put_var(trk, std::uint32_t(e.data.size()));
+            trk.insert(trk.end(), e.data.begin(), e.data.end());
         } else if (e.data[0] == 0xF0) {
             trk.push_back(0xF0);
             put_var(trk, std::uint32_t(e.data.size() - 1));
@@ -401,6 +431,12 @@ std::vector<Player::Out> Player::advance(double song_ms) {
         const auto& e = song_.events[next_++];
         tick_ = e.tick;
         if (e.meta >= 0 || e.data.empty()) continue;
+        // Pacchetto escape: si invia solo se è un messaggio con il suo byte di stato (un SysEx intero, un
+        // messaggio di sistema); dati senza stato non partono mai come messaggio a sé
+        if (e.escape && e.data[0] != 0xF0) {
+            if (e.data[0] >= 0x80 && e.data[0] != 0xF7) out.push_back({e.data, e.track, ev_ms});
+            continue;
+        }
         const int ch = e.channel();
         if (e.is_note_on()) {
             if (!audible(ch)) continue;
@@ -414,9 +450,9 @@ std::vector<Player::Out> Player::advance(double song_ms) {
             if (s < 0) continue;
             out.push_back({{std::uint8_t(0x80 | ch), std::uint8_t(s), 0}, e.track, ev_ms});
             s = -1;
-        } else if (e.data[0] == 0xF0 || e.data[0] == 0xF7) {
+        } else if (e.data[0] == 0xF0) {
             const ByteView v(e.data.data(), e.data.size());
-            const auto info = e.data[0] == 0xF0 ? classify_sysex(v) : SysexInfo{};
+            const auto info = classify_sysex(v);
             if (!sends(info)) continue;
             out.push_back({sysex_.device >= 0 && info.device >= 0 ? with_device(v, std::uint8_t(sysex_.device)) : e.data,
                            e.track, ev_ms});
