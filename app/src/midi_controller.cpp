@@ -271,9 +271,10 @@ void MidiController::tick() {
     // trattenuti, che vanno sopra il suono appena mandato
     if (!liveHeld_ && !pendingSend_ && !service_.busy() && service_.holding_parameter_changes()) {
         const auto n = service_.held_parameter_changes();
-        service_.hold_parameter_changes(false);
-        if (n) AppLog::event(AppLog::Level::Info, QStringLiteral("midi"), QStringLiteral("live_changes.released"),
-                             {{QStringLiteral("count"), qint64(n)}});
+        const auto lost = service_.hold_parameter_changes(false);
+        if (n) AppLog::event(lost ? AppLog::Level::Warning : AppLog::Level::Info, QStringLiteral("midi"), QStringLiteral("live_changes.released"),
+                             {{QStringLiteral("count"), qint64(n)}, {QStringLiteral("lost"), qint64(lost)}});
+        if (lost) setLast(tr("%n change(s) made during the transfer did not reach the instrument: read the sound again before going on", "", int(lost)));
     }
     // Ricollegamento automatico (23/12/2026): con l'USB, spegnendo lo strumento la porta sparisce e la
     // connessione passa a Offline; riaccendendolo la porta torna ma nessuno la riapriva. Ogni 2 s, se le

@@ -266,40 +266,47 @@ QString LibrarianController::recoveryDir() const {
 }
 
 void LibrarianController::writeRecovery() {
+    // Una generazione alla volta (review del 29/12/2026): i file nuovi hanno nomi nuovi, l'indice si scrive
+    // solo se sono andati tutti a buon fine, e solo dopo si tolgono quelli vecchi. Un errore (disco pieno)
+    // lascia intatta la copia precedente, invece di cancellarla.
     QDir dir(recoveryDir());
     dir.mkpath(QStringLiteral("."));
+    const QString gen = QString::number(QDateTime::currentMSecsSinceEpoch());
     QJsonArray index;
+    QStringList written;
+    bool ok = true;
     int n = 0;
     for (const auto& d : docs_) {
         if (!d->modified() || d.get() == instrumentDoc_) continue;
-        const QString file = QStringLiteral("library-%1.s90es").arg(++n);
+        const QString file = QStringLiteral("library-%1-%2.s90es").arg(gen).arg(++n);
         try {
             const auto bytes = d->serialize();
             QSaveFile f(dir.filePath(file));
-            if (!f.open(QIODevice::WriteOnly) || f.write(reinterpret_cast<const char*>(bytes.data()), qint64(bytes.size())) < 0 ||
-                !f.commit())
-                continue;
+            if (!f.open(QIODevice::WriteOnly) ||
+                f.write(reinterpret_cast<const char*>(bytes.data()), qint64(bytes.size())) != qint64(bytes.size()) || !f.commit())
+                ok = false;
         } catch (const std::exception&) {
-            continue;
+            ok = false;
         }
+        if (!ok) break;
+        written << file;
         index.append(QJsonObject{{QStringLiteral("file"), file}, {QStringLiteral("title"), docTitle(*d)},
                                  {QStringLiteral("path"), q(ct::utf8(d->path()))},
                                  {QStringLiteral("saved"), QDateTime::currentDateTime().toString(Qt::ISODate)}});
     }
-    // file non più usati
-    for (const auto& f : dir.entryList({QStringLiteral("library-*.s90es")}, QDir::Files)) {
-        bool used = false;
-        for (const auto& e : index) used = used || e.toObject().value(QStringLiteral("file")).toString() == f;
-        if (!used) dir.remove(f);
+    if (ok && !index.isEmpty()) {
+        QSaveFile f(dir.filePath(QStringLiteral("index.json")));
+        const QByteArray json = QJsonDocument(index).toJson();
+        ok = f.open(QIODevice::WriteOnly) && f.write(json) == json.size() && f.commit();
+    }
+    if (!ok) {  // si tiene la generazione di prima
+        for (const auto& f : written) dir.remove(f);
+        AppLog::event(AppLog::Level::Warning, QStringLiteral("librarian"), QStringLiteral("recovery.write_failed"), {});
+        return;
     }
     if (index.isEmpty()) dir.remove(QStringLiteral("index.json"));
-    else {
-        QSaveFile f(dir.filePath(QStringLiteral("index.json")));
-        if (f.open(QIODevice::WriteOnly)) {
-            f.write(QJsonDocument(index).toJson());
-            f.commit();
-        }
-    }
+    for (const auto& f : dir.entryList({QStringLiteral("library-*.s90es")}, QDir::Files))
+        if (!written.contains(f)) dir.remove(f);
 }
 
 void LibrarianController::loadRecoveryList() {

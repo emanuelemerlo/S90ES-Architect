@@ -435,14 +435,22 @@ Message Service::parameter_change(Address a, ByteView data) {
     return t_.send(make_parameter_change(s_.device, a, data));
 }
 
-void Service::hold_parameter_changes(bool on) {
-    if (on == hold_) return;
+std::size_t Service::hold_parameter_changes(bool on) {
+    if (on == hold_) return 0;
     hold_ = on;
-    if (on) return;
+    if (on) return 0;
     auto held = std::move(held_);
     held_.clear();
-    if (!precheck(false, false).empty()) return;  // scollegato: quelle modifiche restano solo nell'app
-    for (const auto& [a, d] : held) t_.send(make_parameter_change(s_.device, a, d));
+    if (!precheck(false, false).empty()) return held.size();  // scollegato: quelle modifiche restano solo nell'app
+    // Un invio che non riesce (porta sparita) ferma il resto, come per gli altri invii: si dice quante
+    // modifiche non sono arrivate (review del 29/12/2026)
+    for (std::size_t i = 0; i < held.size(); ++i)
+        if (auto e = t_.send(make_parameter_change(s_.device, held[i].first, held[i].second)); !e.empty()) {
+            t_.close();
+            set_state(State::Offline, e);
+            return held.size() - i;
+        }
+    return 0;
 }
 
 Message Service::parameter_request(Address a) {
@@ -618,6 +626,7 @@ Message Service::store(const Patch& p, std::uint8_t bank, std::uint8_t number, b
     if (job_ && defer_done(cb, [this, p, bank, number, force](DoneCallback c, Clock t) { return store(p, bank, number, force, std::move(c), t); }))
         return {};
     if (job_) return msg("midi.busy");
+    last_readback_.reset();  // la rilettura di uno store precedente non vale per questo
     Job j;
     // Prima scrittura di una cornice: Bulk 10 00 00
     if (write_depth_ > 0 && !write_opened_) {

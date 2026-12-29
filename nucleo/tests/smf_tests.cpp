@@ -149,6 +149,18 @@ void test_parse() {
         int clocks = 0;
         for (auto& o : pl.advance(song.length_ms() - 0.001)) clocks += o.data == Bytes{0xF8};
         CHECK(clocks == 96);  // 4 × 24, l'ultimo prima della fine
+        // Clock acceso a brano avviato: nessun impulso del tratto già suonato (review del 29/12/2026)
+        {
+            Player p2(song);
+            const double half = song.tick_to_ms(200);
+            p2.advance(half);
+            p2.set_clock(true, 200);
+            int late = 0;
+            double first = 1e300;
+            for (auto& o : p2.advance(song.length_ms() - 0.001))
+                if (o.data == Bytes{0xF8}) { ++late; first = std::min(first, o.at_ms); }
+            CHECK(late == 48 && first >= half - 0.001);
+        }
         // Byte di stato dove ci vuole un dato: file rifiutato
         Bytes t2;
         var(t2, 0); t2.insert(t2.end(), {0x90, 0x90, 100});

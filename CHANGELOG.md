@@ -4,6 +4,10 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 ## Unreleased
 
+- MIDI Player: turning MIDI Clock on while a song plays starts the pulses from where the song is, instead of sending at once all those of the part already played. The Song Position Pointer is exact with every file resolution. (From a third external code review.)
+- Librarian: the automatic recovery copy of unsaved libraries is written as a whole new set, and the previous one is removed only when the new one is complete: an error such as a full disk no longer deletes the last good copy.
+- MIDI Player: saving a song in Format 0 over an existing file leaves the old file intact if the writing fails.
+- MIDI: when changes held during a transfer cannot be sent at its end (the port went away), the app says how many did not reach the instrument.
 - MIDI: a reply with a wrong checksum or missing blocks is asked again, like a reply that does not arrive, before giving an error. Dumps of other positions no longer extend the wait for the reply asked. (From a second external code review.)
 - MIDI: a Store to a bank of another kind of sound, or to a position the bank does not have, is refused by the core itself, whatever the caller checked.
 - MIDI Player: MIDI Clock sends exactly 24 pulses per quarter note with every file resolution (with 100 ticks per quarter note it sent 25).
