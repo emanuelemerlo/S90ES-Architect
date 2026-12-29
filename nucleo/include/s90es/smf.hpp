@@ -168,6 +168,10 @@ private:
     std::size_t next_ = 0;
     std::uint32_t tick_ = 0;
     std::uint32_t next_clock_ = 0;
+    std::uint64_t clock_k_ = 0;  // numero dell'impulso di MIDI Clock che viene
+    std::uint32_t clock_tick(std::uint64_t k) const {
+        return std::uint32_t(k * std::uint64_t(std::max(1, int(song_.division))) / 24);
+    }
     std::array<bool, 16> mute_{}, solo_{};
     std::vector<Out> release_inaudible();
     std::array<std::array<int, 128>, 16> sent_{};  // nota inviata per ogni nota del file, -1 se spenta

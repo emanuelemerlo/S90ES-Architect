@@ -1,4 +1,5 @@
 #include "s90es/midi.hpp"
+#include "s90es/library.hpp"
 #include "s90es/params.hpp"
 
 #include <algorithm>
@@ -229,12 +230,18 @@ void Service::handle(const Bytes& m, Clock now) {
     }
     if (is_s90es_bulk(m) && job_ && job_->expect && job_->out.empty()) {
         last_activity_ = now;
-        job_->deadline = now + (job_->timeout_ms ? job_->timeout_ms : s_.timeout_ms);
+        // Solo i messaggi di questa risposta allungano l'attesa (review del 29/12/2026): un dump di un'altra
+        // posizione non la rinnova, e un suo blocco rovinato non rovina questa lettura
+        const auto renew = [&] { job_->deadline = now + (job_->timeout_ms ? job_->timeout_ms : s_.timeout_ms); };
         auto d = parse_bulk_dump(m);
         if (!d) {
-            job_->bad = true;
+            if (!job_->foreign) {
+                job_->bad = true;
+                renew();
+            }
             return;
         }
+        if (!job_->foreign && d->addr.hi != 0x0E) renew();
         // La risposta deve essere della posizione chiesta (review del 27/12/2026): lo strumento ripete banco
         // e numero della Dump Request (1229 risposte su 1229 nei log). Un dump di un'altra posizione (risposta
         // in ritardo, invio fatto dallo strumento) si salta fino al suo Bulk Footer.
@@ -246,7 +253,9 @@ void Service::handle(const Bytes& m, Clock now) {
                 if (l_) l_->other_sysex(m);
                 return;
             }
+            renew();
             job_->header = true;
+            job_->bad = false;
             job_->blocks.clear();  // blocchi arrivati prima di questa intestazione non sono di questa risposta
         } else if (d->addr.hi == 0x0F) {
             if (job_->foreign) {
@@ -337,9 +346,30 @@ void Service::step_job(Clock now) {
 }
 
 void Service::finish_request(Clock now) {
+    // Risposta rovinata (checksum) o incompleta: si richiede di nuovo, come dopo un timeout, finché ci sono
+    // tentativi (review del 29/12/2026). Il footer da solo non rende valida una risposta.
+    {
+        Job& r = *job_;
+        bool incomplete = false;
+        if (!r.bad)
+            for (const auto& b : layout(*r.expect)) {
+                auto it = r.blocks.find(key(b.addr));
+                if (it == r.blocks.end() || it->second.size() != b.size) {
+                    incomplete = true;
+                    break;
+                }
+            }
+        if ((r.bad || incomplete) && r.retries > 0) {
+            --r.retries;
+            r.blocks.clear();
+            r.header = r.bad = r.foreign = false;
+            r.out.push_back(r.request);
+            r.next_send = now + s_.sysex_gap_ms;
+            return;
+        }
+    }
     Job j = std::move(*job_);
     job_.reset();
-    (void)now;
     Message err;
     std::optional<Patch> patch;
     if (j.bad) {
@@ -576,6 +606,14 @@ Message Service::store(const Patch& p, std::uint8_t bank, std::uint8_t number, b
                         Clock now) {
     if (auto e = precheck(true, force); !e.empty()) return e;
     if (!seven_bit(p.data())) return msg("sysex.not_7bit");
+    // Memoria permanente: il banco deve esistere, essere di quel tipo di patch e avere quella posizione,
+    // qualunque cosa abbia controllato chi chiama (review del 29/12/2026)
+    {
+        bool fits = false;
+        for (const auto& b : library::banks())
+            if (b.memory == bank && b.kind == p.kind() && number < b.size) fits = true;
+        if (!fits) return msg("midi.bad_target");
+    }
     if (playback_) return msg("midi.playback");
     if (job_ && defer_done(cb, [this, p, bank, number, force](DoneCallback c, Clock t) { return store(p, bank, number, force, std::move(c), t); }))
         return {};

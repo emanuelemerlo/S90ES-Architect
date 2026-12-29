@@ -4,6 +4,11 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 ## Unreleased
 
+- MIDI: a reply with a wrong checksum or missing blocks is asked again, like a reply that does not arrive, before giving an error. Dumps of other positions no longer extend the wait for the reply asked. (From a second external code review.)
+- MIDI: a Store to a bank of another kind of sound, or to a position the bank does not have, is refused by the core itself, whatever the caller checked.
+- MIDI Player: MIDI Clock sends exactly 24 pulses per quarter note with every file resolution (with 100 ticks per quarter note it sent 25).
+- MIDI Player: a MIDI file with a status byte where a data value belongs is refused as damaged, instead of playing a different note.
+- Files: a write that fails at the end (disk full) is reported instead of leaving a cut file.
 ## 1.0.0-rc.4 — 28 December 2026
 
 **Update recommended**: 1.0.0-rc.3 sets the Master Effect's Dry/Wet of performances and multis to almost dry when it stores or transmits them.

@@ -2307,4 +2307,6 @@ IT = {
     "A transfer with the instrument is running: the song can play when it ends.": "È in corso un trasferimento con lo strumento: il brano si potrà suonare alla fine.",
     "Data with values above 127: they cannot go in a SysEx message (damaged file?)": "Dati con valori oltre 127: non possono stare in un messaggio SysEx (file rovinato?)",
     "written: %1, but the end of the writing did not reach the instrument (%2): they may not stay after switching off": "scritte: %1, ma la fine della scrittura non è arrivata allo strumento (%2): potrebbero non restare allo spegnimento",
+    "That position of the instrument does not hold this kind of sound: nothing written": "Quella posizione dello strumento non contiene questo tipo di suono: non è stato scritto niente",
+    "A MIDI event has a status byte where a data value belongs: the file is damaged": "Un evento MIDI ha un byte di stato dove ci vuole un valore: il file è rovinato",
 }

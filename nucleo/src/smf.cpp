@@ -168,7 +168,13 @@ Song Song::parse(ByteView file) {
                 e.data.push_back(status);
                 e.data.push_back(b);
             }
-            while (e.data.size() < std::size_t(1 + data_bytes(status))) e.data.push_back(r.u8() & 0x7F);
+            // Un byte di stato dove ci vuole un dato: il file è rovinato. Prima lo si trasformava in un dato
+            // diverso (0x90 → 0x10) e si suonava una nota sbagliata (review del 29/12/2026)
+            while (e.data.size() < std::size_t(1 + data_bytes(status))) {
+                const std::uint8_t d = r.u8();
+                if (d & 0x80) throw FormatError(msg("smf.bad_data"));
+                e.data.push_back(d);
+            }
             const int ch = status & 0x0F;
             chans[std::size_t(ch)] = true;
             if (info.channel < 0) info.channel = ch;
@@ -413,7 +419,6 @@ std::vector<Player::Out> Player::advance(double song_ms) {
         loop_end = song_.tick_to_ms(loop_->second);
         limit = std::min(limit, *loop_end);
     }
-    const std::uint32_t clock_step = std::max(1, song_.division / 24);
     while (true) {
         const double ev_ms = next_ < song_.events.size() ? song_.event_ms[next_] : 1e300;
         // Nessun clock alla fine del brano o dopo: alla stessa posizione degli ultimi eventi li bloccava
@@ -425,7 +430,10 @@ std::vector<Player::Out> Player::advance(double song_ms) {
         if (at == 1e300 || (at >= limit && !final_event) || (loop_end && at >= *loop_end)) break;
         if (take_clock) {
             out.push_back({{0xF8}, -1, ck_ms});
-            next_clock_ += clock_step;
+            // L'impulso k cade al tick k·divisione/24: 24 per semiminima con ogni divisione, anche quelle
+            // che non sono multiple di 24 (review del 29/12/2026: con 100 ne uscivano 25)
+            ++clock_k_;
+            next_clock_ = clock_tick(clock_k_);
             continue;
         }
         const auto& e = song_.events[next_++];
@@ -602,8 +610,9 @@ std::vector<Player::Out> Player::seek(std::uint32_t tick) {
     }
     next_ = i;
     tick_ = tick;
-    const std::uint32_t step = std::max(1, song_.division / 24);
-    next_clock_ = (tick + step - 1) / step * step;
+    const std::uint64_t div = std::uint64_t(std::max(1, int(song_.division)));
+    clock_k_ = (std::uint64_t(tick) * 24 + div - 1) / div;  // il primo impulso non prima di tick
+    next_clock_ = clock_tick(clock_k_);
     return out;
 }
 

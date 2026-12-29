@@ -116,11 +116,12 @@ void Simulator::reply_dump(std::uint8_t bank, std::uint8_t number) {
     bool first = true;
     for (auto m : split_messages(all)) {
         Bytes b(m.begin(), m.end());
-        if (corrupt_checksum && first) b[b.size() - 2] ^= 0x01;
+        if ((corrupt_checksum || corrupt_dump) && first) b[b.size() - 2] ^= 0x01;
         first = false;
         out_.push_back(std::move(b));
     }
     out_.push_back(make_bulk_footer(dev, bank, number));
+    corrupt_dump = false;
 }
 
 void Simulator::bulk(const BulkDump& d) {

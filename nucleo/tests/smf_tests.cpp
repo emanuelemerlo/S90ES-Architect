@@ -133,6 +133,33 @@ void test_parse() {
         CHECK(n == 0);
     }
     CHECK(std::string(gm_name(0)) == "Acoustic Grand Piano" && std::string(gm_name(127)) == "Gunshot");
+    // MIDI Clock: 24 impulsi per semiminima anche con divisione 100 (review del 29/12/2026)
+    {
+        Bytes hdr{0, 0, 0, 1, 0, 100};
+        Bytes t;
+        var(t, 0); t.insert(t.end(), {0x90, 60, 100});
+        var(t, 400); t.insert(t.end(), {0x80, 60, 0});  // quattro semiminime
+        var(t, 0); t.insert(t.end(), {0xFF, 0x2F, 0});
+        Bytes f = chunk("MThd", hdr);
+        const auto c = chunk("MTrk", t);
+        f.insert(f.end(), c.begin(), c.end());
+        const auto song = Song::parse(ByteView(f.data(), f.size()));
+        Player pl(song);
+        pl.set_clock(true);
+        int clocks = 0;
+        for (auto& o : pl.advance(song.length_ms() - 0.001)) clocks += o.data == Bytes{0xF8};
+        CHECK(clocks == 96);  // 4 × 24, l'ultimo prima della fine
+        // Byte di stato dove ci vuole un dato: file rifiutato
+        Bytes t2;
+        var(t2, 0); t2.insert(t2.end(), {0x90, 0x90, 100});
+        var(t2, 0); t2.insert(t2.end(), {0xFF, 0x2F, 0});
+        Bytes f2 = chunk("MThd", hdr);
+        const auto c2 = chunk("MTrk", t2);
+        f2.insert(f2.end(), c2.begin(), c2.end());
+        bool threw = false;
+        try { Song::parse(ByteView(f2.data(), f2.size())); } catch (const FormatError&) { threw = true; }
+        CHECK(threw);
+    }
     // SysEx spezzato (F0 + continuazioni F7), pacchetti escape e un SysEx senza fine (review del 27/12/2026)
     {
         Bytes hdr{0, 0, 0, 1, 0, 96};
