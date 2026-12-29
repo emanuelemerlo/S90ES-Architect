@@ -35,7 +35,8 @@ public:
     bool edit_buffer_any_mode = false;  // l'edit buffer risponde anche fuori dal suo modo (comportamento ipotizzato prima delle prove)
     int slow_polls = 0;             // risposte trattenute per questo numero di letture (risposta lenta)
     bool conform_on_store = false;  // come lo strumento: porta nei limiti gli effetti di ciò che memorizza
-    bool late_dump = false;         // alla prossima Dump Request risponde prima con il dump di un'altra posizione
+    bool late_dump = false;
+    bool corrupt_dump = false;      // alla prossima Dump Request un blocco arriva con il checksum sbagliato         // alla prossima Dump Request risponde prima con il dump di un'altra posizione
     bool unplugged = false;         // porte sparite: send fallisce
 
     // Stato interno, per i test

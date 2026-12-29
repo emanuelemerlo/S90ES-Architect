@@ -18,6 +18,8 @@ void write_file(const std::string& path, ByteView data) {
     std::ofstream f(path, std::ios::binary);
     if (!f) throw FormatError(msg("file.cannot_write", path));
     f.write(reinterpret_cast<const char*>(data.data()), std::streamsize(data.size()));
+    f.close();
+    if (!f) throw FormatError(msg("file.cannot_write", path));  // disco pieno, errore di scrittura
 }
 
 std::uint8_t checksum(ByteView bytes) {

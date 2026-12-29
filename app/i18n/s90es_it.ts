@@ -12301,5 +12301,13 @@ Poi scrivi il nome che vedi sul display e premi Leggi.</translation>
       <source>Data with values above 127: they cannot go in a SysEx message (damaged file?)</source>
       <translation>Dati con valori oltre 127: non possono stare in un messaggio SysEx (file rovinato?)</translation>
     </message>
+    <message>
+      <source>A MIDI event has a status byte where a data value belongs: the file is damaged</source>
+      <translation>Un evento MIDI ha un byte di stato dove ci vuole un valore: il file è rovinato</translation>
+    </message>
+    <message>
+      <source>That position of the instrument does not hold this kind of sound: nothing written</source>
+      <translation>Quella posizione dello strumento non contiene questo tipo di suono: non è stato scritto niente</translation>
+    </message>
   </context>
 </TS>

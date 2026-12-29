@@ -316,13 +316,23 @@ void test_requests() {
         CHECK(r.sim.system_block(0x00).size() == 60 && r.sim.system_block(0x00)[0x13] == 90);
     }
 
-    // Checksum errato
+    // Checksum errato sempre: dopo i tentativi, errore
     r.sim.corrupt_checksum = true;
     Message e2;
     r.svc.request_edit_buffer(PatchKind::NormalVoice, [&](auto, auto& e) { e2 = e; }, r.now);
-    r.run(200);
+    r.run(2000);
     CHECK(e2.key == "midi.bad_checksum");
     r.sim.corrupt_checksum = false;
+    // Checksum errato una volta: si richiede di nuovo e la lettura riesce (review del 29/12/2026)
+    {
+        r.sim.corrupt_dump = true;
+        Message e;
+        std::optional<Patch> got;
+        e.key = "x";
+        r.svc.request_edit_buffer(PatchKind::NormalVoice, [&](auto p, auto& m) { got = p; e = m; }, r.now);
+        r.run(2000);
+        CHECK(e.empty() && got.has_value());
+    }
 
     // Device Number diverso: nessuna risposta, nuovo tentativo, poi timeout
     r.sim.device = 3;
@@ -411,6 +421,11 @@ void test_send_and_store() {
         CHECK(r.svc.request_patch(PatchKind::NormalVoice, 0x08, 20, [&](auto p, auto&) { got = p; }, r.now).empty());
         r.run(2000);
         CHECK(got && got->name() == "Asked");
+    }
+    // Memoria permanente: banco di un altro tipo o posizione che non c'è, niente scrittura
+    {
+        CHECK(r.svc.store(v, 0x40, 0, false, nullptr, r.now).key == "midi.bad_target");   // una voce nel banco delle performance
+        CHECK(r.svc.store(v, 0x08, 200, false, nullptr, r.now).key == "midi.bad_target");  // USER1 ha 128 posizioni
     }
     // Byte oltre 127: non partono
     {

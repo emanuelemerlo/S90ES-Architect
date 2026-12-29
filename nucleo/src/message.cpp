@@ -15,6 +15,8 @@ const std::map<std::string, const char*>& catalogue() {
         // SysEx e patch
         {"sysex.block_too_large", "Block too large for a Bulk Dump"},
         {"sysex.stray_byte", "Byte outside a SysEx message"},
+        {"smf.bad_data", "A MIDI event has a status byte where a data value belongs: the file is damaged"},
+        {"midi.bad_target", "That position of the instrument does not hold this kind of sound: nothing written"},
         {"sysex.not_7bit", "Data with values above 127: they cannot go in a SysEx message (damaged file?)"},
         {"sysex.unterminated", "SysEx message not terminated"},
         {"patch.wrong_size", "Wrong size for {0}: {1} bytes"},
