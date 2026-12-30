@@ -571,21 +571,23 @@ Item {
     // Fascia posteriore (dove stanno le prese) con il bordo che prende luce
     Rectangle { x: 26 * root.u; width: parent.width - 52 * root.u; height: 15.6 * root.u; color: "#2a2827"
         Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: Math.max(1, 1.2 * root.u); color: "#3c3a38" } }
-    // Fiancate in legno bordeaux
+    // Fiancate in legno bordeaux: piano piatto e opaco, con gli spigoli appena smussati (foto dello strumento
+    // del 30/12/2026); prima un gradiente da scuro a chiaro le faceva sembrare bombate
     component Cheek: Rectangle {
         property bool isLeft: true
-        width: 26 * root.u; height: parent.height; radius: 4 * root.u
-        gradient: Gradient {
-            orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: isLeft ? "#2a0b0d" : "#5e1d22" }
-            GradientStop { position: 0.45; color: "#6e2228" }
-            GradientStop { position: 1; color: isLeft ? "#5e1d22" : "#2a0b0d" }
-        }
-        Image { anchors.fill: parent; fillMode: Image.Tile; source: "qrc:/qt/qml/S90ES/resources/panel/wood.png"; opacity: 0.8 }
-        Rectangle { width: parent.width; height: 3 * root.u; radius: 2 * root.u; color: "#8a3a40"; opacity: 0.6 }
+        readonly property real bevel: Math.max(1, Math.round(1.6 * root.u))
+        width: Math.round(26 * root.u); height: parent.height; radius: 1.5 * root.u  // larghezza intera: niente mezzo pixel dopo lo smusso
+        color: "#5f1d24"
+        Image { anchors.fill: parent; fillMode: Image.Tile; source: "qrc:/qt/qml/S90ES/resources/panel/wood.png"; opacity: 0.35 }
+        // Smussi lungo i due spigoli: prendono un po' più luce del piano. Niente filo scuro dentro il legno:
+        // a 125% cadeva su un pixel intero e sembrava una riga nera nella fiancata (30/12/2026)
+        Rectangle { x: 0; width: parent.bevel; height: parent.height; color: "#742830" }
+        Rectangle { x: parent.width - parent.bevel; width: parent.bevel; height: parent.height; color: "#742830" }
+        // Smusso della testata in alto
+        Rectangle { width: parent.width; height: parent.bevel; radius: parent.radius; color: "#7a2c33" }
     }
     Cheek { x: 0; isLeft: true }
-    Cheek { x: parent.width - width; isLeft: false }
+    Cheek { x: Math.floor(parent.width) - width; isLeft: false }
     // Bordo tra pannello e tastiera: ombra e il filo di luce sul labbro
     Rectangle { x: 26 * root.u; width: parent.width - 52 * root.u; y: 386 * root.u; height: 1.2 * root.u; color: "#3a3836" }
     Rectangle { x: 26 * root.u; width: parent.width - 52 * root.u; y: 387.2 * root.u; height: 3.4 * root.u; color: "#050505" }
