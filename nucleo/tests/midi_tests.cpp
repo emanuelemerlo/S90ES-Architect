@@ -422,6 +422,20 @@ void test_send_and_store() {
         r.run(2000);
         CHECK(got && got->name() == "Asked");
     }
+    // Dump della posizione chiesta ma con un altro Device Number: non è la risposta (review del 30/12/2026)
+    {
+        r.sim.set_memory(0x08, 22, sample_voice("Mine"));
+        r.sim.other_device_dump = true;
+        bool done = false;
+        std::optional<Patch> got;
+        CHECK(r.svc.request_patch(PatchKind::NormalVoice, 0x08, 22, [&](auto p, auto&) { done = true; got = p; }, r.now).empty());
+        r.run(200);
+        CHECK(!done);  // il dump dell'altro strumento non chiude la richiesta
+        r.run(8000);   // la richiesta ripetuta ha la risposta giusta
+        CHECK(got && got->name() == "Mine");
+        r.svc.configure(r.set, r.now);
+        r.run(50);
+    }
     // Memoria permanente: banco di un altro tipo o posizione che non c'è, niente scrittura
     {
         CHECK(r.svc.store(v, 0x40, 0, false, nullptr, r.now).key == "midi.bad_target");   // una voce nel banco delle performance
