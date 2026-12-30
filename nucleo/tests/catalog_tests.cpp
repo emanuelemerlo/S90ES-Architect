@@ -312,6 +312,32 @@ void integrity(const fs::path& work) {
     CHECK(cat.check().ok());
 }
 
+// Nuova versione con un file in più che ha gli stessi suoni in un altro formato: nessun suono cambiato
+// (30/12/2026: si contavano le copie, e una libreria reimportata dava "255 changed")
+void version_extra_copy(const fs::path& work) {
+    std::error_code ec;
+    fs::remove_all(work, ec);
+    const fs::path src = work / "sorgente";
+    write_bytes(src / "Lib" / "A.S7V", named_voice_file(1, 4));
+    const fs::path arch = work / "archivio";
+    Catalog cat = Catalog::open(arch);
+    auto prepare = [&] {
+        Proposal p = scan(src);
+        cat.mark_known(p);
+        cat.match_versions(p);
+        return p;
+    };
+    Proposal p = prepare();
+    CHECK(cat.import(p).errors.empty());
+    write_bytes(src / "Lib" / "Copia" / "A2.S7V", named_voice_file(1, 2));  // Voice 1 e 2, gli stessi suoni
+    p = prepare();
+    CHECK(p.packages.size() == 1 && p.packages[0].new_files == 1);
+    const auto r = cat.import(p);
+    CHECK(r.errors.empty() && r.versions.size() == 1);
+    const auto* v2 = cat.package(r.versions[0]);
+    CHECK(v2 && v2->changes.changed.empty() && v2->changes.added.empty() && v2->changes.removed.empty());
+}
+
 // Versioni di una libreria (ARC-81): aggiornamento dalla stessa cartella, file spariti, variante
 void versions(const fs::path& work) {
     std::error_code ec;
@@ -408,6 +434,7 @@ int main(int argc, char** argv) {
     consolidation(work);
     integrity(work);
     versions(work);
+    version_extra_copy(work);
     source_duplicates_at_import(work);
     if (!fs::is_directory(examples)) return synthetic(work);
 

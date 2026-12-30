@@ -154,7 +154,7 @@ If you import again a folder that is already in the catalogue (same source folde
 
 Files that have disappeared from the source folder are not part of the new version: the app lists them at the end of the import, and they stay in the previous version. Files identical between versions are stored once.
 
-A library with several versions shows the **N versions** badge under its name; a variant shows **variant of "…"**. A click opens the history, newest first: for each version the date, where it comes from, what changed from the previous one (sounds added, changed and removed, with the names on request) and a **note** of yours, to remember what it is for. From here you can **show the sounds** of a previous version, **make it current** again or **delete it**.
+A library with several versions shows the **N versions** badge under its name; a variant shows **variant of "…"**. A click opens the history, newest first: for each version the date, where it comes from, what changed from the previous one (sounds added, changed and removed, with the names on request; a file more with the same sounds, such as the same library in another format, does not count as a change) and a **note** of yours, to remember what it is for. From here you can **show the sounds** of a previous version, **make it current** again or **delete it**.
 
 ## Removing a library
 

@@ -837,7 +837,8 @@ ApplicationWindow {
     AboutDialog { id: about }
 
     // Avvisi dell'avvio del catalogo (spostamento nella nuova cartella predefinita, cartella illeggibile)
-    Timer { interval: 400; running: catalog.lastResult !== ""; onTriggered: notice.text = catalog.lastResult }
+    // Nella barra in basso solo la prima riga del resoconto: le righe seguenti salivano sopra la pagina
+    Timer { interval: 400; running: catalog.lastResult !== ""; onTriggered: notice.text = catalog.lastResult.split("\n")[0] }
     Component.onCompleted: if (midi.inPort === "" && midi.outPort === "" && catalog.totalSounds > 0 && appSettings.uiTest === "") conn.openWithCurrent()
     // Manuale: F1 apre la pagina della scheda in uso (o delle finestre aperte)
     function openManual() {

@@ -983,8 +983,10 @@ ImportResult Catalog::import(const Proposal& p, const Progress& progress) {
     for (const auto& [index, pid] : pkg_id) {
         const auto& pp = p.packages[std::size_t(index)];
         if (pp.mode == VersionMode::New || !pp.base || !package(pp.base)) continue;
+        // Per nome, le impronte distinte: un file in più con gli stessi suoni (un altro formato, una copia)
+        // non è un cambiamento (30/12/2026: contando le copie, una libreria reimportata dava 255 cambiati)
         auto names = [&](int pkg) {
-            std::map<std::string, std::multiset<std::string>> m;
+            std::map<std::string, std::set<std::string>> m;
             std::set<int> ids;
             for (const auto& f : files_)
                 if (f.package == pkg) ids.insert(f.id);
@@ -993,14 +995,24 @@ ImportResult Catalog::import(const Proposal& p, const Progress& progress) {
             return m;
         };
         const auto before = names(pp.base), after = names(pid);
+        // Per nome: cambiato se un suono di prima non c'è più e al suo posto ce n'è uno nuovo; aggiunto se
+        // c'è un suono nuovo e quelli di prima restano (un altro file con un suono omonimo); tolto se non
+        // resta nessuno dei suoni di prima e non ne arriva uno nuovo
         VersionChanges ch;
-        for (const auto& [n, keys] : after) {
-            auto it = before.find(n);
-            if (it == before.end()) ch.added.push_back(n);
-            else if (it->second != keys) ch.changed.push_back(n);
+        const std::set<std::string> none;
+        std::set<std::string> all;
+        for (const auto& [n, keys] : before) all.insert(n);
+        for (const auto& [n, keys] : after) all.insert(n);
+        for (const auto& n : all) {
+            const auto b = before.find(n), a = after.find(n);
+            const auto& kb = b == before.end() ? none : b->second;
+            const auto& ka = a == after.end() ? none : a->second;
+            const bool gone = std::any_of(kb.begin(), kb.end(), [&](const std::string& k) { return !ka.count(k); });
+            const bool fresh = std::any_of(ka.begin(), ka.end(), [&](const std::string& k) { return !kb.count(k); });
+            if (gone && fresh) ch.changed.push_back(n);
+            else if (fresh) ch.added.push_back(n);
+            else if (gone) ch.removed.push_back(n);
         }
-        for (const auto& [n, keys] : before)
-            if (!after.count(n)) ch.removed.push_back(n);
         ch.missing = pp.missing;
         for (auto& q : packages_) {
             if (q.id == pid) q.changes = std::move(ch);
