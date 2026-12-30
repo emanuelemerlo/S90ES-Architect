@@ -11,6 +11,7 @@
 #include <QSet>
 #include <QFile>
 #include <QFileInfo>
+#include <QSaveFile>
 #include <QMetaObject>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -418,8 +419,10 @@ QString PlayerController::saveFormat0(const QUrl& file) {
         std::lock_guard l(m_);
         data = s90es::smf::write_format0(*song_);
     }
-    QFile f(path);
-    if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate) || f.write(reinterpret_cast<const char*>(data.data()), qint64(data.size())) != qint64(data.size())) {
+    // QSaveFile: il file che c'era resta intatto se la scrittura non va a buon fine (disco pieno)
+    QSaveFile f(path);
+    if (!f.open(QIODevice::WriteOnly) || f.write(reinterpret_cast<const char*>(data.data()), qint64(data.size())) != qint64(data.size()) ||
+        !f.commit()) {
         const QString m = tr("Cannot write %1.").arg(QFileInfo(path).fileName());
         say(m);
         return m;
@@ -763,7 +766,7 @@ void PlayerController::setClockOut(bool on) {
         std::lock_guard l(m_);
         if (clockOut_ && !on && run_ == Run::Playing) sendClock(0xFC, 0);
         clockOut_ = on;
-        if (player_) player_->set_clock(on);
+        if (player_) player_->set_clock(on, tickNow());
         if (on && run_ == Run::Playing) sendClock(0xFB, tickNow());
     }
     QSettings().setValue(QStringLiteral("player/clock"), on);
@@ -788,8 +791,10 @@ void PlayerController::setOutputAux(bool on) {
 
 void PlayerController::sendClock(std::uint8_t status, std::uint32_t tick) {
     if (status != 0xFC && song_) {
-        const std::uint32_t six = std::max(1, song_->division / 4);
-        const std::uint32_t pos = std::min<std::uint32_t>(tick / six, 0x3FFF);
+        // Song Position Pointer: unità di 6 impulsi, 4 per semiminima; si divide alla fine per non arrotondare
+        // la divisione (review del 29/12/2026: con 101 tick per semiminima era sbagliato)
+        const std::uint64_t div = std::uint64_t(std::max(1, int(song_->division)));
+        const std::uint32_t pos = std::uint32_t(std::min<std::uint64_t>(std::uint64_t(tick) * 4 / div, 0x3FFF));
         const s90es::Bytes spp{0xF2, std::uint8_t(pos & 0x7F), std::uint8_t(pos >> 7)};
         if (!sendMessage(ByteView(spp.data(), spp.size()))) return;
     }

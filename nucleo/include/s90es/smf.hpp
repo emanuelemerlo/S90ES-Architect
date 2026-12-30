@@ -160,7 +160,16 @@ public:
     bool passes(const Bytes& m) const;
 
     // MIDI Clock (MPL-11): 24 impulsi per semiminima, con Start e Stop.
-    void set_clock(bool on) { clock_ = on; }
+    // Acceso a brano avviato, il clock riparte dalla posizione corrente: senza riallineare uscivano di colpo
+    // tutti gli impulsi del tratto già suonato (review del 29/12/2026)
+    void set_clock(bool on, std::uint32_t current_tick = 0) {
+        if (on && !clock_) {
+            const std::uint64_t div = std::uint64_t(std::max(1, int(song_.division)));
+            clock_k_ = (std::uint64_t(current_tick) * 24 + div - 1) / div;
+            next_clock_ = clock_tick(clock_k_);
+        }
+        clock_ = on;
+    }
     bool clock() const { return clock_; }
 
 private:

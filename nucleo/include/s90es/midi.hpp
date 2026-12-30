@@ -113,7 +113,8 @@ public:
     Message parameter_change(Address addr, ByteView data);
     // Modifiche dal vivo trattenute (27/12/2026): durante un trasferimento lungo del Librarian i Parameter
     // Change non partono, si accodano (per indirizzo vale l'ultimo valore, nell'ordine) e partono alla fine.
-    void hold_parameter_changes(bool on);
+    // Al rilascio dice quante modifiche non sono arrivate allo strumento (0 se tutte)
+    std::size_t hold_parameter_changes(bool on);
     // Rilettura dell'ultimo store verificato: com'è davvero nello strumento (vale dentro il callback dello store)
     const std::optional<Patch>& last_readback() const { return last_readback_; }
     bool holding_parameter_changes() const { return hold_; }
