@@ -70,6 +70,7 @@ public:
     int notes = 0;
 
     double tick_to_ms(std::uint32_t tick) const;
+    double frac_tick_to_ms(double tick) const;  // anche fra due tick (impulsi di MIDI Clock)
     std::uint32_t ms_to_tick(double ms) const;
     double length_ms() const { return tick_to_ms(length_ticks); }
     Position position(std::uint32_t tick) const;
@@ -176,10 +177,12 @@ private:
     const Song& song_;
     std::size_t next_ = 0;
     std::uint32_t tick_ = 0;
-    std::uint32_t next_clock_ = 0;
+    // Posizione frazionaria dell'impulso: con divisioni sotto 24 più impulsi cadrebbero sullo stesso tick
+    // intero e uscirebbero a raffiche (review del 30/12/2026)
+    double next_clock_ = 0;
     std::uint64_t clock_k_ = 0;  // numero dell'impulso di MIDI Clock che viene
-    std::uint32_t clock_tick(std::uint64_t k) const {
-        return std::uint32_t(k * std::uint64_t(std::max(1, int(song_.division))) / 24);
+    double clock_tick(std::uint64_t k) const {
+        return double(k) * double(std::max(1, int(song_.division))) / 24.0;
     }
     std::array<bool, 16> mute_{}, solo_{};
     std::vector<Out> release_inaudible();

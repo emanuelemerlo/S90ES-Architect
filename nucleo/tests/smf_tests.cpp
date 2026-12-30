@@ -161,6 +161,26 @@ void test_parse() {
                 if (o.data == Bytes{0xF8}) { ++late; first = std::min(first, o.at_ms); }
             CHECK(late == 48 && first >= half - 0.001);
         }
+        // Divisione 1: impulsi regolari fra un tick e l'altro, non 24 insieme (review del 30/12/2026)
+        {
+            Bytes h1{0, 0, 0, 1, 0, 1};
+            Bytes t1;
+            var(t1, 0); t1.insert(t1.end(), {0x90, 60, 100});
+            var(t1, 4); t1.insert(t1.end(), {0x80, 60, 0});
+            var(t1, 0); t1.insert(t1.end(), {0xFF, 0x2F, 0});
+            Bytes f1 = chunk("MThd", h1);
+            const auto c1 = chunk("MTrk", t1);
+            f1.insert(f1.end(), c1.begin(), c1.end());
+            const auto s1 = Song::parse(ByteView(f1.data(), f1.size()));
+            Player p1(s1);
+            p1.set_clock(true);
+            std::vector<double> at;
+            for (auto& o : p1.advance(s1.length_ms() - 0.001))
+                if (o.data == Bytes{0xF8}) at.push_back(o.at_ms);
+            bool even = at.size() == 96;
+            for (std::size_t i = 1; even && i < at.size(); ++i) even = near(at[i] - at[i - 1], 500.0 / 24);
+            CHECK(even);
+        }
         // Byte di stato dove ci vuole un dato: file rifiutato
         Bytes t2;
         var(t2, 0); t2.insert(t2.end(), {0x90, 0x90, 100});

@@ -208,13 +208,15 @@ Song Song::parse(ByteView file) {
     return s;
 }
 
-double Song::tick_to_ms(std::uint32_t tick) const {
+double Song::tick_to_ms(std::uint32_t tick) const { return frac_tick_to_ms(double(tick)); }
+
+double Song::frac_tick_to_ms(double tick) const {
     double ms = 0;
     for (std::size_t i = 0; i < tempos.size(); ++i) {
         const auto [t0, us] = tempos[i];
-        const std::uint32_t t1 = i + 1 < tempos.size() ? tempos[i + 1].first : UINT32_MAX;
+        const double t1 = i + 1 < tempos.size() ? double(tempos[i + 1].first) : 1e300;
         if (tick <= t0) break;
-        const auto span = std::min(tick, t1) - t0;
+        const double span = std::min(tick, t1) - t0;
         ms += double(span) * us / 1000.0 / division;
         if (tick <= t1) break;
     }
@@ -423,7 +425,7 @@ std::vector<Player::Out> Player::advance(double song_ms) {
         const double ev_ms = next_ < song_.events.size() ? song_.event_ms[next_] : 1e300;
         // Nessun clock alla fine del brano o dopo: alla stessa posizione degli ultimi eventi li bloccava
         // (le ultime note restavano accese e il player non finiva mai, "Cleansing" 23/12/2026)
-        const double ck_ms = clock_ && next_clock_ < song_.length_ticks ? song_.tick_to_ms(next_clock_) : 1e300;
+        const double ck_ms = clock_ && next_clock_ < song_.length_ticks ? song_.frac_tick_to_ms(next_clock_) : 1e300;
         const bool take_clock = ck_ms <= ev_ms;
         const double at = take_clock ? ck_ms : ev_ms;
         const bool final_event = !take_clock && at == limit && limit == song_.length_ms();
@@ -484,7 +486,7 @@ std::vector<Player::Out> Player::advance(double song_ms) {
 double Player::next_ms() const {
     double n = next_ < song_.events.size() ? song_.event_ms[next_] : -1;
     if (clock_ && next_clock_ < song_.length_ticks) {
-        const double clock_ms = song_.tick_to_ms(next_clock_);
+        const double clock_ms = song_.frac_tick_to_ms(next_clock_);
         n = n < 0 ? clock_ms : std::min(n, clock_ms);
     }
     if (loop_ && loop_->second > loop_->first) {
