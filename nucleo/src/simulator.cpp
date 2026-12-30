@@ -103,6 +103,10 @@ void Simulator::reply_dump(std::uint8_t bank, std::uint8_t number) {
         if (!match && !edit_buffer_any_mode) return;
     }
     std::uint8_t dev = device == 16 ? 0 : device;
+    if (other_device_dump) {
+        other_device_dump = false;
+        dev = 5;
+    }
     if (late_dump) {  // risposta in ritardo a una richiesta precedente, di un'altra posizione
         late_dump = false;
         const std::uint8_t other = std::uint8_t(number ^ 1);

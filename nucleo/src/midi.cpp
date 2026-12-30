@@ -221,6 +221,14 @@ void Service::handle(const Bytes& m, Clock now) {
         }
         return;
     }
+    // Device Number (review del 30/12/2026): un dump di un altro strumento sulla stessa linea non è la
+    // risposta attesa. Sullo strumento (30/12/2026): con Device No. 1 e con "all" risponde con 0 (33453 blocchi
+    // su 33453), con un numero diverso da quello della richiesta non risponde. Lo 0 si accetta sempre: con
+    // "all" e un numero dell'app diverso da 1 non è ancora provato con quale numero risponda.
+    if (is_s90es_bulk(m) && (m[2] & 0x0F) != (s_.device & 0x0F) && (m[2] & 0x0F) != 0) {
+        if (l_) l_->other_sysex(m);
+        return;
+    }
     // Blocchi dell'area System (00 mm 00: impostazioni di [UTILITY]) non fanno parte di nessuna
     // patch: vanno a chi li ha chiesti, anche se intanto è in corso la lettura di una patch
     if (is_s90es_bulk(m) && m.size() > 8 && m[7] == 0x00) {

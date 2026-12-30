@@ -36,6 +36,7 @@ public:
     int slow_polls = 0;             // risposte trattenute per questo numero di letture (risposta lenta)
     bool conform_on_store = false;  // come lo strumento: porta nei limiti gli effetti di ciò che memorizza
     bool late_dump = false;
+    bool other_device_dump = false;  // la prossima risposta arriva con Device Number 6 (un altro strumento)
     bool corrupt_dump = false;      // alla prossima Dump Request un blocco arriva con il checksum sbagliato         // alla prossima Dump Request risponde prima con il dump di un'altra posizione
     bool unplugged = false;         // porte sparite: send fallisce
 
