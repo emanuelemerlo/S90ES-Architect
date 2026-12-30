@@ -4,6 +4,8 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 ## Unreleased
 
+- Catalogue, new version of a library: a file more with the same sounds (another format of the same library, a copy) no longer counts as changed sounds. A sound is "changed" only when the one of the previous version is gone and another with its name took its place; a new sound next to the old one is "added". Before, importing again a library with one file more reported almost every sound as changed.
+- Catalogue, import: a long summary scrolls inside the window and Close stays visible; Esc closes the window once the import is done. The bar at the bottom shows only the first line of the summary instead of letting the rest run over the page.
 - Instrument panel: the wooden end cheeks are drawn flat with slightly bevelled edges, as on the real S90 ES; before they looked rounded.
 - MIDI: a dump with another Device Number (another instrument on the same MIDI line) is no longer taken as the reply to a read. Checked on a real S90 ES: with Device No. 1 and with "all" it replies with number 1, and with a number different from the app's it does not reply ("Device number mismatch" on its display). Replies with number 1 are always accepted, because with "all" and another number in the app it is not yet known which number the instrument uses.
 - MIDI Player: MIDI Clock pulses are evenly spaced also with files of less than 24 ticks per quarter note (before, several pulses fell on the same tick and went out in bursts). When an A-B loop jumps back to A with MIDI Clock on, a sequencer that follows the clock gets the new position (Stop, Song Position Pointer, Continue), as with a manual move. (From a fourth external code review.)

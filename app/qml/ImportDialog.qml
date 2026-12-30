@@ -12,7 +12,9 @@ Popup {
     width: Math.min(980, parent ? parent.width - 40 : 980)
     height: Math.min(720, parent ? parent.height - 40 : 720)
     padding: 0
-    closePolicy: Popup.NoAutoClose
+    // A lavoro finito Esc chiude, come il pulsante Chiudi; durante lettura, scelta e copia no
+    closePolicy: phase === "done" ? Popup.CloseOnEscape : Popup.NoAutoClose
+    onClosed: if (phase === "done") phase = "idle"
     background: DialogFrame {}
 
     property string phase: "idle"   // reading, proposal, importing, done
@@ -233,16 +235,21 @@ Popup {
             }
         }
 
-        // Fine
-        ColumnLayout {
+        // Fine. Il resoconto può essere lungo (molte librerie): scorre dentro la finestra e il pulsante
+        // Chiudi resta sempre visibile (30/12/2026: con 13 versioni usciva dalla finestra)
+        ScrollView {
+            id: doneView
             visible: dlg.phase === "done"
             Layout.fillWidth: true; Layout.fillHeight: true; Layout.margins: 30
-            Item { Layout.fillHeight: true }
+            clip: true
+            contentWidth: availableWidth
             Text {
-                Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.text; font.pixelSize: 15
+                width: doneView.availableWidth
+                // Centrato in verticale quando è corto
+                topPadding: Math.max(0, (doneView.availableHeight - implicitHeight + topPadding) / 2)
+                wrapMode: Text.WordWrap; color: Theme.text; font.pixelSize: 15
                 text: catalog.lastResult !== "" ? catalog.lastResult : qsTr("No libraries for the S90 ES were found in the folder.")
             }
-            Item { Layout.fillHeight: true }
         }
 
         Rectangle { Layout.fillWidth: true; height: 1; color: Theme.border }
@@ -262,8 +269,10 @@ Popup {
                 onClicked: { dlg.phase = "importing"; catalog.runImport() }
             }
             Btn {
+                id: closeBtn
                 text: qsTr("Close"); primary: true; visible: dlg.phase === "done"
                 onClicked: { dlg.phase = "idle"; dlg.close() }
+                onVisibleChanged: if (visible) forceActiveFocus()  // Invio e Spazio chiudono, la rotella scorre il resoconto
             }
         }
     }

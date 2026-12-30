@@ -154,7 +154,7 @@ Se importi di nuovo una cartella già nel catalogo (stessa cartella d'origine o 
 
 I file spariti dalla cartella d'origine non fanno parte della nuova versione: l'app li elenca alla fine dell'importazione, e restano nella versione precedente. I file identici tra le versioni sono salvati una volta sola.
 
-Una libreria con più versioni ha sotto il nome il distintivo **N versioni**; una variante ha **variante di «…»**. Un clic apre la cronologia, dalla più recente: per ogni versione la data, da dove viene, cosa cambia rispetto alla precedente (suoni aggiunti, modificati e tolti, con i nomi a richiesta) e una **nota** tua, per ricordare a cosa serve. Da qui puoi **mostrare i suoni** di una versione precedente, **renderla attuale** di nuovo o **eliminarla**.
+Una libreria con più versioni ha sotto il nome il distintivo **N versioni**; una variante ha **variante di «…»**. Un clic apre la cronologia, dalla più recente: per ogni versione la data, da dove viene, cosa cambia rispetto alla precedente (suoni aggiunti, modificati e tolti, con i nomi a richiesta; un file in più con gli stessi suoni, per esempio la stessa libreria in un altro formato, non conta come modifica) e una **nota** tua, per ricordare a cosa serve. Da qui puoi **mostrare i suoni** di una versione precedente, **renderla attuale** di nuovo o **eliminarla**.
 
 ## Togliere una libreria
 
