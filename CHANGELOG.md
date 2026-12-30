@@ -4,6 +4,7 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 ## Unreleased
 
+- MIDI Player: MIDI Clock pulses are evenly spaced also with files of less than 24 ticks per quarter note (before, several pulses fell on the same tick and went out in bursts). When an A-B loop jumps back to A with MIDI Clock on, a sequencer that follows the clock gets the new position (Stop, Song Position Pointer, Continue), as with a manual move. (From a fourth external code review.)
 - MIDI Player: turning MIDI Clock on while a song plays starts the pulses from where the song is, instead of sending at once all those of the part already played. The Song Position Pointer is exact with every file resolution. (From a third external code review.)
 - Librarian: the automatic recovery copy of unsaved libraries is written as a whole new set, and the previous one is removed only when the new one is complete: an error such as a full disk no longer deletes the last good copy.
 - MIDI Player: saving a song in Format 0 over an existing file leaves the old file intact if the writing fails.

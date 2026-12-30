@@ -97,12 +97,19 @@ void PlayerController::run() {
         const auto now = Clock::now();
         const double ms = songMsNow();
         const auto events = player_->advance(ms);
-        if (auto jump = player_->take_jump()) {  // loop: si riparte da A all'istante in cui si è arrivati a B
+        const auto jump = player_->take_jump();
+        if (jump) {  // loop: si riparte da A all'istante in cui si è arrivati a B
             const double b = song_->tick_to_ms(player_->loop()->second);
             baseWall_ += std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double, std::milli>((b - baseSong_) / rate_));
             baseSong_ = *jump;
         }
-        if (!sendSong(events)) {
+        bool sent = sendSong(events);
+        // Il sequencer collegato al clock salta anch'esso ad A, come con uno spostamento a mano (review del 30/12/2026)
+        if (sent && jump && clockOut_) {
+            sendClock(0xFC, 0);
+            sendClock(0xFB, player_->loop()->first);
+        }
+        if (!sent) {
             parked_ = tickNow();
             run_ = Run::Stopped;
             player_->forget();
