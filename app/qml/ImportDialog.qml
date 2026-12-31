@@ -242,11 +242,13 @@ Popup {
             visible: dlg.phase === "done"
             Layout.fillWidth: true; Layout.fillHeight: true; Layout.margins: 30
             clip: true
-            contentWidth: availableWidth
+            // Larghezza fissa, con il posto della barra di scorrimento già tolto: se dipendesse dalla barra,
+            // la barra dall'altezza e l'altezza dalla larghezza, Qt segnalerebbe un ciclo di binding
+            readonly property real textWidth: width - leftPadding - rightPadding - 14
+            contentWidth: textWidth
+            ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
             Text {
-                width: doneView.availableWidth
-                // Centrato in verticale quando è corto
-                topPadding: Math.max(0, (doneView.availableHeight - implicitHeight + topPadding) / 2)
+                width: doneView.textWidth
                 wrapMode: Text.WordWrap; color: Theme.text; font.pixelSize: 15
                 text: catalog.lastResult !== "" ? catalog.lastResult : qsTr("No libraries for the S90 ES were found in the folder.")
             }
