@@ -301,6 +301,17 @@ void test_conversions() {
     CHECK_EQ(same_sounds("S90 ES Orchestr'ale/Rack Es/OrchAle.w9e", orch), 256);
     CHECK_EQ(same_sounds("AIRRACKES.w9e", air), 249);
     CHECK_EQ(same_sounds("Pop Xpanded/Pop Xpanded/MOTIF-RACK ES/Pop Xpanded.w9e", pop), 127);
+
+    // Come il Voice Editor Yamaha (spec 14): le voci Rack ES convertite sono identiche byte per byte alla
+    // versione S90 ES della stessa libreria (F-2, Knob Function); il terzo banco si legge (F-3)
+    {
+        auto a = analyze(load("S90 ES Mystic Spheres/MOTIF-RACK ES_Mystic/MYSTC_MR.w9e"), "MYSTC_MR.w9e");
+        auto b = analyze(load(myst), myst);
+        CHECK_EQ(a.voices.size(), std::size_t(384));
+        int identical = 0;
+        for (std::size_t i = 0; i < 256; ++i) identical += a.voices[i].voice.data() == b.voices[i].voice.data();
+        CHECK_EQ(identical, 256);
+    }
 }
 
 // --- Riconoscimento ----------------------------------------------------------------------------

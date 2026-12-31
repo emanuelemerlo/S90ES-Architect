@@ -124,7 +124,7 @@ FileInfo analyze(ByteView b, const std::string& file_name) {
             auto f = RackEsFile::parse(b);
             for (std::size_t i = 0; i < f.voices.size(); ++i) {
                 char where[32];
-                std::snprintf(where, sizeof where, "%c:%03zu", i < 128 ? '1' : '2', i % 128);
+                std::snprintf(where, sizeof where, "%c:%03zu", char('1' + i / 128), i % 128);
                 ExtractedVoice v{where, Patch(PatchKind::NormalVoice, Bytes(data_size(PatchKind::NormalVoice))), {}, true};
                 v.voice = motif_es_voice_to_s90es(rack_es_voice_to_motif_es(f.voices[i]), &v.conversion);
                 info.voices.push_back(std::move(v));

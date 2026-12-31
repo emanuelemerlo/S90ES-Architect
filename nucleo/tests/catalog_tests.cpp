@@ -519,7 +519,7 @@ int main(int argc, char** argv) {
         adaptable += f.compat == Compatibility::Adaptable;
     }
     CHECK(native == 40 && adaptable == 35);
-    CHECK(p.sounds() == 19200);  // 10.240 + 8.960 voci lette (comprese le vuote)
+    CHECK(p.sounds() == 20224);  // 10.240 + 9.984 voci lette (comprese le vuote; dal 31/12 anche USER 3 degli 8 Rack ES)
     CHECK(p.count(Role::Document) > 0);
     CHECK(p.count(Role::Midi) > 0);
 
@@ -552,7 +552,7 @@ int main(int argc, char** argv) {
     ImportResult r = cat.import(p);
     CHECK(r.errors.empty());
     CHECK(!r.cancelled);
-    CHECK(r.sounds == 19200);
+    CHECK(r.sounds == 20224);
     CHECK(r.packages >= 10);
     CHECK(r.documents == p.count(Role::Document, true));
     CHECK(r.files + r.excluded + r.duplicates - r.duplicates == r.files + r.excluded);
