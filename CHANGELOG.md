@@ -4,6 +4,7 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 ## Unreleased
 
+- Catalogue: two libraries whose names differ only in upper and lower case (such as "VOICES" and "Voices" from two source folders) get separate folders in the catalogue; before, on Windows they ended up in the same folder and "Check the catalogue" listed the files of one of them as not in the catalogue. The check now compares paths without regard to case, so catalogues made before this change show no false entries.
 - Catalogue, new version of a library: a file more with the same sounds (another format of the same library, a copy) no longer counts as changed sounds. A sound is "changed" only when the one of the previous version is gone and another with its name took its place; a new sound next to the old one is "added". Before, importing again a library with one file more reported almost every sound as changed.
 - Catalogue, import: a long summary scrolls inside the window and Close stays visible; Esc closes the window once the import is done. The bar at the bottom shows only the first line of the summary instead of letting the rest run over the page.
 - Instrument panel: the wooden end cheeks are drawn flat with slightly bevelled edges, as on the real S90 ES; before they looked rounded.

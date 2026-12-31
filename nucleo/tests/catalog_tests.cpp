@@ -6,6 +6,7 @@
 #include "s90es/ysfc.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <fstream>
 
 #include <iostream>
@@ -312,6 +313,29 @@ void integrity(const fs::path& work) {
     CHECK(cat.check().ok());
 }
 
+// Due librerie con nomi che differiscono solo per maiuscole ("VOICES" e "Voices", da due cartelle d'origine):
+// su Windows sarebbero la stessa cartella, quindi l'archivio deve dar loro cartelle diverse (31/12/2026)
+void folders_by_case(const fs::path& work) {
+    std::error_code ec;
+    fs::remove_all(work, ec);
+    const fs::path src = work / "sorgente";
+    write_bytes(src / "KAWAI" / "VOICES" / "K.S7V", named_voice_file(1, 2));
+    write_bytes(src / "STEINWAY" / "Voices" / "S.S7V", named_voice_file(5, 2));
+    Catalog cat = Catalog::open(work / "archivio");
+    Proposal p = scan(src);
+    cat.mark_known(p);
+    cat.match_versions(p);
+    CHECK(cat.import(p).errors.empty());
+    std::set<std::string> folders;
+    for (const auto& pk : cat.packages()) {
+        std::string f = pk.folder;
+        for (auto& c : f) c = char(std::tolower(static_cast<unsigned char>(c)));
+        folders.insert(f);
+    }
+    CHECK(cat.packages().size() == 2 && folders.size() == 2);
+    CHECK(check_integrity(work / "archivio", cat.files()).strays.empty());
+}
+
 // Nuova versione con un file in più che ha gli stessi suoni in un altro formato: nessun suono cambiato
 // (30/12/2026: si contavano le copie, e una libreria reimportata dava "255 changed")
 void version_extra_copy(const fs::path& work) {
@@ -435,6 +459,7 @@ int main(int argc, char** argv) {
     integrity(work);
     versions(work);
     version_extra_copy(work);
+    folders_by_case(work);
     source_duplicates_at_import(work);
     if (!fs::is_directory(examples)) return synthetic(work);
 

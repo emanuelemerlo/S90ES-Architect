@@ -410,6 +410,13 @@ std::vector<std::string> split_tabs(const std::string& line) {
     return v;
 }
 
+// Chiave per confrontare percorsi dell'archivio come fa Windows (e macOS di serie): senza badare a maiuscole e
+// minuscole. Solo ASCII: basta per i nomi delle cartelle che crea l'app e per i casi visti (VOICES / Voices).
+std::string path_key(std::string s) {
+    for (auto& c : s) c = char(std::tolower(static_cast<unsigned char>(c)));
+    return s;
+}
+
 std::string safe_name(std::string s) {
     for (auto& c : s)
         if (std::string("<>:\"/\\|?*").find(c) != std::string::npos || static_cast<unsigned char>(c) < 32) c = '_';
@@ -857,8 +864,14 @@ ImportResult Catalog::import(const Proposal& p, const Progress& progress) {
     std::map<std::string, std::string> stored;  // hash -> percorso archiviato (in questa importazione)
     std::size_t total = 0, done = 0;
     for (const auto& f : p.files) total += f.include && p.packages[std::size_t(f.package)].include ? 1 : 0;
+    // Cartelle già usate, confrontate senza maiuscole (31/12/2026: "VOICES" di una libreria e "Voices" di
+    // un'altra finivano nella stessa cartella su Windows). Anche una cartella rimasta sul disco è occupata.
     std::set<std::string> used_folders;
-    for (const auto& pk : packages_) used_folders.insert(pk.folder);
+    for (const auto& pk : packages_) used_folders.insert(path_key(pk.folder));
+    auto folder_taken = [&](const std::string& folder) {
+        std::error_code ec;
+        return used_folders.count(path_key(folder)) > 0 || fs::exists(root_ / from_utf8(folder), ec);
+    };
 
     for (const auto& f : p.files) {
         const auto& pp = p.packages[std::size_t(f.package)];
@@ -885,8 +898,8 @@ ImportResult Catalog::import(const Proposal& p, const Progress& progress) {
                 rec.line = basePkg->line_id();
             }
             std::string folder = "packages/" + safe_name(pp.name);
-            for (int n = 2; used_folders.count(folder); ++n) folder = "packages/" + safe_name(pp.name) + " (" + std::to_string(n) + ")";
-            used_folders.insert(folder);
+            for (int n = 2; folder_taken(folder); ++n) folder = "packages/" + safe_name(pp.name) + " (" + std::to_string(n) + ")";
+            used_folders.insert(path_key(folder));
             rec.folder = folder;
             rec.source = utf8(p.root / from_utf8(pp.folder));
             rec.added = today();
@@ -1438,7 +1451,7 @@ IntegrityReport check_integrity(const fs::path& root_, const std::vector<FileRec
     std::error_code ec;
     std::set<std::string> known;
     for (const auto& f : files_) {
-        known.insert(f.archived);
+        known.insert(path_key(f.archived));  // come Windows: VOICES e Voices sono la stessa cartella
         const fs::path p = root_ / from_utf8(f.archived);
         if (!fs::exists(p, ec)) {
             r.missing.push_back(f.id);
@@ -1458,7 +1471,7 @@ IntegrityReport check_integrity(const fs::path& root_, const std::vector<FileRec
         if (!it->is_regular_file(ec) || std::distance(rel.begin(), rel.end()) < 2) continue;
         std::string name = utf8(rel);
         std::replace(name.begin(), name.end(), '\\', '/');
-        if (!known.count(name)) r.strays.push_back(name);
+        if (!known.count(path_key(name))) r.strays.push_back(name);
     }
     std::sort(r.strays.begin(), r.strays.end());
     return r;
