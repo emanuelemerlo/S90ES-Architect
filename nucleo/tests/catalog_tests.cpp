@@ -313,6 +313,27 @@ void integrity(const fs::path& work) {
     CHECK(cat.check().ok());
 }
 
+// Una libreria i cui suoni sono già tutti nel catalogo non lascia una cartella con i soli documenti
+// (31/12/2026), anche se la proposta la include
+void no_documents_only(const fs::path& work) {
+    std::error_code ec;
+    fs::remove_all(work, ec);
+    const fs::path src = work / "sorgente";
+    write_bytes(src / "Lib1" / "A.S7V", named_voice_file(1, 2));
+    Catalog cat = Catalog::open(work / "archivio");
+    Proposal p = scan(src / "Lib1");
+    CHECK(cat.import(p).errors.empty());
+    write_bytes(src / "Lib2" / "A.S7V", named_voice_file(1, 2));
+    write_bytes(src / "Lib2" / "Manuale.pdf", Bytes{'%', 'P', 'D', 'F', '-', '1', '.', '4', '\n'});
+    p = scan(src / "Lib2");
+    for (auto& f : p.files) f.include = true;
+    for (auto& pk : p.packages) pk.include = true;
+    const auto r = cat.import(p);
+    CHECK(r.errors.empty() && r.packages == 0 && r.documents == 0 && r.files == 0);
+    CHECK(cat.packages().size() == 1);
+    CHECK(!fs::exists(work / "archivio" / "packages" / "Lib2"));
+}
+
 // Due librerie con nomi che differiscono solo per maiuscole ("VOICES" e "Voices", da due cartelle d'origine):
 // su Windows sarebbero la stessa cartella, quindi l'archivio deve dar loro cartelle diverse (31/12/2026)
 void folders_by_case(const fs::path& work) {
@@ -460,6 +481,7 @@ int main(int argc, char** argv) {
     versions(work);
     version_extra_copy(work);
     folders_by_case(work);
+    no_documents_only(work);
     source_duplicates_at_import(work);
     if (!fs::is_directory(examples)) return synthetic(work);
 

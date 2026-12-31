@@ -199,13 +199,10 @@ void follow_documents(Proposal& p) {
             return f.package == int(pkg) && f.role != Role::Document && f.include;
         });
         if (hasFiles) continue;
-        for (auto& d : p.files) {
-            if (d.package != int(pkg) || d.role != Role::Document || !d.include) continue;
-            const bool elsewhere = std::any_of(p.files.begin(), p.files.end(), [&](const ScannedFile& f) {
-                return f.package != int(pkg) && f.include && f.hash == d.hash && p.packages[std::size_t(f.package)].include;
-            });
-            if (elsewhere) d.include = false;
-        }
+        // Senza file di suoni la libreria non si importa (31/12/2026): nemmeno i suoi documenti, che
+        // creerebbero una cartella con i soli manuali
+        for (auto& d : p.files)
+            if (d.package == int(pkg) && d.role == Role::Document) d.include = false;
     }
 }
 
@@ -991,6 +988,26 @@ ImportResult Catalog::import(const Proposal& p, const Progress& progress) {
         } catch (const FormatError& e) {
             r.errors.push_back(e.message());
         }
+    }
+    // Una libreria senza suoni non resta nel catalogo (31/12/2026): se nessun file di suoni è entrato
+    // (tutti già nel catalogo, o non letti) si tolgono anche i documenti copiati e la sua cartella
+    for (auto it = pkg_id.begin(); it != pkg_id.end();) {
+        const int pid = it->second;
+        const bool hasSounds = std::any_of(files_.begin(), files_.end(),
+                                           [&](const FileRec& f) { return f.package == pid && f.role == Role::Sounds; });
+        if (hasSounds) {
+            ++it;
+            continue;
+        }
+        for (const auto& f : files_)
+            if (f.package == pid) {
+                --r.files;
+                if (f.role == Role::Document) --r.documents;
+            }
+        remove_package(pid);
+        --r.packages;
+        std::erase(r.versions, pid);
+        it = pkg_id.erase(it);
     }
     // Versioni (ARC-81): differenze con la versione di partenza; un aggiornamento la sostituisce
     for (const auto& [index, pid] : pkg_id) {
