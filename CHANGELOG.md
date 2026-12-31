@@ -4,6 +4,7 @@ All notable changes to S90ES Architect. Versions follow [Semantic Versioning](ht
 
 ## Unreleased
 
+- Catalogue, import: a library whose sound files are not imported (all already in the catalogue, all copies of files imported with another library, or not readable) is not created, and its documents are not copied; before, a folder with only its manuals stayed in the catalogue.
 - Catalogue: two libraries whose names differ only in upper and lower case (such as "VOICES" and "Voices" from two source folders) get separate folders in the catalogue; before, on Windows they ended up in the same folder and "Check the catalogue" listed the files of one of them as not in the catalogue. The check now compares paths without regard to case, so catalogues made before this change show no false entries.
 - Catalogue, new version of a library: a file more with the same sounds (another format of the same library, a copy) no longer counts as changed sounds. A sound is "changed" only when the one of the previous version is gone and another with its name took its place; a new sound next to the old one is "added". Before, importing again a library with one file more reported almost every sound as changed.
 - Catalogue, import: a long summary scrolls inside the window and Close stays visible; Esc closes the window once the import is done. The bar at the bottom shows only the first line of the summary instead of letting the rest run over the page.
