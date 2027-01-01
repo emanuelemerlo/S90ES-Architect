@@ -362,8 +362,21 @@ void test_conversions_s90_real() {
     for (auto [file, m] : {std::pair{"Conversione/w4e_reali.bin", ClassicModel::S90},
                            std::pair{"Conversione/w2e_reali.bin", ClassicModel::Motif}})
         for (auto [k, s] : run_vectors(file, m)) n += k, same += s;
-    CHECK_EQ(n, 1385 + 278);  // 12 .w4e e 2 .W2E veri, ogni record diverso una volta sola
+    // file veri di S90 e Motif (Voice Editor, Voice, All), ogni record diverso una volta sola; i record dei file
+    // All e Voice messi in un file del Voice Editor e convertiti da Yamaha (docs/Conversione/real_check2.py)
+    CHECK_EQ(n, 1227 + 1002);
     CHECK_EQ(same, n);
+    // All e Voice: stessi record del file del Voice Editor
+    auto e = ClassicEditorFile::parse(load("Conversione/reali/VINTGS90.W4E"));
+    auto a = ClassicEditorFile::parse(load("Conversione/reali/VINTGS90.W4A"));
+    CHECK(a.model == ClassicModel::S90 && a.voices.size() == 128 && a.drums.size() == 16 && a.plg.size() == 192);
+    bool same_all = true;
+    for (std::size_t i = 0; i < 128; ++i) same_all = same_all && a.voices[i].data() == e.voices[i].data();
+    for (std::size_t i = 0; i < 16; ++i) same_all = same_all && a.drums[i].data() == e.drums[i].data();
+    CHECK(same_all);
+    auto w2a = ClassicEditorFile::parse(load("Conversione/reali/KEYFAX_1.W2A"));
+    auto w2v = ClassicEditorFile::parse(load("Conversione/reali/BSKNEES.W2V"));
+    CHECK(w2a.model == ClassicModel::Motif && w2a.voices.size() == 128 && w2v.voices.size() == 128);
     // wb1.w4e ha un byte in più in fondo: si legge lo stesso
     CHECK(ClassicEditorFile::looks_like(load("Conversione/reali/wb1.w4e")));
     const std::pair<const char*, const char*> pairs[] = {

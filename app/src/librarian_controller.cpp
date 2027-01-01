@@ -459,8 +459,10 @@ bool LibrarianController::open(const QUrl& file) {
         std::unique_ptr<lb::TotalLibrary> opened;
         const QString ext = QFileInfo(file.toLocalFile()).suffix().toLower();
         QString convertedTitle;
-        if (ext == QLatin1String("w4e") || ext == QLatin1String("w2e")) {
-            // File del Voice Editor S90 o Motif: voci, drum kit e voci PLG convertiti come fa il Voice Editor
+        static const QStringList classicExt{QStringLiteral("w4e"), QStringLiteral("w2e"), QStringLiteral("w4v"),
+                                            QStringLiteral("w2v"), QStringLiteral("w4a"), QStringLiteral("w2a")};
+        if (classicExt.contains(ext)) {
+            // File di S90 o Motif (Voice Editor, Voice, All): voci, drum kit e voci PLG convertiti come fa il Voice Editor
             // S90 ES di Yamaha. La libreria non resta legata al file: Salva chiede dove e in che formato.
             const auto f = s90es::ClassicEditorFile::parse(ct::read_path(pathOf(file)));
             opened = std::make_unique<lb::TotalLibrary>(lb::library_from_classic_editor(f));

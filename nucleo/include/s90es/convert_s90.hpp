@@ -23,7 +23,8 @@ Patch classic_voice_to_s90es(ClassicModel m, ByteView record);
 Patch classic_drum_to_s90es(ClassicModel m, ByteView record);
 Patch classic_plg_to_s90es(ClassicModel m, ByteView record);
 
-// File del Voice Editor S90 ("A0682 VCE EDITOR", .W4E) o Motif ("A0636 VCE EDITOR", .W2E).
+// File di S90 ("A0682") o Motif ("A0636"): Voice Editor (.W4E .W2E), Voice (.W4V .W2V) e All (.W4A .W2A).
+// Dei file All si prendono voci, drum kit e voci PLG.
 struct ClassicEditorFile {
     static std::optional<ClassicModel> model_of(ByteView file);
     static bool looks_like(ByteView file) { return model_of(file).has_value(); }

@@ -1,6 +1,7 @@
 #include "s90es/convert_s90.hpp"
 
 #include "s90es/message.hpp"
+#include "s90es/ysfc.hpp"
 
 #include <algorithm>
 #include <cstdint>
@@ -212,14 +213,27 @@ Patch classic_plg_to_s90es(ClassicModel m, ByteView src) {
 
 namespace {
 constexpr std::size_t kEditorSize = 0x45780;
+
+std::optional<ClassicModel> model_code(ByteView b) {
+    if (b.size() < 16) return std::nullopt;
+    if (std::memcmp(b.data(), "A0682 ", 6) == 0) return ClassicModel::S90;
+    if (std::memcmp(b.data(), "A0636 ", 6) == 0) return ClassicModel::Motif;
+    return std::nullopt;
 }
+// File del Voice Editor ("VCE EDITOR") o file Voice dello strumento ("VOICE"): stessa disposizione fissa
+bool fixed_layout(ByteView b) {
+    return b.size() >= kEditorSize && b.size() <= kEditorSize + 16 &&
+           (std::memcmp(b.data() + 6, "VCE EDITOR", 10) == 0 || std::memcmp(b.data() + 6, "VOICE     ", 10) == 0);
+}
+bool all_file(ByteView b) { return b.size() > 0x200 && std::memcmp(b.data() + 6, "ALL       ", 10) == 0; }
+}  // namespace
 
 std::optional<ClassicModel> ClassicEditorFile::model_of(ByteView b) {
-    // Dimensione del Voice Editor; qualche file in giro ha pochi byte in più in fondo (p.es. wb1.w4e, +1): si ignorano.
-    if (b.size() < kEditorSize || b.size() > kEditorSize + 16) return std::nullopt;
-    if (std::memcmp(b.data(), "A0682 VCE EDITOR", 16) == 0) return ClassicModel::S90;
-    if (std::memcmp(b.data(), "A0636 VCE EDITOR", 16) == 0) return ClassicModel::Motif;
-    return std::nullopt;
+    // Voice Editor (.W4E .W2E), Voice (.W4V .W2V), All (.W4A .W2A) di S90 e Motif. Qualche file in giro ha pochi
+    // byte in più in fondo (p.es. wb1.w4e, +1): si ignorano.
+    const auto m = model_code(b);
+    if (!m || !(fixed_layout(b) || all_file(b))) return std::nullopt;
+    return m;
 }
 
 ClassicEditorFile ClassicEditorFile::parse(ByteView b) {
@@ -227,13 +241,29 @@ ClassicEditorFile ClassicEditorFile::parse(ByteView b) {
     if (!m) throw FormatError(msg("convert.s90_file"));
     ClassicEditorFile f;
     f.model = *m;
-    for (std::size_t i = 0; i < 128; ++i)
-        f.voices.push_back(classic_voice_to_s90es(*m, b.subspan(0x6720 + i * 0x370, kClassicVoiceRecord)));
-    for (std::size_t i = 0; i < 16; ++i)
-        f.drums.push_back(classic_drum_to_s90es(*m, b.subspan(0x22140 + i * 0x13A0, kClassicDrumRecord)));
-    for (std::size_t base : {0x37360u, 0x3BF60u, 0x40B60u})
-        for (std::size_t i = 0; i < 64; ++i)
-            f.plg.push_back(classic_plg_to_s90es(*m, b.subspan(base + i * 0x130, kClassicPlgRecord)));
+    if (fixed_layout(b)) {
+        for (std::size_t i = 0; i < 128; ++i)
+            f.voices.push_back(classic_voice_to_s90es(*m, b.subspan(0x6720 + i * 0x370, kClassicVoiceRecord)));
+        for (std::size_t i = 0; i < 16; ++i)
+            f.drums.push_back(classic_drum_to_s90es(*m, b.subspan(0x22140 + i * 0x13A0, kClassicDrumRecord)));
+        for (std::size_t base : {0x37360u, 0x3BF60u, 0x40B60u})
+            for (std::size_t i = 0; i < 64; ++i)
+                f.plg.push_back(classic_plg_to_s90es(*m, b.subspan(base + i * 0x130, kClassicPlgRecord)));
+        return f;
+    }
+    // File All: contenitore YSFC con gli stessi record (i drum kit hanno 96 tasti: si usano i primi 73, come il
+    // Voice Editor). Performance, master e song dei vecchi modelli non si convertono.
+    const auto y = YsfcFile::parse(b);
+    auto take = [&](const char* tag, std::size_t size, std::vector<Patch>& out, auto conv) {
+        for (const auto& o : y.objects(tag)) {
+            ByteView d = y.object_data(o);
+            if (d.size() < size) throw FormatError(msg("convert.s90_size"));
+            out.push_back(conv(*m, d.first(size)));
+        }
+    };
+    take("NVC", kClassicVoiceRecord, f.voices, classic_voice_to_s90es);
+    take("DVC", kClassicDrumRecord, f.drums, classic_drum_to_s90es);
+    take("PVC", kClassicPlgRecord, f.plg, classic_plg_to_s90es);
     return f;
 }
 
