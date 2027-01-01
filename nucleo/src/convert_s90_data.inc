@@ -7653,7 +7653,8 @@ inline constexpr ByteOp kW6E_voice_ops[938] = {
     {946, 2, 912, 12}, {947, 0, 913, 0}, {948, 0, 914, 0}, {949, 0, 915, 0}, {950, 0, 916, 0}, {951, 2, 917, 12}, {952, 1, 0, 0}, {953, 1, 127, 0},
     {954, 1, 127, 0}, {955, 1, 127, 0},
 };
-inline constexpr FxType kW6E_voice_rev[0] = {
+inline constexpr FxType kW6E_voice_rev[1] = {
+    {0xFFFF, 0, 0},
 };
 inline constexpr FxType kW6E_voice_cho[2] = {
     {320, 272, 50}, {328, 288, 51},
@@ -7705,7 +7706,8 @@ inline constexpr ByteOp kW6E_drum_ops[263] = {
     {250, 2, 234, 60}, {251, 0, 235, 0}, {252, 0, 236, 0}, {253, 0, 237, 0}, {254, 0, 238, 0}, {255, 2, 239, 60}, {256, 0, 240, 0}, {257, 0, 241, 0},
     {258, 0, 242, 0}, {259, 0, 243, 0}, {260, 2, 244, 60}, {261, 0, 245, 0}, {262, 0, 246, 0}, {263, 0, 247, 0}, {264, 0, 248, 0},
 };
-inline constexpr FxType kW6E_drum_rev[0] = {
+inline constexpr FxType kW6E_drum_rev[1] = {
+    {0xFFFF, 0, 0},
 };
 inline constexpr FxType kW6E_drum_cho[2] = {
     {320, 272, 50}, {328, 288, 51},
@@ -7768,9 +7770,11 @@ inline constexpr ByteOp kW6E_plg_ops[347] = {
     {338, 0, 326, 0}, {339, 0, 327, 0}, {340, 0, 328, 0}, {341, 0, 329, 0}, {342, 0, 330, 0}, {343, 0, 331, 0}, {344, 0, 332, 0}, {345, 0, 333, 0},
     {346, 0, 334, 0}, {347, 0, 335, 0}, {348, 0, 336, 0},
 };
-inline constexpr FxType kW6E_plg_rev[0] = {
+inline constexpr FxType kW6E_plg_rev[1] = {
+    {0xFFFF, 0, 0},
 };
-inline constexpr FxType kW6E_plg_cho[0] = {
+inline constexpr FxType kW6E_plg_cho[1] = {
+    {0xFFFF, 0, 0},
 };
 inline constexpr FxType kW6E_plg_insA[2] = {
     {1288, 1280, 35}, {1944, 1936, 35},
