@@ -12,7 +12,7 @@ namespace s90es {
 enum class Compatibility { NativeS90ES = 1, Adaptable = 2, NotCompatible = 3, Unknown = 4 };
 const char* to_string(Compatibility c);
 
-enum class FileFormat { Ysfc, EsAll, RackEs, SysEx, Other };
+enum class FileFormat { Ysfc, EsAll, RackEs, S90Editor, SysEx, Other };
 
 struct ExtractedVoice {
     std::string where;  // posizione nel file, per esempio "08:000"
@@ -24,7 +24,7 @@ struct ExtractedVoice {
 struct FileInfo {
     FileFormat format = FileFormat::Other;
     Compatibility compat = Compatibility::Unknown;
-    std::string model;        // "S90 ES", "Motif ES", "MO6/MO8", "Motif Rack ES"...
+    std::string model;        // "S90 ES", "Motif ES", "MO6/MO8", "Motif Rack ES", "S90"...
     Message note;             // motivo, se non compatibile o non riconosciuto (traducibile)
     std::vector<ExtractedVoice> voices;
 };

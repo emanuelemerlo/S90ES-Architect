@@ -1,6 +1,7 @@
 // Test del nucleo sui file di esempio (cartella passata come argomento).
 // Ogni verifica confronta il nucleo C++ con i risultati già ottenuti nella Fase 1
 // (prototipi Python in tools/, specifica 03, docs/Formati).
+#include "s90es/convert_s90.hpp"
 #include "s90es/detect.hpp"
 #include "s90es/esall.hpp"
 #include "s90es/ysfc.hpp"
@@ -314,6 +315,33 @@ void test_conversions() {
     }
 }
 
+// S90 (.W4E) -> S90 ES (spec 14): ogni record deve dare gli stessi byte del convertitore Yamaha emulato.
+// I vettori (voci vere di Breadbut, voci incrociate, voci, drum kit e voci PLG casuali) li genera
+// docs/Conversione/gen_vectors_w4e.py.
+void test_conversions_s90() {
+    Bytes v = load("Conversione/w4e_vettori.bin");
+    CHECK(v.size() > 4 && std::equal(v.begin(), v.begin() + 4, "S90V"));
+    std::size_t pos = 4;
+    int n[3] = {}, same[3] = {};
+    while (pos < v.size()) {
+        const int kind = v[pos++];
+        const std::size_t in = kind == 0 ? kS90VoiceRecord : kind == 1 ? kS90DrumRecord : kS90PlgRecord;
+        const PatchKind pk = kind == 0 ? PatchKind::NormalVoice : kind == 1 ? PatchKind::DrumKit : PatchKind::PlgVoice;
+        const std::size_t out = data_size(pk);
+        ByteView rec(v.data() + pos, in), want(v.data() + pos + in, out);
+        pos += in + out;
+        Patch p = kind == 0 ? s90_voice_to_s90es(rec) : kind == 1 ? s90_drum_to_s90es(rec) : s90_plg_to_s90es(rec);
+        ++n[kind];
+        same[kind] += std::equal(p.data().begin(), p.data().end(), want.begin(), want.end());
+    }
+    CHECK(n[0] >= 2000 && n[1] >= 190 && n[2] >= 2300);
+    CHECK_EQ(same[0], n[0]);
+    CHECK_EQ(same[1], n[1]);
+    CHECK_EQ(same[2], n[2]);
+    auto f = S90EditorFile::parse(load("breadbut.w4e"));
+    CHECK(f.voices.size() == 128 && f.drums.size() == 16 && f.plg.size() == 192);
+}
+
 // --- Riconoscimento ----------------------------------------------------------------------------
 
 void test_detect() {
@@ -324,6 +352,8 @@ void test_detect() {
     CHECK(analyze(load("DX Easy Edit.LSO"), "DX Easy Edit.LSO").compat == Compatibility::NotCompatible);
     CHECK(analyze(load("ES Pre123+Dr1-32.X0V"), "ES Pre123+Dr1-32.X0V").compat == Compatibility::NotCompatible);
     CHECK(analyze(load("STAGE_90.all"), "STAGE_90.all").compat == Compatibility::NativeS90ES);
+    CHECK(analyze(load("breadbut.w4e"), "breadbut.w4e").compat == Compatibility::Adaptable);
+    CHECK(analyze(load("breadbut.w4e"), "breadbut.w4e").voices.size() == 128);
 }
 
 
@@ -365,6 +395,7 @@ int main(int argc, char** argv) {
         {"YSFC e .all a confronto", test_ysfc_vs_esall, true},
         {"YSFC: rinomina", test_ysfc_rename, true},
         {"Conversioni", test_conversions, true},
+        {"Conversione S90 (.W4E)", test_conversions_s90, true},
         {"Riconoscimento", test_detect, true},
     };
     int skipped = 0;

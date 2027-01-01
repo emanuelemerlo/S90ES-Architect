@@ -1,5 +1,6 @@
 #include "s90es/detect.hpp"
 
+#include "s90es/convert_s90.hpp"
 #include "s90es/esall.hpp"
 #include "s90es/ysfc.hpp"
 
@@ -95,6 +96,19 @@ FileInfo analyze(ByteView b, const std::string& file_name) {
     try {
         if (b.empty()) {
             info.note = msg("detect.empty");
+            return info;
+        }
+        if (S90EditorFile::looks_like(b)) {
+            // File del Voice Editor S90: conversione come il Voice Editor S90 ES di Yamaha (spec 14)
+            info.format = FileFormat::S90Editor;
+            info.model = "S90";
+            info.compat = Compatibility::Adaptable;
+            auto f = S90EditorFile::parse(b);
+            for (std::size_t i = 0; i < f.voices.size(); ++i) {
+                char where[32];
+                std::snprintf(where, sizeof where, "1:%03zu", i);
+                info.voices.push_back({where, std::move(f.voices[i]), {}, true});
+            }
             return info;
         }
         if (looks_like_ysfc(b)) {

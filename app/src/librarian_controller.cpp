@@ -4,6 +4,7 @@
 #include "core_text.hpp"
 #include "midi_controller.hpp"
 #include "patch_editor_controller.hpp"
+#include "s90es/convert_s90.hpp"
 #include "s90es/ysfc.hpp"
 #include "presets.hpp"
 #include "s90es/catalog.hpp"
@@ -457,7 +458,14 @@ bool LibrarianController::open(const QUrl& file) {
             }
         std::unique_ptr<lb::TotalLibrary> opened;
         const QString ext = QFileInfo(file.toLocalFile()).suffix().toLower();
-        if (isInstrumentExt(ext)) {
+        QString convertedTitle;
+        if (ext == QLatin1String("w4e")) {
+            // File del Voice Editor S90: voci, drum kit e voci PLG convertiti come fa il Voice Editor S90 ES
+            // di Yamaha. La libreria non resta legata al file: Salva chiede dove e in che formato.
+            const auto f = s90es::S90EditorFile::parse(ct::read_path(pathOf(file)));
+            opened = std::make_unique<lb::TotalLibrary>(lb::library_from_s90_editor(f));
+            convertedTitle = tr("%1 (from S90)").arg(QFileInfo(file.toLocalFile()).completeBaseName());
+        } else if (isInstrumentExt(ext)) {
             // File dello strumento: la libreria resta legata al file (Salva lo riscrive nello stesso formato)
             const auto y = s90es::YsfcFile::parse(ct::read_path(pathOf(file)));
             if (y.model() != s90es::YsfcModel::S90ES) {
@@ -476,11 +484,16 @@ bool LibrarianController::open(const QUrl& file) {
             docs_.push_back(std::move(opened));
             active_ = int(docs_.size()) - 1;
         }
+        if (!convertedTitle.isEmpty()) titles_[docs_[std::size_t(active_)].get()] = convertedTitle;
         current_ = -1;
         emit currentChanged();
         refresh();
         remember();
-        emit message(tr("Opened %1").arg(fileName()));
+        if (!convertedTitle.isEmpty())
+            emit message(tr("Opened %1: voices, drum kits and PLG voices converted for the S90 ES. Save it as a library to keep it.")
+                             .arg(QFileInfo(file.toLocalFile()).fileName()));
+        else
+            emit message(tr("Opened %1").arg(fileName()));
         AppLog::end(trace, QStringLiteral("librarian"), QStringLiteral("library.open"), true);
         return true;
     } catch (const s90es::FormatError& e) {

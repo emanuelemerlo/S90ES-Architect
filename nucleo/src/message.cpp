@@ -48,6 +48,8 @@ const std::map<std::string, const char*>& catalogue() {
         {"convert.motif_es_size", "A Motif ES voice must be 948 bytes"},
         {"convert.rack_es_size", "A Motif Rack ES voice must be 952 bytes"},
         {"convert.not_rack_es", "Not a Motif Rack ES editor file"},
+        {"convert.s90_size", "Wrong size for an S90 voice, drum kit or PLG voice"},
+        {"convert.s90_file", "Not an S90 Voice Editor file"},
         // Riconoscimento dei file
         {"detect.other_model", "{0} model, different voice format"},
         {"detect.samples", "Audio samples: the S90 ES has no sample memory"},

@@ -3,6 +3,7 @@
 // voci utente) con riferimenti aggiornati quando una voce si sposta, trasferimenti con lo strumento.
 #pragma once
 
+#include "s90es/convert_s90.hpp"
 #include "s90es/esall.hpp"
 #include "s90es/midi.hpp"
 #include "s90es/ysfc.hpp"
@@ -202,6 +203,9 @@ private:
 // Apertura: ogni voce, drum kit, voce PLG, performance, multi e master del file nella sua posizione;
 // i blocchi che la libreria non tiene (sistema, arpeggi utente, catena) restano nel file d'origine.
 TotalLibrary library_from_ysfc(const YsfcFile& f);
+// File del Voice Editor S90 (.W4E) convertito per l'S90 ES (spec 14): voci in USER1, drum kit in DR USER
+// (1-16), voci PLG nei tre banchi PLG USER. La libreria non resta legata al file (non si riscrive un .W4E).
+TotalLibrary library_from_s90_editor(const S90EditorFile& f);
 // Il file contiene patch che la libreria tiene (per avvisare se un .S7V/.S7E perderebbe qualcosa)
 bool has_non_voice_patches(const TotalLibrary& lib);
 bool has_comments(const TotalLibrary& lib);

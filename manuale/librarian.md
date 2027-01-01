@@ -27,10 +27,10 @@ Per lo strumento il nome del file sta in **8 caratteri** (lettere, cifre, `-` o 
 | Comando | Che cosa fa |
 | --- | --- |
 | **Nuova…** | Chiede il nome e apre una libreria vuota in una nuova linguetta. |
-| **Apri…** | Mostra le librerie della **cartella delle librerie** (*Documenti/S90ES Architect/Librerie*), le più recenti prima; **Sfoglia…** apre qualsiasi altro file: `.s90es`, `.all`, `.S7A`, `.S7V`, `.S7E`. Un file dello strumento aperto resta legato a sé: **Salva** lo riscrive nello stesso formato. Riaprire un file già aperto porta alla sua linguetta. |
+| **Apri…** | Mostra le librerie della **cartella delle librerie** (*Documenti/S90ES Architect/Librerie*), le più recenti prima; **Sfoglia…** apre qualsiasi altro file: `.s90es`, `.all`, `.S7A`, `.S7V`, `.S7E`. Un file dello strumento aperto resta legato a sé: **Salva** lo riscrive nello stesso formato. Si apre anche un file del Voice Editor dell'**S90** (`.W4E`): voci, drum kit e voci PLG vengono convertiti per l'S90 ES con lo stesso risultato del Voice Editor S90 ES di Yamaha, in una libreria nuova («… (da S90)») da salvare dove vuoi. Riaprire un file già aperto porta alla sua linguetta. |
 | **Salva** | Una libreria nuova va nella cartella delle librerie con il suo nome, in `.s90es`. Se il formato del file non può tenere tutto (per esempio un `.S7V` con delle performance), l'app lo dice e apre **Salva con nome…**. |
 | **Salva con nome…** | Nome, cartella e formato (vedi la tabella sopra). Il salvataggio è sicuro: file temporaneo, copia `.bak`, ripristino automatico se qualcosa va storto. |
-| **Aggiungi voci da un file…** | Aggiunge a **questa** libreria le voci di un altro file (S90 ES, Motif ES, MO, Rack ES, SysEx), adattandole all'S90 ES, dalla posizione USER scelta in avanti. Per aprire un file come libreria a sé usa **Apri…**. |
+| **Aggiungi voci da un file…** | Aggiunge a **questa** libreria le voci di un altro file (S90 ES, S90, Motif ES, MO, Rack ES, SysEx), adattandole all'S90 ES, dalla posizione USER scelta in avanti. Per aprire un file come libreria a sé usa **Apri…**. |
 
 ![Apri una libreria](img/librarian-apri.png){ .schermata }
 
