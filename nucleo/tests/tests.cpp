@@ -4,8 +4,10 @@
 #include "s90es/convert_s90.hpp"
 #include "s90es/detect.hpp"
 #include "s90es/esall.hpp"
+#include "s90es/library.hpp"
 #include "s90es/ysfc.hpp"
 
+#include <map>
 #include <filesystem>
 #include <functional>
 #include <iostream>
@@ -48,6 +50,8 @@ std::vector<fs::path> files_with(const std::function<bool(const Bytes&)>& pred) 
     std::vector<fs::path> out;
     for (const auto& e : fs::recursive_directory_iterator(ex)) {
         if (!e.is_regular_file()) continue;
+        // Conversione/: dati delle prove di conversione (file .w4e veri, anche imperfetti), usati solo da quelle
+        if (e.path().parent_path().filename() == "reali") continue;
         auto b = read_file(e.path().string());
         if (pred(b)) out.push_back(e.path());
     }
@@ -342,6 +346,50 @@ void test_conversions_s90() {
     CHECK(f.voices.size() == 128 && f.drums.size() == 16 && f.plg.size() == 192);
 }
 
+// Vettori da 12 file .w4e veri della raccolta (ogni record diverso una volta sola, 1.385) e coppie con la versione
+// .S7E che gli autori hanno distribuito: voci e drum kit identici, abbinati per nome.
+void test_conversions_s90_real() {
+    Bytes v = load("Conversione/w4e_reali.bin");
+    std::size_t pos = 4;
+    int n = 0, same = 0;
+    while (pos + 1 < v.size()) {
+        const int kind = v[pos++];
+        const std::size_t in = kind == 0 ? kS90VoiceRecord : kind == 1 ? kS90DrumRecord : kS90PlgRecord;
+        const PatchKind pk = kind == 0 ? PatchKind::NormalVoice : kind == 1 ? PatchKind::DrumKit : PatchKind::PlgVoice;
+        ByteView rec(v.data() + pos, in), want(v.data() + pos + in, data_size(pk));
+        pos += in + data_size(pk);
+        Patch p = kind == 0 ? s90_voice_to_s90es(rec) : kind == 1 ? s90_drum_to_s90es(rec) : s90_plg_to_s90es(rec);
+        ++n;
+        same += std::equal(p.data().begin(), p.data().end(), want.begin(), want.end());
+    }
+    CHECK_EQ(n, 1385);
+    CHECK_EQ(same, n);
+    // wb1.w4e ha un byte in più in fondo: si legge lo stesso
+    CHECK(S90EditorFile::looks_like(load("Conversione/reali/wb1.w4e")));
+    const std::pair<const char*, const char*> pairs[] = {
+        {"davesgtr.w4e", "YAMAHA S90/DAVESGTR.S7E"}, {"MoTOWN100.w4e", "YAMAHA S90/TOWN.S7E"},
+        {"meatpot.w4e", "YAMAHA S90/MEAT&POT.S7E"}, {"MoFolksII.w4e", "YAMAHA S90/FOLKII.S7E"},
+        {"wb2.w4e", "YAMAHA S90/WB2.S7E"}};
+    for (auto [w4e, s7e] : pairs) {
+        auto f = S90EditorFile::parse(load(std::string("Conversione/reali/") + w4e));
+        auto lib = library::library_from_ysfc(YsfcFile::parse(load(s7e)));
+        std::multimap<std::string, Bytes> es;
+        for (std::uint8_t code : {std::uint8_t(0x08), std::uint8_t(0x09), std::uint8_t(0x28)})
+            for (int i = 0; i < 128; ++i)
+                if (auto sl = lib.slot({code, i}); sl.patch) es.emplace(sl.patch->name(), sl.patch->data());
+        int found = 0;
+        auto has = [&](const Patch& p) {
+            auto r = es.equal_range(p.name());
+            for (auto it = r.first; it != r.second; ++it)
+                if (it->second == p.data()) return true;
+            return false;
+        };
+        for (const auto& p : f.voices) found += has(p);
+        for (const auto& p : f.drums) found += has(p);
+        CHECK_EQ(found, 144);
+    }
+}
+
 // --- Riconoscimento ----------------------------------------------------------------------------
 
 void test_detect() {
@@ -396,6 +444,7 @@ int main(int argc, char** argv) {
         {"YSFC: rinomina", test_ysfc_rename, true},
         {"Conversioni", test_conversions, true},
         {"Conversione S90 (.W4E)", test_conversions_s90, true},
+        {"Conversione S90 (.W4E), file veri", test_conversions_s90_real, true},
         {"Riconoscimento", test_detect, true},
     };
     int skipped = 0;

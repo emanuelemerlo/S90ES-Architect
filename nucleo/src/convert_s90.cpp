@@ -220,8 +220,9 @@ constexpr std::size_t kW4eSize = 0x45780;
 }
 
 bool S90EditorFile::looks_like(ByteView b) {
+    // Dimensione del Voice Editor; qualche file in giro ha pochi byte in più in fondo (p.es. wb1.w4e, +1): si ignorano.
     static constexpr char head[] = "A0682 VCE EDITOR";
-    return b.size() == kW4eSize && std::memcmp(b.data(), head, 16) == 0;
+    return b.size() >= kW4eSize && b.size() <= kW4eSize + 16 && std::memcmp(b.data(), head, 16) == 0;
 }
 
 S90EditorFile S90EditorFile::parse(ByteView b) {

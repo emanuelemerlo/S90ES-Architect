@@ -9,7 +9,7 @@
 
 namespace s90es {
 
-inline constexpr std::size_t kS90VoiceRecord = 0x42 + 0xBF + 4 * 0x98;  // 833
+inline constexpr std::size_t kS90VoiceRecord = 0x42 + 0xBF + 4 * 0x98;  // 865
 inline constexpr std::size_t kS90DrumRecord = 0x42 + 0x93 + 73 * 0x32;  // 3863
 inline constexpr std::size_t kS90PlgRecord = 0x42 + 0x80 + 0x67;        // 297
 

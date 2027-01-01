@@ -511,15 +511,15 @@ int main(int argc, char** argv) {
     CHECK(last_total >= 200);
     CHECK(p.files.size() == last_total);
     const int sound_files = p.count(Role::Sounds);
-    CHECK(sound_files == 76);  // 40 nativi + 36 adattabili (specifica 03, seconda verifica; dal 1/1/2027 anche il .W4E)
+    CHECK(sound_files == 87);  // 40 nativi + 47 adattabili (specifica 03, seconda verifica; dal 1/1/2027 anche i 12 .W4E)
     int native = 0, adaptable = 0;
     for (const auto& f : p.files) {
         if (f.role != Role::Sounds) continue;
         native += f.compat == Compatibility::NativeS90ES;
         adaptable += f.compat == Compatibility::Adaptable;
     }
-    CHECK(native == 40 && adaptable == 36);
-    CHECK(p.sounds() == 20352);  // voci lette, comprese le vuote (dal 31/12 anche USER 3 degli 8 Rack ES, dal 1/1 le 128 di breadbut.w4e)
+    CHECK(native == 40 && adaptable == 47);
+    CHECK(p.sounds() == 21760);  // voci lette, comprese le vuote (dal 31/12 anche USER 3 degli 8 Rack ES, dal 1/1 le 128 di ogni .W4E)
     CHECK(p.count(Role::Document) > 0);
     CHECK(p.count(Role::Midi) > 0);
 
@@ -552,7 +552,7 @@ int main(int argc, char** argv) {
     ImportResult r = cat.import(p);
     CHECK(r.errors.empty());
     CHECK(!r.cancelled);
-    CHECK(r.sounds == 20352);
+    CHECK(r.sounds == 21760);
     CHECK(r.packages >= 10);
     CHECK(r.documents == p.count(Role::Document, true));
     CHECK(r.files + r.excluded + r.duplicates - r.duplicates == r.files + r.excluded);
@@ -586,7 +586,7 @@ int main(int argc, char** argv) {
         if (s.empty) ++empty;
         else keys.insert(s.key);
     }
-    CHECK(keys.size() == 3523);  // 3.395 + le 128 voci S90 di breadbut.w4e
+    CHECK(keys.size() == 3656);  // 3.395 + voci S90 dei .W4E che non sono già nelle versioni .S7E degli esempi
 
     // Impronta: i byte che non cambiano il suono non contano
     {
@@ -630,7 +630,7 @@ int main(int argc, char** argv) {
         CHECK(old.meta(anyKey).favorite && old.meta(anyKey).rating == 4);
         std::set<std::string> again;
         for (const auto& s : old.sounds()) if (!s.empty) again.insert(s.key);
-        CHECK(again.size() == 3523);
+        CHECK(again.size() == 3656);
         auto reopened = Catalog::open(work);
         CHECK(!reopened.needs_rekey());
     }
@@ -690,7 +690,7 @@ int main(int argc, char** argv) {
         CHECK(first == "S90ES-ARCHITECT-CATALOG\t4");
     }
 
-    CHECK(int(cat.sounds().size()) - empty == 17415);
+    CHECK(int(cat.sounds().size()) - empty == 18600);
     int max_copies = 0;
     for (const auto& k : keys) max_copies = std::max(max_copies, cat.copies(k));
     CHECK(max_copies > 1);
