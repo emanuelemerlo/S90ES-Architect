@@ -193,7 +193,7 @@ Item {
         id: openDlg
         title: qsTr("Open a library")
         currentFolder: page.folderUrl
-        nameFilters: [qsTr("Libraries and instrument files (*.s90es *.all *.ALL *.S7A *.S7V *.S7E *.s7a *.s7v *.s7e)"),
+        nameFilters: [qsTr("Libraries and instrument files (*.s90es *.all *.ALL *.S7A *.S7V *.S7E *.s7a *.s7v *.s7e *.W4E *.W4V *.W4A *.W2E *.W2V *.W2A *.W6E *.w4e *.w4v *.w4a *.w2e *.w2v *.w2a *.w6e)"),
                       qsTr("S90ES Architect library (*.s90es)"), qsTr("ES Tools Total Library (*.all *.ALL)"),
                       qsTr("S90 ES files for the USB stick (*.S7A *.S7V *.S7E *.s7a *.s7v *.s7e)"), qsTr("All files (*)")]
         onAccepted: librarian.open(selectedFile)
@@ -406,7 +406,7 @@ Item {
     FileDialog {
         id: importDlg
         title: qsTr("Add voices from a file")
-        nameFilters: [qsTr("Sound files (*.S7A *.S7V *.S7E *.W7A *.W7V *.W7E *.M7A *.w9e *.all *.syx *.mid)"), qsTr("All files (*)")]
+        nameFilters: [qsTr("Sound files (*.S7A *.S7V *.S7E *.W7A *.W7V *.W7E *.M7A *.w9e *.W4E *.W4V *.W4A *.W2E *.W2V *.W2A *.W6E *.w4e *.w4v *.w4a *.w2e *.w2v *.w2a *.w6e *.all *.syx *.mid)"), qsTr("All files (*)")]
         onAccepted: librarian.importFile(selectedFile, page.current)
     }
 

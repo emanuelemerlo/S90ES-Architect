@@ -31,6 +31,7 @@ add_library(s90es_core
   src/ysfc.cpp
   src/esall.cpp
   src/convert.cpp
+  src/convert_s90.cpp
   src/detect.cpp
   src/version.cpp
   src/signature.cpp)

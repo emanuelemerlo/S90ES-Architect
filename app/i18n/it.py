@@ -2310,4 +2310,10 @@ IT = {
     "That position of the instrument does not hold this kind of sound: nothing written": "Quella posizione dello strumento non contiene questo tipo di suono: non è stato scritto niente",
     "A MIDI event has a status byte where a data value belongs: the file is damaged": "Un evento MIDI ha un byte di stato dove ci vuole un valore: il file è rovinato",
     "%n change(s) made during the transfer did not reach the instrument: read the sound again before going on": ("%n modifica fatta durante il trasferimento non è arrivata allo strumento: rileggi il suono prima di continuare", "%n modifiche fatte durante il trasferimento non sono arrivate allo strumento: rileggi il suono prima di continuare"),
+    "Wrong size for an S90, Motif or Motif Rack voice, drum kit or PLG voice": "Dimensione sbagliata per una voce, un drum kit o una voce PLG di S90, Motif o Motif Rack",
+    "Not an S90, Motif or Motif Rack file": "Non è un file di S90, Motif o Motif Rack",
+    "Libraries and instrument files (*.s90es *.all *.ALL *.S7A *.S7V *.S7E *.s7a *.s7v *.s7e *.W4E *.W4V *.W4A *.W2E *.W2V *.W2A *.W6E *.w4e *.w4v *.w4a *.w2e *.w2v *.w2a *.w6e)": "Librerie e file dello strumento (*.s90es *.all *.ALL *.S7A *.S7V *.S7E *.s7a *.s7v *.s7e *.W4E *.W4V *.W4A *.W2E *.W2V *.W2A *.W6E *.w4e *.w4v *.w4a *.w2e *.w2v *.w2a *.w6e)",
+    "Sound files (*.S7A *.S7V *.S7E *.W7A *.W7V *.W7E *.M7A *.w9e *.W4E *.W4V *.W4A *.W2E *.W2V *.W2A *.W6E *.w4e *.w4v *.w4a *.w2e *.w2v *.w2a *.w6e *.all *.syx *.mid)": "File di suoni (*.S7A *.S7V *.S7E *.W7A *.W7V *.W7E *.M7A *.w9e *.W4E *.W4V *.W4A *.W2E *.W2V *.W2A *.W6E *.w4e *.w4v *.w4a *.w2e *.w2v *.w2a *.w6e *.all *.syx *.mid)",
+    "%1 (from %2)": "%1 (da %2)",
+    "Opened %1: voices, drum kits and PLG voices converted for the S90 ES. Save it as a library to keep it.": "Aperto %1: voci, drum kit e voci PLG convertiti per l'S90 ES. Per tenerli, salvalo come libreria.",
 }

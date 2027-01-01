@@ -18,7 +18,8 @@ Patch motif_es_voice_to_s90es(ByteView v, ConversionReport* report) {
         if (e[1] == 0x01) {  // waveform utente (campione): l'S90 ES non ha memoria campioni
             e[0] = 0x00;     // Element spento
             e[1] = 0x00;     // banco waveform preset
-            e[4] = 0x01;     // waveform 1, come nelle librerie convertite da Yamaha
+            e[3] = 0x00;     // waveform 1 (MSB e LSB), come il Voice Editor Yamaha (spec 14, F-1)
+            e[4] = 0x01;
             if (report) report->disabled_elements.push_back(i + 1);
         }
         out.insert(out.end(), e.begin(), e.begin() + 29);
@@ -34,6 +35,20 @@ Bytes rack_es_voice_to_motif_es(ByteView v) {
     if (v.size() != kVoiceRackES) throw FormatError(msg("convert.rack_es_size"));
     Bytes out(v.begin(), v.begin() + kVoiceCommon);
     out.insert(out.end(), v.begin() + kVoiceCommon + 4, v.end());
+    // Come il convertitore Yamaha W9E→W7E (spec 14, F-2): Knob Function 2 e, per Element, i parametri che
+    // il Rack ES non usa ai valori del Motif ES (nei file Rack ES veri sono già così)
+    out[0x34] = 2;
+    for (std::size_t i = 0; i < 4; ++i) {
+        auto* e = out.data() + kVoiceCommon + i * kElementMotifES;
+        e[1] = 0;
+        e[2] = std::uint8_t(i);  // Element Group Number
+        e[5] = 1;                // Rcv Note Off
+        e[6] = 1;                // Key Assign
+        e[7] = 0;                // Alternate Group
+        e[0x13] = 0x7F;          // Reverb Send
+        e[0x14] = 0x7F;          // Chorus Send
+        e[0x17] = 0;
+    }
     return out;
 }
 
@@ -113,13 +128,15 @@ constexpr std::size_t kRackNames = 0x80, kRackNameStride = 14, kRackVoices = 0x2
 }
 
 bool RackEsFile::looks_like(ByteView b) {
-    return b.size() > kRackVoices + 256 * kVoiceRackES && std::memcmp(b.data(), "A0793 VCE", 9) == 0;
+    return b.size() >= kRackVoices + 384 * kVoiceRackES && std::memcmp(b.data(), "A0793 VCE", 9) == 0;
 }
 
 RackEsFile RackEsFile::parse(ByteView b) {
     if (!looks_like(b)) throw FormatError(msg("convert.not_rack_es"));
     RackEsFile f;
-    for (std::size_t i = 0; i < 256; ++i) {
+    // Tre banchi utente da 128 voci (spec 14, F-3): il Voice Editor Yamaha legge solo i primi due, perché
+    // lo S90 ES ne ha due, ma il terzo contiene voci vere (per esempio Number1.w9e)
+    for (std::size_t i = 0; i < 384; ++i) {
         auto n = b.subspan(kRackNames + i * kRackNameStride, 10);
         std::string s(n.begin(), n.end());
         while (!s.empty() && (s.back() == ' ' || s.back() == '\0')) s.pop_back();

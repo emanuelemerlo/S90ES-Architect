@@ -1,5 +1,6 @@
 #include "s90es/detect.hpp"
 
+#include "s90es/convert_s90.hpp"
 #include "s90es/esall.hpp"
 #include "s90es/ysfc.hpp"
 
@@ -97,6 +98,19 @@ FileInfo analyze(ByteView b, const std::string& file_name) {
             info.note = msg("detect.empty");
             return info;
         }
+        if (ClassicEditorFile::looks_like(b)) {
+            // File del Voice Editor S90 o Motif: conversione come il Voice Editor S90 ES di Yamaha (spec 14)
+            info.format = FileFormat::ClassicEditor;
+            info.compat = Compatibility::Adaptable;
+            auto f = ClassicEditorFile::parse(b);
+            info.model = classic_model_name(f.model);
+            for (std::size_t i = 0; i < f.voices.size(); ++i) {
+                char where[32];
+                std::snprintf(where, sizeof where, "%zu:%03zu", i / 128 + 1, i % 128);
+                info.voices.push_back({where, std::move(f.voices[i]), {}, true});
+            }
+            return info;
+        }
         if (looks_like_ysfc(b)) {
             // File di campioni (.W8x, .S8x, .M8A) e altri contenitori senza voci utilizzabili.
             if (is_sample_file(b) || (ext.size() == 4 && ext[2] == '8')) {
@@ -124,7 +138,7 @@ FileInfo analyze(ByteView b, const std::string& file_name) {
             auto f = RackEsFile::parse(b);
             for (std::size_t i = 0; i < f.voices.size(); ++i) {
                 char where[32];
-                std::snprintf(where, sizeof where, "%c:%03zu", i < 128 ? '1' : '2', i % 128);
+                std::snprintf(where, sizeof where, "%c:%03zu", char('1' + i / 128), i % 128);
                 ExtractedVoice v{where, Patch(PatchKind::NormalVoice, Bytes(data_size(PatchKind::NormalVoice))), {}, true};
                 v.voice = motif_es_voice_to_s90es(rack_es_voice_to_motif_es(f.voices[i]), &v.conversion);
                 info.voices.push_back(std::move(v));

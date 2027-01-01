@@ -629,6 +629,21 @@ TotalLibrary library_from_ysfc(const YsfcFile& f) {
     return lib;
 }
 
+TotalLibrary library_from_classic_editor(const ClassicEditorFile& f) {
+    TotalLibrary lib;
+    std::vector<std::pair<SlotRef, Slot>> values;
+    auto put = [&](std::uint8_t code, int n, const Patch& p) {
+        Slot s;
+        s.patch = p;
+        values.push_back({{code, n}, std::move(s)});
+    };
+    for (std::size_t i = 0; i < f.voices.size() && i < 256; ++i) put(std::uint8_t(0x08 + i / 128), int(i % 128), f.voices[i]);
+    for (std::size_t i = 0; i < f.drums.size() && i < 32; ++i) put(0x28, int(i), f.drums[i]);
+    for (std::size_t i = 0; i < f.plg.size() && i < 192; ++i) put(std::uint8_t(0x18 + i / 64), int(i % 64), f.plg[i]);
+    if (!values.empty()) lib.set_many(values, "open");
+    return lib;
+}
+
 bool has_non_voice_patches(const TotalLibrary& lib) {
     for (const auto& b : banks())
         if (b.kind == PatchKind::Performance || b.kind == PatchKind::Multi || b.kind == PatchKind::Master)

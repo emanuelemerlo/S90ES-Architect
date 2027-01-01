@@ -1,10 +1,14 @@
 // Test del nucleo sui file di esempio (cartella passata come argomento).
 // Ogni verifica confronta il nucleo C++ con i risultati già ottenuti nella Fase 1
 // (prototipi Python in tools/, specifica 03, docs/Formati).
+#include "s90es/convert_s90.hpp"
 #include "s90es/detect.hpp"
 #include "s90es/esall.hpp"
+#include "s90es/library.hpp"
 #include "s90es/ysfc.hpp"
 
+#include <array>
+#include <map>
 #include <filesystem>
 #include <functional>
 #include <iostream>
@@ -47,6 +51,8 @@ std::vector<fs::path> files_with(const std::function<bool(const Bytes&)>& pred) 
     std::vector<fs::path> out;
     for (const auto& e : fs::recursive_directory_iterator(ex)) {
         if (!e.is_regular_file()) continue;
+        // Conversione/: dati delle prove di conversione (file .w4e veri, anche imperfetti), usati solo da quelle
+        if (e.path().parent_path().filename() == "reali") continue;
         auto b = read_file(e.path().string());
         if (pred(b)) out.push_back(e.path());
     }
@@ -301,6 +307,115 @@ void test_conversions() {
     CHECK_EQ(same_sounds("S90 ES Orchestr'ale/Rack Es/OrchAle.w9e", orch), 256);
     CHECK_EQ(same_sounds("AIRRACKES.w9e", air), 249);
     CHECK_EQ(same_sounds("Pop Xpanded/Pop Xpanded/MOTIF-RACK ES/Pop Xpanded.w9e", pop), 127);
+
+    // Come il Voice Editor Yamaha (spec 14): le voci Rack ES convertite sono identiche byte per byte alla
+    // versione S90 ES della stessa libreria (F-2, Knob Function); il terzo banco si legge (F-3)
+    {
+        auto a = analyze(load("S90 ES Mystic Spheres/MOTIF-RACK ES_Mystic/MYSTC_MR.w9e"), "MYSTC_MR.w9e");
+        auto b = analyze(load(myst), myst);
+        CHECK_EQ(a.voices.size(), std::size_t(384));
+        int identical = 0;
+        for (std::size_t i = 0; i < 256; ++i) identical += a.voices[i].voice.data() == b.voices[i].voice.data();
+        CHECK_EQ(identical, 256);
+    }
+}
+
+// S90 (.W4E) -> S90 ES (spec 14): ogni record deve dare gli stessi byte del convertitore Yamaha emulato.
+// I vettori (voci vere di Breadbut, voci incrociate, voci, drum kit e voci PLG casuali) li genera
+// docs/Conversione/gen_vectors_w4e.py.
+// Vettori: record d'origine e risultato Yamaha; restituisce quanti per tipo (voce, drum kit, PLG) e quanti uguali.
+std::array<std::pair<int, int>, 3> run_vectors(const std::string& file, ClassicModel m) {
+    Bytes v = load(file);
+    CHECK(v.size() > 4 && std::equal(v.begin(), v.begin() + 4, "S90V"));
+    std::array<std::pair<int, int>, 3> r{};
+    std::size_t pos = 4;
+    while (pos + 1 < v.size()) {
+        const int kind = v[pos++];
+        const PatchKind pk = kind == 0 ? PatchKind::NormalVoice : kind == 1 ? PatchKind::DrumKit : PatchKind::PlgVoice;
+        const std::size_t in = classic_record_size(m, pk);
+        ByteView rec(v.data() + pos, in), want(v.data() + pos + in, data_size(pk));
+        pos += in + data_size(pk);
+        Patch p = kind == 0 ? classic_voice_to_s90es(m, rec) : kind == 1 ? classic_drum_to_s90es(m, rec) : classic_plg_to_s90es(m, rec);
+        ++r[std::size_t(kind)].first;
+        r[std::size_t(kind)].second += std::equal(p.data().begin(), p.data().end(), want.begin(), want.end());
+    }
+    return r;
+}
+
+void test_conversions_s90() {
+    for (auto [file, m] : {std::pair{"Conversione/w4e_vettori.bin", ClassicModel::S90},
+                           std::pair{"Conversione/w2e_vettori.bin", ClassicModel::Motif}}) {
+        auto r = run_vectors(file, m);
+        CHECK(r[0].first >= 2000 && r[1].first >= 190 && r[2].first >= 2300);
+        for (auto [n, same] : r) CHECK_EQ(same, n);
+    }
+    {
+        auto r = run_vectors("Conversione/w6e_vettori.bin", ClassicModel::MotifRack);
+        CHECK(r[0].first >= 2800 && r[1].first >= 250 && r[2].first >= 1000);
+        for (auto [n, same] : r) CHECK_EQ(same, n);
+        auto f = ClassicEditorFile::parse(load("B_sKnees.W6E"));
+        CHECK(f.model == ClassicModel::MotifRack && f.voices.size() == 256 && f.drums.size() == 32 && f.plg.size() == 128);
+        CHECK(f.voices[128].name() == "Dave's B3");
+    }
+    auto f = ClassicEditorFile::parse(load("breadbut.w4e"));
+    CHECK(f.voices.size() == 128 && f.drums.size() == 16 && f.plg.size() == 192);
+    auto g = ClassicEditorFile::parse(load("Conversione/reali/VINTGCL.W2E"));
+    CHECK(g.model == ClassicModel::Motif && g.voices.size() == 128);
+}
+
+// Vettori da file veri della raccolta (12 .w4e, 2 .W2E) e coppie con la versione
+// .S7E che gli autori hanno distribuito: voci e drum kit identici, abbinati per nome.
+void test_conversions_s90_real() {
+    int n = 0, same = 0;
+    for (auto [file, m] : {std::pair{"Conversione/w4e_reali.bin", ClassicModel::S90},
+                           std::pair{"Conversione/w2e_reali.bin", ClassicModel::Motif}})
+        for (auto [k, s] : run_vectors(file, m)) n += k, same += s;
+    // file veri di S90 e Motif (Voice Editor, Voice, All), ogni record diverso una volta sola; i record dei file
+    // All e Voice messi in un file del Voice Editor e convertiti da Yamaha (docs/Conversione/real_check2.py)
+    CHECK_EQ(n, 1227 + 1002);
+    CHECK_EQ(same, n);
+    // All e Voice: stessi record del file del Voice Editor
+    auto e = ClassicEditorFile::parse(load("Conversione/reali/VINTGS90.W4E"));
+    auto a = ClassicEditorFile::parse(load("Conversione/reali/VINTGS90.W4A"));
+    CHECK(a.model == ClassicModel::S90 && a.voices.size() == 128 && a.drums.size() == 16 && a.plg.size() == 192);
+    bool same_all = true;
+    for (std::size_t i = 0; i < 128; ++i) same_all = same_all && a.voices[i].data() == e.voices[i].data();
+    for (std::size_t i = 0; i < 16; ++i) same_all = same_all && a.drums[i].data() == e.drums[i].data();
+    CHECK(same_all);
+    auto w2a = ClassicEditorFile::parse(load("Conversione/reali/KEYFAX_1.W2A"));
+    auto w2v = ClassicEditorFile::parse(load("Conversione/reali/BSKNEES.W2V"));
+    CHECK(w2a.model == ClassicModel::Motif && w2a.voices.size() == 128 && w2v.voices.size() == 128);
+    // wb1.w4e ha un byte in più in fondo: si legge lo stesso
+    CHECK(ClassicEditorFile::looks_like(load("Conversione/reali/wb1.w4e")));
+    struct Pair { const char* file; const char* s7e; int voices, drums; };
+    const Pair pairs[] = {
+        {"Conversione/reali/davesgtr.w4e", "YAMAHA S90/DAVESGTR.S7E", 128, 16},
+        {"Conversione/reali/MoTOWN100.w4e", "YAMAHA S90/TOWN.S7E", 128, 16},
+        {"Conversione/reali/meatpot.w4e", "YAMAHA S90/MEAT&POT.S7E", 128, 16},
+        {"Conversione/reali/MoFolksII.w4e", "YAMAHA S90/FOLKII.S7E", 128, 16},
+        {"Conversione/reali/wb2.w4e", "YAMAHA S90/WB2.S7E", 128, 16},
+        // Motif Rack: tutte le 256 voci e i 32 drum kit; la versione Motif (.W2V) ha le stesse 128 voci
+        {"B_sKnees.W6E", "Conversione/S90 ES B_sKnees.s7e", 256, 32},
+        {"Conversione/reali/BSKNEES.W2V", "Conversione/S90 ES B_sKnees.s7e", 128, 0}};
+    for (const auto& pr : pairs) {
+        auto f = ClassicEditorFile::parse(load(pr.file));
+        auto lib = library::library_from_ysfc(YsfcFile::parse(load(pr.s7e)));
+        std::multimap<std::string, Bytes> es;
+        for (std::uint8_t code : {std::uint8_t(0x08), std::uint8_t(0x09), std::uint8_t(0x28)})
+            for (int i = 0; i < 128; ++i)
+                if (auto sl = lib.slot({code, i}); sl.patch) es.emplace(sl.patch->name(), sl.patch->data());
+        auto has = [&](const Patch& p) {
+            auto r = es.equal_range(p.name());
+            for (auto it = r.first; it != r.second; ++it)
+                if (it->second == p.data()) return true;
+            return false;
+        };
+        int voices = 0, drums = 0;
+        for (const auto& p : f.voices) voices += has(p);
+        for (const auto& p : f.drums) drums += has(p);
+        CHECK_EQ(voices, pr.voices);
+        if (pr.drums) CHECK_EQ(drums, pr.drums);
+    }
 }
 
 // --- Riconoscimento ----------------------------------------------------------------------------
@@ -313,6 +428,8 @@ void test_detect() {
     CHECK(analyze(load("DX Easy Edit.LSO"), "DX Easy Edit.LSO").compat == Compatibility::NotCompatible);
     CHECK(analyze(load("ES Pre123+Dr1-32.X0V"), "ES Pre123+Dr1-32.X0V").compat == Compatibility::NotCompatible);
     CHECK(analyze(load("STAGE_90.all"), "STAGE_90.all").compat == Compatibility::NativeS90ES);
+    CHECK(analyze(load("breadbut.w4e"), "breadbut.w4e").compat == Compatibility::Adaptable);
+    CHECK(analyze(load("breadbut.w4e"), "breadbut.w4e").voices.size() == 128);
 }
 
 
@@ -354,6 +471,8 @@ int main(int argc, char** argv) {
         {"YSFC e .all a confronto", test_ysfc_vs_esall, true},
         {"YSFC: rinomina", test_ysfc_rename, true},
         {"Conversioni", test_conversions, true},
+        {"Conversione S90 (.W4E)", test_conversions_s90, true},
+        {"Conversione S90 (.W4E), file veri", test_conversions_s90_real, true},
         {"Riconoscimento", test_detect, true},
     };
     int skipped = 0;
