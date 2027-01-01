@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cctype>
 #include <chrono>
+#include <optional>
 #include <cstdio>
 #include <fstream>
 #include <set>
@@ -20,9 +21,23 @@ fs::path from_utf8(const std::string& s) {
 }
 
 Bytes read_path(const fs::path& p) {
-    std::ifstream f(p, std::ios::binary);
+    std::ifstream f(p, std::ios::binary | std::ios::ate);
     if (!f) throw FormatError(msg("file.cannot_open", utf8(p)));
-    return Bytes(std::istreambuf_iterator<char>(f), {});
+    // In un colpo solo (1/1/2027: byte per byte era lento, soprattutto nelle build Debug)
+    const auto end = f.tellg();
+    if (end < 0) {  // dimensione sconosciuta: lettura a pezzi
+        f.clear();
+        f.seekg(0);
+        Bytes out;
+        char buf[1 << 16];
+        while (f.read(buf, sizeof buf) || f.gcount() > 0) out.insert(out.end(), buf, buf + f.gcount());
+        return out;
+    }
+    Bytes out(static_cast<std::size_t>(end));
+    f.seekg(0);
+    if (!out.empty() && !f.read(reinterpret_cast<char*>(out.data()), std::streamsize(out.size())))
+        throw FormatError(msg("file.cannot_open", utf8(p)));
+    return out;
 }
 
 void write_atomic(const fs::path& p, ByteView data, bool backup) {
@@ -220,8 +235,26 @@ int Proposal::sounds(bool only) const {
     return n;
 }
 
+namespace {
+// Somma il tempo passato nel blocco a un campo di PhaseTimes
+class PhaseTimer {
+public:
+    explicit PhaseTimer(long long& acc) : acc_(acc), start_(std::chrono::steady_clock::now()) {}
+    ~PhaseTimer() {
+        acc_ += std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start_).count();
+    }
+    PhaseTimer(const PhaseTimer&) = delete;
+    PhaseTimer& operator=(const PhaseTimer&) = delete;
+
+private:
+    long long& acc_;
+    std::chrono::steady_clock::time_point start_;
+};
+}  // namespace
+
 Proposal scan(const fs::path& root, const Progress& progress, const ScanOptions& opt) {
     Proposal p;
+    std::optional<PhaseTimer> listing(std::in_place, p.times.list);
     p.root = root;
     std::vector<fs::path> paths;
     std::error_code ec;
@@ -247,6 +280,7 @@ Proposal scan(const fs::path& root, const Progress& progress, const ScanOptions&
         if (regular) paths.push_back(it->path());
     }
     std::sort(paths.begin(), paths.end());
+    listing.reset();
 
     for (std::size_t i = 0; i < paths.size(); ++i) {
         const auto& path = paths[i];
@@ -272,9 +306,20 @@ Proposal scan(const fs::path& root, const Progress& progress, const ScanOptions&
             f.note = msg("catalog.too_large", std::to_string(f.size >> 20));
         } else {
             try {
-                Bytes data = read_path(path);
-                f.hash = content_hash(data);
-                FileInfo info = analyze(data, utf8(path.filename()));
+                Bytes data;
+                {
+                    PhaseTimer t(p.times.read);
+                    data = read_path(path);
+                }
+                {
+                    PhaseTimer t(p.times.hash);
+                    f.hash = content_hash(data);
+                }
+                FileInfo info;
+                {
+                    PhaseTimer t(p.times.analyze);
+                    info = analyze(data, utf8(path.filename()));
+                }
                 f.compat = info.compat;
                 f.model = info.model;
                 f.note = info.note;
@@ -295,6 +340,7 @@ Proposal scan(const fs::path& root, const Progress& progress, const ScanOptions&
         p.files.push_back(std::move(f));
     }
     if (progress && !p.cancelled) progress(paths.size(), paths.size(), {});
+    PhaseTimer packaging(p.times.packages);
 
     // Pacchetti: cartella di primo livello con suoni (ARC-71), scendendo nelle cartelle che
     // contengono una sola sottocartella con suoni e nessun file di suoni.
@@ -924,13 +970,24 @@ ImportResult Catalog::import(const Proposal& p, const Progress& progress) {
                 rec.package = pid;
                 rec.original = utf8(f.path);
                 if (!inside_archive(root_, rec.archived)) throw FormatError(msg("file.cannot_open", rec.archived));
-                const Bytes data = rec.role == Role::Sounds ? read_path(root_ / from_utf8(rec.archived)) : Bytes{};
+                Bytes data;
+                if (rec.role == Role::Sounds) {
+                    PhaseTimer t(r.times.read);
+                    data = read_path(root_ / from_utf8(rec.archived));
+                }
                 files_.push_back(rec);
                 ++r.files;
                 if (rec.role == Role::Sounds) {
-                    FileInfo info = analyze(data, utf8(f.path.filename()));
+                    FileInfo info;
+                    {
+                        PhaseTimer t(r.times.analyze);
+                        info = analyze(data, utf8(f.path.filename()));
+                    }
                     const auto before = sounds_.size();
-                    index_sounds(files_.back(), info);
+                    {
+                        PhaseTimer t(r.times.index);
+                        index_sounds(files_.back(), info);
+                    }
                     r.sounds += int(sounds_.size() - before);
                 } else if (rec.role == Role::Document) {
                     ++r.documents;
@@ -950,8 +1007,15 @@ ImportResult Catalog::import(const Proposal& p, const Progress& progress) {
             rec.role = f.role;
             rec.compat = f.compat;
             rec.model = f.model;
-            Bytes data = read_path(f.path);
-            if (rec.hash.empty()) rec.hash = content_hash(data);
+            Bytes data;
+            {
+                PhaseTimer t(r.times.read);
+                data = read_path(f.path);
+            }
+            if (rec.hash.empty()) {
+                PhaseTimer t(r.times.hash);
+                rec.hash = content_hash(data);
+            }
             if (auto it = stored.find(rec.hash); it != stored.end()) {
                 rec.archived = it->second;  // identico a un file di questa importazione: salvato una volta (ARC-77)
                 ++r.duplicates;
@@ -965,6 +1029,7 @@ ImportResult Catalog::import(const Proposal& p, const Progress& progress) {
                 rec.archived = prec.folder + "/" + inside;
                 if (!safe_archive_path(rec.archived))
                     throw FormatError(msg("file.cannot_write", rec.archived));
+                PhaseTimer copying(r.times.copy);
                 const auto dest = root_ / from_utf8(rec.archived);
                 std::error_code ec;
                 fs::create_directories(dest.parent_path(), ec);
@@ -978,9 +1043,16 @@ ImportResult Catalog::import(const Proposal& p, const Progress& progress) {
             files_.push_back(rec);
             ++r.files;
             if (rec.role == Role::Sounds) {
-                FileInfo info = analyze(data, utf8(f.path.filename()));
+                FileInfo info;
+                {
+                    PhaseTimer t(r.times.analyze);
+                    info = analyze(data, utf8(f.path.filename()));
+                }
                 const auto before = sounds_.size();
-                index_sounds(files_.back(), info);
+                {
+                    PhaseTimer t(r.times.index);
+                    index_sounds(files_.back(), info);
+                }
                 r.sounds += int(sounds_.size() - before);
             } else if (rec.role == Role::Document) {
                 ++r.documents;
@@ -989,6 +1061,7 @@ ImportResult Catalog::import(const Proposal& p, const Progress& progress) {
             r.errors.push_back(e.message());
         }
     }
+    std::optional<PhaseTimer> tidy(std::in_place, r.times.packages);
     // Una libreria senza suoni non resta nel catalogo (31/12/2026): se nessun file di suoni è entrato
     // (tutti già nel catalogo, o non letti) si tolgono anche i documenti copiati e la sua cartella
     for (auto it = pkg_id.begin(); it != pkg_id.end();) {
@@ -1009,6 +1082,8 @@ ImportResult Catalog::import(const Proposal& p, const Progress& progress) {
         std::erase(r.versions, pid);
         it = pkg_id.erase(it);
     }
+    tidy.reset();
+    std::optional<PhaseTimer> versions(std::in_place, r.times.versions);
     // Versioni (ARC-81): differenze con la versione di partenza; un aggiornamento la sostituisce
     for (const auto& [index, pid] : pkg_id) {
         const auto& pp = p.packages[std::size_t(index)];
@@ -1052,7 +1127,11 @@ ImportResult Catalog::import(const Proposal& p, const Progress& progress) {
                 if (q.id == pp.base || (q.current() && q.line_id() == package(pp.base)->line_id() && q.id != pid)) q.replaced_by = pid;
     }
     recount();
-    save();
+    versions.reset();
+    {
+        PhaseTimer t(r.times.save);
+        save();
+    }
     return r;
 }
 
