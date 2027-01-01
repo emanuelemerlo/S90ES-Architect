@@ -98,12 +98,12 @@ FileInfo analyze(ByteView b, const std::string& file_name) {
             info.note = msg("detect.empty");
             return info;
         }
-        if (S90EditorFile::looks_like(b)) {
-            // File del Voice Editor S90: conversione come il Voice Editor S90 ES di Yamaha (spec 14)
-            info.format = FileFormat::S90Editor;
-            info.model = "S90";
+        if (ClassicEditorFile::looks_like(b)) {
+            // File del Voice Editor S90 o Motif: conversione come il Voice Editor S90 ES di Yamaha (spec 14)
+            info.format = FileFormat::ClassicEditor;
             info.compat = Compatibility::Adaptable;
-            auto f = S90EditorFile::parse(b);
+            auto f = ClassicEditorFile::parse(b);
+            info.model = classic_model_name(f.model);
             for (std::size_t i = 0; i < f.voices.size(); ++i) {
                 char where[32];
                 std::snprintf(where, sizeof where, "1:%03zu", i);

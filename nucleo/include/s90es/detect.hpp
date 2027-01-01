@@ -12,7 +12,7 @@ namespace s90es {
 enum class Compatibility { NativeS90ES = 1, Adaptable = 2, NotCompatible = 3, Unknown = 4 };
 const char* to_string(Compatibility c);
 
-enum class FileFormat { Ysfc, EsAll, RackEs, S90Editor, SysEx, Other };
+enum class FileFormat { Ysfc, EsAll, RackEs, ClassicEditor, SysEx, Other };
 
 struct ExtractedVoice {
     std::string where;  // posizione nel file, per esempio "08:000"

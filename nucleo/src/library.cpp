@@ -629,7 +629,7 @@ TotalLibrary library_from_ysfc(const YsfcFile& f) {
     return lib;
 }
 
-TotalLibrary library_from_s90_editor(const S90EditorFile& f) {
+TotalLibrary library_from_classic_editor(const ClassicEditorFile& f) {
     TotalLibrary lib;
     std::vector<std::pair<SlotRef, Slot>> values;
     auto put = [&](std::uint8_t code, int n, const Patch& p) {

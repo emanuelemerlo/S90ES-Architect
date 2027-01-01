@@ -27,10 +27,10 @@ For the instrument the file name must fit in **8 characters** (letters, digits, 
 | Command | What it does |
 | --- | --- |
 | **New…** | Asks for the name and opens an empty library in a new tab. |
-| **Open…** | Shows the libraries in the **library folder** (*Documents/S90ES Architect/Libraries*), most recent first; **Browse…** opens any other file: `.s90es`, `.all`, `.S7A`, `.S7V`, `.S7E`. An instrument file you open stays tied to itself: **Save** writes it again in the same format. You can also open an **S90** Voice Editor file (`.W4E`): voices, drum kits and PLG voices are converted for the S90 ES with the same result as Yamaha's S90 ES Voice Editor, into a new library ("… (from S90)") that you save where you like. Opening a file that is already open takes you to its tab. |
+| **Open…** | Shows the libraries in the **library folder** (*Documents/S90ES Architect/Libraries*), most recent first; **Browse…** opens any other file: `.s90es`, `.all`, `.S7A`, `.S7V`, `.S7E`. An instrument file you open stays tied to itself: **Save** writes it again in the same format. You can also open a Voice Editor file of the **S90** (`.W4E`) or the **Motif** (`.W2E`): voices, drum kits and PLG voices are converted for the S90 ES with the same result as Yamaha's S90 ES Voice Editor, into a new library ("… (from S90)", "… (from Motif)") that you save where you like. Elements and keys that used samples (user waveforms) stay off, as in Yamaha's conversion. Opening a file that is already open takes you to its tab. |
 | **Save** | A new library goes into the library folder with its name, as `.s90es`. If the file's format cannot hold everything (for example an `.S7V` with performances), the app says so and opens **Save as…**. |
 | **Save as…** | Name, folder and format (see the table above). Saving is safe: temporary file, `.bak` copy, automatic restore if something goes wrong. |
-| **Add voices from a file…** | Adds to **this** library the voices of another file (S90 ES, S90, Motif ES, MO, Rack ES, SysEx), adapting them to the S90 ES, from the chosen USER position on. To open a file as a library of its own use **Open…**. |
+| **Add voices from a file…** | Adds to **this** library the voices of another file (S90 ES, S90, Motif, Motif ES, MO, Rack ES, SysEx), adapting them to the S90 ES, from the chosen USER position on. To open a file as a library of its own use **Open…**. |
 
 ![Open a library](img/en/librarian-apri.png){ .schermata }
 
