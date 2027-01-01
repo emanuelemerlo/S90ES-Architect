@@ -37,6 +37,18 @@
 namespace cat = s90es::catalog;
 
 namespace {
+// Tempi delle fasi nel log (1/1/2027), per capire dove va il tempo di un'importazione
+void addTimes(QJsonObject& o, const cat::PhaseTimes& t) {
+    QJsonObject m{{QStringLiteral("list"), t.list},         {QStringLiteral("read"), t.read},
+                  {QStringLiteral("hash"), t.hash},         {QStringLiteral("analyze"), t.analyze},
+                  {QStringLiteral("copy"), t.copy},         {QStringLiteral("index"), t.index},
+                  {QStringLiteral("packages"), t.packages}, {QStringLiteral("versions"), t.versions},
+                  {QStringLiteral("save"), t.save}};
+    o.insert(QStringLiteral("phase_ms"), m);
+}
+}  // namespace
+
+namespace {
 
 QString q(const std::string& s) { return QString::fromUtf8(s.data(), qsizetype(s.size())); }
 
@@ -1126,12 +1138,13 @@ void CatalogController::scanFolder(const QUrl& folder) {
                 for (const auto& e : proposal_->errors)
                     AppLog::event(AppLog::Level::Warning, QStringLiteral("catalog"), QStringLiteral("scan.unreadable"),
                                   {{QStringLiteral("detail"), q(e)}}, trace.id);
-                AppLog::end(trace, QStringLiteral("catalog"), QStringLiteral("scan"), true, {},
-                            {{QStringLiteral("file_count"), qint64(proposal_->files.size())},
-                             {QStringLiteral("package_count"), qint64(proposal_->packages.size())},
-                             {QStringLiteral("cancelled"), proposal_->cancelled},
-                             {QStringLiteral("incomplete"), proposal_->incomplete},
-                             {QStringLiteral("error_count"), qint64(proposal_->errors.size())}});
+                QJsonObject fields{{QStringLiteral("file_count"), qint64(proposal_->files.size())},
+                                   {QStringLiteral("package_count"), qint64(proposal_->packages.size())},
+                                   {QStringLiteral("cancelled"), proposal_->cancelled},
+                                   {QStringLiteral("incomplete"), proposal_->incomplete},
+                                   {QStringLiteral("error_count"), qint64(proposal_->errors.size())}};
+                addTimes(fields, proposal_->times);
+                AppLog::end(trace, QStringLiteral("catalog"), QStringLiteral("scan"), true, {}, fields);
             } else {
                 lastResult_ = tr("Folder scan failed.");
                 emit resultChanged();
@@ -1276,21 +1289,27 @@ void CatalogController::runImport() {
                 if (!result->errors.empty()) t += QLatin1Char(' ') + tr("Errors: %1 (first: %2).").arg(result->errors.size()).arg(coreText(result->errors.front()));
                 lastResult_ = t;
                 const bool succeeded = result->errors.empty();
+                QJsonObject fields{{QStringLiteral("package_count"), result->packages},
+                                   {QStringLiteral("file_count"), result->files},
+                                   {QStringLiteral("sound_count"), result->sounds},
+                                   {QStringLiteral("document_count"), result->documents},
+                                   {QStringLiteral("duplicate_count"), result->duplicates},
+                                   {QStringLiteral("error_count"), qint64(result->errors.size())},
+                                   {QStringLiteral("cancelled"), result->cancelled}};
+                addTimes(fields, result->times);
                 AppLog::end(trace, QStringLiteral("catalog"), QStringLiteral("import"), succeeded,
                             succeeded ? (result->cancelled ? QStringLiteral("cancelled") : QString()) : QStringLiteral("catalog.file_errors"),
-                            {{QStringLiteral("package_count"), result->packages},
-                             {QStringLiteral("file_count"), result->files},
-                             {QStringLiteral("sound_count"), result->sounds},
-                             {QStringLiteral("document_count"), result->documents},
-                             {QStringLiteral("duplicate_count"), result->duplicates},
-                             {QStringLiteral("error_count"), qint64(result->errors.size())},
-                             {QStringLiteral("cancelled"), result->cancelled}});
+                            fields);
             } else {
                 lastResult_ = tr("Import failed.");
                 AppLog::end(trace, QStringLiteral("catalog"), QStringLiteral("import"), false, errorCode);
             }
             emit resultChanged();
+            QElapsedTimer ui;
+            ui.start();
             rebuild();
+            AppLog::event(AppLog::Level::Info, QStringLiteral("catalog"), QStringLiteral("import.view"),
+                          {{QStringLiteral("rebuild_ms"), qint64(ui.elapsed())}}, trace.id);
         });
     });
 }

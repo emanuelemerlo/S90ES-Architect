@@ -11,7 +11,11 @@ namespace s90es {
 Bytes read_file(const std::string& path) {
     std::ifstream f(path, std::ios::binary);
     if (!f) throw FormatError(msg("file.cannot_open", path));
-    return Bytes(std::istreambuf_iterator<char>(f), {});
+    // A pezzi, non byte per byte (1/1/2027: lento nelle build Debug)
+    Bytes out;
+    char buf[1 << 16];
+    while (f.read(buf, sizeof buf) || f.gcount() > 0) out.insert(out.end(), buf, buf + f.gcount());
+    return out;
 }
 
 void write_file(const std::string& path, ByteView data) {

@@ -161,6 +161,13 @@ int main(int argc, char** argv) {
             auto r = cat.import(p);
             std::cout << "pacchetti " << r.packages << ", file " << r.files << ", suoni " << r.sounds << ", documenti "
                       << r.documents << ", duplicati " << r.duplicates << ", esclusi " << r.excluded << ", errori " << r.errors.size() << "\n";
+            auto show = [](const char* what, const c::PhaseTimes& t) {
+                std::cout << what << " (ms): elenco " << t.list << ", lettura " << t.read << ", impronte " << t.hash
+                          << ", riconoscimento " << t.analyze << ", copia " << t.copy << ", indice " << t.index
+                          << ", pacchetti " << t.packages << ", versioni " << t.versions << ", salvataggio " << t.save << "\n";
+            };
+            show("scansione", p.times);
+            show("importazione", r.times);
             return r.errors.empty() ? 0 : 1;
         }
         std::cerr << "uso: s90es-tool info <file> | scan <cartella> | list <cartella> | import <cartella> <archivio>\n";

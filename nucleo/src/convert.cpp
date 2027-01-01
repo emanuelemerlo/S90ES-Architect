@@ -80,27 +80,75 @@ const std::vector<bool>& documented_bytes() {
 // Fuori: nome, categoria, funzione delle manopole, Element spenti, byte non documentati o
 // riservati (che editor e versioni di firmware scrivono in modi diversi), parametri degli effetti
 // che il tipo scelto non usa (restano i valori del tipo precedente).
+namespace {
+// Parametri degli effetti delle voci, con il loro Type e la posizione: calcolati una volta (1/1/2027: cercarli
+// fra tutti i parametri per ogni voce era la parte più lenta dell'importazione nel catalogo)
+struct FxByte {
+    const params::Param* type;
+    int index;
+    bool insertion;
+    std::size_t offset;
+    int size;
+};
+const std::vector<FxByte>& effect_bytes() {
+    static const std::vector<FxByte> v = [] {
+        std::vector<FxByte> out;
+        for (const auto& prm : params::all()) {
+            if (params::patch_kind(prm.area) != PatchKind::NormalVoice) continue;
+            const auto slot = params::effect_slot(prm);
+            if (!slot) continue;
+            if (auto o = params::offset(prm, 0)) out.push_back({slot->type, slot->index, slot->insertion, *o, prm.size});
+        }
+        return out;
+    }();
+    return v;
+}
+// EQ degli Element (44 ee 01-07): parametro, quale byte dell'id (per la regola di params::relevant)
+struct EqByte {
+    const params::Param* prm;
+    char which;  // '1'..'7', o 0 se il parametro non è uno dei sette
+};
+const std::vector<EqByte>& element_eq() {
+    static const std::vector<EqByte> v = [] {
+        std::vector<EqByte> out;
+        for (const auto& prm : params::all()) {
+            const std::string_view id(prm.id);
+            if (prm.area != params::Area::VoiceElement || id.substr(0, 4) != "44xx") continue;
+            const bool seven = id.size() == 6 && id[4] == '0' && id[5] >= '1' && id[5] <= '7';
+            out.push_back({&prm, seven ? id[5] : char(0)});
+        }
+        return out;
+    }();
+    return v;
+}
+}  // namespace
+
 Bytes sound_key(const Patch& p) {
     if (p.kind() != PatchKind::NormalVoice) return p.data();
     Bytes v = p.data();
     const auto& mask = documented_bytes();
     // Parametri degli effetti inutilizzati: si guardano sul suono originale, prima di azzerare
-    for (const auto& prm : params::all()) {
-        if (params::patch_kind(prm.area) != PatchKind::NormalVoice) continue;
-        const auto slot = params::effect_slot(prm);
-        if (!slot) continue;
-        const int code = params::get(p, *slot->type, 0);
-        if (params::effect_param(code, slot->index, slot->insertion)) continue;
-        if (auto o = params::offset(prm, 0))
-            for (int b = 0; b < prm.size && *o + std::size_t(b) < v.size(); ++b) v[*o + std::size_t(b)] = 0;
+    const params::Param* last_type = nullptr;
+    int code = 0;
+    for (const auto& fb : effect_bytes()) {
+        if (fb.type != last_type) {
+            last_type = fb.type;
+            code = params::get(p, *fb.type, 0);
+        }
+        if (params::effect_param(code, fb.index, fb.insertion)) continue;
+        for (int b = 0; b < fb.size && fb.offset + std::size_t(b) < v.size(); ++b) v[fb.offset + std::size_t(b)] = 0;
     }
-    // Byte dell'EQ degli Element che il tipo scelto non usa: lo strumento li azzera (versione 4 dell'impronta)
-    for (const auto& prm : params::all()) {
-        if (prm.area != params::Area::VoiceElement || std::string_view(prm.id).substr(0, 4) != "44xx") continue;
-        for (int e = 0; e < 4; ++e)
-            if (!params::relevant(p, prm, e))
-                if (auto o = params::offset(prm, e))
-                    for (int b = 0; b < prm.size && *o + std::size_t(b) < v.size(); ++b) v[*o + std::size_t(b)] = 0;
+    // Byte dell'EQ degli Element che il tipo scelto non usa: lo strumento li azzera (versione 4 dell'impronta).
+    // Stessa regola di params::relevant: tipo 0 tutti, tipo 1 solo 01, 02 e 04, gli altri tipi nessuno.
+    static const params::Param* eq_type = params::find("44xx00");
+    for (int e = 0; e < 4; ++e) {
+        const int t = eq_type ? params::get(p, *eq_type, e) : 0;
+        for (const auto& eb : element_eq()) {
+            if (!eb.which || !eq_type || t == 0) continue;
+            if (t == 1 && (eb.which == '1' || eb.which == '2' || eb.which == '4')) continue;
+            if (auto o = params::offset(*eb.prm, e))
+                for (int b = 0; b < eb.prm->size && *o + std::size_t(b) < v.size(); ++b) v[*o + std::size_t(b)] = 0;
+        }
     }
     for (std::size_t i = 0; i < v.size() && i < mask.size(); ++i)
         if (!mask[i]) v[i] = 0;

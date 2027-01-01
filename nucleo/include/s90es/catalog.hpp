@@ -86,6 +86,19 @@ struct ProposedPackage {
     std::vector<std::string> missing;  // file della versione nel catalogo che nella cartella non ci sono più
 };
 
+// Tempi delle fasi di scansione e importazione, in millisecondi (per il log: 1/1/2027)
+struct PhaseTimes {
+    long long list = 0;      // elenco dei file
+    long long read = 0;      // lettura dal disco
+    long long hash = 0;      // impronta del contenuto
+    long long analyze = 0;   // riconoscimento e conversione delle voci
+    long long copy = 0;      // scrittura nell'archivio
+    long long index = 0;     // voci nell'indice
+    long long packages = 0;  // pacchetti (scansione) / librerie senza suoni (importazione)
+    long long versions = 0;  // differenze con le versioni precedenti
+    long long save = 0;      // scrittura dell'indice
+};
+
 struct Proposal {
     fs::path root;
     std::vector<ScannedFile> files;
@@ -95,6 +108,7 @@ struct Proposal {
     // annullamento: la proposta copre solo ciò che si è potuto leggere.
     bool incomplete = false;
     std::vector<std::string> errors;  // "percorso: motivo"
+    PhaseTimes times;
 
     int count(Role r, bool only_included = false) const;
     int sounds(bool only_included = false) const;
@@ -214,6 +228,7 @@ struct ImportResult {
     std::vector<int> versions;  // librerie nate come nuove versioni o varianti (ARC-81)
     std::vector<Message> errors;
     bool cancelled = false;
+    PhaseTimes times;
 };
 
 // Controllo del catalogo (ARC-80): i file dell'indice ci sono nella cartella? Serve quando il catalogo
