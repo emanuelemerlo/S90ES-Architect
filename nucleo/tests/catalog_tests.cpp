@@ -511,15 +511,15 @@ int main(int argc, char** argv) {
     CHECK(last_total >= 200);
     CHECK(p.files.size() == last_total);
     const int sound_files = p.count(Role::Sounds);
-    CHECK(sound_files == 104);  // 40 nativi + 64 adattabili (specifica 03, seconda verifica; dal 1/1/2027 anche i file di S90 e Motif)
+    CHECK(sound_files == 106);  // 41 nativi + 65 adattabili (specifica 03, seconda verifica; dal 1/1/2027 anche i file di S90 e Motif)
     int native = 0, adaptable = 0;
     for (const auto& f : p.files) {
         if (f.role != Role::Sounds) continue;
         native += f.compat == Compatibility::NativeS90ES;
         adaptable += f.compat == Compatibility::Adaptable;
     }
-    CHECK(native == 40 && adaptable == 64);
-    CHECK(p.sounds() == 23936);  // voci lette, comprese le vuote (dal 31/12 anche USER 3 degli 8 Rack ES, dal 1/1 le 128 di ogni .W4E e .W2E)
+    CHECK(native == 41 && adaptable == 65);
+    CHECK(p.sounds() == 24448);  // voci lette, comprese le vuote (dal 31/12 anche USER 3 degli 8 Rack ES, dal 1/1 le 128 di ogni .W4E e .W2E)
     CHECK(p.count(Role::Document) > 0);
     CHECK(p.count(Role::Midi) > 0);
 
@@ -552,7 +552,7 @@ int main(int argc, char** argv) {
     ImportResult r = cat.import(p);
     CHECK(r.errors.empty());
     CHECK(!r.cancelled);
-    CHECK(r.sounds == 23936);
+    CHECK(r.sounds == 24448);
     CHECK(r.packages >= 10);
     CHECK(r.documents == p.count(Role::Document, true));
     CHECK(r.files + r.excluded + r.duplicates - r.duplicates == r.files + r.excluded);
@@ -690,7 +690,7 @@ int main(int argc, char** argv) {
         CHECK(first == "S90ES-ARCHITECT-CATALOG\t4");
     }
 
-    CHECK(int(cat.sounds().size()) - empty == 20552);
+    CHECK(int(cat.sounds().size()) - empty == 20808);
     int max_copies = 0;
     for (const auto& k : keys) max_copies = std::max(max_copies, cat.copies(k));
     CHECK(max_copies > 1);

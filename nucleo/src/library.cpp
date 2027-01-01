@@ -637,7 +637,7 @@ TotalLibrary library_from_classic_editor(const ClassicEditorFile& f) {
         s.patch = p;
         values.push_back({{code, n}, std::move(s)});
     };
-    for (std::size_t i = 0; i < f.voices.size() && i < 128; ++i) put(0x08, int(i), f.voices[i]);
+    for (std::size_t i = 0; i < f.voices.size() && i < 256; ++i) put(std::uint8_t(0x08 + i / 128), int(i % 128), f.voices[i]);
     for (std::size_t i = 0; i < f.drums.size() && i < 32; ++i) put(0x28, int(i), f.drums[i]);
     for (std::size_t i = 0; i < f.plg.size() && i < 192; ++i) put(std::uint8_t(0x18 + i / 64), int(i % 64), f.plg[i]);
     if (!values.empty()) lib.set_many(values, "open");

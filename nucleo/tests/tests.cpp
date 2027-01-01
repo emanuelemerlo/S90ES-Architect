@@ -331,8 +331,8 @@ std::array<std::pair<int, int>, 3> run_vectors(const std::string& file, ClassicM
     std::size_t pos = 4;
     while (pos + 1 < v.size()) {
         const int kind = v[pos++];
-        const std::size_t in = kind == 0 ? kClassicVoiceRecord : kind == 1 ? kClassicDrumRecord : kClassicPlgRecord;
         const PatchKind pk = kind == 0 ? PatchKind::NormalVoice : kind == 1 ? PatchKind::DrumKit : PatchKind::PlgVoice;
+        const std::size_t in = classic_record_size(m, pk);
         ByteView rec(v.data() + pos, in), want(v.data() + pos + in, data_size(pk));
         pos += in + data_size(pk);
         Patch p = kind == 0 ? classic_voice_to_s90es(m, rec) : kind == 1 ? classic_drum_to_s90es(m, rec) : classic_plg_to_s90es(m, rec);
@@ -348,6 +348,14 @@ void test_conversions_s90() {
         auto r = run_vectors(file, m);
         CHECK(r[0].first >= 2000 && r[1].first >= 190 && r[2].first >= 2300);
         for (auto [n, same] : r) CHECK_EQ(same, n);
+    }
+    {
+        auto r = run_vectors("Conversione/w6e_vettori.bin", ClassicModel::MotifRack);
+        CHECK(r[0].first >= 2800 && r[1].first >= 250 && r[2].first >= 1000);
+        for (auto [n, same] : r) CHECK_EQ(same, n);
+        auto f = ClassicEditorFile::parse(load("B_sKnees.W6E"));
+        CHECK(f.model == ClassicModel::MotifRack && f.voices.size() == 256 && f.drums.size() == 32 && f.plg.size() == 128);
+        CHECK(f.voices[128].name() == "Dave's B3");
     }
     auto f = ClassicEditorFile::parse(load("breadbut.w4e"));
     CHECK(f.voices.size() == 128 && f.drums.size() == 16 && f.plg.size() == 192);
@@ -379,27 +387,34 @@ void test_conversions_s90_real() {
     CHECK(w2a.model == ClassicModel::Motif && w2a.voices.size() == 128 && w2v.voices.size() == 128);
     // wb1.w4e ha un byte in più in fondo: si legge lo stesso
     CHECK(ClassicEditorFile::looks_like(load("Conversione/reali/wb1.w4e")));
-    const std::pair<const char*, const char*> pairs[] = {
-        {"davesgtr.w4e", "YAMAHA S90/DAVESGTR.S7E"}, {"MoTOWN100.w4e", "YAMAHA S90/TOWN.S7E"},
-        {"meatpot.w4e", "YAMAHA S90/MEAT&POT.S7E"}, {"MoFolksII.w4e", "YAMAHA S90/FOLKII.S7E"},
-        {"wb2.w4e", "YAMAHA S90/WB2.S7E"}};
-    for (auto [w4e, s7e] : pairs) {
-        auto f = ClassicEditorFile::parse(load(std::string("Conversione/reali/") + w4e));
-        auto lib = library::library_from_ysfc(YsfcFile::parse(load(s7e)));
+    struct Pair { const char* file; const char* s7e; int voices, drums; };
+    const Pair pairs[] = {
+        {"Conversione/reali/davesgtr.w4e", "YAMAHA S90/DAVESGTR.S7E", 128, 16},
+        {"Conversione/reali/MoTOWN100.w4e", "YAMAHA S90/TOWN.S7E", 128, 16},
+        {"Conversione/reali/meatpot.w4e", "YAMAHA S90/MEAT&POT.S7E", 128, 16},
+        {"Conversione/reali/MoFolksII.w4e", "YAMAHA S90/FOLKII.S7E", 128, 16},
+        {"Conversione/reali/wb2.w4e", "YAMAHA S90/WB2.S7E", 128, 16},
+        // Motif Rack: tutte le 256 voci e i 32 drum kit; la versione Motif (.W2V) ha le stesse 128 voci
+        {"B_sKnees.W6E", "Conversione/S90 ES B_sKnees.s7e", 256, 32},
+        {"Conversione/reali/BSKNEES.W2V", "Conversione/S90 ES B_sKnees.s7e", 128, 0}};
+    for (const auto& pr : pairs) {
+        auto f = ClassicEditorFile::parse(load(pr.file));
+        auto lib = library::library_from_ysfc(YsfcFile::parse(load(pr.s7e)));
         std::multimap<std::string, Bytes> es;
         for (std::uint8_t code : {std::uint8_t(0x08), std::uint8_t(0x09), std::uint8_t(0x28)})
             for (int i = 0; i < 128; ++i)
                 if (auto sl = lib.slot({code, i}); sl.patch) es.emplace(sl.patch->name(), sl.patch->data());
-        int found = 0;
         auto has = [&](const Patch& p) {
             auto r = es.equal_range(p.name());
             for (auto it = r.first; it != r.second; ++it)
                 if (it->second == p.data()) return true;
             return false;
         };
-        for (const auto& p : f.voices) found += has(p);
-        for (const auto& p : f.drums) found += has(p);
-        CHECK_EQ(found, 144);
+        int voices = 0, drums = 0;
+        for (const auto& p : f.voices) voices += has(p);
+        for (const auto& p : f.drums) drums += has(p);
+        CHECK_EQ(voices, pr.voices);
+        if (pr.drums) CHECK_EQ(drums, pr.drums);
     }
 }
 

@@ -106,7 +106,7 @@ FileInfo analyze(ByteView b, const std::string& file_name) {
             info.model = classic_model_name(f.model);
             for (std::size_t i = 0; i < f.voices.size(); ++i) {
                 char where[32];
-                std::snprintf(where, sizeof where, "1:%03zu", i);
+                std::snprintf(where, sizeof where, "%zu:%03zu", i / 128 + 1, i % 128);
                 info.voices.push_back({where, std::move(f.voices[i]), {}, true});
             }
             return info;
