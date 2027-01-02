@@ -59,7 +59,7 @@ All of them need a first, manual submission; afterwards the workflow can update 
 
 | Channel | Account and cost | First step | Automatic updates |
 | --- | --- | --- | --- |
-| **winget** (Windows) | None (a GitHub token) | Submit the first manifest to `microsoft/winget-pkgs` by hand (see [winget](#winget) below) | `stores.yml` with the secret `WINGET_TOKEN` (classic token, `public_repo`) |
+| **winget** (Windows) | None (a GitHub token) | Submit the first manifest to `microsoft/winget-pkgs` by hand (see [winget](#winget) below) | `stores.yml` with the secret `WINGET_TOKEN` (classic token, `public_repo` and `workflow`) |
 | **Flathub** (Linux) | None | Pull request to `flathub/flathub` with a Flatpak manifest (KDE/Qt 6 runtime, libremidi as a module, ALSA). The AppStream file is ready in `app/resources/linux/`. | Flathub builds by itself; its bot proposes updates on new tags |
 | **Snap Store** (Linux) | Free Ubuntu One account | `snapcraft register s90es-architect`, a `snap/snapcraft.yaml` with the `kde-neon-6` extension and the `alsa` plug | A job with `SNAPCRAFT_STORE_CREDENTIALS` |
 | **Microsoft Store** | Partner Center (free for individuals) | Reserve the name, MSIX package (needs a packaging step and a manifest) | `microsoft/store-submission` with the Partner Center secrets |
@@ -90,9 +90,11 @@ First time (once, by hand):
    to a few days. Answer any comment on the pull request.
 6. Once merged: `winget install EmanueleMerlo.S90ESArchitect` works for everyone.
 
-Next releases: create a classic token with the `public_repo` scope, save it as the repository secret
+Next releases: create a classic token with the `public_repo` and `workflow` scopes, save it as the repository secret
 `WINGET_TOKEN`, and `stores.yml` opens the update pull request by itself on each release (or run it by hand with
-the tag).
+the tag). The `workflow` scope is needed because the job first brings your fork of `winget-pkgs` up to date,
+and upstream commits change that repository's own workflows: without it GitHub refuses the sync (error 422,
+"refusing to allow a Personal Access Token to create or update workflow … without `workflow` scope").
 
 ## Tablets (iPad, Android)
 
