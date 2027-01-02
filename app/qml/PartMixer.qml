@@ -128,6 +128,7 @@ Item {
         }
         TB { text: qsTr("Voice Copier…"); tip: qsTr("Puts a user voice or drum kit of the open library into a part, with the settings that make it sound as in Voice mode"); onClicked: copier.openFor(mixer.editor.instanceIndex) }
         TB { visible: mixer.editor.kind === "multi"; text: qsTr("Copy a performance…"); tip: qsTr("PF Copy: the four parts of a performance of the open library into four parts of the multi"); onClicked: pfCopy.open() }
+        TB { visible: mixer.editor.kind === "performance"; text: qsTr("Copy from a multi…"); tip: qsTr("Four consecutive parts of a multi of the open library into parts 1–4 of the performance"); onClicked: mfCopy.open() }
         TB { visible: mixer.editor.kind === "multi"; text: qsTr("Reset"); tip: qsTr("Starting values for every part (Undo brings the multi back)"); onClicked: mixer.editor.resetMulti(false) }
         TB { visible: mixer.editor.kind === "multi"; text: qsTr("GM Reset"); tip: qsTr("Part n on channel n with GM 001, part 10 on the GM drum kit, volume 100, reverb 40 (to be checked on the instrument)"); onClicked: mixer.editor.resetMulti(true) }
         // Sempre presente (disattivato se tutte si sentono): comparendo mandava a capo la barra e il mixer
@@ -500,4 +501,58 @@ Item {
             }
         }
     }
+
+    // ---- Da multi a performance (MIX-12, verso inverso di PF Copy) ----
+    Popup {
+        id: mfCopy
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        width: Math.min(560, parent ? parent.width - 40 : 560); height: Math.min(520, parent ? parent.height - 40 : 520)
+        modal: true; padding: 16
+        Overlay.modal: Rectangle { color: Theme.scrim }
+        background: DialogFrame {}
+        property var sources: []
+        property int chosen: -1
+        onAboutToShow: { sources = mixer.editor.multiSources(); chosen = -1 }
+        ColumnLayout {
+            anchors.fill: parent; spacing: 8
+            Text { text: qsTr("Copy parts of a multi into the performance"); color: Theme.text; font.pixelSize: 17; font.bold: true }
+            Text {
+                Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textSoft; font.pixelSize: 12
+                text: qsTr("Four consecutive parts of the multi replace parts 1–4 of the performance, with their voice, volume, pan, sends, EQ and the other part settings, and are switched on. Effects and the common settings of the performance do not change.")
+            }
+            ListView {
+                id: mfList
+                Layout.fillWidth: true; Layout.fillHeight: true; clip: true
+                model: mfCopy.sources
+                ScrollBar.vertical: ScrollBar { }
+                delegate: Rectangle {
+                    required property var modelData
+                    required property int index
+                    width: mfList.width; height: 26; radius: 4
+                    color: mfCopy.chosen === index ? Theme.selected : (mma.containsMouse ? Theme.surface2 : "transparent")
+                    MouseArea { id: mma; anchors.fill: parent; hoverEnabled: true; onClicked: mfCopy.chosen = index }
+                    Row {
+                        anchors.verticalCenter: parent.verticalCenter; x: 6; spacing: 12
+                        Text { width: 150; text: modelData.label; color: Theme.textDim; font.family: Theme.mono; font.pixelSize: 12 }
+                        Text { text: modelData.name; color: Theme.text; font.family: Theme.mono }
+                    }
+                }
+            }
+            Text { visible: mfCopy.sources.length === 0; text: qsTr("The open library has no multis."); color: Theme.warn }
+            RowLayout {
+                spacing: 8
+                Text { text: qsTr("From parts"); color: Theme.textSoft }
+                NumSpin { id: mfFirst; from: 1; to: 13; value: 1; editable: true }
+                Text { text: "– " + (mfFirst.value + 3); color: Theme.textSoft }
+                Item { Layout.fillWidth: true }
+                Button { text: qsTr("Cancel"); onClicked: mfCopy.close() }
+                Button {
+                    text: qsTr("Copy"); enabled: mfCopy.chosen >= 0
+                    onClicked: { mixer.editor.copyMultiParts(mfCopy.sources[mfCopy.chosen].index, mfFirst.value - 1); mfCopy.close() }
+                }
+            }
+        }
+    }
+
 }

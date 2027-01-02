@@ -37,7 +37,7 @@ flowchart LR
 | **Choose…** (voice or kit) | Puts the instrument in VOICE mode on the chosen program and reads it into the editor. |
 | **Choose…** (performance, multi, master) | Shows the 128 user positions with their names (from the instrument's copy or from the open library). With the instrument connected it puts it in the right mode on the chosen position and reads it into the editor; offline it opens the position from the library open in the Librarian. No need to go through the panel. |
 | **Library ▾** › **From the library** | Opens the sound selected in the Librarian. |
-| **New voice ▾** (New drum kit, New performance…) | The *New sound* menu: **From scratch (Init)**, **From a voice of the instrument…**, **From the position chosen in the Librarian**, **From the Sound catalogue…**. One **Undo** brings back the sound you had before, with its changes. |
+| **New voice ▾** (New drum kit, New performance…) | The *New sound* menu: **From scratch (Init)**, **From a voice of the instrument…**, **From the position chosen in the Librarian**, **From the Sound catalogue…**, **From a file (SysEx)…** (a `.syx` or a single-sound file of ES Tools: `.voi`, `.drm`, `.prf`, `.mix`, `.mst`; the first sound of the editor's kind opens). One **Undo** brings back the sound you had before, with its changes. |
 
 The [Sound catalogue](catalogo.md) also opens a copy of a sound with **Edit**.
 
@@ -67,7 +67,7 @@ Under the commands, **One Element** / **All Elements** (for parts **One part** /
 
 | To | Do this |
 | --- | --- |
-| Change a value | Drag the slider, or use the keyboard arrows (++shift++ for bigger steps). With the mouse resting a moment on the slider, the **wheel** moves it one step per notch (++shift++ or ++ctrl++: ten steps); while the pointer moves, the wheel scrolls the page. |
+| Change a value | Drag the slider, or use the keyboard arrows (++shift++ for bigger steps); ++page-up++ and ++page-down++ move by a quarter of the range, ++home++ and ++end++ go to the minimum and the maximum. With the mouse resting a moment on the slider, the **wheel** moves it one step per notch (++shift++ or ++ctrl++: ten steps); while the pointer moves, the wheel scrolls the page. |
 | Type an exact value | **Double-click** the value, type, ++enter++. |
 | Go back to the default, the starting value or the centre | The **⋯** button next to the parameter. |
 | Find out what a parameter does | Select it: the **strip at the bottom** shows description, range and default value. |
@@ -151,6 +151,7 @@ flowchart LR
 | **Store…** | Into a USER position of the instrument. It proposes the position the sound was read from (from the instrument or the library) or that of the last Store, marked *where it comes from*. The window shows what is already in that position: what was there is lost. After writing, the app reads back and checks. |
 | **Library ▾** › **Back to the library** | Into the same library position it was opened from. |
 | **Library ▾** › **Save in the library…** | Into a position of your choice of the library open in the Librarian, with free and used positions. It works offline too. |
+| **Library ▾** › **Save to a file (SysEx)…** | Into a `.syx` file: the edit buffer dump as the instrument sends it. It opens again with **From a file (SysEx)…** or from the Librarian, and any SysEx program can send it to the instrument. |
 | **Close** | Closes the sound; if there are changes, the app asks whether to save them first. |
 
 !!! warning "Store"
@@ -187,6 +188,7 @@ Four parts, each with its own voice, plus the common effects and arpeggio.
 
 - **MIXER**: all the parts in a row with voice, channel, volume, pan and sends (pan and sends with knobs: drag them vertically, double-click to type the value); **Mute** and **Solo** (with **S** on one or more parts only those play, without muting the others one by one; **M** mutes a part even when it is soloed; **All audible** removes every M and S. For listening only: on the instrument the part goes to volume 0, but the real volume stays in the performance, even if you read it again from the instrument). The LED next to the part name lights up when the part receives notes on its channel: from the MIDI Player, from the app's keyboard, from an external controller or by playing the instrument.
 - **Changing a part's voice**: **Voice…** under the part name in the MIXER, or **Choose…** in the **Parts** area. The sound grid opens, with categories, search and favourites; with **Live** the part changes on the instrument too, at once.
+- **Copy from a multi…**: four consecutive parts of a multi of the open library become parts 1–4 of the performance (voice, volume, pan, sends, EQ and the other part settings) and are switched on; effects and common settings stay. It is the reverse of the multi's **Copy a performance**.
 - **Voice Copier**: copies a user voice or a drum kit of the open library into a part. The options bring along with the voice its name and category, the effects (Reverb and Chorus, with the sends) and the arpeggio, so that the part sounds like the voice in VOICE mode.
 - **Edit** next to the part's voice opens it in the Voice Editor (or the Drum Kit Editor). With the instrument connected it is chosen and read from the instrument; offline it is taken from the open library, if it is a user voice. A bar at the top reminds you where you came from: **Back to Performance** puts the instrument back in the performance's mode and sends it its edit buffer again. To keep the changes to the voice, store it (Store) before going back.
 - The part's switch (Layer Switch) takes it out of the sound without losing its settings.

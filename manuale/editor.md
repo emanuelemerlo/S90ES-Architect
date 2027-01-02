@@ -37,7 +37,7 @@ flowchart LR
 | **Scegli…** (voce o kit) | Mette lo strumento in modo VOICE sul programma scelto e lo legge nell'editor. |
 | **Scegli…** (performance, multi, master) | Mostra le 128 posizioni utente con i nomi (dalla copia dello strumento o dalla libreria aperta). Con lo strumento collegato lo mette nel modo giusto sulla posizione scelta e la legge nell'editor; offline la apre dalla libreria aperta nel Librarian. Non serve passare dal pannello. |
 | **Libreria ▾** › **Dalla libreria** | Apre il suono selezionato nel Librarian. |
-| **Voce nuova ▾** (Kit nuovo, Performance nuova…) | Il menu *Nuovo suono*: **Da zero (Init)**, **Da una voce dello strumento…**, **Dalla posizione scelta nel Librarian**, **Dal Catalogo suoni…**. Un **Annulla** riporta il suono che c'era prima, con le sue modifiche. |
+| **Voce nuova ▾** (Kit nuovo, Performance nuova…) | Il menu *Nuovo suono*: **Da zero (Init)**, **Da una voce dello strumento…**, **Dalla posizione scelta nel Librarian**, **Dal Catalogo suoni…**, **Da un file (SysEx)…** (un `.syx` o un file di un solo suono di ES Tools: `.voi`, `.drm`, `.prf`, `.mix`, `.mst`; si apre il primo suono del tipo dell'editor). Un **Annulla** riporta il suono che c'era prima, con le sue modifiche. |
 
 Anche il [Catalogo Suoni](catalogo.md) apre una copia di un suono con **Modifica**.
 
@@ -67,7 +67,7 @@ Sotto i comandi, **Un Element** / **Tutti gli Element** (per le parti **Una part
 
 | Per | Fai così |
 | --- | --- |
-| Cambiare un valore | Trascina il cursore, oppure le frecce della tastiera (++shift++ per passi più grandi). Con il mouse fermo un attimo sul cursore, la **rotella** lo sposta di un passo per tacca (++shift++ o ++ctrl++: dieci passi); finché il puntatore si muove, la rotella scorre la pagina. |
+| Cambiare un valore | Trascina il cursore, oppure le frecce della tastiera (++shift++ per passi più grandi); ++page-up++ e ++page-down++ spostano di un quarto dell'escursione, ++home++ e ++end++ portano al minimo e al massimo. Con il mouse fermo un attimo sul cursore, la **rotella** lo sposta di un passo per tacca (++shift++ o ++ctrl++: dieci passi); finché il puntatore si muove, la rotella scorre la pagina. |
 | Scrivere un valore preciso | **Doppio clic** sul valore, scrivi, ++enter++. |
 | Tornare al predefinito, al valore iniziale o al centro | Il pulsante **⋯** accanto al parametro. |
 | Sapere che cosa fa un parametro | Selezionalo: la **striscia in basso** mostra descrizione, intervallo e valore predefinito. |
@@ -151,6 +151,7 @@ flowchart LR
 | **Store…** | In una posizione USER dello strumento. Propone la posizione da cui il suono è stato letto (dallo strumento o dalla libreria) o quella dell'ultimo Store, con la nota *da dove viene*. La finestra mostra che cosa c'è già in quella posizione: quello che c'era si perde. Dopo la scrittura l'app rilegge e controlla. |
 | **Libreria ▾** › **Rimetti nella libreria** | Nella stessa posizione della libreria da cui l'hai aperto. |
 | **Libreria ▾** › **Salva nella libreria…** | In una posizione a scelta della libreria aperta nel Librarian, con le posizioni libere e occupate. Funziona anche offline. |
+| **Libreria ▾** › **Salva su file (SysEx)…** | In un file `.syx`: il dump dell'edit buffer come lo manda lo strumento. Si riapre con **Da un file (SysEx)…** o dal Librarian, e si può mandare allo strumento con qualunque programma per SysEx. |
 | **Chiudi** | Chiude il suono; se ci sono modifiche, l'app chiede se salvarle prima. |
 
 !!! warning "Store"
@@ -187,6 +188,7 @@ Quattro parti, ognuna con la sua voce, più gli effetti e l'arpeggio comuni.
 
 - **MIXER**: tutte le parti in fila con voce, canale, volume, pan e mandate (pan e mandate con le manopole: si trascinano in verticale, doppio clic per scrivere il valore); **Mute** e **Solo** (con **S** su una o più parti suonano solo quelle, senza zittire le altre una per una; **M** zittisce una parte anche se è in solo; **Tutte udibili** toglie tutti gli M e gli S. È solo un ascolto: sullo strumento la parte va a volume 0, ma il volume vero resta nella performance, anche se la rileggi dallo strumento). Il LED accanto al nome della parte si accende quando la parte riceve note sul suo canale: dal MIDI Player, dalla tastiera dell'app, da un controller esterno o suonando lo strumento.
 - **Cambiare la voce di una parte**: **Voce…** sotto il nome della parte nel MIXER, oppure **Scegli…** nell'area **Parti**. Si apre la griglia dei suoni, con categorie, ricerca e preferiti; con **Dal vivo** la parte cambia subito anche sullo strumento.
+- **Copia da un multi…**: quattro parti consecutive di un multi della libreria aperta diventano le parti 1–4 della performance (voce, volume, pan, mandate, EQ e le altre impostazioni della parte) e vengono accese; effetti e impostazioni comuni restano. È il verso inverso di **Copia una performance** del multi.
 - **Voice Copier**: copia in una parte una voce utente o un drum kit della libreria aperta. Le opzioni portano con la voce il nome e la categoria, gli effetti (Reverb e Chorus, con le mandate) e l'arpeggio, così la parte suona come la voce in modo VOICE.
 - **Modifica** accanto alla voce della parte la apre nel Voice Editor (o nel Drum Kit Editor). Con lo strumento collegato la si sceglie e si legge dallo strumento; offline la si prende dalla libreria aperta, se è una voce utente. Una barra in alto ricorda da dove vieni: **Torna a Performance** rimette lo strumento nel modo della performance e le rimanda il suo edit buffer. Per tenere le modifiche alla voce, memorizzala (Store) prima di tornare.
 - L'interruttore della parte (Layer Switch) la toglie dal suono senza perderne le impostazioni.

@@ -58,6 +58,10 @@ class MidiController : public QObject, private s90es::midi::Service::Listener {
     Q_PROPERTY(QString auxOut READ auxOut NOTIFY auxChanged)
     Q_PROPERTY(bool auxThru READ auxThru NOTIFY auxChanged)            // inoltra all'uscita ausiliaria
     Q_PROPERTY(bool auxToInstrument READ auxToInstrument NOTIFY auxChanged)  // suona lo strumento sul suo canale
+    // EDC-32: i controller della tastiera esterna muovono i parametri dell'editor (opzione) e, quando un editor
+    // con un suono è in vista (editorControls, dalla pagina), non vanno allo strumento come CC
+    Q_PROPERTY(bool auxControlsEditor READ auxControlsEditor WRITE setAuxControlsEditor NOTIFY auxChanged)
+    Q_PROPERTY(bool editorControls READ editorControls WRITE setEditorControls NOTIFY auxChanged)
     Q_PROPERTY(QString auxError READ auxError NOTIFY auxChanged)
 
 public:
@@ -91,6 +95,11 @@ public:
     QString auxOut() const { return auxOut_; }
     bool auxThru() const { return auxThru_; }
     bool auxToInstrument() const { return auxToInstrument_; }
+    bool auxControlsEditor() const { return auxControlsEditor_; }
+    void setAuxControlsEditor(bool on);
+    bool editorControls() const { return editorControls_.load(std::memory_order_relaxed); }
+    void setEditorControls(bool on);
+    static bool isEditorControl(int cc);  // CC che l'editor prende: 7, 10, 71, 72, 73, 74, 91, 93
     QString auxError() const { return auxError_; }
     Q_INVOKABLE void setAux(const QString& in, const QString& out, bool thru, bool toInstrument);
 
@@ -238,6 +247,7 @@ signals:
     void noteEvent(int note, bool on, const QString& source);
     // Note On suonata sullo strumento o sulla tastiera esterna, con la velocity (EDC-31: valori dalla tastiera)
     void noteIn(int note, int velocity, const QString& source);
+    void controlIn(int channel, int cc, int value);   // EDC-32: CC dalla tastiera esterna per l'editor in vista
     void activityChanged();
     void transferChanged();
     // Blocco dell'area System (impostazioni di [UTILITY]) arrivato dallo strumento: 00 mid 00
@@ -299,7 +309,8 @@ private:
     LibremidiAux aux_;
     std::mutex auxOutMutex_;
     QString auxIn_, auxOut_, auxError_;
-    bool auxThru_ = true, auxToInstrument_ = true;
+    bool auxThru_ = true, auxToInstrument_ = true, auxControlsEditor_ = false;
+    std::atomic<bool> editorControls_{false};   // opzione accesa e un editor con un suono in vista
     std::atomic<int> directChannel_{0};   // canale dello strumento per le note della tastiera esterna, 0 = non inoltrare
     void pollAux();
     bool wasOnline_ = false, everOnline_ = false;

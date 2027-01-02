@@ -1,5 +1,7 @@
 #include "s90es/library.hpp"
 
+#include <set>
+
 #include "s90es/catalog.hpp"
 
 #include <algorithm>
@@ -28,6 +30,10 @@ const BankInfo* bank_info(std::uint8_t code) {
     for (const auto& b : banks())
         if (b.code == code) return &b;
     return nullptr;
+}
+
+bool has_category(PatchKind k) {
+    return k == PatchKind::NormalVoice || k == PatchKind::DrumKit || k == PatchKind::PlgVoice || k == PatchKind::Performance;
 }
 
 std::string slot_label(const SlotRef& s) {
@@ -222,6 +228,25 @@ void TotalLibrary::set_comment(const SlotRef& s, const std::string& comment) {
     Slot v = slot(s);
     v.comment = comment;
     set(s, v, "comment");
+}
+
+int TotalLibrary::set_properties(const std::vector<SlotRef>& refs, std::optional<std::pair<int, int>> category,
+                                 std::optional<std::string> comment) {
+    std::vector<std::pair<SlotRef, Slot>> values;
+    for (const auto& r : refs) {
+        Slot v = slot(r);
+        if (!v.patch) continue;
+        const Slot before = v;
+        if (category && has_category(v.patch->kind())) {
+            auto& d = v.patch->data();
+            d[12] = std::uint8_t(std::clamp(category->first, 0, 16));
+            d[13] = std::uint8_t(category->first == 0 ? 0 : std::clamp(category->second, 0, 3));
+        }
+        if (comment) v.comment = *comment;
+        if (!(v == before)) values.push_back({r, std::move(v)});
+    }
+    if (!values.empty()) set_many(values, "properties");
+    return int(values.size());
 }
 
 void TotalLibrary::clear(const SlotRef& s) { set(s, Slot{}, "clear"); }
@@ -641,6 +666,47 @@ TotalLibrary library_from_classic_editor(const ClassicEditorFile& f) {
     for (std::size_t i = 0; i < f.drums.size() && i < 32; ++i) put(0x28, int(i), f.drums[i]);
     for (std::size_t i = 0; i < f.plg.size() && i < 192; ++i) put(std::uint8_t(0x18 + i / 64), int(i % 64), f.plg[i]);
     if (!values.empty()) lib.set_many(values, "open");
+    return lib;
+}
+
+TotalLibrary library_from_sysex(const SysexPatches& f, int* unplaced) {
+    TotalLibrary lib;
+    std::vector<std::pair<SlotRef, Slot>> values;
+    std::set<SlotRef> taken;
+    std::vector<const SysexPatch*> loose;
+    for (const auto& sp : f.patches) {
+        const BankInfo* bank = nullptr;
+        if (sp.memory)
+            for (const auto& b : banks())
+                if (b.memory == *sp.memory && b.kind == sp.patch.kind()) bank = &b;
+        if (bank && sp.number >= 0 && sp.number < bank->size && !taken.count({bank->code, sp.number})) {
+            Slot s;
+            s.patch = sp.patch;
+            taken.insert({bank->code, sp.number});
+            values.push_back({{bank->code, sp.number}, std::move(s)});
+        } else {
+            loose.push_back(&sp);
+        }
+    }
+    int left = 0;
+    for (const auto* sp : loose) {
+        bool placed = false;
+        for (const auto& b : banks()) {
+            if (b.kind != sp->patch.kind()) continue;
+            for (int i = 0; i < b.size && !placed; ++i) {
+                if (taken.count({b.code, i})) continue;
+                Slot s;
+                s.patch = sp->patch;
+                taken.insert({b.code, i});
+                values.push_back({{b.code, i}, std::move(s)});
+                placed = true;
+            }
+            if (placed) break;
+        }
+        if (!placed) ++left;
+    }
+    if (!values.empty()) lib.set_many(values, "open");
+    if (unplaced) *unplaced = left;
     return lib;
 }
 

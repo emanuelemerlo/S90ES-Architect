@@ -27,6 +27,7 @@ add_library(s90es_core
   src/midi.cpp
   src/simulator.cpp
   src/sysex.cpp
+  src/sysex_file.cpp
   src/patch.cpp
   src/ysfc.cpp
   src/esall.cpp

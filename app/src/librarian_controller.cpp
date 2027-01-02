@@ -1,11 +1,13 @@
 #include "librarian_controller.hpp"
 
 #include "catalog_controller.hpp"
+#include "category_names.hpp"
 #include "core_text.hpp"
 #include "midi_controller.hpp"
 #include "patch_editor_controller.hpp"
 #include "s90es/convert_s90.hpp"
 #include "s90es/ysfc.hpp"
+#include "s90es/sysex_file.hpp"
 #include "presets.hpp"
 #include "s90es/catalog.hpp"
 #include "s90es/params.hpp"
@@ -38,6 +40,13 @@ static bool isInstrumentExt(const QString& ext) {
     return ext == QLatin1String("s7a") || ext == QLatin1String("s7v") || ext == QLatin1String("s7e");
 }
 
+// SysEx dell'S90 ES e file di una sola patch di ES Tools (LIB-64)
+static const QStringList& sysexExt() {
+    static const QStringList e{QStringLiteral("syx"), QStringLiteral("voi"), QStringLiteral("drm"), QStringLiteral("prf"),
+                               QStringLiteral("mix"), QStringLiteral("mst")};
+    return e;
+}
+
 namespace {
 
 QString q(const std::string& s) { return QString::fromUtf8(s.data(), qsizetype(s.size())); }
@@ -58,10 +67,14 @@ QString kindName(s90es::PatchKind k) {
     return {};
 }
 
+// Indice nell'elenco di categoryChoices(): 0 nessuna, poi 3 sottocategorie per ogni categoria principale
+int categoryIndex(int main, int sub) {
+    if (main <= 0 || main >= 17) return 0;
+    return 1 + (main - 1) * 3 + std::clamp(sub, 1, 3) - 1;
+}
+
 QString categoryOf(const lb::Slot& s) {
-    if (!s.patch || (s.patch->kind() != s90es::PatchKind::NormalVoice && s.patch->kind() != s90es::PatchKind::DrumKit &&
-                     s.patch->kind() != s90es::PatchKind::Performance))
-        return QString();
+    if (!s.patch || !lb::has_category(s.patch->kind())) return QString();
     const auto& d = s.patch->data();
     return d.size() > 13 ? q(ct::category_name(d[12], d[13])) : QString();
 }
@@ -129,6 +142,7 @@ LibrarianController::LibrarianController(MidiController* midi, CatalogController
     QSettings st;
     startup_ = st.value(QStringLiteral("librarian/startup"), QStringLiteral("instrument")).toString();
     pasteChildren_ = st.value(QStringLiteral("librarian/pasteChildren"), QStringLiteral("ask")).toString();
+    autoListen_ = st.value(QStringLiteral("librarian/autoListen"), false).toBool();
     mirrorSave_.setSingleShot(true);
     mirrorSave_.setInterval(1500);
     connect(&mirrorSave_, &QTimer::timeout, this, [this] {
@@ -458,7 +472,7 @@ bool LibrarianController::open(const QUrl& file) {
             }
         std::unique_ptr<lb::TotalLibrary> opened;
         const QString ext = QFileInfo(file.toLocalFile()).suffix().toLower();
-        QString convertedTitle;
+        QString convertedTitle, sysexNote;
         static const QStringList classicExt{QStringLiteral("w4e"), QStringLiteral("w2e"), QStringLiteral("w4v"),
                                             QStringLiteral("w2v"), QStringLiteral("w4a"), QStringLiteral("w2a"),
                                             QStringLiteral("w6e")};
@@ -469,6 +483,22 @@ bool LibrarianController::open(const QUrl& file) {
             opened = std::make_unique<lb::TotalLibrary>(lb::library_from_classic_editor(f));
             convertedTitle = tr("%1 (from %2)").arg(QFileInfo(file.toLocalFile()).completeBaseName(),
                                                     QString::fromStdString(s90es::classic_model_name(f.model)));
+        } else if (sysexExt().contains(ext)) {
+            // SysEx dell'S90 ES e file singoli di ES Tools (LIB-64): ogni patch nella sua posizione o nella prima libera
+            const auto found = s90es::read_sysex_patches(ct::read_path(pathOf(file)));
+            if (found.patches.empty()) {
+                emit message(found.incomplete ? tr("%1: the S90 ES data in the file are incomplete.").arg(QFileInfo(file.toLocalFile()).fileName())
+                                              : tr("%1 contains no voices, drum kits, performances, multis or masters of the S90 ES.").arg(QFileInfo(file.toLocalFile()).fileName()));
+                AppLog::end(trace, QStringLiteral("librarian"), QStringLiteral("library.open"), false, QStringLiteral("library.no_patches"));
+                return false;
+            }
+            int left = 0;
+            opened = std::make_unique<lb::TotalLibrary>(lb::library_from_sysex(found, &left));
+            convertedTitle = tr("%1 (SysEx)").arg(QFileInfo(file.toLocalFile()).completeBaseName());
+            sysexNote = tr("Opened %1: %n sound(s) of the S90 ES. Save it as a library to keep it.", "", int(found.patches.size()))
+                            .arg(QFileInfo(file.toLocalFile()).fileName());
+            if (found.incomplete) sysexNote += QLatin1Char(' ') + tr("%n incomplete sound(s) left out.", "", found.incomplete);
+            if (left) sysexNote += QLatin1Char(' ') + tr("%n sound(s) did not fit: the banks of their type are full.", "", left);
         } else if (isInstrumentExt(ext)) {
             // File dello strumento: la libreria resta legata al file (Salva lo riscrive nello stesso formato)
             const auto y = s90es::YsfcFile::parse(ct::read_path(pathOf(file)));
@@ -493,7 +523,9 @@ bool LibrarianController::open(const QUrl& file) {
         emit currentChanged();
         refresh();
         remember();
-        if (!convertedTitle.isEmpty())
+        if (!sysexNote.isEmpty())
+            emit message(sysexNote);
+        else if (!convertedTitle.isEmpty())
             emit message(tr("Opened %1: voices, drum kits and PLG voices converted for the S90 ES. Save it as a library to keep it.")
                              .arg(QFileInfo(file.toLocalFile()).fileName()));
         else
@@ -722,6 +754,43 @@ void LibrarianController::rename(int index, const QString& name) {
     refresh();
 }
 
+QVariantList LibrarianController::categoryChoices() const {
+    QVariantList out;
+    out << QVariantMap{{"main", 0}, {"sub", 0}, {"label", tr("No category")}};
+    for (int m = 1; m < ct::category_count(); ++m)
+        for (int sub = 1; sub <= 3; ++sub)
+            out << QVariantMap{{"main", m}, {"sub", sub},
+                               {"label", q(ct::category_name(std::uint8_t(m), std::uint8_t(sub))) + QStringLiteral(" · ") + CategoryNames::longName(m)}};
+    return out;
+}
+
+bool LibrarianController::anyCategory(const QVariantList& rows) const {
+    for (const auto& r : rows) {
+        const auto s = lib().slot(ref(r.toInt()));
+        if (s.patch && lb::has_category(s.patch->kind())) return true;
+    }
+    return false;
+}
+
+int LibrarianController::setProperties(const QVariantList& rows, int categoryIndex, bool changeComment, const QString& comment) {
+    std::vector<lb::SlotRef> refs;
+    for (const auto& r : rows) refs.push_back(ref(r.toInt()));
+    std::optional<std::pair<int, int>> cat;
+    if (categoryIndex >= 0) {
+        const auto c = categoryChoices().value(categoryIndex).toMap();
+        cat = std::pair{c.value("main").toInt(), c.value("sub").toInt()};
+    }
+    std::optional<std::string> com;
+    if (changeComment) com = comment.toStdString();
+    const int n = lib().set_properties(refs, cat, com);
+    AppLog::event(AppLog::Level::Info, QStringLiteral("librarian"), QStringLiteral("slots.properties_changed"),
+                  {{QStringLiteral("bank_code"), bank_}, {QStringLiteral("slot_count"), n},
+                   {QStringLiteral("category_changed"), cat.has_value()}, {QStringLiteral("comment_changed"), changeComment}});
+    refresh();
+    if (n > 1) emit message(tr("Properties changed in %n position(s)", "", n));
+    return n;
+}
+
 void LibrarianController::setComment(int index, const QString& text) {
     lib().set_comment(ref(index), text.toStdString());
     AppLog::event(AppLog::Level::Info, QStringLiteral("librarian"), QStringLiteral("slot.comment_changed"),
@@ -813,8 +882,10 @@ QVariantMap LibrarianController::details(int index) const {
     QStringList children, parents;
     for (const auto& c : lib().children(r)) children << q(lb::slot_label(c)) + QStringLiteral(" ") + q(lib().name(c));
     for (const auto& p : lib().parents(r)) parents << q(lb::slot_label(p)) + QStringLiteral(" ") + q(lib().name(p));
+    const bool cat = s.patch && lb::has_category(s.patch->kind());
     return {{"label", q(lb::slot_label(r))}, {"name", q(lib().name(r))}, {"comment", q(s.comment)}, {"empty", !s.patch},
-            {"children", children}, {"parents", parents}};
+            {"children", children}, {"parents", parents}, {"hasCategory", cat},
+            {"categoryIndex", cat ? categoryIndex(s.patch->data()[12], s.patch->data()[13]) : 0}};
 }
 
 QString LibrarianController::addCatalogSound(int catalogRow, int index) {
@@ -1125,7 +1196,7 @@ void LibrarianController::stopListening() { if (audition_) audition_->stop(); }
 // sua categoria. L'edit buffer suona solo se lo strumento è nel modo giusto e con un programma dello
 // stesso tipo scelto: se no prima si sceglie il primo programma di quel tipo (PRE1 001, DR PRE 01,
 // PERFORMANCE 001...). Prima «Ascolta» mandava solo l'edit buffer e non si sentiva niente.
-void LibrarianController::sendToEditBuffer(int index) {
+void LibrarianController::sendToEditBuffer(int index, bool phrase) {
     auto s = lib().slot(ref(index));
     if (!s.patch) return;
     audition_->stop();
@@ -1136,8 +1207,8 @@ void LibrarianController::sendToEditBuffer(int index) {
     else if (kind == s90es::PatchKind::NormalVoice) cat = d.size() > 12 && d[12] > 0 && d[12] < ct::category_count() ? q(ct::category_code(d[12])) : QString();
     else cat = QStringLiteral("perf");
     const QString name = q(lib().name(ref(index)));
-    auto send = [this, patch = *s.patch, name, cat] {
-        auto e = midi_->sendEditBuffer(patch, name, [this, cat] { audition_->play(cat); });
+    auto send = [this, patch = *s.patch, name, cat, phrase] {
+        auto e = midi_->sendEditBuffer(patch, name, [this, cat, phrase] { if (phrase) audition_->play(cat); });
         if (!e.isEmpty()) emit message(e);
         else emit message(tr("Listening to “%1” from the edit buffer: nothing is stored").arg(name));
     };
@@ -1392,6 +1463,13 @@ void LibrarianController::setPasteChildren(const QString& v) {
     if (v == pasteChildren_ || (v != QLatin1String("ask") && v != QLatin1String("always") && v != QLatin1String("never"))) return;
     pasteChildren_ = v;
     QSettings().setValue(QStringLiteral("librarian/pasteChildren"), v);
+    emit optionsChanged();
+}
+
+void LibrarianController::setAutoListen(bool on) {
+    if (on == autoListen_) return;
+    autoListen_ = on;
+    QSettings().setValue(QStringLiteral("librarian/autoListen"), on);
     emit optionsChanged();
 }
 

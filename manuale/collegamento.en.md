@@ -137,3 +137,4 @@ You can connect a second MIDI keyboard or a controller to the **auxiliary input*
 
 - **Play the S90 ES on its channel with the external keyboard**: notes reach the instrument on the channel chosen for the keyboard;
 - **Forward everything to the auxiliary output (MIDI Thru)**: whatever arrives also goes to the auxiliary output, for example towards another module.
+- **Its knobs and sliders move the parameters of the editor in view**: volume (CC 7), pan (10), reverb (91), chorus (93), cutoff (74), resonance (71), attack (73) and release (72) change the parameters of the sound open in the editor, as if you moved its sliders: in a voice and a drum kit the common ones, in a performance those of the chosen part, in a multi those of the part on the controller's channel. With **Live** on the change reaches the instrument at once. While an editor with a sound is in view these controllers do not go to the instrument as they are; elsewhere they do.
