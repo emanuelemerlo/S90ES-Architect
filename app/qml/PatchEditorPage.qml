@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Dialogs
 
 // Base comune degli editor (Voice, specifica 04; Drum Kit, specifica 05): pagine come sullo strumento,
 // controlli dal catalogo dei parametri, modifica dal vivo, annulla e ripeti, A/B, lettura e scrittura.
@@ -466,6 +467,13 @@ Item {
                             ToolTip.visible: hovered; ToolTip.delay: 500
                             ToolTip.text: qsTr("Puts the patch in a position of your choice in the library open in the Librarian (works offline too)")
                             onTriggered: page.saveToLibrary(null)
+                        }
+                        MenuSeparator {}
+                        MenuItem {
+                            text: qsTr("Save to a file (SysEx)…"); enabled: editor.hasVoice
+                            ToolTip.visible: hovered; ToolTip.delay: 500
+                            ToolTip.text: qsTr("Saves the patch as a SysEx file (.syx), the edit buffer dump as the instrument sends it")
+                            onTriggered: { saveSoundFile.selectedFile = saveSoundFile.currentFolder + "/" + editor.fileBaseName() + ".syx"; saveSoundFile.open() }
                         }
                     }
                 }
@@ -2038,7 +2046,7 @@ Item {
     }
 
     // Tastiera (linee guida §3.2): ↑↓ parametro precedente/successivo, ←→ uno step, Maiusc dieci,
-    // Invio per scrivere il valore, Pagina su/giù per cambiare pagina
+    // Invio per scrivere il valore, Pagina su/giù un quarto dell'escursione, Inizio e Fine minimo e massimo
     focus: true
     Keys.onPressed: function(e) {
         if (!editor.hasVoice) return
@@ -2047,6 +2055,11 @@ Item {
         else if (e.key === Qt.Key_Down) { editor.moveSelection(1); e.accepted = true }
         else if (e.key === Qt.Key_Left) { editor.nudge(-big); e.accepted = true }
         else if (e.key === Qt.Key_Right) { editor.nudge(big); e.accepted = true }
+        // EDC-63: un quarto dell'escursione, minimo e massimo (come i cursori di ES Tools)
+        else if (e.key === Qt.Key_PageUp && e.modifiers === Qt.NoModifier) { editor.nudgeRange(1); e.accepted = true }
+        else if (e.key === Qt.Key_PageDown && e.modifiers === Qt.NoModifier) { editor.nudgeRange(-1); e.accepted = true }
+        else if (e.key === Qt.Key_Home && e.modifiers === Qt.NoModifier) { editor.nudgeRange(-2); e.accepted = true }
+        else if (e.key === Qt.Key_End && e.modifiers === Qt.NoModifier) { editor.nudgeRange(2); e.accepted = true }
         else if (e.key === Qt.Key_Space && e.modifiers === Qt.NoModifier && isTempo(editor.paramInfo(editor.selected, page.element, ""))) { tapTempo(editor.selected, page.element); e.accepted = true }
         // Ctrl+Maiusc+C: SysEx del parametro scelto negli appunti (EDC-21)
         else if (e.key === Qt.Key_C && (e.modifiers & Qt.ControlModifier) && (e.modifiers & Qt.ShiftModifier)) { editor.copyParamSysex("", page.element); e.accepted = true }
@@ -2094,6 +2107,22 @@ Item {
         }
     }
 
+    // File SysEx del suono (EDC-62): anche i file di una sola patch di ES Tools
+    FileDialog {
+        id: openSoundFile
+        title: qsTr("Open a sound from a file")
+        nameFilters: [qsTr("S90 ES SysEx and ES Tools sound files (*.syx *.SYX *.voi *.drm *.prf *.mix *.mst)"), qsTr("All files (*)")]
+        onAccepted: editor.openFile(selectedFile)
+    }
+    FileDialog {
+        id: saveSoundFile
+        title: qsTr("Save the sound to a file")
+        fileMode: FileDialog.SaveFile
+        defaultSuffix: "syx"
+        nameFilters: [qsTr("SysEx files (*.syx)")]
+        onAccepted: editor.saveToFile(selectedFile)
+    }
+
     // Nuovo suono (EDC-19): da zero, da un preset, dalla libreria, dal Catalogo; un Undo torna a quello di prima
     Menu {
         id: newMenu
@@ -2110,6 +2139,7 @@ Item {
             onTriggered: page.guardClose(function() { editor.editLibrarySlot(librarian.current) })
         }
         MenuItem { text: qsTr("From the Sound catalogue…"); onTriggered: page.catalogRequested() }
+        MenuItem { text: qsTr("From a file (SysEx)…"); onTriggered: page.guardClose(function() { openSoundFile.open() }) }
         MenuSeparator {}
         MenuItem { text: qsTr("Undo goes back to the previous one"); enabled: false }
     }

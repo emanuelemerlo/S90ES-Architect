@@ -33,6 +33,7 @@ MidiController::MidiController(Presets* presets, QObject* parent) : QObject(pare
     follow_ = s.value(QStringLiteral("follow"), true).toBool();
     const QString auxIn = s.value(QStringLiteral("auxIn")).toString(), auxOut = s.value(QStringLiteral("auxOut")).toString();
     const bool auxThru = s.value(QStringLiteral("auxThru"), true).toBool(), auxTo = s.value(QStringLiteral("auxToInstrument"), true).toBool();
+    auxControlsEditor_ = s.value(QStringLiteral("auxControlsEditor"), false).toBool();
     s.endGroup();
     transport_.tap = [this](bool out, s90es::ByteView m) {
         monitor_.add(out ? QStringLiteral("out") : QStringLiteral("in"), m);
@@ -43,6 +44,8 @@ MidiController::MidiController(Presets* presets, QObject* parent) : QObject(pare
     aux_.direct = [this](s90es::ByteView v) {
         const int ch = directChannel_.load(std::memory_order_relaxed);
         if (!ch || v[0] < 0x80 || v[0] >= 0xF0) return;   // allo strumento mai SysEx né messaggi di sistema
+        // EDC-32: i controller che l'editor in vista prende diventano Parameter Change, non CC
+        if ((v[0] & 0xF0) == 0xB0 && v.size() >= 3 && editorControls_.load(std::memory_order_relaxed) && isEditorControl(v[1])) return;
         s90es::Bytes b(v.begin(), v.end());
         b[0] = std::uint8_t((b[0] & 0xF0) | (ch - 1));
         transport_.sendDirect(b);
@@ -712,6 +715,26 @@ QString MidiController::storePatch(const s90es::Patch& original, std::uint8_t ba
 
 // ---- Porte ausiliarie (MIDI-10) ----
 
+bool MidiController::isEditorControl(int cc) {
+    return cc == 7 || cc == 10 || cc == 71 || cc == 72 || cc == 73 || cc == 74 || cc == 91 || cc == 93;
+}
+
+void MidiController::setAuxControlsEditor(bool on) {
+    if (on == auxControlsEditor_) return;
+    auxControlsEditor_ = on;
+    if (!on) editorControls_.store(false, std::memory_order_relaxed);
+    QSettings().setValue(QStringLiteral("midi/auxControlsEditor"), on);
+    AppLog::event(AppLog::Level::Info, QStringLiteral("midi"), QStringLiteral("aux.controls_editor"), {{QStringLiteral("enabled"), on}});
+    emit auxChanged();
+}
+
+void MidiController::setEditorControls(bool on) {
+    on = on && auxControlsEditor_;
+    if (on == editorControls_.load(std::memory_order_relaxed)) return;
+    editorControls_.store(on, std::memory_order_relaxed);
+    emit auxChanged();
+}
+
 void MidiController::setAux(const QString& in, const QString& out, bool thru, bool toInstrument) {
     QStringList errs;
     if (in != auxIn_ || !aux_.inOpen() != in.isEmpty())
@@ -761,6 +784,8 @@ void MidiController::pollAux() {
             if (m[2] > 0) emit noteIn(m[1], m[2], QStringLiteral("aux"));
         }
         if (status == 0x80 && m.size() >= 3) emit noteEvent(m[1], false, QStringLiteral("aux"));
+        if (status == 0xB0 && m.size() >= 3 && editorControls_.load(std::memory_order_relaxed) && isEditorControl(m[1]))
+            emit controlIn((m[0] & 0x0F) + 1, m[1], m[2]);
     }
 }
 

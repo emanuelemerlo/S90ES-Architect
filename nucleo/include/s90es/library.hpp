@@ -6,6 +6,7 @@
 #include "s90es/convert_s90.hpp"
 #include "s90es/esall.hpp"
 #include "s90es/midi.hpp"
+#include "s90es/sysex_file.hpp"
 #include "s90es/ysfc.hpp"
 
 #include <functional>
@@ -44,6 +45,8 @@ struct PartRef {
 };
 // Voci utente usate da una performance o da un multi (LIB-30). Il master è da verificare: nessuno.
 std::vector<PartRef> part_refs(const Patch& parent);
+// Il tipo di patch ha una categoria (byte 12 e 13 dei dati): voci normali, drum kit, voci PLG, performance.
+bool has_category(PatchKind k);
 
 struct Slot {
     std::optional<Patch> patch;
@@ -82,6 +85,10 @@ public:
     void set_patch(const SlotRef& s, const Patch& p);
     void rename(const SlotRef& s, const std::string& name);
     void set_comment(const SlotRef& s, const std::string& comment);
+    // Proprietà di più posizioni in un passo (LIB-11): categoria (principale 0-16, sottocategoria 0-3; voci,
+    // drum kit, voci PLG e performance) e commento. Un valore assente resta com'è. Restituisce le posizioni cambiate.
+    int set_properties(const std::vector<SlotRef>& refs, std::optional<std::pair<int, int>> category,
+                       std::optional<std::string> comment);
     void clear(const SlotRef& s);
     void swap(const SlotRef& a, const SlotRef& b);
     // Sposta le posizioni scelte a partire da "to" nello stesso banco, come un trascinamento (LIB-13).
@@ -206,6 +213,10 @@ TotalLibrary library_from_ysfc(const YsfcFile& f);
 // File del Voice Editor S90 (.W4E) o Motif (.W2E) convertito per l'S90 ES (spec 14): voci in USER1, drum kit in DR USER
 // (1-16), voci PLG nei tre banchi PLG USER. La libreria non resta legata al file (non si riscrive un .W4E).
 TotalLibrary library_from_classic_editor(const ClassicEditorFile& f);
+// File SysEx dell'S90 ES (LIB-64): le patch della memoria utente nella loro posizione, quelle dell'edit
+// buffer (o di un banco preset) nella prima posizione libera del loro tipo. unplaced: patch rimaste fuori
+// perché i banchi del loro tipo sono pieni.
+TotalLibrary library_from_sysex(const SysexPatches& f, int* unplaced = nullptr);
 // Il file contiene patch che la libreria tiene (per avvisare se un .S7V/.S7E perderebbe qualcosa)
 bool has_non_voice_patches(const TotalLibrary& lib);
 bool has_comments(const TotalLibrary& lib);

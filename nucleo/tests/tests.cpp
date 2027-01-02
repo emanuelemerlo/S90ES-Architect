@@ -5,6 +5,7 @@
 #include "s90es/detect.hpp"
 #include "s90es/esall.hpp"
 #include "s90es/library.hpp"
+#include "s90es/sysex_file.hpp"
 #include "s90es/ysfc.hpp"
 
 #include <array>
@@ -76,6 +77,103 @@ void test_sysex() {
     CHECK_EQ(data_size(PatchKind::Performance), std::size_t(811));
     CHECK_EQ(data_size(PatchKind::Multi), std::size_t(1507));
     CHECK_EQ(data_size(PatchKind::Master), std::size_t(83));
+}
+
+// --- File SysEx di patch (LIB-64, EDC-62) --------------------------------------------------
+
+Patch sample_patch(PatchKind k, std::uint8_t seed) {
+    Bytes b(data_size(k));
+    for (std::size_t i = 0; i < b.size(); ++i) b[i] = std::uint8_t((i * 7 + seed) & 0x7F);
+    Patch p(k, std::move(b));
+    p.set_name("Prova " + std::to_string(seed));
+    return p;
+}
+
+Bytes memory_dump(const Patch& p, std::uint8_t bank, std::uint8_t number) {
+    Bytes out = make_bulk_header(0, bank, number);
+    auto body = p.to_messages(0);
+    out.insert(out.end(), body.begin(), body.end());
+    auto f = make_bulk_footer(0, bank, number);
+    out.insert(out.end(), f.begin(), f.end());
+    return out;
+}
+
+void test_sysex_file() {
+    // Salva su file e riapri: identico, dall'edit buffer
+    for (auto k : {PatchKind::NormalVoice, PatchKind::DrumKit, PatchKind::PlgVoice, PatchKind::Performance,
+                   PatchKind::Multi, PatchKind::Master}) {
+        auto p = sample_patch(k, 3);
+        auto r = read_sysex_patches(sysex_file_for(p, 0));
+        CHECK_EQ(r.patches.size(), std::size_t(1));
+        CHECK(!r.patches.empty() && r.patches[0].patch.kind() == k && r.patches[0].patch.data() == p.data());
+        CHECK(!r.patches.empty() && !r.patches[0].memory);
+    }
+    // Più patch dalla memoria, con altri messaggi in mezzo e una patch tronca
+    auto v1 = sample_patch(PatchKind::NormalVoice, 1), v2 = sample_patch(PatchKind::NormalVoice, 2);
+    auto dk = sample_patch(PatchKind::DrumKit, 4), pf = sample_patch(PatchKind::Performance, 5);
+    Bytes s = memory_dump(v1, 0x08, 5);
+    for (std::uint8_t b : {0x90, 0x3C, 0x64}) s.push_back(b);                 // nota fuori dai SysEx
+    Bytes gm{0xF0, 0x7E, 0x7F, 0x09, 0x01, 0xF7};                              // GM System On
+    s.insert(s.end(), gm.begin(), gm.end());
+    auto md = memory_dump(v2, 0x09, 127);
+    s.insert(s.end(), md.begin(), md.end());
+    auto dd = memory_dump(dk, 0x28, 2);
+    s.insert(s.end(), dd.begin(), dd.end());
+    auto broken = memory_dump(pf, 0x40, 0);
+    broken.erase(broken.begin() + 200, broken.begin() + 400);                 // blocchi rovinati
+    s.insert(s.end(), broken.begin(), broken.end());
+    auto pd = memory_dump(pf, 0x40, 1);
+    s.insert(s.end(), pd.begin(), pd.end());
+    auto r = read_sysex_patches(s);
+    CHECK_EQ(r.patches.size(), std::size_t(4));
+    CHECK_EQ(r.incomplete, 1);
+    if (r.patches.size() == 4) {
+        CHECK(r.patches[0].memory == std::optional<std::uint8_t>(0x08) && r.patches[0].number == 5);
+        CHECK(r.patches[1].memory == std::optional<std::uint8_t>(0x09) && r.patches[1].number == 127);
+        CHECK(r.patches[2].patch.kind() == PatchKind::DrumKit && r.patches[2].number == 2);
+        CHECK(r.patches[3].patch.kind() == PatchKind::Performance && r.patches[3].number == 1);
+        CHECK(r.patches[3].patch.data() == pf.data());
+    }
+    // Senza intestazioni: due voci di fila si separano
+    Bytes bare = v1.to_messages(0);
+    auto b2 = v2.to_messages(0);
+    bare.insert(bare.end(), b2.begin(), b2.end());
+    r = read_sysex_patches(bare);
+    CHECK_EQ(r.patches.size(), std::size_t(2));
+    CHECK(r.patches.size() == 2 && r.patches[1].patch.data() == v2.data());
+
+    // Riconoscimento: le voci escono anche per il Catalogo e «Aggiungi voci da un file»
+    auto info = analyze(s, "prova.syx");
+    CHECK(info.compat == Compatibility::NativeS90ES);
+    CHECK_EQ(info.voices.size(), std::size_t(2));
+    auto one = analyze(sysex_file_for(v1, 0), "Piano.voi");
+    CHECK_EQ(one.voices.size(), std::size_t(1));
+
+    // Come libreria: memoria nella sua posizione, edit buffer nella prima libera del tipo
+    SysexPatches mix = read_sysex_patches(s);
+    auto eb = read_sysex_patches(sysex_file_for(sample_patch(PatchKind::NormalVoice, 9), 0));
+    mix.patches.push_back(eb.patches.at(0));
+    auto mst = read_sysex_patches(sysex_file_for(sample_patch(PatchKind::Master, 8), 0));
+    mix.patches.push_back(mst.patches.at(0));
+    int left = -1;
+    auto lib = library::library_from_sysex(mix, &left);
+    CHECK_EQ(left, 0);
+    CHECK(lib.slot({0x08, 5}).patch && lib.slot({0x08, 5}).patch->data() == v1.data());
+    CHECK(lib.slot({0x09, 127}).patch && lib.slot({0x09, 127}).patch->data() == v2.data());
+    CHECK(lib.slot({0x28, 2}).patch.has_value());
+    CHECK(lib.slot({0x40, 1}).patch.has_value());
+    CHECK(lib.slot({0x08, 0}).patch && lib.slot({0x08, 0}).patch->name() == "Prova 9");
+    CHECK(lib.slot({0x7F, 0}).patch.has_value());
+
+    // Proprietà di più posizioni in un passo (LIB-11): il master non ha categoria
+    const int changed = lib.set_properties({{0x08, 5}, {0x09, 127}, {0x7F, 0}, {0x08, 99}}, std::pair{2, 1}, std::string("Dal SysEx"));
+    CHECK_EQ(changed, 3);
+    CHECK(lib.slot({0x08, 5}).patch->data()[12] == 2 && lib.slot({0x08, 5}).patch->data()[13] == 1);
+    CHECK(lib.slot({0x09, 127}).comment == "Dal SysEx");
+    CHECK(lib.slot({0x7F, 0}).comment == "Dal SysEx");
+    CHECK(lib.slot({0x7F, 0}).patch->data() == mst.patches.at(0).patch.data());
+    lib.undo();
+    CHECK(lib.slot({0x08, 5}).patch->data() == v1.data() && lib.slot({0x09, 127}).comment.empty());
 }
 
 // --- Contenitore YSFC: lettura e riscrittura identica ------------------------------------
@@ -463,6 +561,7 @@ int main(int argc, char** argv) {
     struct Test { const char* name; void (*fn)(); bool needs_files; };
     const Test tests[] = {
         {"SysEx e layout", test_sysex, false},
+        {"File SysEx di patch", test_sysex_file, false},
         {"YSFC: costruzione e rilettura sintetica", test_ysfc_synthetic, false},
         {"YSFC: limiti degli oggetti", test_ysfc_bounds, false},
         {"YSFC: riscrittura", test_ysfc_roundtrip, true},

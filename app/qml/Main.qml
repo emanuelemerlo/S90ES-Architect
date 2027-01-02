@@ -321,6 +321,18 @@ ApplicationWindow {
                         }
                     }
                 }
+                // EDC-32: i controller della tastiera esterna vanno all'editor in vista, se ha un suono
+                Binding {
+                    target: midi; property: "editorControls"
+                    value: {
+                        var e = [voiceEditor, drumEditor, perfEditor, masterEditor, multiEditor][editorStack.currentIndex]
+                        return midi.auxControlsEditor && pages.currentIndex === pages.tabEditor && !!e && e.hasVoice
+                    }
+                }
+                Connections {
+                    target: midi
+                    function onControlIn(ch, cc, v) { var e = [voiceEditor, drumEditor, perfEditor, masterEditor, multiEditor][editorStack.currentIndex]; if (e) e.applyControl(ch, cc, v) }
+                }
                 StackLayout {
                     id: editorStack
                     Layout.fillWidth: true; Layout.fillHeight: true
@@ -655,6 +667,20 @@ ApplicationWindow {
                 if (t[5] === "solo") { if (!perfEditor.hasVoice) perfEditor.newVoice(); perfPageL.item.mixer = true; perfEditor.solo(0); perfEditor.solo(2); console.log("SOLO", JSON.stringify(perfEditor.soloed), JSON.stringify(perfEditor.silenced)) }
                 // Scelta della performance su cui lavorare
                 if (t[5] === "choose") chooseMemoryTest.start()
+                // MIX-12 inverso: un multi con la parte 6 a volume 77 e pan 20, copiato dalle parti 5–8
+                // EDC-32: CC 7 sulla parte scelta della performance, CC 10 sul canale 5 del multi, CC 74 sulla voce
+                if (t[5] === "cc") {
+                    perfEditor.newVoice(); perfEditor.instanceIndex = 1; perfEditor.applyControl(1, 7, 55)
+                    multiEditor.newVoice(); multiEditor.applyControl(5, 10, 30)
+                    voiceEditor.newVoice(); voiceEditor.applyControl(1, 74, 90)
+                    console.log("CC perf", perfEditor.partSummary()[1].volume, "multi", multiEditor.partSummary()[4].pan, multiEditor.partSummary()[0].pan,
+                                "voice", JSON.stringify(voiceEditor.paramInfo("407047", 0, "en").value))
+                }
+                if (t[5] === "mfcopy") {
+                    multiEditor.newVoice(); multiEditor.setValue("37xx0D", 5, 77); multiEditor.setValue("37xx0E", 5, 20); multiEditor.saveToLibrary(0x41, 0)
+                    perfEditor.newVoice(); perfEditor.setValue("31xx1F.0", 1, 0)
+                    console.log("MFCOPY", perfEditor.copyMultiParts(0, 4), JSON.stringify(perfEditor.partSummary().slice(0, 4)))
+                }
             }
             if (t[0] === "editops") {
                 // Prova degli appunti degli editor: copia, incolla, scambio, gruppi, modifica insieme

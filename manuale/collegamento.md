@@ -137,3 +137,4 @@ Puoi collegare una seconda tastiera MIDI o un controller all'**ingresso ausiliar
 
 - **Suona l'S90 ES sul suo canale con la tastiera esterna**: le note arrivano allo strumento sul canale scelto per la tastiera;
 - **Inoltra tutto all'uscita ausiliaria (MIDI Thru)**: quello che arriva passa anche all'uscita ausiliaria, per esempio verso un altro modulo.
+- **Le sue manopole e i suoi slider muovono i parametri dell'editor in vista**: volume (CC 7), pan (10), reverb (91), chorus (93), cutoff (74), risonanza (71), attacco (73) e rilascio (72) cambiano i parametri del suono aperto nell'editor, come se muovessi i cursori: nella voce e nel drum kit quelli comuni, in performance quelli della parte scelta, nel multi quelli della parte sul canale del controller. Con **Dal vivo** acceso il cambiamento arriva subito allo strumento. Mentre un editor con un suono è in vista, questi controller non vanno allo strumento così come sono; altrove sì.

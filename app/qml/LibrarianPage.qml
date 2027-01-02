@@ -10,6 +10,20 @@ Item {
     property int anchor: -1
     property int current: -1
     property var info: ({})
+    // Ascolto automatico (LIB-65): quando la posizione scelta resta ferma un attimo va nell'edit buffer
+    onCurrentChanged: if (librarian.autoListen) autoListenTimer.restart()
+    Timer {
+        id: autoListenTimer; interval: 350
+        onTriggered: if (librarian.autoListen && midi.online && !librarian.busy && page.current >= 0 && !page.info.empty && page.selected.length <= 1) librarian.sendToEditBuffer(page.current, false)
+    }
+    // Categorie per la scelta nei dettagli e nelle Proprietà (LIB-11)
+    readonly property var catChoices: librarian.categoryChoices()
+    component Combo: ComboBox {
+        id: cbx
+        implicitHeight: 32
+        contentItem: Text { leftPadding: 10; text: cbx.displayText; color: cbx.enabled ? Theme.text : Theme.textDim; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
+        background: Rectangle { radius: 6; color: Theme.surface2; border.color: cbx.activeFocus ? Theme.accent : Theme.borderStrong }
+    }
 
     // "row" è la posizione nel banco (slot); con la vista ordinata l'intervallo Shift segue le righe mostrate
     // Editor che apre la patch della posizione (null se vuota o di un tipo senza editor)
@@ -70,6 +84,7 @@ Item {
         if (a === "select") select(Number(arg || 0), 0)
         if (a === "find") { findField.text = arg; findField.forceActiveFocus() }
         if (a === "dup") dupDlg.openFor([])
+        if (a === "props") { select(10, 0); select(12, Qt.ShiftModifier); propsDlg.openFor(rows()); catCheck.checked = true; catBox.currentIndex = 4; comCheck.checked = true; comBox.text = "Dal SysEx" }
         if (a === "swap") { select(Number(arg || 0), 0); swapPicker.openSwap(qsTr("Swap %1 with…").arg(info.label || ""), librarian.bankKind, librarian.bank, current) }
         if (a === "more") moreMenu.popup(moreBtn, 0, moreBtn.height)
         if (a === "check") checkDlg.openNow()
@@ -193,9 +208,9 @@ Item {
         id: openDlg
         title: qsTr("Open a library")
         currentFolder: page.folderUrl
-        nameFilters: [qsTr("Libraries and instrument files (*.s90es *.all *.ALL *.S7A *.S7V *.S7E *.s7a *.s7v *.s7e *.W4E *.W4V *.W4A *.W2E *.W2V *.W2A *.W6E *.w4e *.w4v *.w4a *.w2e *.w2v *.w2a *.w6e)"),
+        nameFilters: [qsTr("Libraries and sound files (*.s90es *.all *.ALL *.S7A *.S7V *.S7E *.s7a *.s7v *.s7e *.W4E *.W4V *.W4A *.W2E *.W2V *.W2A *.W6E *.w4e *.w4v *.w4a *.w2e *.w2v *.w2a *.w6e *.syx *.SYX *.voi *.drm *.prf *.mix *.mst)"),
                       qsTr("S90ES Architect library (*.s90es)"), qsTr("ES Tools Total Library (*.all *.ALL)"),
-                      qsTr("S90 ES files for the USB stick (*.S7A *.S7V *.S7E *.s7a *.s7v *.s7e)"), qsTr("All files (*)")]
+                      qsTr("S90 ES files for the USB stick (*.S7A *.S7V *.S7E *.s7a *.s7v *.s7e)"), qsTr("S90 ES SysEx and ES Tools sound files (*.syx *.SYX *.voi *.drm *.prf *.mix *.mst)"), qsTr("All files (*)")]
         onAccepted: librarian.open(selectedFile)
     }
     FileDialog {
@@ -406,7 +421,7 @@ Item {
     FileDialog {
         id: importDlg
         title: qsTr("Add voices from a file")
-        nameFilters: [qsTr("Sound files (*.S7A *.S7V *.S7E *.W7A *.W7V *.W7E *.M7A *.w9e *.W4E *.W4V *.W4A *.W2E *.W2V *.W2A *.W6E *.w4e *.w4v *.w4a *.w2e *.w2v *.w2a *.w6e *.all *.syx *.mid)"), qsTr("All files (*)")]
+        nameFilters: [qsTr("Sound files (*.S7A *.S7V *.S7E *.W7A *.W7V *.W7E *.M7A *.w9e *.W4E *.W4V *.W4A *.W2E *.W2V *.W2A *.W6E *.w4e *.w4v *.w4a *.w2e *.w2v *.w2a *.w6e *.all *.syx *.SYX *.voi *.mid)"), qsTr("All files (*)")]
         onAccepted: librarian.importFile(selectedFile, page.current)
     }
 
@@ -683,6 +698,12 @@ Item {
                             onClicked: librarian.selectOnInstrument(page.current)
                             tip: qsTr("Program Change: the instrument recalls what is stored in this position of its memory, not the library's version")
                         }
+                        Check {
+                            text: qsTr("Listen on selection"); checked: librarian.autoListen
+                            onToggled: librarian.autoListen = checked
+                            ToolTip.visible: hovered; ToolTip.delay: 500
+                            ToolTip.text: qsTr("Every position you choose goes to the instrument's edit buffer, so you can play it (nothing is stored)")
+                        }
                         Btn { text: qsTr("From edit buffer"); iconName: "ricevi"; enabled: midi.online && page.current >= 0; onClicked: librarian.receiveFromEditBuffer(page.current); tip: qsTr("Puts the instrument's edit buffer into the selected position of the library") }
                     }
                     ToolGroup {
@@ -708,6 +729,11 @@ Item {
                         Btn { text: qsTr("Copy"); enabled: page.rows().length > 0; onClicked: librarian.copy(page.rows()) }
                         Btn { text: qsTr("Paste"); enabled: page.current >= 0 && librarian.hasClipboard; onClicked: librarian.paste(page.current); tip: qsTr("Overwrites from the selected position on") }
                         Btn { text: qsTr("Empty"); enabled: page.rows().length > 0; onClicked: librarian.clear(page.rows()) }
+                        Btn {
+                            text: qsTr("Properties…"); enabled: page.rows().length > 0 && !page.info.empty
+                            tip: qsTr("Category and comment of the selected positions, all at once")
+                            onClicked: propsDlg.openFor(page.rows())
+                        }
                         Btn {
                             text: qsTr("Swap…"); enabled: page.current >= 0 && page.rows().length === 1
                             tip: qsTr("Swaps this position with another one, also in another bank of the same type. Performances and multis follow the voices")
@@ -886,6 +912,15 @@ Item {
                     background: Rectangle { radius: 6; color: Theme.surface2; border.color: commentField.activeFocus ? Theme.accent : Theme.borderStrong }
                     onEditingFinished: if (text !== (page.info.comment || "")) librarian.setComment(page.current, text)
                 }
+                Text { text: qsTr("Category"); color: Theme.textDim; font.pixelSize: 12; visible: !!page.info.hasCategory }
+                Combo {
+                    visible: !!page.info.hasCategory
+                    Layout.fillWidth: true
+                    model: page.catChoices; textRole: "label"
+                    currentIndex: page.info.categoryIndex || 0
+                    onActivated: function(i) { librarian.setProperties([page.current], i, false, "") }
+                    Accessible.name: qsTr("Category")
+                }
                 Text { text: qsTr("Uses"); color: Theme.textDim; font.pixelSize: 12; visible: (page.info.children || []).length > 0; topPadding: 6 }
                 Repeater { model: page.info.children || []; delegate: Text { required property string modelData; text: "→ " + modelData; color: Theme.info; font.pixelSize: 12 } }
                 Text { text: qsTr("Used by"); color: Theme.textDim; font.pixelSize: 12; visible: (page.info.parents || []).length > 0; topPadding: 6 }
@@ -910,6 +945,51 @@ Item {
                 }
             }
             Text { anchors.centerIn: parent; visible: page.current < 0; text: qsTr("Choose a position"); color: Theme.textDim }
+        }
+    }
+
+    // Proprietà di più posizioni (LIB-11): solo quello che spunti cambia
+    Dialog {
+        id: propsDlg
+        property var rows: []
+        function openFor(r) {
+            rows = r
+            catCheck.checked = false; comCheck.checked = false
+            catBox.currentIndex = page.info.categoryIndex || 0
+            comBox.text = r.length === 1 ? (page.info.comment || "") : ""
+            open()
+        }
+        anchors.centerIn: parent
+        modal: true
+        Overlay.modal: Rectangle { color: Theme.scrim }
+        width: Math.min(460, page.width - 40)
+        title: qsTr("Properties of %n position(s)", "", propsDlg.rows.length)
+        background: DialogFrame {}
+        header: Text { text: propsDlg.title; color: Theme.text; font.pixelSize: 16; font.bold: true; padding: 16; bottomPadding: 4 }
+        contentItem: ColumnLayout {
+            spacing: 8
+            Check { id: catCheck; text: qsTr("Change the category"); enabled: librarian.anyCategory(propsDlg.rows) }
+            Combo { id: catBox; Layout.fillWidth: true; enabled: catCheck.checked; model: page.catChoices; textRole: "label"; Accessible.name: qsTr("Category") }
+            Text {
+                Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.textDim; font.pixelSize: 12
+                text: qsTr("Multis and masters have no category: they keep theirs.")
+            }
+            Check { id: comCheck; text: qsTr("Change the comment"); topPadding: 6 }
+            TextField {
+                id: comBox; Layout.fillWidth: true; enabled: comCheck.checked; color: Theme.text
+                placeholderText: qsTr("Empty: removes the comment")
+                background: Rectangle { radius: 6; color: Theme.surface2; border.color: comBox.activeFocus ? Theme.accent : Theme.borderStrong }
+            }
+        }
+        footer: RowLayout {
+            spacing: 8
+            Item { Layout.fillWidth: true }
+            Btn { text: qsTr("Cancel"); onClicked: propsDlg.close() }
+            Btn {
+                text: qsTr("Apply"); primary: true; enabled: catCheck.checked || comCheck.checked
+                onClicked: { propsDlg.close(); librarian.setProperties(propsDlg.rows, catCheck.checked ? catBox.currentIndex : -1, comCheck.checked, comBox.text) }
+            }
+            Item { implicitWidth: 8 }
         }
     }
 

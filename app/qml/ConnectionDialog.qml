@@ -26,12 +26,14 @@ Popup {
     property string auxOut: ""
     property bool auxThru: true
     property bool auxToInstrument: true
+    property bool auxControls: false
 
     function openWithCurrent() {
         midi.refreshPorts()
         inPort = midi.inPort; outPort = midi.outPort; device = midi.deviceNumber
         channel = midi.channel; gap = midi.sysexGap; autoReconnect = midi.autoReconnect; follow = midi.follow
         auxIn = midi.auxIn; auxOut = midi.auxOut; auxThru = midi.auxThru; auxToInstrument = midi.auxToInstrument
+        auxControls = midi.auxControlsEditor
         open()
     }
     onClosed: if (!accepted) midi.restore()
@@ -178,6 +180,14 @@ Popup {
             }
             Check { Layout.columnSpan: 2; enabled: dlg.auxIn !== ""; text: qsTr("Play the S90 ES on its channel with the external keyboard"); checked: dlg.auxToInstrument; onToggled: dlg.auxToInstrument = checked }
             Check { Layout.columnSpan: 2; enabled: dlg.auxIn !== "" && dlg.auxOut !== ""; text: qsTr("Forward everything to the auxiliary output (MIDI Thru)"); checked: dlg.auxThru; onToggled: dlg.auxThru = checked }
+            // EDC-32: come i cursori di ES Tools che seguono i controller della tastiera esterna
+            Check {
+                Layout.columnSpan: 2; enabled: dlg.auxIn !== ""
+                text: qsTr("Its knobs and sliders move the parameters of the editor in view (volume, pan, reverb, chorus, cutoff, resonance, attack, release)")
+                checked: dlg.auxControls; onToggled: dlg.auxControls = checked
+                ToolTip.visible: hovered; ToolTip.delay: 500
+                ToolTip.text: qsTr("Control Change 7, 10, 91, 93, 74, 71, 73 and 72. In a multi, the part on the controller's channel. With an editor in view these controllers do not go to the instrument as they are: the editor sends the parameter.")
+            }
             Hint { Layout.columnSpan: 2; Layout.fillWidth: true; visible: midi.auxError !== ""; color: Theme.warn; text: midi.auxError }
 
             Section { text: qsTr("Options"); Layout.columnSpan: 2 }
@@ -216,6 +226,7 @@ Popup {
                     dlg.accepted = true
                     midi.apply(dlg.inPort, dlg.outPort, dlg.device, dlg.channel, dlg.gap, dlg.autoReconnect, dlg.follow)
                     midi.setAux(dlg.auxIn, dlg.auxOut, dlg.auxThru, dlg.auxToInstrument)
+                    midi.auxControlsEditor = dlg.auxControls
                     dlg.close()
                 }
             }

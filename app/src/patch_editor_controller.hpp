@@ -5,6 +5,8 @@
 // annulla e ripeti, confronto A/B, Store verificato, scambio con Librarian e Catalogo suoni.
 #pragma once
 
+#include <QUrl>
+
 #include "s90es/library.hpp"
 #include "s90es/params.hpp"
 
@@ -142,6 +144,10 @@ public:
     Q_INVOKABLE void selectGroupAt(int index);   // SF1-SF5: gruppi della pagina
     Q_INVOKABLE void moveSelection(int delta);   // cursori
     Q_INVOKABLE void nudge(int delta);           // INC/DEC e manopola dati sul parametro scelto
+    // EDC-32: un controller della tastiera esterna (7 volume, 10 pan, 91 reverb, 93 chorus, 74 cutoff, 71 resonance,
+    // 73 attack, 72 release) imposta il parametro corrispondente; nel multi la parte sul canale del messaggio
+    Q_INVOKABLE void applyControl(int channel, int cc, int value);
+    Q_INVOKABLE void nudgeRange(int mode);       // EDC-63: ±1 un quarto dell'escursione, -2 minimo, 2 massimo
 
     // Parametri di una pagina, divisi in gruppi; instance per le pagine di Element, Key, Part o Zone.
     Q_INVOKABLE QVariantList groups(const QString& page, int index) const;
@@ -186,7 +192,11 @@ public:
     Q_INVOKABLE void editLibrarySlot(int index);
     Q_INVOKABLE bool catalogHasMine(int row) const;
     Q_INVOKABLE void editCatalogSound(int row);
-    Q_INVOKABLE void backToLibrary();             // rimette il patch nella posizione da cui è venuto
+    Q_INVOKABLE void backToLibrary();
+    // File SysEx (EDC-62): apre il primo suono del tipo di questo editor; salva il suono come bulk dell'edit buffer
+    Q_INVOKABLE void openFile(const QUrl& file);
+    Q_INVOKABLE bool saveToFile(const QUrl& file);
+    Q_INVOKABLE QString fileBaseName() const;             // rimette il patch nella posizione da cui è venuto
     Q_INVOKABLE void newVoice();
     // Patch iniziale di un tipo (valori predefiniti di ES Tools): editor nuovi e posizioni vuote dei file per lo strumento
     static s90es::Patch initialPatch(Kind kind);
@@ -264,6 +274,9 @@ public:
     // PF Copy (MIX-12): le parti 1-4 di una performance della libreria nelle parti del multi da firstPart
     Q_INVOKABLE QVariantList performanceSources() const;
     Q_INVOKABLE QString copyPerformance(int index, int firstPart);
+    // MIX-12, verso multi → performance: quattro parti consecutive di un multi della libreria nelle parti 1–4
+    Q_INVOKABLE QVariantList multiSources() const;
+    Q_INVOKABLE QString copyMultiParts(int index, int firstPart);
     // Reset del multi (MIX-07) e GM Reset (MIX-08): parte n sul canale n, voce GM 1, parte 10 sul kit GM
     Q_INVOKABLE void resetMulti(bool gm);
     // Interruttore della parte della Performance (Layer Switch, bit 0 del byte 1F)

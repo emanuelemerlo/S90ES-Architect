@@ -66,6 +66,7 @@ class LibrarianController : public QObject {
     // Opzioni (LIB-07, LIB-21): avvio "empty" o "last"; patch figlie "ask", "always", "never"
     Q_PROPERTY(QString startup READ startup WRITE setStartup NOTIFY optionsChanged)
     Q_PROPERTY(QString pasteChildren READ pasteChildren WRITE setPasteChildren NOTIFY optionsChanged)
+    Q_PROPERTY(bool autoListen READ autoListen WRITE setAutoListen NOTIFY optionsChanged)  // LIB-65
     Q_PROPERTY(QString bankKind READ bankKind NOTIFY bankChanged)
     // Più librerie aperte (LIB-03): [{name, modified, path}], e quella attiva
     Q_PROPERTY(QVariantList documents READ documents NOTIFY libraryChanged)
@@ -118,6 +119,8 @@ public:
     QString startup() const { return startup_; }
     void setStartup(const QString& v);
     QString pasteChildren() const { return pasteChildren_; }
+    bool autoListen() const { return autoListen_; }
+    void setAutoListen(bool on);
     void setPasteChildren(const QString& v);
     QString bankKind() const;
     void start();  // opzioni di avvio (LIB-07): riapre l'ultima libreria se richiesto
@@ -165,6 +168,10 @@ public:
     // remove: [{code, index, keepCode, keepIndex}]
     Q_INVOKABLE void removeDuplicates(const QVariantList& remove);
     // Esportazioni (LIB-05, LIB-06)
+    // Proprietà (LIB-11): categoria e commento di più posizioni in un passo; categoryIndex -1 la lascia com'è
+    Q_INVOKABLE QVariantList categoryChoices() const;
+    Q_INVOKABLE bool anyCategory(const QVariantList& rows) const;
+    Q_INVOKABLE int setProperties(const QVariantList& rows, int categoryIndex, bool changeComment, const QString& comment);
     Q_INVOKABLE bool exportNames(const QUrl& file);
     Q_INVOKABLE bool exportCakewalk(const QUrl& file);
     // Seleziona la posizione sullo strumento (LIB-45): Bank Select e Program Change, o Mode Change e Program Change
@@ -218,7 +225,7 @@ public:
     Q_INVOKABLE QVariantList checkLibrary() const;
 
     // Strumento
-    Q_INVOKABLE void sendToEditBuffer(int index);
+    Q_INVOKABLE void sendToEditBuffer(int index, bool phrase = true);  // phrase false: solo il suono (ascolto automatico)
     Q_INVOKABLE void receiveFromEditBuffer(int index);
     Q_INVOKABLE void receiveBanks(const QVariantList& codes);
     Q_INVOKABLE void transmitBanks(const QVariantList& codes, bool force);
@@ -304,6 +311,7 @@ private:
     QString sortKey_;
     bool sortDesc_ = false;
     QString startup_ = QStringLiteral("empty"), pasteChildren_ = QStringLiteral("ask");
+    bool autoListen_ = false;
     void remember();  // ultima libreria aperta o salvata (LIB-07)
     std::unique_ptr<s90es::library::Transfer> transfer_;
     AppLog::Trace transferTrace_;

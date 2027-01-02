@@ -10,6 +10,9 @@
 #include <QJsonDocument>
 #include <QJsonArray>
 #include <QFile>
+#include <QFileInfo>
+#include <QSaveFile>
+#include "s90es/sysex_file.hpp"
 
 #include "catalog_controller.hpp"
 #include "core_text.hpp"
@@ -21,6 +24,7 @@
 #include <QRegularExpression>
 #include <algorithm>
 #include <map>
+#include <array>
 #include <QSettings>
 #include <set>
 
@@ -1006,6 +1010,58 @@ void PatchEditorController::moveSelection(int delta) {
     setSelected(ps[std::size_t(next)].value("id").toString());
 }
 
+void PatchEditorController::applyControl(int channel, int cc, int value) {
+    if (!patch_) return;
+    // Parametri come sullo strumento: nella voce e nel drum kit quelli comuni (Quick Edit), in performance e multi
+    // quelli della parte
+    static const std::map<int, std::array<const char*, 4>> ids = {
+        // cc: voce, drum kit, parte della performance, parte del multi
+        {7, {"400001", "460000", "31xx0D", "37xx0D"}},  {10, {"407035", "467035", "31xx0E", "37xx0E"}},
+        {91, {"40000B", "460004", "31xx12", "37xx12"}}, {93, {"40000C", "460005", "31xx13", "37xx13"}},
+        {74, {"407047", "467047", "31xx17", "37xx17"}}, {71, {"407048", "467048", "31xx18", "37xx18"}},
+        {73, {"407049", "467049", "31xx23", "37xx23"}}, {72, {"40704A", "", "31xx26", "37xx26"}}};  // il drum kit non ha il Release comune
+    auto it = ids.find(cc);
+    if (it == ids.end()) return;
+    const int col = kind_ == Kind::Drum ? 1 : kind_ == Kind::Performance ? 2 : kind_ == Kind::Multi ? 3 : kind_ == Kind::Voice ? 0 : -1;
+    if (col < 0) return;
+    const auto* p = pr::find(it->second[std::size_t(col)]);
+    if (!p) return;
+    int index = 0;
+    if (kind_ == Kind::Performance) index = instance_;
+    if (kind_ == Kind::Multi) {
+        index = instance_;
+        if (const auto* ch = pr::find("37xx03"))
+            for (int k = 0; k < 16; ++k)
+                if (pr::get(*patch_, *ch, instanceAt(k)) == channel - 1) {
+                    index = k;
+                    break;
+                }
+    }
+    setValue(QString::fromLatin1(p->id), index, std::clamp(value, int(p->min), int(p->max)));
+}
+
+void PatchEditorController::nudgeRange(int mode) {
+    if (!patch_ || selected_.isEmpty()) return;
+    for (const auto& m : pageParams(page_)) {
+        if (m.value("id").toString() != selected_) continue;
+        const QString control = m.value("control").toString();
+        if (control == QLatin1String("patch")) return;
+        const QString t = m.value("table").toString();
+        const bool byItem = control == QLatin1String("list") && !t.isEmpty() && t != QLatin1String("NOTENAME") && t != QLatin1String("PAN");
+        // Passi dell'intera escursione: voci della tabella o valori
+        const int lo = 0, hi = byItem ? int(tableLabels(t).size()) - 1 : m.value("max").toInt() - m.value("min").toInt();
+        int pos = byItem ? tableIndex(t, m.value("value").toInt()) : m.value("value").toInt() - m.value("min").toInt();
+        const int quarter = std::max(1, (hi - lo + 1) / 4);
+        if (mode == 1) pos += quarter;
+        else if (mode == -1) pos -= quarter;
+        else if (mode == 2) pos = hi;
+        else if (mode == -2) pos = lo;
+        pos = std::clamp(pos, lo, hi);
+        setValue(selected_, instance_, byItem ? tableValue(t, pos) : m.value("min").toInt() + pos);
+        return;
+    }
+}
+
 void PatchEditorController::nudge(int delta) {
     if (!patch_ || selected_.isEmpty()) return;
     for (const auto& m : pageParams(page_)) {
@@ -1752,6 +1808,60 @@ void PatchEditorController::editCatalogSound(int row) {
     emit opened();
 }
 
+void PatchEditorController::openFile(const QUrl& file) {
+    if (!file.isLocalFile()) return;
+    const QString name = QFileInfo(file.toLocalFile()).fileName();
+    QFile f(file.toLocalFile());
+    if (!f.open(QIODevice::ReadOnly)) {
+        emit message(tr("Cannot read %1.").arg(name));
+        return;
+    }
+    const QByteArray raw = f.readAll();
+    const s90es::ByteView bytes(reinterpret_cast<const std::uint8_t*>(raw.constData()), std::size_t(raw.size()));
+    const auto found = s90es::read_sysex_patches(bytes);
+    std::vector<const s90es::Patch*> mine;
+    for (const auto& sp : found.patches)
+        if (sp.patch.kind() == def(kind_).patch) mine.push_back(&sp.patch);
+    AppLog::event(AppLog::Level::Info, QStringLiteral("editor"), QStringLiteral("editor.file_opened"),
+                  {{QStringLiteral("file_path"), file.toLocalFile()}, {QStringLiteral("patch_count"), qint64(found.patches.size())},
+                   {QStringLiteral("matching_count"), qint64(mine.size())}, {QStringLiteral("incomplete_count"), found.incomplete}});
+    if (mine.empty()) {
+        emit message(found.patches.empty() ? tr("%1 contains no sounds of the S90 ES.").arg(name)
+                                           : tr("%1 contains no sound of this type: open it in the Librarian to see what it holds.").arg(name));
+        return;
+    }
+    libSlot_ = -1;
+    isNew_ = false;
+    load(*mine.front(), tr("File %1").arg(name), false);
+    if (live_ && midi_->online()) send();
+    emit opened();
+    if (mine.size() > 1)
+        emit message(tr("%1 holds %2 sounds of this type: this is the first. Open the file in the Librarian to see them all.")
+                         .arg(name).arg(mine.size()));
+}
+
+QString PatchEditorController::fileBaseName() const {
+    if (!patch_) return {};
+    QString n = QString::fromStdString(patch_->name()).trimmed();
+    n.replace(QRegularExpression(QStringLiteral("[\\\\/:*?\"<>|]")), QStringLiteral("_"));
+    return n.isEmpty() ? QStringLiteral("sound") : n;
+}
+
+bool PatchEditorController::saveToFile(const QUrl& file) {
+    if (!patch_ || !file.isLocalFile()) return false;
+    QString path = file.toLocalFile();
+    if (QFileInfo(path).suffix().isEmpty()) path += QStringLiteral(".syx");
+    const auto data = s90es::sysex_file_for(*patch_, 0);
+    QSaveFile out(path);
+    const bool ok = out.open(QIODevice::WriteOnly) &&
+                    out.write(reinterpret_cast<const char*>(data.data()), qint64(data.size())) == qint64(data.size()) && out.commit();
+    AppLog::event(ok ? AppLog::Level::Info : AppLog::Level::Warning, QStringLiteral("editor"), QStringLiteral("editor.file_saved"),
+                  {{QStringLiteral("file_path"), path}, {QStringLiteral("byte_count"), qint64(data.size())}, {QStringLiteral("ok"), ok}});
+    emit message(ok ? tr("Saved %1 (SysEx of the edit buffer: it can be sent to the instrument or opened again).").arg(QFileInfo(path).fileName())
+                    : tr("Cannot save %1.").arg(QFileInfo(path).fileName()));
+    return ok;
+}
+
 void PatchEditorController::backToLibrary() {
     if (!patch_ || libSlot_ < 0) return;
     lib_->putPatch(libBank_, libSlot_, *patch_);
@@ -2321,6 +2431,53 @@ QString PatchEditorController::copyPerformance(int index, int firstPart) {
     lastId_.clear();
     afterBulkEdit();
     const QString msg = tr("Parts 1–4 of “%1” copied into parts %2–%3.").arg(q(src->name()).trimmed()).arg(firstPart + 1).arg(firstPart + parts);
+    emit message(msg);
+    return msg;
+}
+
+QVariantList PatchEditorController::multiSources() const {
+    QVariantList l;
+    if (!lib_) return l;
+    for (int i = 0; i < 64; ++i) {
+        auto p = lib_->patchAt(0x41, i);
+        if (p) l << QVariantMap{{"code", 0x41}, {"index", i}, {"label", q(lb::slot_label({0x41, i}))}, {"name", q(p->name()).trimmed()}};
+    }
+    return l;
+}
+
+// Il verso multi → performance di PF Copy (MIX-12): quattro parti consecutive del multi nelle parti 1–4
+QString PatchEditorController::copyMultiParts(int index, int firstPart) {
+    if (!patch_ || !lib_ || kind_ != Kind::Performance) return {};
+    auto src = lib_->patchAt(0x41, index);
+    if (!src) return {};
+    if (comparing_) compare(false);
+    firstPart = std::clamp(firstPart, 0, 12);
+    auto before = patch_->data();
+    const auto* layer = pr::find("31xx1F");
+    for (int k = 0; k < 4; ++k) {
+        const int from = firstPart + k;
+        const int ti = instanceAt(k);
+        // Stesso parametro nella parte del multi (37 pp lo) e della performance (31 pp lo); il canale non c'è
+        for (const auto* pp : pr::by_area(pr::Area::PerformancePart)) {
+            if (pp == layer || pp->lo == 0x03 || pp->mask || (pp->control == pr::Control::Reserved && !pr::has_bits(*pp))) continue;
+            const auto* mp = findHex(0x37, 0, pp->lo);
+            if (!mp) {
+                char b[8];
+                std::snprintf(b, sizeof b, "37xx%02X", pp->lo);
+                mp = pr::find(b);
+            }
+            if (!mp || mp->size != pp->size || !pr::offset(*mp, from) || !pr::offset(*pp, ti)) continue;
+            pr::set(*patch_, *pp, ti, pr::get(*src, *mp, from));
+        }
+        // La parte copiata suona: Layer Switch acceso, gli altri bit restano
+        if (layer && pr::offset(*layer, ti)) pr::set(*patch_, *layer, ti, pr::get(*patch_, *layer, ti) | 1);
+    }
+    if (patch_->data() == before) return {};
+    undo_.push_back(std::move(before));
+    redo_.clear();
+    lastId_.clear();
+    afterBulkEdit();
+    const QString msg = tr("Parts %1–%2 of “%3” copied into parts 1–4.").arg(firstPart + 1).arg(firstPart + 4).arg(q(src->name()).trimmed());
     emit message(msg);
     return msg;
 }

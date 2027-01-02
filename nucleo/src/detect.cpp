@@ -1,4 +1,5 @@
 #include "s90es/detect.hpp"
+#include "s90es/sysex_file.hpp"
 
 #include "s90es/convert_s90.hpp"
 #include "s90es/esall.hpp"
@@ -210,6 +211,19 @@ FileInfo analyze(ByteView b, const std::string& file_name) {
                 info.compat = Compatibility::NativeS90ES;
                 info.model = "S90 ES";
                 info.note = msg("detect.sysex_s90es");
+                // Voci normali dei Bulk Dump (LIB-64): dalla memoria o dall'edit buffer
+                const auto found = read_sysex_patches(b);
+                int n = 0;
+                for (const auto& sp : found.patches) {
+                    if (sp.patch.kind() != PatchKind::NormalVoice) continue;
+                    char where[32];
+                    if (sp.memory)
+                        std::snprintf(where, sizeof where, "%02X:%03d", unsigned(*sp.memory), sp.number);
+                    else
+                        std::snprintf(where, sizeof where, "EB:%03d", n);
+                    ++n;
+                    info.voices.push_back({where, sp.patch, {}, false});
+                }
             } else {
                 info.compat = yamaha ? Compatibility::NotCompatible : Compatibility::Unknown;
                 info.note = msg(yamaha ? "detect.sysex_yamaha_other" : "detect.sysex_other_maker");
